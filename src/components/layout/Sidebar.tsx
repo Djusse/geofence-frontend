@@ -1,0 +1,252 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  Bell,
+  Box,
+  Building2,
+  CreditCard,
+  FileBarChart,
+  Globe,
+  Key,
+  LayoutDashboard,
+  Settings,
+  User,
+  Users,
+  Webhook,
+  X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { RoleUtilisateur } from "@/types/auth";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { setSidebarOpen } from "@/store/slices/uiSlice";
+
+// ---------------------------------------------------------------------------
+// Nav item types
+// ---------------------------------------------------------------------------
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+}
+
+// ---------------------------------------------------------------------------
+// Role-based navigation maps
+// ---------------------------------------------------------------------------
+
+const NAV_PARTICULIER: NavItem[] = [
+  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Mes Objets", href: "/objects", icon: Box },
+  { label: "Mes Alertes", href: "/alerts", icon: Bell },
+  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
+  { label: "Mon Abonnement", href: "/abonnement", icon: CreditCard },
+  { label: "Mon Profil", href: "/profil", icon: User },
+];
+
+const NAV_PLATEFORME_ADMIN: NavItem[] = [
+  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Templates", href: "/templates", icon: Globe },
+  { label: "Clés API", href: "/cles-api", icon: Key },
+  { label: "Webhook", href: "/webhook", icon: Webhook },
+  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
+  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
+  { label: "Abonnement", href: "/abonnement", icon: CreditCard },
+  { label: "Profil", href: "/profil", icon: User },
+];
+
+const NAV_SUPERADMIN: NavItem[] = [
+  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Plateformes", href: "/plateformes", icon: Building2 },
+  { label: "Particuliers", href: "/particuliers", icon: Users },
+  { label: "Abonnements", href: "/abonnements", icon: CreditCard },
+  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
+  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
+  { label: "Paramètres", href: "/parametres", icon: Settings },
+];
+
+function navItemsForRole(role: RoleUtilisateur): NavItem[] {
+  switch (role) {
+    case RoleUtilisateur.SUPERADMIN:
+      return NAV_SUPERADMIN;
+    case RoleUtilisateur.PLATEFORME_ADMIN:
+      return NAV_PLATEFORME_ADMIN;
+    case RoleUtilisateur.PARTICULIER:
+    default:
+      return NAV_PARTICULIER;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// NavLink
+// ---------------------------------------------------------------------------
+
+const ONBOARDING_ATTR: Partial<Record<string, string>> = {
+  "/dashboard": "nav-dashboard",
+  "/objects": "nav-objects",
+  "/alerts": "nav-alerts",
+  "/abonnement": "nav-subscription",
+};
+
+function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
+  const pathname = usePathname();
+  const isActive =
+    pathname === item.href || pathname.startsWith(item.href + "/");
+  const Icon = item.icon;
+  const onboardingAttr = ONBOARDING_ATTR[item.href];
+
+  return (
+    <Link
+      href={item.href}
+      onClick={onClick}
+      data-onboarding={onboardingAttr}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+        "min-h-[44px] touch-manipulation",
+        isActive
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+      )}
+      aria-current={isActive ? "page" : undefined}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {item.label}
+    </Link>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar content (shared between desktop and mobile)
+// ---------------------------------------------------------------------------
+
+function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
+  const { utilisateur } = useAuth();
+
+  const role = utilisateur?.role ?? RoleUtilisateur.PARTICULIER;
+  const navItems = navItemsForRole(role);
+
+  const initials = utilisateur
+    ? `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase()
+    : "?";
+
+  const fullName = utilisateur
+    ? `${utilisateur.prenom} ${utilisateur.nom}`
+    : "Utilisateur";
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Logo */}
+      <div className="flex h-14 items-center gap-2 px-4">
+        <Globe className="size-6 text-primary" aria-hidden />
+        <span className="text-lg font-bold tracking-tight">Geofence</span>
+      </div>
+
+      <Separator />
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+        <ul className="flex flex-col gap-1" role="list">
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <NavLink item={item} onClick={onNavClick} />
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Separator />
+
+      {/* User info footer */}
+      <div className="flex items-center gap-3 px-4 py-3">
+        <Avatar size="sm">
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{fullName}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {utilisateur?.email ?? ""}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar
+// ---------------------------------------------------------------------------
+
+/**
+ * Application sidebar — fixed on desktop, slide-out drawer on mobile.
+ * Requirements: 2.1, 13.1, 13.3
+ */
+export function Sidebar() {
+  const dispatch = useAppDispatch();
+  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
+
+  const closeSidebar = () => dispatch(setSidebarOpen(false));
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [sidebarOpen]);
+
+  return (
+    <>
+      {/* ── Desktop: fixed sidebar ── */}
+      <aside
+        className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r bg-background"
+        aria-label="Barre latérale"
+      >
+        <SidebarContent />
+      </aside>
+
+      {/* ── Mobile: overlay + slide-out drawer ── */}
+      {sidebarOpen && (
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            aria-hidden
+            onClick={closeSidebar}
+          />
+
+          {/* Drawer */}
+          <aside
+            className="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex flex-col border-r bg-background shadow-xl lg:hidden animate-in slide-in-from-left duration-200"
+            aria-label="Barre latérale"
+            role="dialog"
+            aria-modal="true"
+          >
+            {/* Close button */}
+            <div className="absolute top-3 right-3">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={closeSidebar}
+                aria-label="Fermer le menu"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            <SidebarContent onNavClick={closeSidebar} />
+          </aside>
+        </>
+      )}
+    </>
+  );
+}
+
+export default Sidebar;

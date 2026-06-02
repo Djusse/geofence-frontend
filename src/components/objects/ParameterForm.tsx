@@ -1,0 +1,2154 @@
+"use client";
+
+/**
+ * ParameterForm — modal for adding a parameter on a monitored object.
+ * Phase 2: seuil simple, chaîne (min 1 valeur), géospatial avec carte.
+ */
+
+import { useState, useEffect, useMemo } from "react";
+import {
+  X,
+  Loader2,
+  Hash,
+  MapPin,
+  Type,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+  TrendingUp,
+  Clock,
+  Activity,
+} from "lucide-react";
+import { ParameterWizardProgress } from "./ParameterWizardProgress";
+import {
+  GeospatialParameterEditor,
+  type GeospatialFormState,
+} from "./GeospatialParameterEditor";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
+import type {
+  Parametre,
+  ParametreNumerique,
+  ParametreChaine,
+  ParametreGeospatialComplet,
+  RegleAlerteNumerique,
+} from "@/types/objects";
+import {
+  ActionRegleZone,
+  TypeRegleZone,
+} from "@/types/geospatial";
+import type {
+  ZoneCercleAvecRegles,
+  ZonePolygoneAvecRegles,
+  TrajetPredefiniAvecRegles,
+} from "@/types/geospatial";
+import {
+  validateNomParametre,
+  validerFormatValeurChaine,
+  validerParametreNumerique,
+  validerParametreChaine,
+  validerParametreGeospatial,
+  validerSeuilNumerique,
+  validerPlagesHoraires,
+  validerTendance,
+} from "@/lib/validators";
+
+type Etape = 1 | 2;
+
+type RegleNumeriqueType = "SEUIL_SIMPLE" | "SEUIL_DYNAMIQUE" | "TENDANCE";
+
+interface SeuilSimpleForm {
+  minActif: boolean;
+  minValeur: string;
+  maxActif: boolean;
+  maxValeur: string;
+}
+
+type TypeTendance = "BAISSE" | "HAUSSE" | "VARIATION";
+
+interface TendanceForm {
+  typeTendance: TypeTendance | null;
+  pourcentage: string;
+  dureeMinutes: string;
+}
+
+interface NumericalForm {
+  nom: string;
+  unite: string;
+  regleType: RegleNumeriqueType;
+  seuilSimple: SeuilSimpleForm;
+  seuilDynamique: SeuilDynamiqueForm;
+  tendance: TendanceForm;
+}
+
+interface StringValueRow {
+  valeur: string;
+  declencheAlerte: boolean;
+}
+
+interface StringForm {
+  nom: string;
+  valeurs: StringValueRow[];
+  nouvelleValeur: string;
+}
+
+interface GeospatialForm extends GeospatialFormState {
+  nom: string;
+}
+
+interface ErreurFormulaire {
+  [key: string]: string | undefined;
+}
+
+interface ParameterDraft {
+  version: 1;
+  savedAt: string;  // ISO timestamp
+  selectedType: TypeParametre | null;
+  etape: Etape;
+  numForm: NumericalForm;
+  geoForm: GeospatialForm;
+  strForm: StringForm;
+}
+
+const DRAFT_KEY = (objectId: string) => `param_draft_${objectId}`;
+
+interface PlageHoraireForm {
+  id: string;
+  heureDebut: string;   // "HH:mm"
+  heureFin: string;     // "HH:mm"
+  minActif: boolean;
+  minValeur: string;
+  maxActif: boolean;
+  maxValeur: string;
+}
+
+interface SeuilDynamiqueForm {
+  plages: PlageHoraireForm[];
+  plageEnEdition: PlageHoraireForm | null;
+  modeEdition: "ajout" | "modification";
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+const DEFAULT_SEUIL: SeuilSimpleForm = {
+  minActif: false,
+  minValeur: "",
+  maxActif: false,
+  maxValeur: "",
+};
+
+const DEFAULT_GEO: GeospatialFormState = {
+  zoneActive: false,
+  zoneType: "cercle",
+  rayonMetres: 5000,
+  polygonePoints: [],
+  zoneRestriction: "sortie",
+  trajetActive: false,
+  trajetPoints: [],
+  toleranceMetres: 100,
+  trajetNom: "",
+};
+
+function buildSeuilPreview(
+  nom: string,
+  unite: string,
+  seuil: SeuilSimpleForm
+): string {
+  const u = unite.trim() || "";
+  const parts: string[] = [];
+  if (seuil.minActif && seuil.minValeur !== "") {
+    parts.push(`${nom.trim() || "valeur"} < ${seuil.minValeur}${u}`);
+  }
+  if (seuil.maxActif && seuil.maxValeur !== "") {
+    parts.push(`${nom.trim() || "valeur"} > ${seuil.maxValeur}${u}`);
+  }
+  if (parts.length === 0) return "";
+  return `Alerte si ${parts.join(" ou ")}`;
+}
+
+function buildZoneRegles(restriction: GeospatialFormState["zoneRestriction"]) {
+  return [
+    {
+      type:
+        restriction === "sortie" ? TypeRegleZone.SORTIE : TypeRegleZone.ENTREE,
+      action: ActionRegleZone.ALERTE,
+      severite: "avertissement" as const,
+    },
+  ];
+}
+
+function buildGeospatialConfiguration(form: GeospatialForm) {
+  const now = new Date().toISOString();
+  const zonesCercle: ZoneCercleAvecRegles[] = [];
+  const zonesPolygone: ZonePolygoneAvecRegles[] = [];
+  let trajetPredefini: TrajetPredefiniAvecRegles | undefined;
+
+  if (form.zoneActive && form.zoneType === "cercle" && form.centre) {
+    zonesCercle.push({
+      id: uid(),
+      nom: "Zone principale",
+      centre: {
+        type: "Point",
+        coordinates: [form.centre.lng, form.centre.lat],
+      },
+      rayonMetres: form.rayonMetres,
+      regles: buildZoneRegles(form.zoneRestriction),
+      estActive: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  if (
+    form.zoneActive &&
+    form.zoneType === "polygone" &&
+    form.polygonePoints.length >= 3
+  ) {
+    const ring = form.polygonePoints.map((p) => [p.lng, p.lat] as [number, number]);
+    const first = ring[0];
+    const last = ring[ring.length - 1];
+    if (first[0] !== last[0] || first[1] !== last[1]) {
+      ring.push([...first]);
+    }
+    zonesPolygone.push({
+      id: uid(),
+      nom: "Zone principale",
+      polygone: { type: "Polygon", coordinates: [ring] },
+      regles: buildZoneRegles(form.zoneRestriction),
+      estActive: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  if (form.trajetActive && form.trajetPoints.length >= 2) {
+    trajetPredefini = {
+      id: uid(),
+      nom: form.trajetNom.trim() || "Trajet principal",
+      ligne: {
+        type: "LineString",
+        coordinates: form.trajetPoints.map((p) => [p.lng, p.lat]),
+      },
+      pointsPassage: form.trajetPoints.map((p, i) => ({
+        position: [p.lng, p.lat],
+        ordre: i + 1,
+      })),
+      toleranceMetres: form.toleranceMetres,
+      regles: buildZoneRegles("sortie"),
+      estActive: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  return { zonesCercle, zonesPolygone, trajetPredefini };
+}
+
+// ---------------------------------------------------------------------------
+// Sub-forms
+// ---------------------------------------------------------------------------
+
+function FormNumerique({
+  form,
+  setForm,
+  errors,
+  disabled,
+}: {
+  form: NumericalForm;
+  setForm: React.Dispatch<React.SetStateAction<NumericalForm>>;
+  errors: ErreurFormulaire;
+  disabled: boolean;
+}) {
+  const preview = useMemo(
+    () => buildSeuilPreview(form.nom, form.unite, form.seuilSimple),
+    [form.nom, form.unite, form.seuilSimple]
+  );
+
+  const REGLE_CARDS: {
+    type: RegleNumeriqueType;
+    icon: React.ElementType;
+    titre: string;
+    description: string;
+    disponible: boolean;
+  }[] = [
+    {
+      type: "SEUIL_SIMPLE",
+      icon: Activity,
+      titre: "Seuil simple",
+      description: "Intervalle fixe valable en permanence",
+      disponible: true,
+    },
+    {
+      type: "SEUIL_DYNAMIQUE",
+      icon: Clock,
+      titre: "Seuil dynamique",
+      description: "Intervalles différents selon l'heure",
+      disponible: true,
+    },
+    {
+      type: "TENDANCE",
+      icon: TrendingUp,
+      titre: "Tendance",
+      description: "Variation anormale sur une durée",
+      disponible: true,
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="p-nom">
+          Nom <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="p-nom"
+          placeholder="Ex : Température, Niveau carburant..."
+          value={form.nom}
+          onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
+          aria-invalid={!!errors.nom}
+          disabled={disabled}
+          maxLength={100}
+        />
+        {errors.nom && <p className="text-xs text-destructive">{errors.nom}</p>}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="p-unite">
+          Unité de mesure <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="p-unite"
+          placeholder="Ex : °C, %, km/h, bar..."
+          value={form.unite}
+          onChange={(e) => setForm((prev) => ({ ...prev, unite: e.target.value }))}
+          disabled={disabled}
+          maxLength={20}
+        />
+        {errors.unite && <p className="text-xs text-destructive">{errors.unite}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label>Type de règle d&apos;alerte</Label>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {REGLE_CARDS.map(({ type, icon: Icon, titre, description }) => (
+            <button
+              key={type}
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                setForm((prev) => ({ ...prev, regleType: type }))
+              }
+              className={[
+                "relative flex flex-col items-start gap-1 rounded-lg border-2 p-3 text-left text-xs transition-colors",
+                form.regleType === type
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/40",
+              ].join(" ")}
+            >
+              <Icon className="size-4 text-primary" aria-hidden />
+              <span className="font-medium">{titre}</span>
+              <span className="text-muted-foreground">{description}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {form.regleType === "SEUIL_SIMPLE" && (
+        <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
+          <p className="text-sm font-medium">Seuil simple</p>
+
+          <div className="space-y-2">
+            <Label htmlFor="seuil-min">Seuil minimum</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                id="seuil-min"
+                type="number"
+                step="any"
+                placeholder="Ex : 15"
+                value={form.seuilSimple.minValeur}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    seuilSimple: { ...prev.seuilSimple, minValeur: e.target.value },
+                  }))
+                }
+                disabled={disabled || !form.seuilSimple.minActif}
+                className="h-8 w-28"
+              />
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="toggle-min"
+                  checked={form.seuilSimple.minActif}
+                  onCheckedChange={(checked) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      seuilSimple: {
+                        ...prev.seuilSimple,
+                        minActif: checked === true,
+                      },
+                    }))
+                  }
+                  disabled={disabled}
+                />
+                <Label htmlFor="toggle-min" className="text-xs font-normal">
+                  Alerte si valeur inférieure
+                </Label>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="seuil-max">Seuil maximum</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                id="seuil-max"
+                type="number"
+                step="any"
+                placeholder="Ex : 25"
+                value={form.seuilSimple.maxValeur}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    seuilSimple: { ...prev.seuilSimple, maxValeur: e.target.value },
+                  }))
+                }
+                disabled={disabled || !form.seuilSimple.maxActif}
+                className="h-8 w-28"
+              />
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="toggle-max"
+                  checked={form.seuilSimple.maxActif}
+                  onCheckedChange={(checked) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      seuilSimple: {
+                        ...prev.seuilSimple,
+                        maxActif: checked === true,
+                      },
+                    }))
+                  }
+                  disabled={disabled}
+                />
+                <Label htmlFor="toggle-max" className="text-xs font-normal">
+                  Alerte si valeur supérieure
+                </Label>
+              </div>
+            </div>
+          </div>
+
+          {errors.seuils && (
+            <p className="text-xs text-destructive">{errors.seuils}</p>
+          )}
+
+          {preview && (
+            <p className="text-xs rounded-lg bg-background border px-3 py-2 text-muted-foreground">
+              <span className="font-medium text-foreground">Aperçu : </span>
+              {preview}
+            </p>
+          )}
+        </div>
+      )}
+
+      {form.regleType === "SEUIL_DYNAMIQUE" && (
+        <FormSeuilDynamique
+          form={form.seuilDynamique}
+          setForm={(updater) =>
+            setForm((prev) => ({
+              ...prev,
+              seuilDynamique:
+                typeof updater === "function"
+                  ? updater(prev.seuilDynamique)
+                  : updater,
+            }))
+          }
+          errors={errors}
+          disabled={disabled}
+          unite={form.unite}
+        />
+      )}
+
+      {form.regleType === "TENDANCE" && (
+        <FormTendance
+          form={form.tendance}
+          setForm={(updater) =>
+            setForm((prev) => ({
+              ...prev,
+              tendance:
+                typeof updater === "function"
+                  ? updater(prev.tendance)
+                  : updater,
+            }))
+          }
+          errors={errors}
+          disabled={disabled}
+          unite={form.unite}
+        />
+      )}
+    </div>
+  );
+}
+
+function FormChaine({
+  form,
+  setForm,
+  errors,
+  disabled,
+}: {
+  form: StringForm;
+  setForm: React.Dispatch<React.SetStateAction<StringForm>>;
+  errors: ErreurFormulaire;
+  disabled: boolean;
+}) {
+  const valeursNormales = form.valeurs.filter((v) => !v.declencheAlerte);
+  const valeursAlerte = form.valeurs.filter((v) => v.declencheAlerte);
+
+  function addValue() {
+    const val = form.nouvelleValeur.trim();
+    const formatErr = validerFormatValeurChaine(val);
+    if (formatErr) return;
+    if (
+      form.valeurs.some((v) => v.valeur.toLowerCase() === val.toLowerCase())
+    ) {
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      valeurs: [...prev.valeurs, { valeur: val, declencheAlerte: false }],
+      nouvelleValeur: "",
+    }));
+  }
+
+  const formatErr = form.nouvelleValeur.trim()
+    ? validerFormatValeurChaine(form.nouvelleValeur.trim())
+    : null;
+  const isDuplicate = form.valeurs.some(
+    (v) => v.valeur.toLowerCase() === form.nouvelleValeur.trim().toLowerCase()
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="pc-nom">
+          Nom <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="pc-nom"
+          placeholder="Ex : État moteur, Statut porte..."
+          value={form.nom}
+          onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
+          aria-invalid={!!errors.nom}
+          disabled={disabled}
+          maxLength={100}
+        />
+        {errors.nom && <p className="text-xs text-destructive">{errors.nom}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="pc-valeur">Ajouter une valeur possible</Label>
+        <div className="flex gap-2">
+          <Input
+            id="pc-valeur"
+            placeholder="Ex : EN_MARCHE, EN_PANNE, SURCHAUFFE..."
+            value={form.nouvelleValeur}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, nouvelleValeur: e.target.value }))
+            }
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addValue();
+              }
+            }}
+            disabled={disabled}
+            maxLength={100}
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={addValue}
+            disabled={
+              disabled ||
+              !form.nouvelleValeur.trim() ||
+              !!formatErr ||
+              isDuplicate
+            }
+            className="shrink-0 gap-1"
+          >
+            <Plus className="size-3.5" />
+            Ajouter
+          </Button>
+        </div>
+        {formatErr && form.nouvelleValeur.trim() && (
+          <p className="text-xs text-destructive">{formatErr}</p>
+        )}
+        {isDuplicate && form.nouvelleValeur.trim() && (
+          <p className="text-xs text-destructive">Cette valeur existe déjà.</p>
+        )}
+      </div>
+
+      {form.valeurs.length > 0 ? (
+        <div className="rounded-xl border overflow-hidden">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground">
+            <span>Valeur</span>
+            <span>Déclenche une alerte</span>
+            <span />
+          </div>
+          <div className="max-h-44 overflow-y-auto divide-y">
+            {form.valeurs.map((row) => (
+              <div
+                key={row.valeur}
+                className="grid grid-cols-[1fr_auto_auto] items-center gap-2 px-3 py-2 text-sm"
+              >
+                <span className="font-mono text-xs">{row.valeur}</span>
+                <Switch
+                  checked={row.declencheAlerte}
+                  onCheckedChange={(checked) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      valeurs: prev.valeurs.map((v) =>
+                        v.valeur === row.valeur
+                          ? { ...v, declencheAlerte: checked === true }
+                          : v
+                      ),
+                    }))
+                  }
+                  disabled={disabled}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      valeurs: prev.valeurs.filter((v) => v.valeur !== row.valeur),
+                    }))
+                  }
+                  disabled={disabled}
+                  className="text-muted-foreground hover:text-destructive p-1"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground italic">
+          Ajoutez au moins une valeur pour ce paramètre.
+        </p>
+      )}
+
+      {errors.valeurs && (
+        <p className="text-xs text-destructive">{errors.valeurs}</p>
+      )}
+
+      {form.valeurs.length > 0 && (
+        <div className="rounded-lg border bg-muted/20 px-3 py-2 text-xs space-y-1">
+          <p className="font-medium">Aperçu</p>
+          {valeursNormales.length > 0 && (
+            <p>
+              ✓ Valeurs normales : {valeursNormales.map((v) => v.valeur).join(", ")}
+            </p>
+          )}
+          {valeursAlerte.length > 0 && (
+            <p className="text-destructive">
+              ✗ Valeurs déclenchant une alerte :{" "}
+              {valeursAlerte.map((v) => v.valeur).join(", ")}
+            </p>
+          )}
+          {valeursAlerte.length === 0 && (
+            <p className="text-muted-foreground">
+              Aucune valeur ne déclenche d&apos;alerte (surveillance passive).
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FormGeospatial({
+  form,
+  setForm,
+  errors,
+  disabled,
+}: {
+  form: GeospatialForm;
+  setForm: React.Dispatch<React.SetStateAction<GeospatialForm>>;
+  errors: ErreurFormulaire;
+  disabled: boolean;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="pg-nom">
+          Nom <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="pg-nom"
+          placeholder="Ex : Position GPS, Zone entrepôt..."
+          value={form.nom}
+          onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
+          aria-invalid={!!errors.nom}
+          disabled={disabled}
+          maxLength={100}
+        />
+        {errors.nom && <p className="text-xs text-destructive">{errors.nom}</p>}
+      </div>
+
+      <GeospatialParameterEditor
+        form={form}
+        setForm={setForm}
+        errors={errors}
+        disabled={disabled}
+      />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FormSeuilDynamique
+// ---------------------------------------------------------------------------
+
+/** Palette de 8 couleurs cycliques pour distinguer les plages sur la frise */
+const PLAGE_COLORS = [
+  "bg-blue-500",
+  "bg-emerald-500",
+  "bg-amber-500",
+  "bg-rose-500",
+  "bg-violet-500",
+  "bg-cyan-500",
+  "bg-orange-500",
+  "bg-pink-500",
+];
+
+/** Convertit "HH:mm" en minutes depuis minuit, ou null si invalide */
+function heureVersMinutes(heure: string): number | null {
+  const m = heure.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!m) return null;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+
+/** Formate les seuils d'une plage pour le tooltip */
+function formatSeuilsTooltip(plage: PlageHoraireForm, unite: string): string {
+  const u = unite.trim() ? ` ${unite.trim()}` : "";
+  const parts: string[] = [];
+  if (plage.minActif && plage.minValeur !== "") {
+    parts.push(`Min : ${plage.minValeur}${u}`);
+  }
+  if (plage.maxActif && plage.maxValeur !== "") {
+    parts.push(`Max : ${plage.maxValeur}${u}`);
+  }
+  return parts.length > 0 ? parts.join(" | ") : "Aucun seuil";
+}
+
+/** Résumé court des seuils pour la liste */
+function formatSeuilsSummary(plage: PlageHoraireForm, unite: string): string {
+  const u = unite.trim() ? ` ${unite.trim()}` : "";
+  const parts: string[] = [];
+  if (plage.minActif && plage.minValeur !== "") {
+    parts.push(`≥ ${plage.minValeur}${u}`);
+  }
+  if (plage.maxActif && plage.maxValeur !== "") {
+    parts.push(`≤ ${plage.maxValeur}${u}`);
+  }
+  return parts.length > 0 ? parts.join(", ") : "—";
+}
+
+const EMPTY_PLAGE = (): PlageHoraireForm => ({
+  id: uid(),
+  heureDebut: "",
+  heureFin: "",
+  minActif: false,
+  minValeur: "",
+  maxActif: false,
+  maxValeur: "",
+});
+
+function FormSeuilDynamique({
+  form,
+  setForm,
+  errors,
+  disabled,
+  unite,
+}: {
+  form: SeuilDynamiqueForm;
+  setForm: React.Dispatch<React.SetStateAction<SeuilDynamiqueForm>>;
+  errors: ErreurFormulaire;
+  disabled: boolean;
+  unite: string;
+}) {
+  const [editionErrors, setEditionErrors] = useState<ErreurFormulaire>({});
+
+  /** Valide le formulaire d'édition en cours et retourne true si valide */
+  function validerEdition(plage: PlageHoraireForm): boolean {
+    const e: ErreurFormulaire = {};
+
+    const pattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!plage.heureDebut || !pattern.test(plage.heureDebut)) {
+      e.heureDebut = "Format HH:mm requis (ex : 08:30).";
+    }
+    if (!plage.heureFin || !pattern.test(plage.heureFin)) {
+      e.heureFin = "Format HH:mm requis (ex : 17:00).";
+    }
+    if (!e.heureDebut && !e.heureFin) {
+      const debut = heureVersMinutes(plage.heureDebut)!;
+      const fin = heureVersMinutes(plage.heureFin)!;
+      if (debut === fin) {
+        e.heureFin = "L'heure de fin ne peut pas être identique à l'heure de début.";
+      }
+    }
+    if (!plage.minActif && !plage.maxActif) {
+      e.seuils = "Au moins un seuil (minimum ou maximum) doit être activé.";
+    }
+    if (plage.minActif && plage.minValeur !== "" && isNaN(parseFloat(plage.minValeur))) {
+      e.minValeur = "Le seuil minimum doit être un nombre valide.";
+    }
+    if (plage.maxActif && plage.maxValeur !== "" && isNaN(parseFloat(plage.maxValeur))) {
+      e.maxValeur = "Le seuil maximum doit être un nombre valide.";
+    }
+    if (
+      plage.minActif && plage.maxActif &&
+      plage.minValeur !== "" && plage.maxValeur !== ""
+    ) {
+      const min = parseFloat(plage.minValeur);
+      const max = parseFloat(plage.maxValeur);
+      if (!isNaN(min) && !isNaN(max) && min >= max) {
+        e.seuils = "Le seuil minimum doit être strictement inférieur au seuil maximum.";
+      }
+    }
+
+    setEditionErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function ouvrirAjout() {
+    setEditionErrors({});
+    setForm((prev) => ({
+      ...prev,
+      plageEnEdition: EMPTY_PLAGE(),
+      modeEdition: "ajout",
+    }));
+  }
+
+  function ouvrirModification(plage: PlageHoraireForm) {
+    setEditionErrors({});
+    setForm((prev) => ({
+      ...prev,
+      plageEnEdition: { ...plage },
+      modeEdition: "modification",
+    }));
+  }
+
+  function annulerEdition() {
+    setEditionErrors({});
+    setForm((prev) => ({ ...prev, plageEnEdition: null }));
+  }
+
+  function enregistrerPlage() {
+    if (!form.plageEnEdition) return;
+    if (!validerEdition(form.plageEnEdition)) return;
+
+    const plage = form.plageEnEdition;
+
+    // Vérifier le chevauchement avec les autres plages (en excluant la plage en cours de modification)
+    const autresPlages = form.modeEdition === "modification"
+      ? form.plages.filter((p) => p.id !== plage.id)
+      : form.plages;
+
+    const toutesPlages = [...autresPlages, plage];
+    const erreurChevauchement = validerPlagesHoraires(toutesPlages);
+    if (erreurChevauchement) {
+      setEditionErrors({ chevauchement: erreurChevauchement });
+      return;
+    }
+
+    if (form.modeEdition === "ajout") {
+      setForm((prev) => ({
+        ...prev,
+        plages: [...prev.plages, plage],
+        plageEnEdition: null,
+      }));
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        plages: prev.plages.map((p) => (p.id === plage.id ? plage : p)),
+        plageEnEdition: null,
+      }));
+    }
+    setEditionErrors({});
+  }
+
+  function supprimerPlage(id: string) {
+    setForm((prev) => ({
+      ...prev,
+      plages: prev.plages.filter((p) => p.id !== id),
+    }));
+  }
+
+  function mettreAJourEdition(champ: keyof PlageHoraireForm, valeur: string | boolean) {
+    setForm((prev) => ({
+      ...prev,
+      plageEnEdition: prev.plageEnEdition
+        ? { ...prev.plageEnEdition, [champ]: valeur }
+        : null,
+    }));
+  }
+
+  // -------------------------------------------------------------------------
+  // Frise horaire 24h
+  // -------------------------------------------------------------------------
+  const friseSegments: Array<{
+    left: string;
+    width: string;
+    color: string;
+    tooltip: string;
+    plageId: string;
+    plageIndex: number;
+  }> = [];
+
+  form.plages.forEach((plage, idx) => {
+    const debut = heureVersMinutes(plage.heureDebut);
+    const fin = heureVersMinutes(plage.heureFin);
+    if (debut === null || fin === null) return;
+
+    const color = PLAGE_COLORS[idx % PLAGE_COLORS.length];
+    const tooltip = `${plage.heureDebut} → ${plage.heureFin}\n${formatSeuilsTooltip(plage, unite)}`;
+
+    if (debut < fin) {
+      // Plage normale
+      const left = (debut / 1440) * 100;
+      const width = ((fin - debut) / 1440) * 100;
+      friseSegments.push({
+        left: `${left.toFixed(4)}%`,
+        width: `${width.toFixed(4)}%`,
+        color,
+        tooltip,
+        plageId: plage.id,
+        plageIndex: idx,
+      });
+    } else {
+      // Plage chevauchant minuit : deux segments
+      const width1 = ((1440 - debut) / 1440) * 100;
+      friseSegments.push({
+        left: `${((debut / 1440) * 100).toFixed(4)}%`,
+        width: `${width1.toFixed(4)}%`,
+        color,
+        tooltip,
+        plageId: plage.id,
+        plageIndex: idx,
+      });
+      const width2 = (fin / 1440) * 100;
+      friseSegments.push({
+        left: "0%",
+        width: `${width2.toFixed(4)}%`,
+        color,
+        tooltip,
+        plageId: plage.id,
+        plageIndex: idx,
+      });
+    }
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Frise horaire 24h */}
+      <div className="space-y-1">
+        <Label className="text-xs text-muted-foreground">Frise horaire 24h</Label>
+        <div className="relative h-8 rounded-md bg-muted overflow-hidden border">
+          {friseSegments.map((seg, i) => (
+            <button
+              key={`${seg.plageId}-${i}`}
+              type="button"
+              title={seg.tooltip}
+              disabled={disabled}
+              onClick={() => {
+                const plage = form.plages[seg.plageIndex];
+                if (plage) ouvrirModification(plage);
+              }}
+              className={[
+                "absolute top-0 h-full opacity-80 hover:opacity-100 transition-opacity cursor-pointer",
+                seg.color,
+              ].join(" ")}
+              style={{ left: seg.left, width: seg.width }}
+              aria-label={`Plage ${seg.plageIndex + 1} : ${seg.tooltip}`}
+            />
+          ))}
+          {/* Marqueurs d'heures */}
+          {[0, 6, 12, 18, 24].map((h) => (
+            <span
+              key={h}
+              className="absolute top-0 h-full flex items-end pb-0.5 text-[9px] text-muted-foreground/70 pointer-events-none select-none"
+              style={{ left: `${(h / 24) * 100}%`, transform: h === 24 ? "translateX(-100%)" : h > 0 ? "translateX(-50%)" : undefined }}
+            >
+              {h}h
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Erreur globale sur les plages */}
+      {errors.plages && (
+        <p className="text-xs text-destructive">{errors.plages}</p>
+      )}
+
+      {/* Liste des plages configurées */}
+      {form.plages.length > 0 && (
+        <div className="rounded-xl border overflow-hidden">
+          <div className="grid grid-cols-[auto_1fr_auto_auto] gap-2 px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground">
+            <span>#</span>
+            <span>Plage horaire</span>
+            <span>Seuils</span>
+            <span />
+          </div>
+          <div className="divide-y max-h-48 overflow-y-auto">
+            {form.plages.map((plage, idx) => (
+              <div
+                key={plage.id}
+                className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-2 px-3 py-2 text-sm"
+              >
+                <span
+                  className={`inline-block size-2.5 rounded-full ${PLAGE_COLORS[idx % PLAGE_COLORS.length]}`}
+                  aria-hidden
+                />
+                <span className="font-mono text-xs">
+                  {plage.heureDebut} → {plage.heureFin}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {formatSeuilsSummary(plage, unite)}
+                </span>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs"
+                    disabled={disabled}
+                    onClick={() => ouvrirModification(plage)}
+                  >
+                    Modifier
+                  </Button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => supprimerPlage(plage.id)}
+                    className="text-muted-foreground hover:text-destructive p-1 transition-colors"
+                    aria-label={`Supprimer la plage ${idx + 1}`}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {form.plages.length === 0 && !form.plageEnEdition && (
+        <p className="text-xs text-muted-foreground italic">
+          Aucune plage horaire configurée. Ajoutez au moins une plage.
+        </p>
+      )}
+
+      {/* Formulaire inline d'ajout / modification */}
+      {form.plageEnEdition && (
+        <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
+          <p className="text-sm font-medium">
+            {form.modeEdition === "ajout" ? "Nouvelle plage horaire" : "Modifier la plage"}
+          </p>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="plage-debut" className="text-xs">
+                Heure de début <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="plage-debut"
+                type="time"
+                value={form.plageEnEdition.heureDebut}
+                onChange={(e) => mettreAJourEdition("heureDebut", e.target.value)}
+                disabled={disabled}
+                className="h-8 text-sm"
+                aria-invalid={!!editionErrors.heureDebut}
+              />
+              {editionErrors.heureDebut && (
+                <p className="text-xs text-destructive">{editionErrors.heureDebut}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="plage-fin" className="text-xs">
+                Heure de fin <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="plage-fin"
+                type="time"
+                value={form.plageEnEdition.heureFin}
+                onChange={(e) => mettreAJourEdition("heureFin", e.target.value)}
+                disabled={disabled}
+                className="h-8 text-sm"
+                aria-invalid={!!editionErrors.heureFin}
+              />
+              {editionErrors.heureFin && (
+                <p className="text-xs text-destructive">{editionErrors.heureFin}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs">Seuil minimum</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                id="plage-min"
+                type="number"
+                step="any"
+                placeholder="Ex : 15"
+                value={form.plageEnEdition.minValeur}
+                onChange={(e) => mettreAJourEdition("minValeur", e.target.value)}
+                disabled={disabled || !form.plageEnEdition.minActif}
+                className="h-8 w-28"
+                aria-invalid={!!editionErrors.minValeur}
+              />
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="plage-toggle-min"
+                  checked={form.plageEnEdition.minActif}
+                  onCheckedChange={(checked) =>
+                    mettreAJourEdition("minActif", checked === true)
+                  }
+                  disabled={disabled}
+                />
+                <Label htmlFor="plage-toggle-min" className="text-xs font-normal">
+                  Alerte si valeur inférieure
+                </Label>
+              </div>
+            </div>
+            {editionErrors.minValeur && (
+              <p className="text-xs text-destructive">{editionErrors.minValeur}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs">Seuil maximum</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                id="plage-max"
+                type="number"
+                step="any"
+                placeholder="Ex : 35"
+                value={form.plageEnEdition.maxValeur}
+                onChange={(e) => mettreAJourEdition("maxValeur", e.target.value)}
+                disabled={disabled || !form.plageEnEdition.maxActif}
+                className="h-8 w-28"
+                aria-invalid={!!editionErrors.maxValeur}
+              />
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="plage-toggle-max"
+                  checked={form.plageEnEdition.maxActif}
+                  onCheckedChange={(checked) =>
+                    mettreAJourEdition("maxActif", checked === true)
+                  }
+                  disabled={disabled}
+                />
+                <Label htmlFor="plage-toggle-max" className="text-xs font-normal">
+                  Alerte si valeur supérieure
+                </Label>
+              </div>
+            </div>
+            {editionErrors.maxValeur && (
+              <p className="text-xs text-destructive">{editionErrors.maxValeur}</p>
+            )}
+          </div>
+
+          {(editionErrors.seuils || editionErrors.chevauchement) && (
+            <p className="text-xs text-destructive">
+              {editionErrors.seuils ?? editionErrors.chevauchement}
+            </p>
+          )}
+
+          <div className="flex gap-2 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              onClick={enregistrerPlage}
+              disabled={disabled}
+            >
+              Enregistrer la plage
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={annulerEdition}
+              disabled={disabled}
+            >
+              Annuler
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Bouton d'ajout */}
+      {!form.plageEnEdition && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={ouvrirAjout}
+          disabled={disabled}
+          className="gap-1.5"
+        >
+          <Plus className="size-3.5" />
+          Ajouter une plage horaire
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FormTendance
+// ---------------------------------------------------------------------------
+
+interface FormTendanceProps {
+  form: TendanceForm;
+  setForm: React.Dispatch<React.SetStateAction<TendanceForm>>;
+  errors: ErreurFormulaire;
+  disabled: boolean;
+  unite: string;
+}
+
+const TENDANCE_OPTIONS: {
+  type: TypeTendance;
+  label: string;
+  description: string;
+}[] = [
+  {
+    type: "BAISSE",
+    label: "Baisse",
+    description: "Alerte si la valeur descend trop vite",
+  },
+  {
+    type: "HAUSSE",
+    label: "Hausse",
+    description: "Alerte si la valeur monte trop vite",
+  },
+  {
+    type: "VARIATION",
+    label: "Variation",
+    description: "Alerte si la valeur change trop vite (hausse ou baisse)",
+  },
+];
+
+function buildTendancePreview(
+  typeTendance: TypeTendance | null,
+  pourcentage: string,
+  dureeMinutes: string
+): string {
+  if (!typeTendance || pourcentage.trim() === "" || dureeMinutes.trim() === "") {
+    return "";
+  }
+  const pct = parseFloat(pourcentage);
+  const duree = Number(dureeMinutes);
+  if (isNaN(pct) || pct < 0.1 || pct > 100) return "";
+  if (isNaN(duree) || !Number.isInteger(duree) || duree < 1) return "";
+
+  const verbe =
+    typeTendance === "BAISSE"
+      ? "baisse"
+      : typeTendance === "HAUSSE"
+        ? "monte"
+        : "varie";
+
+  return `Alerte si la valeur ${verbe} de plus de ${pct}% en moins de ${duree} minute${duree > 1 ? "s" : ""}`;
+}
+
+function FormTendance({
+  form,
+  setForm,
+  errors,
+  disabled,
+}: FormTendanceProps) {
+  const preview = useMemo(
+    () => buildTendancePreview(form.typeTendance, form.pourcentage, form.dureeMinutes),
+    [form.typeTendance, form.pourcentage, form.dureeMinutes]
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Type de tendance */}
+      <div className="space-y-2">
+        <Label>
+          Type de tendance <span className="text-destructive">*</span>
+        </Label>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {TENDANCE_OPTIONS.map(({ type, label, description }) => (
+            <button
+              key={type}
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                setForm((prev) => ({ ...prev, typeTendance: type }))
+              }
+              className={[
+                "flex flex-col items-start gap-1 rounded-lg border-2 p-3 text-left text-xs transition-colors",
+                form.typeTendance === type
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/40",
+                disabled && "opacity-50 cursor-not-allowed",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <span className="font-medium">{label}</span>
+              <span className="text-muted-foreground">{description}</span>
+            </button>
+          ))}
+        </div>
+        {errors.typeTendance && (
+          <p className="text-xs text-destructive">{errors.typeTendance}</p>
+        )}
+      </div>
+
+      {/* Pourcentage */}
+      <div className="space-y-1.5">
+        <Label htmlFor="tendance-pct">
+          Variation <span className="text-destructive">*</span>
+        </Label>
+        <div className="flex items-center gap-2">
+          <Input
+            id="tendance-pct"
+            type="number"
+            step="0.1"
+            min="0.1"
+            max="100"
+            placeholder="Ex : 15"
+            value={form.pourcentage}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, pourcentage: e.target.value }))
+            }
+            disabled={disabled}
+            aria-invalid={!!errors.pourcentage}
+            className="h-8 w-28"
+          />
+          <span className="text-sm text-muted-foreground">%</span>
+        </div>
+        {errors.pourcentage && (
+          <p className="text-xs text-destructive">{errors.pourcentage}</p>
+        )}
+      </div>
+
+      {/* Durée */}
+      <div className="space-y-1.5">
+        <Label htmlFor="tendance-duree">
+          Durée <span className="text-destructive">*</span>
+        </Label>
+        <div className="flex items-center gap-2">
+          <Input
+            id="tendance-duree"
+            type="number"
+            step="1"
+            min="1"
+            placeholder="Ex : 10"
+            value={form.dureeMinutes}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, dureeMinutes: e.target.value }))
+            }
+            disabled={disabled}
+            aria-invalid={!!errors.dureeMinutes}
+            className="h-8 w-28"
+          />
+          <span className="text-sm text-muted-foreground">minutes</span>
+        </div>
+        {errors.dureeMinutes && (
+          <p className="text-xs text-destructive">{errors.dureeMinutes}</p>
+        )}
+      </div>
+
+      {/* Aperçu temps réel */}
+      {preview && (
+        <p className="text-xs rounded-lg bg-background border px-3 py-2 text-muted-foreground">
+          <span className="font-medium text-foreground">Aperçu : </span>
+          {preview}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Helper: build initial form state from an existing Parametre (edit mode)
+// ---------------------------------------------------------------------------
+
+function buildNumFormFromParametre(p: ParametreNumerique): NumericalForm {
+  const regles = p.regles ?? [];
+  // Detect rule type from the first rule
+  const firstRegle = regles[0];
+  let regleType: RegleNumeriqueType = "SEUIL_SIMPLE";
+  let seuilSimple: SeuilSimpleForm = { ...DEFAULT_SEUIL };
+  let seuilDynamique: SeuilDynamiqueForm = { plages: [], plageEnEdition: null, modeEdition: "ajout" };
+  let tendance: TendanceForm = { typeTendance: null, pourcentage: "", dureeMinutes: "" };
+
+  if (firstRegle?.type === TypeRegleAlerte.SEUIL_DYNAMIQUE) {
+    regleType = "SEUIL_DYNAMIQUE";
+    const plages: PlageHoraireForm[] = (firstRegle.plagesHoraires ?? []).map((ph) => ({
+      id: uid(),
+      heureDebut: ph.heureDebut,
+      heureFin: ph.heureFin,
+      minActif: ph.valeurMin !== undefined,
+      minValeur: ph.valeurMin !== undefined ? String(ph.valeurMin) : "",
+      maxActif: ph.valeurMax !== undefined,
+      maxValeur: ph.valeurMax !== undefined ? String(ph.valeurMax) : "",
+    }));
+    seuilDynamique = { plages, plageEnEdition: null, modeEdition: "ajout" };
+  } else if (firstRegle?.type === TypeRegleAlerte.TENDANCE) {
+    regleType = "TENDANCE";
+    const dir = firstRegle.direction.toUpperCase() as TypeTendance;
+    tendance = {
+      typeTendance: dir,
+      pourcentage: String(firstRegle.deltaValeur),
+      dureeMinutes: String(Math.round(firstRegle.fenetreSecondes / 60)),
+    };
+  } else {
+    // SEUIL_SIMPLE — may have min and/or max rules
+    const minRegle = regles.find((r) => r.type === TypeRegleAlerte.SEUIL_SIMPLE && "direction" in r && r.direction === "min");
+    const maxRegle = regles.find((r) => r.type === TypeRegleAlerte.SEUIL_SIMPLE && "direction" in r && r.direction === "max");
+    seuilSimple = {
+      minActif: !!minRegle,
+      minValeur: minRegle && "valeur" in minRegle ? String(minRegle.valeur) : "",
+      maxActif: !!maxRegle,
+      maxValeur: maxRegle && "valeur" in maxRegle ? String(maxRegle.valeur) : "",
+    };
+  }
+
+  return {
+    nom: p.nom,
+    unite: p.unite ?? "",
+    regleType,
+    seuilSimple,
+    seuilDynamique,
+    tendance,
+  };
+}
+
+function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialForm {
+  const cfg = p.configuration;
+  const premierCercle = cfg.zonesCercle?.[0];
+  const premierPolygone = cfg.zonesPolygone?.[0];
+  const trajet = cfg.trajetPredefini;
+
+  let zoneActive = false;
+  let zoneType: GeospatialFormState["zoneType"] = "cercle";
+  let centre: GeospatialFormState["centre"] = undefined;
+  let rayonMetres = 5000;
+  let polygonePoints: GeospatialFormState["polygonePoints"] = [];
+  let zoneRestriction: GeospatialFormState["zoneRestriction"] = "sortie";
+
+  if (premierCercle) {
+    zoneActive = true;
+    zoneType = "cercle";
+    centre = { lat: premierCercle.centre.coordinates[1], lng: premierCercle.centre.coordinates[0] };
+    rayonMetres = premierCercle.rayonMetres;
+    const regle = premierCercle.regles?.[0];
+    zoneRestriction = regle?.type === TypeRegleZone.ENTREE ? "entree" : "sortie";
+  } else if (premierPolygone) {
+    zoneActive = true;
+    zoneType = "polygone";
+    const ring = premierPolygone.polygone.coordinates[0] ?? [];
+    // Remove closing point (GeoJSON repeats first point)
+    polygonePoints = ring.slice(0, -1).map(([lng, lat]) => ({ lat, lng }));
+    const regle = premierPolygone.regles?.[0];
+    zoneRestriction = regle?.type === TypeRegleZone.ENTREE ? "entree" : "sortie";
+  }
+
+  let trajetActive = false;
+  let trajetPoints: GeospatialFormState["trajetPoints"] = [];
+  let toleranceMetres = 100;
+  let trajetNom = "";
+
+  if (trajet) {
+    trajetActive = true;
+    trajetPoints = (trajet.ligne.coordinates ?? []).map(([lng, lat]) => ({ lat, lng }));
+    toleranceMetres = trajet.toleranceMetres;
+    trajetNom = trajet.nom;
+  }
+
+  return {
+    nom: p.nom,
+    zoneActive,
+    zoneType,
+    centre,
+    rayonMetres,
+    polygonePoints,
+    zoneRestriction,
+    trajetActive,
+    trajetPoints,
+    toleranceMetres,
+    trajetNom,
+  };
+}
+
+function buildStrFormFromParametre(p: ParametreChaine): StringForm {
+  const cfg = p.configuration;
+  const valeurs: StringValueRow[] = (cfg.valeursAutorisees ?? []).map((v) => ({
+    valeur: v,
+    declencheAlerte: (cfg.valeursDeclenchantes ?? []).includes(v),
+  }));
+  return { nom: p.nom, valeurs, nouvelleValeur: "" };
+}
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
+
+interface ParameterFormProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  objectId: string;
+  /** When provided, the form opens in edit mode pre-populated with this parameter. */
+  initialData?: Parametre;
+  onSubmit: (parametre: Partial<Parametre>) => Promise<void>;
+  isLoading?: boolean;
+}
+
+export function ParameterForm({
+  open,
+  onOpenChange,
+  objectId,
+  initialData,
+  onSubmit,
+  isLoading = false,
+}: ParameterFormProps) {
+  const isEditMode = !!initialData;
+
+  const [etape, setEtape] = useState<Etape>(1);
+  const [selectedType, setSelectedType] = useState<TypeParametre | null>(null);
+  const [errors, setErrors] = useState<ErreurFormulaire>({});
+  const [brouillonDisponible, setBrouillonDisponible] = useState(false);
+  const [parametreSauvegarde, setParametreSauvegarde] = useState<string | null>(null);
+
+  const [numForm, setNumForm] = useState<NumericalForm>({
+    nom: "",
+    unite: "",
+    regleType: "SEUIL_SIMPLE",
+    seuilSimple: { ...DEFAULT_SEUIL },
+    seuilDynamique: { plages: [], plageEnEdition: null, modeEdition: "ajout" },
+    tendance: { typeTendance: null, pourcentage: "", dureeMinutes: "" },
+  });
+  const [geoForm, setGeoForm] = useState<GeospatialForm>({
+    nom: "",
+    ...DEFAULT_GEO,
+  });
+  const [strForm, setStrForm] = useState<StringForm>({
+    nom: "",
+    valeurs: [],
+    nouvelleValeur: "",
+  });
+
+  useEffect(() => {
+    if (!open) {
+      setBrouillonDisponible(false);
+      setParametreSauvegarde(null);
+      setTimeout(() => {
+        setEtape(1);
+        setSelectedType(null);
+        setErrors({});
+        setNumForm({
+          nom: "",
+          unite: "",
+          regleType: "SEUIL_SIMPLE",
+          seuilSimple: { ...DEFAULT_SEUIL },
+          seuilDynamique: { plages: [], plageEnEdition: null, modeEdition: "ajout" },
+          tendance: { typeTendance: null, pourcentage: "", dureeMinutes: "" },
+        });
+        setGeoForm({ nom: "", ...DEFAULT_GEO });
+        setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
+      }, 200);
+    } else if (initialData) {
+      // Edit mode: pre-populate from existing parameter, skip to step 2
+      setSelectedType(initialData.type);
+      setEtape(2);
+      setBrouillonDisponible(false);
+      if (initialData.type === TypeParametre.NUMERIQUE) {
+        setNumForm(buildNumFormFromParametre(initialData as ParametreNumerique));
+      } else if (initialData.type === TypeParametre.GEOSPATIAL) {
+        setGeoForm(buildGeoFormFromParametre(initialData as ParametreGeospatialComplet));
+      } else if (initialData.type === TypeParametre.CHAINE) {
+        setStrForm(buildStrFormFromParametre(initialData as ParametreChaine));
+      }
+    } else {
+      // Create mode: check for draft
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY(objectId));
+        if (raw) {
+          const draft: ParameterDraft = JSON.parse(raw);
+          if (draft.version === 1) {
+            setBrouillonDisponible(true);
+          }
+        }
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }, [open, objectId, initialData]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const save = () => {
+      try {
+        const draft: ParameterDraft = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          selectedType,
+          etape,
+          numForm,
+          geoForm,
+          strForm,
+        };
+        localStorage.setItem(DRAFT_KEY(objectId), JSON.stringify(draft));
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    const interval = setInterval(save, 30_000);
+    return () => clearInterval(interval);
+  }, [open, selectedType, etape, numForm, geoForm, strForm, objectId]);
+
+  function validateStep2(): boolean {
+    const e: ErreurFormulaire = {};
+
+    if (selectedType === TypeParametre.NUMERIQUE) {
+      const nomErr = validateNomParametre(numForm.nom);
+      if (nomErr) e.nom = nomErr;
+      if (!numForm.unite.trim()) {
+        e.unite = "L'unité de mesure est requise.";
+      }
+
+      if (numForm.regleType === "SEUIL_SIMPLE") {
+        const { minActif, minValeur, maxActif, maxValeur } = numForm.seuilSimple;
+        if (!minActif && !maxActif) {
+          e.seuils = "Au moins un seuil (minimum ou maximum) doit être activé.";
+        } else {
+          const min =
+            minActif && minValeur !== "" ? parseFloat(minValeur) : undefined;
+          const max =
+            maxActif && maxValeur !== "" ? parseFloat(maxValeur) : undefined;
+          if (minActif && (minValeur === "" || Number.isNaN(min!))) {
+            e.seuils = "Le seuil minimum doit être un nombre valide.";
+          } else if (maxActif && (maxValeur === "" || Number.isNaN(max!))) {
+            e.seuils = "Le seuil maximum doit être un nombre valide.";
+          } else {
+            const seuilErr = validerSeuilNumerique(min, max);
+            if (seuilErr) e.seuils = seuilErr;
+          }
+        }
+      }
+
+      if (numForm.regleType === "SEUIL_DYNAMIQUE") {
+        const errPlages = validerPlagesHoraires(numForm.seuilDynamique.plages);
+        if (errPlages) e.plages = errPlages;
+      }
+
+      if (numForm.regleType === "TENDANCE") {
+        const tendanceErrors = validerTendance(
+          numForm.tendance.typeTendance,
+          numForm.tendance.pourcentage,
+          numForm.tendance.dureeMinutes
+        );
+        Object.assign(e, tendanceErrors);
+      }
+
+      const payloadCheck = buildNumeriquePayload();
+      Object.assign(e, validerParametreNumerique(payloadCheck as Partial<ParametreNumerique>));
+    }
+
+    if (selectedType === TypeParametre.CHAINE) {
+      const nomErr = validateNomParametre(strForm.nom);
+      if (nomErr) e.nom = nomErr;
+      if (strForm.valeurs.length === 0) {
+        e.valeurs = "Au moins une valeur doit être configurée.";
+      }
+      const payloadCheck = buildChainePayload();
+      Object.assign(e, validerParametreChaine(payloadCheck as Partial<ParametreChaine>));
+    }
+
+    if (selectedType === TypeParametre.GEOSPATIAL) {
+      const nomErr = validateNomParametre(geoForm.nom);
+      if (nomErr) e.nom = nomErr;
+
+      if (!geoForm.zoneActive && !geoForm.trajetActive) {
+        e.sections =
+          "Au moins une section (zone ou trajet) doit être activée.";
+      }
+      if (geoForm.zoneActive && geoForm.zoneType === "cercle" && !geoForm.centre) {
+        e.zone = "Cliquez sur la carte pour définir le centre du cercle.";
+      }
+      if (
+        geoForm.zoneActive &&
+        geoForm.zoneType === "polygone" &&
+        geoForm.polygonePoints.length < 3
+      ) {
+        e.zone = "Le polygone doit comporter au minimum 3 points.";
+      }
+      if (geoForm.trajetActive) {
+        if (!geoForm.trajetNom.trim() || geoForm.trajetNom.trim().length < 2) {
+          e.trajetNom = "Le nom du trajet est requis (2 à 100 caractères).";
+        }
+        if (geoForm.trajetPoints.length < 2) {
+          e.trajet = "Le trajet doit comporter au moins 2 points (départ + destination).";
+        }
+      }
+
+      const payloadCheck = buildGeospatialPayload();
+      Object.assign(
+        e,
+        validerParametreGeospatial(payloadCheck as Partial<ParametreGeospatialComplet>)
+      );
+    }
+
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function buildNumeriquePayload(): Partial<ParametreNumerique> {
+    const now = new Date().toISOString();
+    const regles: RegleAlerteNumerique[] = [];
+
+    if (numForm.regleType === "SEUIL_SIMPLE") {
+      const { minActif, minValeur, maxActif, maxValeur } = numForm.seuilSimple;
+      if (minActif && minValeur !== "") {
+        regles.push({
+          type: TypeRegleAlerte.SEUIL_SIMPLE,
+          id: uid(),
+          parametreId: "",
+          direction: "min",
+          valeur: parseFloat(minValeur),
+          severite: "avertissement",
+          estActif: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+      if (maxActif && maxValeur !== "") {
+        regles.push({
+          type: TypeRegleAlerte.SEUIL_SIMPLE,
+          id: uid(),
+          parametreId: "",
+          direction: "max",
+          valeur: parseFloat(maxValeur),
+          severite: "avertissement",
+          estActif: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+
+    if (numForm.regleType === "SEUIL_DYNAMIQUE") {
+      const plagesHoraires = numForm.seuilDynamique.plages.map((p) => ({
+        heureDebut: p.heureDebut,
+        heureFin: p.heureFin,
+        valeurMin: p.minActif && p.minValeur !== "" ? parseFloat(p.minValeur) : undefined,
+        valeurMax: p.maxActif && p.maxValeur !== "" ? parseFloat(p.maxValeur) : undefined,
+      }));
+      regles.push({
+        type: TypeRegleAlerte.SEUIL_DYNAMIQUE,
+        id: uid(),
+        parametreId: "",
+        plagesHoraires,
+        severite: "avertissement",
+        estActif: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    if (numForm.regleType === "TENDANCE") {
+      regles.push({
+        type: TypeRegleAlerte.TENDANCE,
+        id: uid(),
+        parametreId: "",
+        direction: numForm.tendance.typeTendance!.toLowerCase() as "hausse" | "baisse" | "variation",
+        deltaValeur: parseFloat(numForm.tendance.pourcentage),
+        fenetreSecondes: parseInt(numForm.tendance.dureeMinutes, 10) * 60,
+        severite: "avertissement",
+        estActif: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    return {
+      type: TypeParametre.NUMERIQUE,
+      nom: numForm.nom.trim(),
+      unite: numForm.unite.trim(),
+      regles,
+      objetId: objectId,
+      estActif: true,
+    };
+  }
+
+  function buildChainePayload(): Partial<ParametreChaine> {
+    const valeursAutorisees = strForm.valeurs.map((v) => v.valeur);
+    const valeursDeclenchantes = strForm.valeurs
+      .filter((v) => v.declencheAlerte)
+      .map((v) => v.valeur);
+
+    return {
+      type: TypeParametre.CHAINE,
+      nom: strForm.nom.trim(),
+      objetId: objectId,
+      estActif: true,
+      configuration: {
+        valeursAutorisees,
+        valeursDeclenchantes,
+        severite: "avertissement",
+      },
+    };
+  }
+
+  function buildGeospatialPayload(): Partial<ParametreGeospatialComplet> {
+    const configuration = buildGeospatialConfiguration(geoForm);
+    return {
+      type: TypeParametre.GEOSPATIAL,
+      nom: geoForm.nom.trim(),
+      objetId: objectId,
+      estActif: true,
+      configuration,
+    };
+  }
+
+  function reprendreBrouillon() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY(objectId));
+      if (!raw) return;
+      const draft: ParameterDraft = JSON.parse(raw);
+      if (draft.version !== 1) return;
+      setSelectedType(draft.selectedType);
+      setEtape(draft.etape);
+      setNumForm(draft.numForm);
+      setGeoForm(draft.geoForm);
+      setStrForm(draft.strForm);
+    } catch {
+      // ignore
+    }
+    setBrouillonDisponible(false);
+  }
+
+  function ignorerBrouillon() {
+    try {
+      localStorage.removeItem(DRAFT_KEY(objectId));
+    } catch {
+      // ignore
+    }
+    setBrouillonDisponible(false);
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!validateStep2() || !selectedType) return;
+
+    let payload: Partial<Parametre>;
+    if (selectedType === TypeParametre.NUMERIQUE) {
+      payload = buildNumeriquePayload();
+    } else if (selectedType === TypeParametre.GEOSPATIAL) {
+      payload = buildGeospatialPayload();
+    } else {
+      payload = buildChainePayload();
+    }
+
+    await onSubmit(payload);
+    try {
+      localStorage.removeItem(DRAFT_KEY(objectId));
+    } catch {
+      // ignore
+    }
+    const nomParametre = payload.nom ?? "Paramètre";
+    setParametreSauvegarde(nomParametre);
+  }
+
+  function ajouterAutreParametre() {
+    setParametreSauvegarde(null);
+    setEtape(1);
+    setSelectedType(null);
+    setErrors({});
+    setNumForm({
+      nom: "",
+      unite: "",
+      regleType: "SEUIL_SIMPLE",
+      seuilSimple: { ...DEFAULT_SEUIL },
+      seuilDynamique: { plages: [], plageEnEdition: null, modeEdition: "ajout" },
+      tendance: { typeTendance: null, pourcentage: "", dureeMinutes: "" },
+    });
+    setGeoForm({ nom: "", ...DEFAULT_GEO });
+    setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
+  }
+
+  function continuerVersDispositif() {
+    setParametreSauvegarde(null);
+    onOpenChange(false);
+  }
+
+  const TYPE_CARDS = [
+    {
+      type: TypeParametre.NUMERIQUE,
+      icon: Hash,
+      titre: "Numérique",
+      description: "Valeurs numériques avec seuils min/max",
+      color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/30",
+    },
+    {
+      type: TypeParametre.GEOSPATIAL,
+      icon: MapPin,
+      titre: "Géospatial",
+      description: "Position GPS avec zones et trajets",
+      color:
+        "text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/30",
+    },
+    {
+      type: TypeParametre.CHAINE,
+      icon: Type,
+      titre: "Chaîne",
+      description: "Textes prédéfinis avec alertes ciblées",
+      color: "text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/30",
+    },
+  ];
+
+  const dialogWidth =
+    selectedType === TypeParametre.GEOSPATIAL ? "sm:max-w-3xl" : "sm:max-w-lg";
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className={`${dialogWidth} max-h-[90vh] overflow-y-auto`}>
+        <DialogHeader>
+          <DialogTitle>
+            {parametreSauvegarde !== null
+              ? isEditMode ? "Paramètre mis à jour" : "Paramètre configuré"
+              : isEditMode
+                ? "Modifier le paramètre"
+                : etape === 1
+                  ? "Ajouter un paramètre"
+                  : "Configurer le paramètre"}
+          </DialogTitle>
+          <DialogDescription>
+            {parametreSauvegarde !== null
+              ? isEditMode
+                ? "Les modifications ont été enregistrées."
+                : "Le paramètre a été enregistré avec succès."
+              : isEditMode
+                ? "Modifiez la configuration de ce paramètre."
+                : etape === 1
+                  ? "Sélectionnez le type de données que cet objet va mesurer."
+                  : "Complétez la configuration selon le type choisi."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {parametreSauvegarde === null && (
+          <ParameterWizardProgress etapeCourante={etape} />
+        )}
+
+        {parametreSauvegarde === null && brouillonDisponible && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30 px-4 py-3 flex items-start gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
+                Brouillon disponible
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
+                Un brouillon a été trouvé pour cet objet. Voulez-vous le reprendre ?
+              </p>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs border-amber-300 hover:bg-amber-100 dark:border-amber-700"
+                onClick={reprendreBrouillon}
+              >
+                Reprendre
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs text-amber-700 hover:text-amber-900 dark:text-amber-300"
+                onClick={ignorerBrouillon}
+              >
+                Ignorer
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {parametreSauvegarde !== null ? (
+          <div className="py-6 flex flex-col items-center gap-6 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+              <svg className="size-7 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div className="space-y-1">
+              <p className="font-semibold text-base">
+                {isEditMode ? "Paramètre mis à jour" : "Paramètre enregistré"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">{parametreSauvegarde}</span>{" "}
+                {isEditMode ? "a été modifié avec succès." : "a été ajouté avec succès."}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              {!isEditMode && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={ajouterAutreParametre}
+                  className="gap-2"
+                >
+                  <Plus className="size-4" />
+                  Ajouter un autre paramètre
+                </Button>
+              )}
+              <Button
+                type="button"
+                onClick={continuerVersDispositif}
+                className="gap-2"
+              >
+                {isEditMode ? "Fermer" : "Continuer vers le dispositif"}
+                {!isEditMode && <ChevronRight className="size-4" />}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {etape === 1 && !isEditMode && (
+              <div className="space-y-3 py-2">
+                {TYPE_CARDS.map(({ type, icon: Icon, titre, description, color }) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => {
+                      setSelectedType(type);
+                      setEtape(2);
+                    }}
+                    className={[
+                      "w-full flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      selectedType === type
+                        ? `border-current ${color}`
+                        : "border-border hover:border-primary/40",
+                    ].join(" ")}
+                  >
+                    <div
+                      className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${color}`}
+                    >
+                      <Icon className="size-5" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-sm">{titre}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {etape === 2 && selectedType && (
+              <form onSubmit={handleSubmit} noValidate className="space-y-1 py-2">
+                {!isEditMode && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEtape(1);
+                        setErrors({});
+                      }}
+                      className="text-muted-foreground hover:text-foreground p-1 rounded transition-colors"
+                      disabled={isLoading}
+                    >
+                      <ChevronLeft className="size-4" />
+                    </button>
+                    <span className="text-xs text-muted-foreground">
+                      Retour au choix du type
+                    </span>
+                  </div>
+                )}
+
+                {selectedType === TypeParametre.NUMERIQUE && (
+                  <FormNumerique
+                    form={numForm}
+                    setForm={setNumForm}
+                    errors={errors}
+                    disabled={isLoading}
+                  />
+                )}
+                {selectedType === TypeParametre.GEOSPATIAL && (
+                  <FormGeospatial
+                    form={geoForm}
+                    setForm={setGeoForm}
+                    errors={errors}
+                    disabled={isLoading}
+                  />
+                )}
+                {selectedType === TypeParametre.CHAINE && (
+                  <FormChaine
+                    form={strForm}
+                    setForm={setStrForm}
+                    errors={errors}
+                    disabled={isLoading}
+                  />
+                )}
+
+                <DialogFooter className="pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => onOpenChange(false)}
+                    disabled={isLoading}
+                  >
+                    <X className="size-4 mr-1.5" />
+                    Annuler
+                  </Button>
+                  <Button type="submit" disabled={isLoading}>
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="size-4 mr-1.5 animate-spin" />
+                        Enregistrement…
+                      </>
+                    ) : isEditMode ? (
+                      "Mettre à jour"
+                    ) : (
+                      "Enregistrer le paramètre"
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            )}
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default ParameterForm;

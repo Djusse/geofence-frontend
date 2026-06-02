@@ -1,0 +1,49 @@
+/**
+ * Conversion entre types API (ObjetSurveille) et état Redux (MonitoredObject).
+ */
+
+import { StatutObjet } from "@/types/objects";
+import type { ObjetSurveille } from "@/types/objects";
+import type { MonitoredObject } from "@/store/slices/objectsSlice";
+
+function statutVersUi(statut: StatutObjet): MonitoredObject["status"] {
+  switch (statut) {
+    case StatutObjet.ACTIF:
+      return "active";
+    case StatutObjet.AVERTISSEMENT:
+      return "warning";
+    default:
+      return "inactive";
+  }
+}
+
+export function objetSurveilleVersMonitoredObject(
+  obj: ObjetSurveille
+): MonitoredObject {
+  return {
+    id: obj.id,
+    name: obj.nom,
+    description: obj.description,
+    type: obj.type,
+    userId: obj.utilisateurId,
+    plateformeId: obj.plateformeId,
+    status: statutVersUi(obj.statut),
+    createdAt: obj.createdAt,
+    updatedAt: obj.updatedAt,
+    lastMeasurementAt: obj.derniereMesureAt,
+    parametres: obj.parametres,
+    appareils: obj.appareils,
+  };
+}
+
+export function monitoredObjectVersRequeteCreer(obj: {
+  nom: string;
+  description?: string;
+  type?: string;
+}): { nom: string; description?: string; type: string } {
+  return {
+    nom: obj.nom,
+    description: obj.description || undefined,
+    type: obj.type ?? "Particulier",
+  };
+}
