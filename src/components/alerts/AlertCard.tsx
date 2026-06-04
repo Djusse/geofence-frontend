@@ -53,8 +53,8 @@ const SEVERITY_CONFIG = {
   info: {
     label: "Info",
     icon: Info,
-    badge: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-    dot: "bg-blue-500",
+    badge: "bg-[#e5f4f0] text-[#157a62] border-[#157a62]/20",
+    dot: "bg-[#157a62]",
   },
 };
 
@@ -100,7 +100,7 @@ export function AlertCard({
         !alert.isRead ? "border-l-4" : "border",
         !alert.isRead && alert.severity === "critical" ? "border-l-red-500" :
         !alert.isRead && alert.severity === "warning" ? "border-l-amber-500" :
-        !alert.isRead ? "border-l-blue-500" : "",
+        !alert.isRead ? "border-l-primary" : "",
       ].join(" ")}
     >
       {selectable && (

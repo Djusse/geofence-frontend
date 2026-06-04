@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PlusCircle, Search, LayoutGrid, List, Filter } from "lucide-react";
+import { PlusCircle, Search, LayoutGrid, List, Filter, Pencil, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,11 @@ import { ObjectForm } from "./ObjectForm";
 import { ObjectDeleteDialog } from "./ObjectDeleteDialog";
 import { useObjects } from "@/hooks/useObjects";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useAuth } from "@/hooks/useAuth";
+import { useObjectPhotos } from "@/hooks/useObjectPhotos";
+import { ParticulierRainbowLink } from "@/components/ui/ParticulierRainbowLink";
 import { LimitEnforcementBanner } from "@/components/subscriptions/LimitEnforcementBanner";
+import { OBJECT_STATUS_DOT, OBJECT_STATUS_LABEL } from "@/lib/object-status-ui";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 // ---------------------------------------------------------------------------
@@ -51,6 +55,9 @@ export function ObjectList() {
   } = useObjects();
 
   const { verifier } = useSubscription();
+  const { isParticulier } = useAuth();
+  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+    useObjectPhotos();
   const limiteObjets = verifier("objets");
 
   // Local UI state
@@ -124,6 +131,33 @@ export function ObjectList() {
   // ---------------------------------------------------------------------------
 
   const activeFilter = filters.status ?? "";
+  const neutral = isParticulier;
+
+  const pillActive = neutral
+    ? "bg-slate-900 text-white border-slate-900"
+    : "bg-primary text-primary-foreground border-primary";
+  const pillInactive = neutral
+    ? "border-slate-200 bg-white text-muted-foreground hover:border-slate-300 hover:text-foreground"
+    : "bg-background border-border text-muted-foreground hover:border-primary/50 hover:text-foreground";
+  const toggleActive = neutral
+    ? "bg-slate-900 text-white"
+    : "bg-primary text-primary-foreground";
+  const toggleInactive = "text-muted-foreground hover:text-foreground";
+
+  const iconActionBase =
+    "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-colors";
+  const iconActionEdit = cn(
+    iconActionBase,
+    neutral
+      ? "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+      : "border-border bg-background/90 text-muted-foreground hover:bg-muted hover:text-foreground"
+  );
+  const iconActionDelete = cn(
+    iconActionBase,
+    neutral
+      ? "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+      : "border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20"
+  );
 
   return (
     <div className="space-y-6">
@@ -139,16 +173,27 @@ export function ObjectList() {
         </div>
 
         {limiteObjets.autorise ? (
-          <Link
-            href="/objects/new"
-            className={cn(
-              buttonVariants({ size: "sm" }),
-              "gap-1.5 self-start sm:self-auto"
-            )}
-          >
-            <PlusCircle className="size-4" />
-            Créer un objet
-          </Link>
+          isParticulier ? (
+            <ParticulierRainbowLink
+              href="/objects/new"
+              className="self-start sm:self-auto"
+              innerClassName="px-4 py-2 text-sm"
+            >
+              <PlusCircle className="size-4" />
+              Créer un objet
+            </ParticulierRainbowLink>
+          ) : (
+            <Link
+              href="/objects/new"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "gap-1.5 self-start sm:self-auto"
+              )}
+            >
+              <PlusCircle className="size-4" />
+              Créer un objet
+            </Link>
+          )
         ) : (
           <Button
             size="sm"
@@ -164,17 +209,38 @@ export function ObjectList() {
 
       {/* ---- Stats row ---- */}
       <div className="flex flex-wrap gap-2">
-        <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium border border-emerald-500/20">
-          ● {activeCount} actif{activeCount !== 1 ? "s" : ""}
-        </span>
-        {warningCount > 0 && (
-          <span className="text-xs px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium border border-amber-500/20">
-            ▲ {warningCount} en alerte
-          </span>
+        {neutral ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.active)} aria-hidden />
+              {activeCount} actif{activeCount !== 1 ? "s" : ""}
+            </span>
+            {warningCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.warning)} aria-hidden />
+                {warningCount} en alerte
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.inactive)} aria-hidden />
+              {inactiveCount} inactif{inactiveCount !== 1 ? "s" : ""}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium border border-emerald-500/20">
+              ● {activeCount} actif{activeCount !== 1 ? "s" : ""}
+            </span>
+            {warningCount > 0 && (
+              <span className="text-xs px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium border border-amber-500/20">
+                ▲ {warningCount} en alerte
+              </span>
+            )}
+            <span className="text-xs px-3 py-1.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 font-medium border border-slate-500/20">
+              ○ {inactiveCount} inactif{inactiveCount !== 1 ? "s" : ""}
+            </span>
+          </>
         )}
-        <span className="text-xs px-3 py-1.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 font-medium border border-slate-500/20">
-          ○ {inactiveCount} inactif{inactiveCount !== 1 ? "s" : ""}
-        </span>
       </div>
 
       {/* ---- Search + filters toolbar ---- */}
@@ -198,12 +264,10 @@ export function ObjectList() {
             <button
               key={f.value}
               onClick={() => handleStatusFilter(f.value)}
-              className={[
-                "text-xs px-2.5 py-1 rounded-full border transition-colors font-medium",
-                activeFilter === f.value
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background border-border text-muted-foreground hover:border-primary/50 hover:text-foreground",
-              ].join(" ")}
+              className={cn(
+                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                activeFilter === f.value ? pillActive : pillInactive
+              )}
             >
               {f.label}
             </button>
@@ -223,28 +287,29 @@ export function ObjectList() {
         </div>
 
         {/* View mode toggles */}
-        <div className="flex items-center gap-1 ml-auto border rounded-lg p-0.5">
+        <div
+          className={cn(
+            "ml-auto flex items-center gap-1 rounded-lg border p-0.5",
+            neutral && "border-slate-200 bg-slate-50"
+          )}
+        >
           <button
             onClick={() => setViewMode("grid")}
             aria-label="Vue grille"
-            className={[
-              "p-1.5 rounded-md transition-colors",
-              viewMode === "grid"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            ].join(" ")}
+            className={cn(
+              "rounded-md p-1.5 transition-colors",
+              viewMode === "grid" ? toggleActive : toggleInactive
+            )}
           >
             <LayoutGrid className="size-4" />
           </button>
           <button
             onClick={() => setViewMode("list")}
             aria-label="Vue liste"
-            className={[
-              "p-1.5 rounded-md transition-colors",
-              viewMode === "list"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            ].join(" ")}
+            className={cn(
+              "rounded-md p-1.5 transition-colors",
+              viewMode === "list" ? toggleActive : toggleInactive
+            )}
           >
             <List className="size-4" />
           </button>
@@ -253,8 +318,8 @@ export function ObjectList() {
 
       {/* ---- Objects grid / list ---- */}
       {filteredItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="h-14 w-14 rounded-full bg-muted flex items-center justify-center mb-4">
+        <div className="flex flex-col items-center justify-center py-16 text-center gf-empty-state rounded-xl border border-dashed">
+          <div className="gf-empty-state-icon h-14 w-14 rounded-full bg-muted flex items-center justify-center mb-4">
             <Search className="size-6 text-muted-foreground" />
           </div>
           <p className="font-medium">Aucun objet trouvé</p>
@@ -264,41 +329,62 @@ export function ObjectList() {
               : "Commencez par créer votre premier objet surveillé."}
           </p>
           {!filters.search && !filters.status && limiteObjets.autorise && (
-            <Link
-              href="/objects/new"
-              className={cn(buttonVariants({ size: "sm" }), "mt-4 gap-1.5")}
-            >
-              <PlusCircle className="size-4" />
-              Créer un objet
-            </Link>
+            isParticulier ? (
+              <ParticulierRainbowLink
+                href="/objects/new"
+                className="mt-4"
+                innerClassName="px-4 py-2 text-sm"
+              >
+                <PlusCircle className="size-4" />
+                Créer un objet
+              </ParticulierRainbowLink>
+            ) : (
+              <Link
+                href="/objects/new"
+                className={cn(buttonVariants({ size: "sm" }), "mt-4 gap-1.5")}
+              >
+                <PlusCircle className="size-4" />
+                Créer un objet
+              </Link>
+            )
           )}
         </div>
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredItems.map((obj) => (
             <div key={obj.id} className="relative group/card">
-              <ObjectCard object={obj} />
+              <ObjectCard
+                object={obj}
+                photos={getPhotos(obj.id)}
+                tone={neutral ? "neutral" : "color"}
+              />
               {/* Quick action overlay on hover */}
-              <div className="absolute top-4 right-8 opacity-0 group-hover/card:opacity-100 transition-opacity flex gap-1">
+              <div className="absolute top-4 right-3 flex gap-1.5 opacity-0 transition-opacity group-hover/card:opacity-100">
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     handleOpenEdit(obj);
                   }}
-                  className="p-1 rounded bg-background/90 border text-muted-foreground hover:text-foreground text-[10px] font-medium shadow-sm"
+                  className={iconActionEdit}
+                  aria-label={`Modifier ${obj.name}`}
                   title="Modifier"
                 >
-                  Éditer
+                  <Pencil className="size-3.5" aria-hidden />
                 </button>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     handleOpenDelete(obj);
                   }}
-                  className="p-1 rounded bg-destructive/10 border border-destructive/20 text-destructive hover:bg-destructive/20 text-[10px] font-medium shadow-sm"
+                  className={iconActionDelete}
+                  aria-label={`Supprimer ${obj.name}`}
                   title="Supprimer"
                 >
-                  Supprimer
+                  <Trash2 className="size-3.5" aria-hidden />
                 </button>
               </div>
             </div>
@@ -306,7 +392,12 @@ export function ObjectList() {
         </div>
       ) : (
         /* ---- List view ---- */
-        <div className="border rounded-xl overflow-hidden">
+        <div
+          className={cn(
+            "overflow-hidden rounded-xl border",
+            neutral ? "border-slate-200" : ""
+          )}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 border-b">
@@ -331,7 +422,13 @@ export function ObjectList() {
                   }`}
                 >
                   <td className="px-4 py-3">
-                    <a href={`/objects/${obj.id}`} className="font-medium hover:text-primary transition-colors">
+                    <a
+                      href={`/objects/${obj.id}`}
+                      className={cn(
+                        "font-medium transition-colors",
+                        neutral ? "text-slate-900 hover:text-slate-600" : "hover:text-primary"
+                      )}
+                    >
                       {obj.name}
                     </a>
                     {obj.description && (
@@ -344,22 +441,32 @@ export function ObjectList() {
                     {obj.type}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge
-                      variant="outline"
-                      className={
-                        obj.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs"
+                    {neutral ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span
+                          className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT[obj.status])}
+                          aria-hidden
+                        />
+                        {OBJECT_STATUS_LABEL[obj.status]}
+                      </span>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className={
+                          obj.status === "active"
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs"
+                            : obj.status === "warning"
+                              ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs"
+                              : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20 text-xs"
+                        }
+                      >
+                        {obj.status === "active"
+                          ? "Actif"
                           : obj.status === "warning"
-                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs"
-                          : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20 text-xs"
-                      }
-                    >
-                      {obj.status === "active"
-                        ? "Actif"
-                        : obj.status === "warning"
-                        ? "Alerte"
-                        : "Inactif"}
-                    </Badge>
+                            ? "Alerte"
+                            : "Inactif"}
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground text-xs hidden md:table-cell">
                     {obj.lastMeasurementAt
@@ -375,18 +482,24 @@ export function ObjectList() {
                     {obj.parametres?.length ?? 0} paramètre{(obj.parametres?.length ?? 0) !== 1 ? "s" : ""}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1.5">
                       <button
+                        type="button"
                         onClick={() => handleOpenEdit(obj)}
-                        className="text-xs text-muted-foreground hover:text-foreground"
+                        className={iconActionEdit}
+                        aria-label={`Modifier ${obj.name}`}
+                        title="Modifier"
                       >
-                        Éditer
+                        <Pencil className="size-3.5" aria-hidden />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleOpenDelete(obj)}
-                        className="text-xs text-destructive hover:text-destructive/80"
+                        className={iconActionDelete}
+                        aria-label={`Supprimer ${obj.name}`}
+                        title="Supprimer"
                       >
-                        Supprimer
+                        <Trash2 className="size-3.5" aria-hidden />
                       </button>
                     </div>
                   </td>
@@ -404,6 +517,18 @@ export function ObjectList() {
         object={editingObject}
         onSubmit={handleFormSubmit}
         isLoading={isSubmitting}
+        photos={editingObject ? getPhotos(editingObject.id) : []}
+        photosLoading={photosLoading}
+        onUploadPhotos={
+          editingObject
+            ? (files) => uploadPhotos(editingObject.id, files)
+            : undefined
+        }
+        onDeletePhoto={
+          editingObject
+            ? (photoId) => deletePhoto(editingObject.id, photoId)
+            : undefined
+        }
       />
 
       {deletingObject && (

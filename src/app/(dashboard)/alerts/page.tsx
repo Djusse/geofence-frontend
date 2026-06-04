@@ -1,4 +1,5 @@
 import { AlertList } from "@/components/alerts/AlertList";
+import { Container } from "@/components/layout/Container";
 
 export const metadata = {
   title: "Alertes — Geofence",
@@ -7,8 +8,8 @@ export const metadata = {
 
 export default function AlertsPage() {
   return (
-    <div className="container max-w-4xl py-6 px-4">
+    <Container variant="narrow">
       <AlertList />
-    </div>
+    </Container>
   );
 }

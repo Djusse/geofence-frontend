@@ -28,6 +28,10 @@ export function createPageMetadata(opts: {
     title,
     description,
     metadataBase: new URL(siteConfig.url),
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
+    },
     alternates: { canonical: url },
     openGraph: {
       title,

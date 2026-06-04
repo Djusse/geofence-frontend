@@ -272,6 +272,19 @@
     font-size: 16px; /* évite le zoom auto sur iOS */
   }
 
+  .font-impact {
+    font-family:
+      Impact,
+      Haettenschweiler,
+      "Franklin Gothic Bold",
+      Charcoal,
+      var(--font-hero-fallback),
+      "Arial Black",
+      sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
   /** Horizontal scroll for tables on small screens */
   .gf-table-scroll {
     @apply w-full overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0;
@@ -378,6 +391,214 @@
   text-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
 }
 
+/* ── Espace particulier — thème landing (vert brand, fond blanc) ─────── */
+
+.gf-app-particulier {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #157a62;
+  --primary-foreground: #ffffff;
+  --secondary: #f0fdf9;
+  --secondary-foreground: #157a62;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #e5f4f0;
+  --accent-foreground: #157a62;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #1fa882;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #157a62;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5f4f0;
+  --sidebar-accent-foreground: #157a62;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1fa882;
+  --gf-primary: #157a62;
+  --gf-primary-foreground: #ffffff;
+  --gf-primary-muted: #e5f4f0;
+  --chart-1: #157a62;
+  --chart-2: #1fa882;
+  --chart-3: #2fd5aa;
+  --chart-4: #0ea5e9;
+  --chart-5: #64748b;
+  color-scheme: light;
+}
+
+.dark .gf-app-particulier {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #157a62;
+  --primary-foreground: #ffffff;
+  --secondary: #f0fdf9;
+  --secondary-foreground: #157a62;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #e5f4f0;
+  --accent-foreground: #157a62;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #1fa882;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #157a62;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5f4f0;
+  --sidebar-accent-foreground: #157a62;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1fa882;
+}
+
+.gf-app-particulier [data-slot="card"] {
+  border-radius: 1rem;
+  border-color: rgb(226 232 240 / 0.9);
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
+}
+
+.gf-app-particulier [data-slot="tabs-list"] {
+  border-radius: 9999px;
+  background-color: #f1f5f9;
+  padding: 0.25rem;
+}
+
+.gf-app-particulier [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: #157a62;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgb(21 122 98 / 0.25);
+}
+
+.gf-app-particulier [data-slot="tabs-trigger"]:not([data-state="active"]):hover {
+  color: #157a62;
+}
+
+.gf-app-particulier main h1 {
+  color: #0f172a;
+}
+
+.gf-app-particulier .border-input:focus-visible,
+.gf-app-particulier input:focus-visible,
+.gf-app-particulier textarea:focus-visible,
+.gf-app-particulier select:focus-visible {
+  --tw-ring-color: #1fa882;
+}
+
+.gf-app-particulier main [data-slot="button"] {
+  border-radius: 9999px;
+}
+
+.gf-app-particulier main [data-slot="input"],
+.gf-app-particulier main input:not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 0.75rem;
+  border-color: #e2e8f0;
+}
+
+.gf-app-particulier main [data-slot="input"]:focus-visible,
+.gf-app-particulier main input:not([type="checkbox"]):not([type="radio"]):focus-visible {
+  border-color: #1fa882;
+}
+
+.gf-app-particulier .gf-empty-state {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+  border-radius: 1rem;
+}
+
+.gf-app-particulier .gf-empty-state-icon {
+  background-color: #e5f4f0;
+  color: #157a62;
+}
+
+.gf-app-particulier .gf-onboarding-banner {
+  border-radius: 0.75rem;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+.gf-app-particulier .gf-onboarding-banner .text-primary {
+  color: #64748b;
+}
+
+.gf-app-particulier .gf-object-link:hover {
+  background-color: #e5f4f0;
+  border-color: rgb(21 122 98 / 0.15);
+}
+
+.gf-app-particulier .gf-view-toggle {
+  border-radius: 9999px;
+  border-color: #e2e8f0;
+  background-color: #f1f5f9;
+}
+
+.gf-app-particulier .gf-view-toggle button.rounded-md {
+  border-radius: 9999px;
+}
+
+.gf-app-particulier .border-l-blue-500 {
+  border-left-color: #157a62;
+}
+
+.gf-app-particulier [data-slot="separator"] {
+  background-color: #e2e8f0;
+}
+
+.gf-app-particulier [data-slot="progress-indicator"] {
+  background-color: #157a62;
+}
+
+/* ── Sidebar verticale particulier (maquette glass / dégradé vert) ───── */
+
+.gf-particulier-sidebar-shell {
+  position: relative;
+  overflow-x: visible;
+  overflow-y: hidden;
+  background: linear-gradient(
+    175deg,
+    #2fd5aa 0%,
+    #1fa882 14%,
+    #157a62 36%,
+    #0d3d31 65%,
+    #061612 100%
+  );
+  border-right: none;
+  box-shadow: none;
+}
+
+.gf-particulier-sidebar-shell .gf-particulier-sidebar {
+  overflow-y: auto;
+}
+
+.gf-particulier-sidebar-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 28% 6%, rgb(255 255 255 / 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 80% 92%, rgb(47 213 170 / 0.1) 0%, transparent 38%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.9;
+}
+
+.gf-particulier-sidebar {
+  position: relative;
+  z-index: 1;
+}
+
+.gf-particulier-main-shell {
+  position: relative;
+  z-index: 10;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-gradient,
   .animate-float,
@@ -388,3 +609,5 @@
     animation: none !important;
   }
 }
+
+/* ── Scroll-reveal : géré via styles inline dans RevealSection.tsx ─────── */

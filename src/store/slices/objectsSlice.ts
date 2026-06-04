@@ -5,6 +5,7 @@ import {
   TypeRegleAlerte,
 } from "@/types/objects";
 import type { Parametre, Appareil } from "@/types/objects";
+import type { ObjectPhoto } from "@/types/object-photo";
 import { TypeRegleZone, ActionRegleZone } from "@/types/geospatial";
 
 export interface MonitoredObject {
@@ -20,6 +21,8 @@ export interface MonitoredObject {
   lastMeasurementAt?: string;
   parametres?: Parametre[];
   appareils?: Appareil[];
+  /** Photos (chargées via API upload) */
+  photos?: ObjectPhoto[];
 }
 
 export interface ObjectFilters {

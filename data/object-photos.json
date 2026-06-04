@@ -1,0 +1,44 @@
+{
+  "obj-1": [
+    {
+      "id": "photo-obj-1-1",
+      "objectId": "obj-1",
+      "url": "/object-photos/obj-1/camion.jpg",
+      "filename": "camion.jpg",
+      "alt": "Camion de livraison",
+      "uploadedAt": "2026-05-20T10:00:00.000Z",
+      "order": 0
+    }
+  ],
+  "obj-2": [
+    {
+      "id": "photo-obj-2-d0d47073",
+      "objectId": "obj-2",
+      "url": "/object-photos/obj-2/d0d47073.png",
+      "filename": "d0d47073.png",
+      "alt": "plante1",
+      "uploadedAt": "2026-06-04T19:44:18.827Z",
+      "order": 0
+    }
+  ],
+  "obj-1780602673035": [
+    {
+      "id": "photo-obj-1780602673035-cec64088",
+      "url": "/object-photos/obj-1780602673035/cec64088.png",
+      "filename": "cec64088.png",
+      "alt": "Screenshot From 2026-03-03 20-13-39",
+      "uploadedAt": "2026-06-04T19:51:34.081Z",
+      "order": 0,
+      "objectId": "obj-1780602673035"
+    },
+    {
+      "id": "photo-obj-1780602673035-89e0967c",
+      "url": "/object-photos/obj-1780602673035/89e0967c.png",
+      "filename": "89e0967c.png",
+      "alt": "Screenshot From 2026-03-05 07-35-49",
+      "uploadedAt": "2026-06-04T19:51:39.927Z",
+      "order": 1,
+      "objectId": "obj-1780602673035"
+    }
+  ]
+}

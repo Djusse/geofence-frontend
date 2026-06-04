@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ObjectDetailTabs } from "@/components/objects/ObjectDetailTabs";
 import { ObjectForm } from "@/components/objects/ObjectForm";
+import { useObjectPhotos } from "@/hooks/useObjectPhotos";
 import { ObjectDeleteDialog } from "@/components/objects/ObjectDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useObjects } from "@/hooks/useObjects";
@@ -78,6 +79,8 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { items, updateExistingObject, deleteObject } = useObjects();
+  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+    useObjectPhotos();
 
   const tabParam = searchParams.get("tab");
   const defaultTab =
@@ -247,6 +250,10 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
         object={object}
         onSubmit={handleEdit}
         isLoading={isSubmitting}
+        photos={getPhotos(object.id)}
+        photosLoading={photosLoading}
+        onUploadPhotos={(files) => uploadPhotos(object.id, files)}
+        onDeletePhoto={(photoId) => deletePhoto(object.id, photoId)}
       />
 
       <ObjectDeleteDialog

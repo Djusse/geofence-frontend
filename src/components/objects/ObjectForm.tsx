@@ -25,6 +25,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
+import type { ObjectPhoto } from "@/types/object-photo";
+import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
 
 // ---------------------------------------------------------------------------
 // Predefined object types for free-form creation
@@ -70,6 +72,10 @@ interface ObjectFormProps {
   object?: MonitoredObject | null;
   onSubmit: (data: { nom: string; description: string; type: string }) => Promise<void>;
   isLoading?: boolean;
+  photos?: ObjectPhoto[];
+  photosLoading?: boolean;
+  onUploadPhotos?: (files: File[]) => Promise<void>;
+  onDeletePhoto?: (photoId: string) => Promise<void>;
 }
 
 export function ObjectForm({
@@ -78,6 +84,10 @@ export function ObjectForm({
   object,
   onSubmit,
   isLoading = false,
+  photos = [],
+  photosLoading = false,
+  onUploadPhotos,
+  onDeletePhoto,
 }: ObjectFormProps) {
   const isEditing = !!object;
 
@@ -250,6 +260,17 @@ export function ObjectForm({
               {form.description.length}/500
             </p>
           </div>
+
+          {isEditing && object && onUploadPhotos && onDeletePhoto && (
+            <ObjectPhotosUpload
+              objectId={object.id}
+              photos={photos}
+              isLoading={photosLoading}
+              compact
+              onUpload={onUploadPhotos}
+              onDelete={onDeletePhoto}
+            />
+          )}
 
           <DialogFooter className="pt-2">
             <Button

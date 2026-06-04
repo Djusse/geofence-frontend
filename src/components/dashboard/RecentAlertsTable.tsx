@@ -1,16 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, ChevronRight, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { Alert } from "@/store/slices/alertsSlice";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
-const SEVERITE_STYLE = {
-  critical: "text-destructive bg-destructive/10 border-destructive/20",
-  warning: "text-amber-700 bg-amber-500/10 border-amber-500/20",
-  info: "text-blue-700 bg-blue-500/10 border-blue-500/20",
+const SEVERITE_CONFIG = {
+  critical: {
+    badge: "text-destructive bg-destructive/10 border-destructive/20",
+    dot: "bg-destructive",
+    icon: AlertCircle,
+    iconColor: "text-destructive",
+    label: "Critique",
+    row: "hover:bg-destructive/[0.03]",
+  },
+  warning: {
+    badge: "text-amber-700 bg-amber-500/10 border-amber-500/20",
+    dot: "bg-amber-500",
+    icon: AlertTriangle,
+    iconColor: "text-amber-600 dark:text-amber-500",
+    label: "Alerte",
+    row: "hover:bg-amber-500/[0.03]",
+  },
+  info: {
+    badge: "text-blue-700 bg-blue-500/10 border-blue-500/20",
+    dot: "bg-blue-500",
+    icon: Info,
+    iconColor: "text-blue-600 dark:text-blue-400",
+    label: "Info",
+    row: "hover:bg-blue-500/[0.03]",
+  },
 } as const;
 
 export function RecentAlertsTable({
@@ -29,44 +51,82 @@ export function RecentAlertsTable({
     .slice(0, limit);
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Bell className="size-4" aria-hidden />
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
+            <Bell className="size-3.5 text-primary" aria-hidden />
+          </span>
           {titre}
         </CardTitle>
-        <Link href="/alerts" className="text-xs text-primary hover:underline flex items-center gap-0.5">
-          Centre d&apos;alertes <ChevronRight className="size-3" />
+        <Link
+          href="/alerts"
+          className="group/link flex items-center gap-0.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+        >
+          Centre d&apos;alertes
+          <ChevronRight className="size-3 transition-transform group-hover/link:translate-x-0.5" />
         </Link>
       </CardHeader>
+
       <CardContent className="p-0">
         {recent.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">Aucune alerte récente.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Aucune alerte récente.
+          </p>
         ) : (
-          <div className="divide-y">
+          <div className="divide-y divide-border/60">
             {recent.map((alert) => {
               const obj = objects.find((o) => o.id === alert.objectId);
+              const cfg = SEVERITE_CONFIG[alert.severity];
+              const SeverityIcon = cfg.icon;
+
               return (
                 <div
                   key={alert.id}
-                  className="flex items-start justify-between gap-3 px-4 py-3 text-sm"
+                  className={cn(
+                    "group/row flex items-start gap-3 px-4 py-3 text-sm transition-colors duration-150",
+                    cfg.row
+                  )}
                 >
+                  {/* Severity dot + icon */}
+                  <div className="mt-0.5 flex shrink-0 flex-col items-center gap-1">
+                    <span
+                      className={cn("mt-1.5 h-1.5 w-1.5 rounded-full", cfg.dot)}
+                      aria-hidden
+                    />
+                  </div>
+
+                  {/* Content */}
                   <div className="min-w-0 flex-1">
-                    <p className={`line-clamp-2 ${!alert.isRead ? "font-medium" : "text-muted-foreground"}`}>
+                    <p
+                      className={cn(
+                        "line-clamp-2 leading-snug",
+                        !alert.isRead ? "font-medium text-foreground" : "text-muted-foreground"
+                      )}
+                    >
                       {alert.message}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {obj?.name ?? alert.objectId} ·{" "}
-                      {new Date(alert.triggeredAt).toLocaleString("fr-FR", {
-                        day: "2-digit",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/80">
+                      <SeverityIcon className={cn("size-3 shrink-0", cfg.iconColor)} aria-hidden />
+                      <span className="truncate">{obj?.name ?? alert.objectId}</span>
+                      <span aria-hidden>·</span>
+                      <time dateTime={alert.triggeredAt}>
+                        {new Date(alert.triggeredAt).toLocaleString("fr-FR", {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </time>
                     </p>
                   </div>
-                  <Badge variant="outline" className={`shrink-0 text-[10px] ${SEVERITE_STYLE[alert.severity]}`}>
-                    {alert.severity === "critical" ? "Critique" : alert.severity === "warning" ? "Alerte" : "Info"}
+
+                  {/* Badge */}
+                  <Badge
+                    variant="outline"
+                    className={cn("shrink-0 text-[10px] font-semibold", cfg.badge)}
+                  >
+                    {cfg.label}
                   </Badge>
                 </div>
               );

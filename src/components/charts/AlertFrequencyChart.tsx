@@ -27,9 +27,20 @@ export interface AlertFrequencyPoint {
   info: number;
 }
 
+export type AlertFrequencyPalette = "severity" | "muted";
+
+const BAR_COLORS: Record<
+  AlertFrequencyPalette,
+  { critique: string; avertissement: string; info: string }
+> = {
+  severity: { critique: "#ef4444", avertissement: "#f59e0b", info: "#6366f1" },
+  muted: { critique: "#157a62", avertissement: "#7eb8a8", info: "#cbd5e1" },
+};
+
 export interface AlertFrequencyChartProps {
   data: AlertFrequencyPoint[];
   hauteur?: number;
+  palette?: AlertFrequencyPalette;
 }
 
 function CustomTooltip({
@@ -64,7 +75,12 @@ function CustomTooltip({
   );
 }
 
-export function AlertFrequencyChart({ data, hauteur = 200 }: AlertFrequencyChartProps) {
+export function AlertFrequencyChart({
+  data,
+  hauteur = 200,
+  palette = "severity",
+}: AlertFrequencyChartProps) {
+  const colors = BAR_COLORS[palette];
   if (!data.length) {
     return (
       <div
@@ -98,9 +114,21 @@ export function AlertFrequencyChart({ data, hauteur = 200 }: AlertFrequencyChart
           iconSize={8}
           wrapperStyle={{ fontSize: 12 }}
         />
-        <Bar dataKey="critique" name="critique" fill="#ef4444" radius={[3, 3, 0, 0]} stackId="a" />
-        <Bar dataKey="avertissement" name="avertissement" fill="#f59e0b" radius={[0, 0, 0, 0]} stackId="a" />
-        <Bar dataKey="info" name="info" fill="#6366f1" radius={[0, 0, 3, 3]} stackId="a" />
+        <Bar
+          dataKey="critique"
+          name="critique"
+          fill={colors.critique}
+          radius={[3, 3, 0, 0]}
+          stackId="a"
+        />
+        <Bar
+          dataKey="avertissement"
+          name="avertissement"
+          fill={colors.avertissement}
+          radius={[0, 0, 0, 0]}
+          stackId="a"
+        />
+        <Bar dataKey="info" name="info" fill={colors.info} radius={[0, 0, 3, 3]} stackId="a" />
       </BarChart>
     </ResponsiveContainer>
   );

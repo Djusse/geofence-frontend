@@ -12,6 +12,7 @@ import { NotificationBell } from "./NotificationBell";
 import { UserMenu } from "./UserMenu";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { ContextualHelp } from "@/components/help/ContextualHelp";
+import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Page title map
@@ -24,6 +25,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/alerts": "Mes Alertes",
   "/alertes": "Mes Alertes",
   "/abonnement": "Mon Abonnement",
+  "/rapports": "Export & rapports",
   "/profil": "Mon Profil",
   "/parametres": "Paramètres",
   "/templates": "Templates",
@@ -57,8 +59,28 @@ interface UsageBadgeProps {
   label: string;
 }
 
-function UsageBadge({ used, limit, label }: UsageBadgeProps) {
+function UsageBadge({
+  used,
+  limit,
+  label,
+  particulier,
+}: UsageBadgeProps & { particulier?: boolean }) {
   const isNearLimit = used / limit >= 0.8;
+  if (particulier) {
+    return (
+      <Badge
+        className={cn(
+          "border font-medium",
+          isNearLimit
+            ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-50"
+            : "border-[#157a62]/20 bg-[#e5f4f0] text-[#157a62] hover:bg-[#e5f4f0]"
+        )}
+        aria-label={`${used} sur ${limit} ${label}`}
+      >
+        {used}/{limit} {label}
+      </Badge>
+    );
+  }
   return (
     <Badge
       variant={isNearLimit ? "destructive" : "secondary"}
@@ -91,7 +113,14 @@ export function Header() {
   const pageTitle = pageTitleFromPathname(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background px-4 lg:px-6">
+    <header
+      className={cn(
+        "sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 lg:px-6",
+        isParticulier
+          ? "shrink-0 border-slate-200/80 bg-white"
+          : "bg-background"
+      )}
+    >
       {/* Mobile hamburger */}
       <Button
         variant="ghost"
@@ -105,7 +134,12 @@ export function Header() {
 
       {/* Page title */}
       <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-        <h1 className="truncate text-base font-semibold leading-none">
+        <h1
+          className={cn(
+            "truncate text-base font-semibold leading-none",
+            isParticulier && "text-slate-900"
+          )}
+        >
           {pageTitle}
         </h1>
         <div className="hidden sm:block">
@@ -122,6 +156,7 @@ export function Header() {
               used={objectsUsed}
               limit={objectsLimit}
               label="objets utilisés"
+              particulier
             />
           </div>
         )}

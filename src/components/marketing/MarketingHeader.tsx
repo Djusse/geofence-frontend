@@ -1,250 +1,223 @@
 "use client";
 
-/**
- * Marketing Header - Version 2 : Glassmorphism avec Animations
- * - Effet de verre dépoli renforcé
- * - Bordure lumineuse au scroll
- * - Logo avec animation
- * - Bouton CTA qui pulse
- * - Indicateur de scroll
- * - Menu mobile animé
- */
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Globe, Menu, X, ChevronDown } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { usePathname } from "next/navigation";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GeofenceLogo } from "@/components/branding/GeofenceLogo";
 
 const NAV_LINKS = [
   { href: "/fonctionnalites", label: "Fonctionnalités" },
   { href: "/tarifs", label: "Tarifs" },
-  { href: "/documentation-api", label: "Documentation API" },
+  { href: "/documentation-api", label: "Docs API" },
   { href: "/#faq", label: "FAQ" },
 ];
 
+
+
 export function MarketingHeader() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrolled(y > 24);
+      setScrollProgress(max > 0 ? Math.min((y / max) * 100, 100) : 0);
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Fermer le menu mobile lors du changement de route
+  /* Fermer le menu mobile sur navigation */
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, []);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  /* Bloquer le scroll quand menu mobile ouvert */
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   return (
     <>
+      {/* Full-width sticky wrapper so mx-auto works on a sticky element */}
+      <div className="sticky top-4 z-50 w-full px-4 sm:px-6">
       <header
         className={cn(
-          "sticky top-0 z-50 transition-all duration-500",
-          scrolled
-            ? "border-b border-primary/20 bg-background/70 backdrop-blur-xl shadow-lg shadow-primary/5"
-            : "border-b border-border/40 bg-background/95 backdrop-blur-md"
+          "mx-auto w-full max-w-7xl transition-all duration-500",
+          scrolled && "scale-[0.98]"
         )}
       >
-        {/* Bordure lumineuse au scroll */}
-        <div
-          className={cn(
-            "absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent transition-opacity duration-500",
-            scrolled ? "opacity-100" : "opacity-0"
-          )}
-          aria-hidden
-        />
+        <div className="w-full relative flex h-14 items-center justify-between rounded-full border-[3px] border-white/90 dark:border-white/[0.08] bg-[#cde2f4]/50 dark:bg-[#111927]/60 backdrop-blur-xl shadow-[0_15px_40px_rgba(0,0,0,0.06)] overflow-hidden">
+          
+          {/* Ligne de progression scroll */}
+          <div
+            aria-hidden
+            className="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-[#2fd5aa] via-[#fbbf24] to-[#f43f5e] transition-all duration-150"
+            style={{ width: `${scrollProgress}%` }}
+          />
 
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          {/* Logo avec animation */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-bold tracking-tight group"
-          >
-            <div className="relative">
-              <Globe
+          {/* Desktop Layout */}
+          <div className="hidden md:flex w-full h-full items-center justify-between">
+            {/* Left section: Logo as a floating white pill */}
+            <div className="flex h-full items-center pl-6 pr-2 shrink-0">
+              <GeofenceLogo
+                className="bg-white dark:bg-[#111625] px-5 py-1.5 rounded-full border border-slate-200/50 dark:border-white/[0.08] shadow-sm hover:scale-105 active:scale-95 transition-all duration-300"
+                textClassName="text-[14px] font-extrabold text-slate-900 dark:text-white"
+                iconClassName="size-7"
+              />
+            </div>
+
+            {/* Left Wave S-Curve */}
+            <svg
+              viewBox="0 0 40 100"
+              preserveAspectRatio="none"
+              className="h-full w-10 text-white dark:text-[#080c14] shrink-0 fill-current -ml-[1px]"
+            >
+              <path d="M 40 0 C 15 0, 25 100, 0 100 H 40 Z" />
+            </svg>
+
+            {/* Middle Section: Nav links on white/dark background */}
+            <div className="flex-1 h-full bg-white dark:bg-[#080c14] flex items-center justify-center gap-2 lg:gap-6 px-4">
+              {NAV_LINKS.map((link) => {
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="group/item px-4 py-1.5 transition-all relative select-none text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400"
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Right Wave S-Curve */}
+            <svg
+              viewBox="0 0 40 100"
+              preserveAspectRatio="none"
+              className="h-full w-10 text-white dark:text-[#080c14] shrink-0 fill-current -mr-[1px]"
+            >
+              <path d="M 0 0 C 25 0, 15 100, 40 100 H 0 Z" />
+            </svg>
+
+            {/* Right section: Action button as a floating white pill */}
+            <div className="flex h-full items-center pr-6 pl-2 shrink-0">
+              <Link
+                href="/login"
+                className="group flex items-center justify-center gap-1.5 rounded-full bg-white dark:bg-[#111625] px-6 py-1.5 border border-slate-200/50 dark:border-white/[0.08] shadow-sm transition-transform duration-300 hover:scale-105 active:scale-95 shrink-0 text-slate-800 dark:text-white"
+              >
+                <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                  Connexion
+                </span>
+                <ArrowRight className="size-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Mobile Layout */}
+          <div className="md:hidden flex w-full h-full items-center justify-between px-6">
+            <GeofenceLogo
+              className="bg-white dark:bg-[#111625] px-4 py-1.5 rounded-full border border-slate-200/50 dark:border-white/[0.08] shadow-sm shrink-0"
+              textClassName="text-[12.5px] font-extrabold text-slate-900 dark:text-white"
+              iconClassName="size-6"
+            />
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              className={cn(
+                "relative flex size-9 items-center justify-center rounded-full border transition-all duration-200 bg-white dark:bg-[#111625] border-slate-200 dark:border-white/[0.08] shadow-sm"
+              )}
+            >
+              <Menu
                 className={cn(
-                  "size-6 text-primary transition-all duration-300 group-hover:scale-110",
-                  scrolled && "animate-spin-slow"
+                  "size-4.5 text-slate-600 dark:text-slate-300 absolute transition-all duration-300",
+                  mobileOpen ? "opacity-0 rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"
                 )}
                 aria-hidden
               />
-              {/* Effet de glow */}
-              <div className="absolute inset-0 size-6 bg-primary/20 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <span className="text-lg group-hover:text-primary transition-colors">
-              Geofence
-            </span>
-          </Link>
-
-          {/* Navigation desktop */}
-          <nav
-            className="hidden md:flex items-center gap-1 text-sm"
-            aria-label="Navigation principale"
-          >
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
+              <X
                 className={cn(
-                  "relative px-4 py-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-primary/5 group"
+                  "size-4.5 text-slate-600 dark:text-slate-300 absolute transition-all duration-300",
+                  mobileOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-50"
                 )}
-              >
-                {link.label}
-                {/* Underline animé */}
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-[calc(100%-2rem)] transition-all duration-300" />
-              </Link>
-            ))}
-          </nav>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "hidden sm:inline-flex hover:bg-primary/5 transition-all"
-              )}
-            >
-              Connexion
-            </Link>
-            <Link
-              href="/register"
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                "relative overflow-hidden group shadow-md hover:shadow-lg hover:shadow-primary/25 transition-all"
-              )}
-            >
-              {/* Effet de brillance */}
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-              <span className="relative">Commencer gratuitement</span>
-              {/* Pulse effect */}
-              <span className="absolute inset-0 rounded-lg bg-primary/20 animate-ping opacity-0 group-hover:opacity-75" />
-            </Link>
-
-            {/* Menu hamburger mobile */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={cn(
-                "md:hidden p-2 rounded-lg hover:bg-primary/5 transition-colors",
-                mobileMenuOpen && "bg-primary/10"
-              )}
-              aria-label="Menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? (
-                <X className="size-5 text-foreground" />
-              ) : (
-                <Menu className="size-5 text-foreground" />
-              )}
+                aria-hidden
+              />
             </button>
           </div>
+
         </div>
-
-        {/* Indicateur de scroll */}
-        <div
-          className={cn(
-            "absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-primary via-purple-500 to-primary transition-all duration-300",
-            scrolled ? "opacity-100" : "opacity-0"
-          )}
-          style={{
-            width: `${Math.min((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100, 100)}%`,
-          }}
-          aria-hidden
-        />
       </header>
+      </div>
 
-      {/* Menu mobile avec slide-in */}
+      {/* ── Menu mobile ── */}
+      {/* Overlay */}
       <div
+        aria-hidden
+        onClick={() => setMobileOpen(false)}
         className={cn(
-          "fixed inset-0 z-40 md:hidden transition-all duration-300",
-          mobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+          "fixed inset-0 z-40 bg-black/50 dark:bg-black/70 backdrop-blur-sm md:hidden transition-opacity duration-300",
+          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        )}
+      />
+
+      {/* Drawer */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu de navigation"
+        className={cn(
+          "fixed top-[6.5rem] inset-x-3 z-50 md:hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.1] bg-white/95 dark:bg-[#0d1220]/95 backdrop-blur-xl shadow-2xl transition-all duration-300 origin-top",
+          mobileOpen
+            ? "opacity-100 scale-y-100 translate-y-0"
+            : "opacity-0 scale-y-95 -translate-y-2 pointer-events-none"
         )}
       >
-        {/* Overlay */}
-        <div
-          className={cn(
-            "absolute inset-0 bg-background/80 backdrop-blur-md transition-opacity duration-300",
-            mobileMenuOpen ? "opacity-100" : "opacity-0"
-          )}
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden
-        />
-
-        {/* Menu panel */}
-        <nav
-          className={cn(
-            "absolute top-16 right-0 w-full max-w-sm bg-card/95 backdrop-blur-xl border-l border-b border-border/60 shadow-2xl transition-transform duration-300 rounded-bl-2xl",
-            mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-          )}
-          aria-label="Navigation mobile"
-        >
-          <div className="p-6 space-y-1">
-            {NAV_LINKS.map((link, index) => (
+        <div className="p-4 space-y-1">
+          {NAV_LINKS.map((link) => {
+            const active = pathname === link.href;
+            return (
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "block px-4 py-3 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-primary/5 rounded-lg transition-all",
-                  mobileMenuOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"
+                  "flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200",
+                  active
+                    ? "bg-slate-100 dark:bg-white/[0.06] text-slate-900 dark:text-white"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04]"
                 )}
-                style={{
-                  transitionDelay: mobileMenuOpen ? `${index * 50}ms` : "0ms",
-                }}
               >
                 {link.label}
               </Link>
-            ))}
+            );
+          })}
+        </div>
 
-            <div className="pt-4 mt-4 border-t border-border/60 space-y-2">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "w-full justify-center"
-                )}
-              >
-                Connexion
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "w-full justify-center shadow-lg shadow-primary/25"
-                )}
-              >
-                Commencer gratuitement
-              </Link>
-            </div>
-          </div>
-        </nav>
+        {/* Séparateur */}
+        <div className="mx-4 h-px bg-slate-100 dark:bg-white/[0.06]" />
+
+        {/* Actions */}
+        <div className="p-4">
+          <Link
+            href="/login"
+            onClick={() => setMobileOpen(false)}
+            className="flex w-full items-center justify-center rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-50 dark:bg-white/[0.04] py-3 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white transition-all duration-200"
+          >
+            Connexion
+          </Link>
+        </div>
       </div>
-
-      <style jsx>{`
-        @keyframes spin-slow {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        .animate-spin-slow {
-          animation: spin-slow 20s linear infinite;
-        }
-      `}</style>
     </>
   );
 }

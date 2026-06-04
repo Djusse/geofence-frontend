@@ -8,6 +8,8 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
 import type { ResultatVerificationLimite } from "@/lib/subscription-limits";
 
 export interface LimitEnforcementBannerProps {
@@ -15,6 +17,8 @@ export interface LimitEnforcementBannerProps {
 }
 
 export function LimitEnforcementBanner({ resultat }: LimitEnforcementBannerProps) {
+  const { isParticulier } = useAuth();
+
   if (resultat.autorise) return null;
 
   return (
@@ -25,7 +29,12 @@ export function LimitEnforcementBanner({ resultat }: LimitEnforcementBannerProps
         <span>{resultat.message}</span>
         <Link
           href="/abonnement"
-          className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border bg-background px-3 text-sm font-medium hover:bg-muted"
+          className={cn(
+            "inline-flex h-8 shrink-0 items-center justify-center border px-3 text-sm font-medium",
+            isParticulier
+              ? "rounded-full border-[#157a62]/30 bg-[#157a62] text-white hover:bg-[#126b56]"
+              : "rounded-lg bg-background hover:bg-muted"
+          )}
         >
           Voir les plans
         </Link>

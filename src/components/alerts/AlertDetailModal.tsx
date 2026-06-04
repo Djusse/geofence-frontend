@@ -72,7 +72,7 @@ const SEVERITY_CONFIG: Record<string, { label: string; icon: typeof AlertTriangl
   info: {
     label: "Info",
     icon: Info,
-    badge: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
+    badge: "bg-[#e5f4f0] text-[#157a62] border-[#157a62]/20",
   },
 };
 

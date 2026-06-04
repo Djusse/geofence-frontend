@@ -15,13 +15,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { cn } from "@/lib/utils";
 
 /**
  * User avatar dropdown with profile, settings and logout actions.
  * Requirements: 2.2, 2.3, 13.1
  */
 export function UserMenu() {
-  const { utilisateur, logout } = useAuth();
+  const { utilisateur, logout, isParticulier } = useAuth();
   const router = useRouter();
 
   if (!utilisateur) return null;
@@ -51,7 +52,13 @@ export function UserMenu() {
         }
       >
         <Avatar size="default">
-          <AvatarFallback>{initials}</AvatarFallback>
+          <AvatarFallback
+            className={cn(
+              isParticulier && "bg-[#157a62] text-white font-semibold"
+            )}
+          >
+            {initials}
+          </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
 

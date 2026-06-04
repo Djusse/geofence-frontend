@@ -15,13 +15,13 @@ export default function MarketingLayout({
   const jsonLd = [jsonLdPlateforme(), jsonLdSoftwareApplication()];
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <MarketingHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 bg-white">{children}</main>
       <MarketingFooter />
     </div>
   );

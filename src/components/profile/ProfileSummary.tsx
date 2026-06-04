@@ -24,7 +24,7 @@ const ROLE_VARIANT: Record<
 };
 
 export function ProfileSummary() {
-  const { utilisateur } = useAuth();
+  const { utilisateur, isParticulier } = useAuth();
 
   if (!utilisateur) return null;
 
@@ -39,7 +39,12 @@ export function ProfileSummary() {
       <CardContent className="pt-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <Avatar className="size-20 border-2 border-primary/20 shadow-md">
-            <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">
+            <AvatarFallback
+              className={cn(
+                "bg-primary/10 text-primary text-xl font-semibold",
+                isParticulier && "bg-[#157a62] text-white"
+              )}
+            >
               {initiales}
             </AvatarFallback>
           </Avatar>
@@ -49,7 +54,13 @@ export function ProfileSummary() {
               <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
                 {utilisateur.prenom} {utilisateur.nom}
               </h2>
-              <Badge variant={ROLE_VARIANT[utilisateur.role]}>
+              <Badge
+                variant={ROLE_VARIANT[utilisateur.role]}
+                className={cn(
+                  isParticulier &&
+                    "border-[#157a62]/20 bg-[#e5f4f0] text-[#157a62] hover:bg-[#e5f4f0]"
+                )}
+              >
                 {utilisateur.role === RoleUtilisateur.PLATEFORME_ADMIN && (
                   <Building2 className="mr-1 size-3" aria-hidden />
                 )}

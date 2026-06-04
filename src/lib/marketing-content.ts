@@ -10,10 +10,6 @@ import {
   MapPin,
   Shield,
   Webhook,
-  Truck,
-  Sprout,
-  Factory,
-  Lock,
 } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -151,7 +147,10 @@ export const TYPES_PARAMETRES = [
 
 export const CAS_USAGE = [
   {
-    icon: Truck,
+    image: "/transport.png",
+    imageWidth: 960,
+    imageHeight: 640,
+    imageVariant: "dark" as const,
     titre: "Transport & logistique",
     description:
       "Suivez votre flotte en temps réel, recevez des alertes de déviation de trajet et optimisez les livraisons.",
@@ -159,7 +158,10 @@ export const CAS_USAGE = [
     imageSide: "left" as const,
   },
   {
-    icon: Sprout,
+    image: "/plante1.png",
+    imageWidth: 645,
+    imageHeight: 645,
+    imageVariant: "dark" as const,
     titre: "Agriculture",
     description:
       "Surveillez l'humidité des sols, la température des serres et l'état de vos équipements agricoles.",
@@ -167,7 +169,10 @@ export const CAS_USAGE = [
     imageSide: "right" as const,
   },
   {
-    icon: Factory,
+    image: "/industrie1.png",
+    imageWidth: 640,
+    imageHeight: 430,
+    imageVariant: "dark" as const,
     titre: "Industrie",
     description:
       "Anticipez les pannes machines grâce aux seuils de vibration, température et pression en continu.",
@@ -175,7 +180,10 @@ export const CAS_USAGE = [
     imageSide: "left" as const,
   },
   {
-    icon: Lock,
+    image: "/securite.png",
+    imageWidth: 417,
+    imageHeight: 285,
+    imageVariant: "photo" as const,
     titre: "Sécurité",
     description:
       "Définissez des zones interdites et soyez alerté immédiatement en cas d'intrusion ou de sortie non autorisée.",

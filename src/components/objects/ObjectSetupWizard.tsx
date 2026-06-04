@@ -44,6 +44,8 @@ import { useObjects } from "@/hooks/useObjects";
 import { useSubscription } from "@/hooks/useSubscription";
 import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
 import { validateNomObjet } from "@/lib/validators";
+import { useObjectPhotos } from "@/hooks/useObjectPhotos";
+import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import type { Parametre } from "@/types/objects";
 
@@ -51,6 +53,8 @@ export function ObjectSetupWizard() {
   const router = useRouter();
   const { addNewObject, updateExistingObject } = useObjects();
   const { abonnement } = useSubscription();
+  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+    useObjectPhotos();
 
   const [etape, setEtape] = useState<EtapeSetup>(1);
   const [nom, setNom] = useState("");
@@ -214,7 +218,8 @@ export function ObjectSetupWizard() {
               Informations de l&apos;objet
             </CardTitle>
             <CardDescription>
-              Donnez un nom à l&apos;objet que vous souhaitez surveiller.
+              Donnez un nom à l&apos;objet que vous souhaitez surveiller. Vous pourrez
+              ajouter des photos à l&apos;étape suivante.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -293,6 +298,14 @@ export function ObjectSetupWizard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <ObjectPhotosUpload
+              objectId={objet.id}
+              photos={getPhotos(objet.id)}
+              isLoading={photosLoading}
+              onUpload={(files) => uploadPhotos(objet.id, files)}
+              onDelete={(photoId) => deletePhoto(objet.id, photoId)}
+            />
+
             {parametres.length === 0 ? (
               <div className="rounded-lg border border-dashed bg-muted/20 py-10 text-center">
                 <p className="text-sm text-muted-foreground">
@@ -374,6 +387,14 @@ export function ObjectSetupWizard() {
       {/* Étape 3 — Dispositif */}
       {etape === 3 && objet && (
         <div className="space-y-4">
+          <ObjectPhotosUpload
+            objectId={objet.id}
+            photos={getPhotos(objet.id)}
+            isLoading={photosLoading}
+            onUpload={(files) => uploadPhotos(objet.id, files)}
+            onDelete={(photoId) => deletePhoto(objet.id, photoId)}
+          />
+
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Association du dispositif</CardTitle>

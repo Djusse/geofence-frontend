@@ -13,7 +13,7 @@ import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { OnboardingProgressBanner } from "@/components/onboarding/OnboardingProgressBanner";
 
 export default function DashboardPage() {
-  const { utilisateur, isSuperAdmin, isOrgAdmin } = useAuth();
+  const { utilisateur, isSuperAdmin, isOrgAdmin, isParticulier } = useAuth();
 
   const titreRole = isSuperAdmin
     ? "Vue plateforme"
@@ -25,7 +25,7 @@ export default function DashboardPage() {
     <div className="space-y-6" data-onboarding="dashboard">
       <OnboardingTour />
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
           Bonjour{utilisateur ? `, ${utilisateur.prenom}` : ""} 👋
         </h1>
         <p className="text-muted-foreground text-sm sm:text-base">{titreRole}</p>

@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GeofenceLogoIcon } from "@/components/branding/GeofenceLogo";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleUtilisateur } from "@/types/auth";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
+import { ParticulierSidebar } from "./ParticulierSidebar";
 
 // ---------------------------------------------------------------------------
 // Nav item types
@@ -95,7 +97,15 @@ const ONBOARDING_ATTR: Partial<Record<string, string>> = {
   "/abonnement": "nav-subscription",
 };
 
-function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
+function NavLink({
+  item,
+  onClick,
+  particulier,
+}: {
+  item: NavItem;
+  onClick?: () => void;
+  particulier?: boolean;
+}) {
   const pathname = usePathname();
   const isActive =
     pathname === item.href || pathname.startsWith(item.href + "/");
@@ -108,11 +118,20 @@ function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
       onClick={onClick}
       data-onboarding={onboardingAttr}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-        "min-h-[44px] touch-manipulation",
-        isActive
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        "flex items-center gap-3 text-sm font-medium transition-colors min-h-[44px] touch-manipulation",
+        particulier
+          ? cn(
+              "rounded-full px-4 py-2.5",
+              isActive
+                ? "bg-[#157a62] text-white shadow-sm shadow-[#157a62]/20"
+                : "text-slate-600 hover:bg-[#e5f4f0] hover:text-[#157a62]"
+            )
+          : cn(
+              "rounded-lg px-3 py-2.5",
+              isActive
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )
       )}
       aria-current={isActive ? "page" : undefined}
     >
@@ -127,7 +146,7 @@ function NavLink({ item, onClick }: { item: NavItem; onClick?: () => void }) {
 // ---------------------------------------------------------------------------
 
 function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
-  const { utilisateur } = useAuth();
+  const { utilisateur, isParticulier } = useAuth();
 
   const role = utilisateur?.role ?? RoleUtilisateur.PARTICULIER;
   const navItems = navItemsForRole(role);
@@ -144,8 +163,15 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
     <div className="flex h-full flex-col">
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 px-4">
-        <Globe className="size-6 text-primary" aria-hidden />
-        <span className="text-lg font-bold tracking-tight">Geofence</span>
+        <GeofenceLogoIcon className="size-[1.8rem]" />
+        <span
+          className={cn(
+            "text-lg font-bold tracking-tight",
+            isParticulier && "text-[#157a62]"
+          )}
+        >
+          Geofence
+        </span>
       </div>
 
       <Separator />
@@ -155,7 +181,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
         <ul className="flex flex-col gap-1" role="list">
           {navItems.map((item) => (
             <li key={item.href}>
-              <NavLink item={item} onClick={onNavClick} />
+              <NavLink item={item} onClick={onNavClick} particulier={isParticulier} />
             </li>
           ))}
         </ul>
@@ -166,7 +192,13 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       {/* User info footer */}
       <div className="flex items-center gap-3 px-4 py-3">
         <Avatar size="sm">
-          <AvatarFallback>{initials}</AvatarFallback>
+          <AvatarFallback
+            className={cn(
+              isParticulier && "bg-[#157a62] text-white font-semibold"
+            )}
+          >
+            {initials}
+          </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{fullName}</p>
@@ -190,8 +222,14 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 export function Sidebar() {
   const dispatch = useAppDispatch();
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
+  const { isParticulier } = useAuth();
+
+  if (isParticulier) {
+    return <ParticulierSidebar />;
+  }
 
   const closeSidebar = () => dispatch(setSidebarOpen(false));
+  const asideClass = "border-r bg-background";
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -206,7 +244,10 @@ export function Sidebar() {
     <>
       {/* ── Desktop: fixed sidebar ── */}
       <aside
-        className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r bg-background"
+        className={cn(
+          "hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40",
+          asideClass
+        )}
         aria-label="Barre latérale"
       >
         <SidebarContent />
@@ -224,7 +265,10 @@ export function Sidebar() {
 
           {/* Drawer */}
           <aside
-            className="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex flex-col border-r bg-background shadow-xl lg:hidden animate-in slide-in-from-left duration-200"
+            className={cn(
+              "fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex flex-col shadow-xl lg:hidden animate-in slide-in-from-left duration-200",
+              asideClass
+            )}
             aria-label="Barre latérale"
             role="dialog"
             aria-modal="true"

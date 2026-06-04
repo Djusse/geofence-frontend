@@ -105,9 +105,6 @@ export function PasswordResetForm() {
   return (
     <Card className="w-full">
       <CardHeader className="text-center">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg select-none">
-          G
-        </div>
         <CardTitle className="text-xl">Mot de passe oublié ?</CardTitle>
         <CardDescription>
           Saisissez votre adresse e-mail et nous vous enverrons un lien pour

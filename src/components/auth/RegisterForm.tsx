@@ -7,17 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { AuthRainbowButton } from "@/components/auth/AuthRainbowButton";
 import { useAuth } from "@/hooks/useAuth";
 import authService from "@/lib/auth-service";
+import { AUTH_CARD } from "@/lib/auth-ui";
+import { cn } from "@/lib/utils";
 import { PlanSelectionStep } from "@/components/auth/PlanSelectionStep";
 import type {
   RequeteInscriptionParticulier,
@@ -88,26 +82,24 @@ function IndicateurEtapes({ etape }: { etape: Etape }) {
         <div key={e.num} className="flex items-center gap-2">
           <div className="flex flex-col items-center gap-1">
             <div
-              className={[
-                "flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors",
-                etape > e.num
-                  ? "bg-primary text-primary-foreground"
-                  : etape === e.num
-                  ? "bg-primary text-primary-foreground ring-2 ring-primary/30"
-                  : "bg-muted text-muted-foreground",
-              ].join(" ")}
+              className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all",
+                etape >= e.num
+                  ? "bg-gradient-to-br from-[#2fd5aa] to-[#157a62] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-400"
+              )}
               aria-current={etape === e.num ? "step" : undefined}
             >
               {etape > e.num ? <CheckCircle2 className="size-4" /> : e.num}
             </div>
-            <span className="text-[10px] text-muted-foreground hidden sm:block">{e.label}</span>
+            <span className="text-[10px] font-medium text-slate-500 hidden sm:block">{e.label}</span>
           </div>
           {i < etapes.length - 1 && (
             <div
-              className={[
+              className={cn(
                 "h-px w-8 transition-colors",
-                etape > e.num ? "bg-primary" : "bg-border",
-              ].join(" ")}
+                etape > e.num ? "bg-[#1fa882]/60" : "bg-slate-200"
+              )}
             />
           )}
         </div>
@@ -148,30 +140,28 @@ function EtapeTypeCompte({
         <button
           type="button"
           onClick={() => onSelect("particulier")}
-          className={[
-            "flex flex-col gap-3 rounded-xl border-2 p-4 text-left transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[44px] touch-manipulation",
+          className={cn(
+            "flex flex-col gap-3 rounded-2xl border-2 p-4 text-left transition-all",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1fa882]/40 min-h-[44px] touch-manipulation",
             typeCompte === "particulier"
-              ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50 hover:bg-muted/50",
-          ].join(" ")}
+              ? "border-[#1fa882] bg-[#1fa882]/5 shadow-md shadow-[#1fa882]/10"
+              : "border-slate-200 bg-white hover:border-[#1fa882]/40 hover:bg-slate-50"
+          )}
           aria-pressed={typeCompte === "particulier"}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1fa882]/10 text-[#157a62]">
               <User className="size-5" />
             </div>
             <div>
-              <p className="font-medium text-sm">Particulier</p>
-              <p className="text-xs text-muted-foreground">
-                Usage personnel, monitoring direct
-              </p>
+              <p className="font-semibold text-sm text-neutral-900">Particulier</p>
+              <p className="text-xs text-slate-500">Usage personnel, monitoring direct</p>
             </div>
           </div>
-          <ul className="text-xs text-muted-foreground space-y-1 pl-1">
+          <ul className="space-y-1 pl-1 text-xs text-slate-600">
             {COMPARAISON_PARTICULIER.map((item) => (
               <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3 text-primary shrink-0" aria-hidden />
+                <CheckCircle2 className="size-3 shrink-0 text-[#157a62]" aria-hidden />
                 {item}
               </li>
             ))}
@@ -181,30 +171,28 @@ function EtapeTypeCompte({
         <button
           type="button"
           onClick={() => onSelect("plateforme")}
-          className={[
-            "flex flex-col gap-3 rounded-xl border-2 p-4 text-left transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[44px] touch-manipulation",
+          className={cn(
+            "flex flex-col gap-3 rounded-2xl border-2 p-4 text-left transition-all",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1fa882]/40 min-h-[44px] touch-manipulation",
             typeCompte === "plateforme"
-              ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50 hover:bg-muted/50",
-          ].join(" ")}
+              ? "border-[#1fa882] bg-[#1fa882]/5 shadow-md shadow-[#1fa882]/10"
+              : "border-slate-200 bg-white hover:border-[#1fa882]/40 hover:bg-slate-50"
+          )}
           aria-pressed={typeCompte === "plateforme"}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1fa882]/10 text-[#157a62]">
               <Building2 className="size-5" />
             </div>
             <div>
-              <p className="font-medium text-sm">Plateforme</p>
-              <p className="text-xs text-muted-foreground">
-                Entreprise, équipe, intégration API
-              </p>
+              <p className="font-semibold text-sm text-neutral-900">Plateforme</p>
+              <p className="text-xs text-slate-500">Entreprise, équipe, intégration API</p>
             </div>
           </div>
-          <ul className="text-xs text-muted-foreground space-y-1 pl-1">
+          <ul className="space-y-1 pl-1 text-xs text-slate-600">
             {COMPARAISON_PLATEFORME.map((item) => (
               <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3 text-primary shrink-0" aria-hidden />
+                <CheckCircle2 className="size-3 shrink-0 text-[#157a62]" aria-hidden />
                 {item}
               </li>
             ))}
@@ -575,12 +563,12 @@ function EtapeSucces({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1fa882]/10 text-[#157a62]">
         <CheckCircle2 className="size-8" />
       </div>
       <div>
-        <p className="font-semibold text-base">Compte créé avec succès !</p>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-base font-bold text-neutral-900">Compte créé avec succès !</p>
+        <p className="mt-1 text-sm text-slate-600">
           Un e-mail de vérification a été envoyé à{" "}
           <span className="font-medium text-foreground">{email}</span>.
         </p>
@@ -811,38 +799,30 @@ export function RegisterForm() {
       : "Informations de l'plateforme";
 
   return (
-    <Card className="w-full max-w-lg mx-auto">
-      <CardHeader className="text-center">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-lg select-none">
-          G
-        </div>
+    <div className={cn(AUTH_CARD, "mx-auto")}>
+      <div className="mb-6 space-y-2 text-center">
         <IndicateurEtapes etape={etape} />
-        <CardTitle className="text-xl">
+        <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl">
           {etape === 1 && "Créer un compte"}
           {etape === 2 && "Choisir un plan"}
           {etape === 3 && titreEtape3}
           {etape === 4 && "Vérifiez votre e-mail"}
-        </CardTitle>
+        </h2>
         {etape === 1 && (
-          <CardDescription>Sélectionnez le type de compte</CardDescription>
+          <p className="text-sm text-slate-600">Sélectionnez le type de compte</p>
         )}
-      </CardHeader>
+      </div>
 
-      <CardContent>
+      <div>
         {etape === 1 && (
           <div className="flex flex-col gap-4">
             <EtapeTypeCompte typeCompte={typeCompte} onSelect={handleTypeSelect} />
             {errors.typeCompte && (
               <p className="text-xs text-destructive text-center">{errors.typeCompte}</p>
             )}
-            <Button
-              type="button"
-              className="w-full min-h-[44px]"
-              onClick={handleSuivant}
-              disabled={!typeCompte}
-            >
+            <AuthRainbowButton onClick={handleSuivant} disabled={!typeCompte} className="min-h-[44px]">
               Suivant
-            </Button>
+            </AuthRainbowButton>
           </div>
         )}
 
@@ -859,23 +839,22 @@ export function RegisterForm() {
             {errors.planId && (
               <p className="text-xs text-destructive text-center">{errors.planId}</p>
             )}
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1 min-h-[44px]"
+                className="min-h-[44px] flex-1 border-slate-300"
                 onClick={handleRetour}
               >
                 Retour
               </Button>
-              <Button
-                type="button"
-                className="flex-1 min-h-[44px]"
+              <AuthRainbowButton
                 onClick={handleSuivant}
                 disabled={!planId}
+                className="min-h-[44px] flex-1"
               >
                 Suivant
-              </Button>
+              </AuthRainbowButton>
             </div>
           </div>
         )}
@@ -885,7 +864,7 @@ export function RegisterForm() {
             {errors.global && (
               <div
                 role="alert"
-                className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
               >
                 {errors.global}
               </div>
@@ -907,26 +886,34 @@ export function RegisterForm() {
               />
             )}
 
-            <div className="flex gap-2 mt-1">
+            <div className="mt-1 flex gap-3">
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1"
+                className="flex-1 border-slate-300"
                 onClick={handleRetour}
                 disabled={isLoading}
               >
                 Retour
               </Button>
-              <Button type="submit" className="flex-1" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Inscription…
-                  </>
-                ) : (
-                  "Créer le compte"
+              <button
+                type="submit"
+                disabled={isLoading}
+                className={cn(
+                  "flex-1 rounded-full p-[1.5px] bg-gradient-to-tr from-[#2fd5aa] via-[#fbbf24] to-[#f43f5e] shadow-[0_0_15px_rgba(47,213,170,0.15)] transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
                 )}
-              </Button>
+              >
+                <span className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0d111d] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#161a27]">
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Inscription…
+                    </>
+                  ) : (
+                    "Créer le compte"
+                  )}
+                </span>
+              </button>
             </div>
           </form>
         )}
@@ -939,38 +926,37 @@ export function RegisterForm() {
             messageRenvoi={messageRenvoi}
           />
         )}
-      </CardContent>
+      </div>
 
-      <CardFooter className="flex-col gap-3">
-        <Separator />
+      <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6">
         {etape === 4 ? (
           <div className="flex flex-col items-center gap-2">
             <Link
               href={`/verify-email?email=${encodeURIComponent(emailConfirmation)}`}
-              className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+              className="text-sm font-semibold text-[#157a62] underline-offset-4 hover:underline"
             >
               Page de vérification
             </Link>
             <Link
               href="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              className="text-sm text-slate-500 underline-offset-4 hover:underline"
             >
               Aller à la connexion
             </Link>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground text-center">
+          <p className="text-center text-sm text-slate-600">
             Déjà un compte ?{" "}
             <Link
               href="/login"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-semibold text-[#157a62] underline-offset-4 hover:underline"
             >
               Se connecter
             </Link>
           </p>
         )}
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }
 

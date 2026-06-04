@@ -1,5 +1,13 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
+import { GF_APP_PARTICULIER } from "@/lib/particulier-ui";
+import {
+  PARTICULIER_SIDEBAR_COLLAPSED,
+  PARTICULIER_SIDEBAR_EXPANDED,
+} from "@/lib/particulier-sidebar";
+import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 
@@ -12,17 +20,52 @@ interface AppLayoutProps {
  * Requirements: 2.1, 2.2, 2.3, 13.1, 13.3
  */
 export function AppLayout({ children }: AppLayoutProps) {
+  const { isParticulier } = useAuth();
+  const sidebarCollapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
+
+  if (isParticulier) {
+    const sidebarWidth = sidebarCollapsed
+      ? PARTICULIER_SIDEBAR_COLLAPSED
+      : PARTICULIER_SIDEBAR_EXPANDED;
+
+    return (
+      <div
+        className={cn(
+          "gf-app-particulier flex h-screen overflow-hidden bg-[#061612]",
+          GF_APP_PARTICULIER,
+          sidebarCollapsed && "gf-sidebar-collapsed"
+        )}
+        style={
+          {
+            "--gf-sidebar-width": `${sidebarWidth}px`,
+          } as React.CSSProperties
+        }
+      >
+        <Sidebar />
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-0">
+          <div className="gf-particulier-main-shell flex min-h-0 flex-1 flex-col overflow-hidden bg-white max-lg:h-full">
+            <Header />
+
+            <main
+              className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 pb-safe"
+              id="main-content"
+            >
+              {children}
+            </main>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main area — offset by sidebar width on desktop */}
       <div className="flex flex-col lg:pl-64">
-        {/* Header */}
         <Header />
 
-        {/* Page content */}
         <main className="flex-1 p-3 sm:p-4 lg:p-6 pb-safe" id="main-content">
           {children}
         </main>

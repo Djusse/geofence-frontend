@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface UiState {
   sidebarOpen: boolean;
+  sidebarCollapsed: boolean;
   theme: "light" | "dark";
   notifications: Array<{
     id: string;
@@ -12,6 +13,7 @@ interface UiState {
 
 const initialState: UiState = {
   sidebarOpen: false,
+  sidebarCollapsed: false,
   theme: "light",
   notifications: [],
 };
@@ -25,6 +27,12 @@ const uiSlice = createSlice({
     },
     setSidebarOpen: (state, action: PayloadAction<boolean>) => {
       state.sidebarOpen = action.payload;
+    },
+    toggleSidebarCollapsed: (state) => {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+    },
+    setSidebarCollapsed: (state, action: PayloadAction<boolean>) => {
+      state.sidebarCollapsed = action.payload;
     },
     setTheme: (state, action: PayloadAction<"light" | "dark">) => {
       state.theme = action.payload;
@@ -57,6 +65,8 @@ const uiSlice = createSlice({
 export const {
   toggleSidebar,
   setSidebarOpen,
+  toggleSidebarCollapsed,
+  setSidebarCollapsed,
   setTheme,
   addNotification,
   dismissNotification,
