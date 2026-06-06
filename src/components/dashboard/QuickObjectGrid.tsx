@@ -4,12 +4,15 @@ import Link from "next/link";
 import { Box, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { OBJECT_STATUS_DOT, OBJECT_STATUS_LABEL } from "@/lib/object-status-ui";
+import { OBJECT_STATUS_DOT } from "@/lib/object-status-ui";
+import { useI18n } from "@/contexts/I18nProvider";
+import { getObjectStatusLabel } from "@/lib/object-status-ui";
+import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 const STATUS_STYLE = {
-  active: "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+  active: "text-[#e04e03] dark:text-[#f35704] bg-[#f35704]/10 border-[#f35704]/20",
   warning: "text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
   inactive: "text-slate-500 bg-slate-500/10 border-slate-500/20",
 } as const;
@@ -23,6 +26,8 @@ export function QuickObjectGrid({
   limit?: number;
   tone?: "color" | "neutral";
 }) {
+  const app = useAppContent();
+  const { locale } = useI18n();
   const items = objects.slice(0, limit);
 
   const statusClass = (status: keyof typeof STATUS_STYLE) =>
@@ -33,7 +38,9 @@ export function QuickObjectGrid({
   return (
     <Card className={cn(tone === "neutral" && "border-slate-200/80 shadow-none")}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-semibold text-slate-900">Mes objets</CardTitle>
+        <CardTitle className="text-sm font-semibold text-slate-900">
+          {app.dashboard.quickObjects.title}
+        </CardTitle>
         <Link
           href="/objects"
           className={cn(
@@ -41,15 +48,15 @@ export function QuickObjectGrid({
             tone === "neutral" ? "text-slate-600" : "text-primary"
           )}
         >
-          Voir tout <ChevronRight className="size-3" />
+          {app.dashboard.quickObjects.viewAll} <ChevronRight className="size-3" />
         </Link>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
-            Aucun objet.{" "}
+            {app.dashboard.quickObjects.empty}{" "}
             <Link href="/objects/new" className="text-primary underline">
-              Créer un objet
+              {app.dashboard.quickObjects.create}
             </Link>
           </p>
         ) : (
@@ -78,27 +85,19 @@ export function QuickObjectGrid({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm truncate">{obj.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">{obj.type}</p>
-                  {tone === "neutral" ? (
-                    <span className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                      <span
-                        className={cn(
-                          "size-1.5 shrink-0 rounded-full",
-                          OBJECT_STATUS_DOT[obj.status]
-                        )}
-                        aria-hidden
-                      />
-                      {OBJECT_STATUS_LABEL[obj.status]}
-                    </span>
-                  ) : (
+                  <p className="text-sm font-medium truncate">{obj.nom}</p>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span
+                      className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT[obj.status])}
+                      aria-hidden
+                    />
                     <Badge
                       variant="outline"
-                      className={`mt-1.5 text-[10px] ${statusClass(obj.status)}`}
+                      className={cn("text-[10px] px-1.5 py-0 h-5 font-normal", statusClass(obj.status))}
                     >
-                      {STATUS_LABEL[obj.status]}
+                      {getObjectStatusLabel(locale, obj.status)}
                     </Badge>
-                  )}
+                  </div>
                 </div>
               </Link>
             ))}
@@ -108,5 +107,3 @@ export function QuickObjectGrid({
     </Card>
   );
 }
-
-export default QuickObjectGrid;

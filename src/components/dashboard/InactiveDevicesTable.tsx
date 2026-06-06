@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { MobileTableWrapper } from "@/components/layout/MobileTableWrapper";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export interface AppareilInactif {
   id: string;
@@ -58,12 +61,16 @@ export function InactiveDevicesTable({
 }: {
   appareils?: AppareilInactif[];
 }) {
+  const d = useAppContent().dashboard.inactiveDevices;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <WifiOff className="size-4 text-amber-500" aria-hidden />
-          Appareils inactifs ({appareils.length})
+          {d.title(appareils.length)}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -71,10 +78,10 @@ export function InactiveDevicesTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Objet</TableHead>
-                <TableHead className="hidden sm:table-cell">Utilisateur</TableHead>
-                <TableHead>Dernière mesure</TableHead>
-                <TableHead>Inactivité</TableHead>
+                <TableHead>{d.object}</TableHead>
+                <TableHead className="hidden sm:table-cell">{d.user}</TableHead>
+                <TableHead>{d.lastMeasurement}</TableHead>
+                <TableHead>{d.inactivity}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -91,7 +98,7 @@ export function InactiveDevicesTable({
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                     {a.derniereMesureAt
-                      ? new Date(a.derniereMesureAt).toLocaleString("fr-FR")
+                      ? new Date(a.derniereMesureAt).toLocaleString(intl)
                       : "—"}
                   </TableCell>
                   <TableCell>

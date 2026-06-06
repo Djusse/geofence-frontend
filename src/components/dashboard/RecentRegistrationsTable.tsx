@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { MobileTableWrapper } from "@/components/layout/MobileTableWrapper";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export interface InscriptionRecente {
   id: string;
@@ -68,12 +71,17 @@ export function RecentRegistrationsTable({
 }: {
   inscriptions?: InscriptionRecente[];
 }) {
+  const r = useAppContent().dashboard.recentRegistrations;
+  const st = useAppContent().status.subscription;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <UserPlus className="size-4" aria-hidden />
-          Inscriptions récentes
+          {r.title}
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -81,17 +89,19 @@ export function RecentRegistrationsTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Nom</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>{r.type}</TableHead>
+                <TableHead>{r.name}</TableHead>
+                <TableHead className="hidden md:table-cell">{r.email}</TableHead>
+                <TableHead>{r.plan}</TableHead>
+                <TableHead>{r.date}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {inscriptions.map((ins) => (
                 <TableRow key={ins.id}>
-                  <TableCell className="text-xs capitalize">{ins.type}</TableCell>
+                  <TableCell className="text-xs">
+                    {ins.type === "plateforme" ? r.typePlatform : r.typeIndividual}
+                  </TableCell>
                   <TableCell className="font-medium text-sm">{ins.nom}</TableCell>
                   <TableCell className="text-xs text-muted-foreground hidden md:table-cell">
                     {ins.email}
@@ -99,12 +109,12 @@ export function RecentRegistrationsTable({
                   <TableCell className="text-xs">{ins.plan}</TableCell>
                   <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      {new Date(ins.date).toLocaleDateString("fr-FR")}
+                      {new Date(ins.date).toLocaleDateString(intl)}
                       <Badge
                         variant={ins.statut === "actif" ? "default" : "destructive"}
                         className="text-[10px]"
                       >
-                        {ins.statut}
+                        {st[ins.statut]}
                       </Badge>
                     </div>
                   </TableCell>
@@ -115,10 +125,10 @@ export function RecentRegistrationsTable({
         </MobileTableWrapper>
         <div className="px-4 py-2 border-t text-right">
           <Link href="/plateformes" className="text-xs text-primary hover:underline mr-3">
-            Plateformes
+            {r.platform}
           </Link>
           <Link href="/particuliers" className="text-xs text-primary hover:underline">
-            Particuliers
+            {r.individual}
           </Link>
         </div>
       </CardContent>

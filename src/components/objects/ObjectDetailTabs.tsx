@@ -43,50 +43,51 @@ import type { Alert } from "@/store/slices/alertsSlice";
 import { useSubscription } from "@/hooks/useSubscription";
 import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
 import objectsService from "@/lib/objects-service";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatDate(iso?: string) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function formatRelative(iso?: string) {
-  if (!iso) return "Jamais";
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "À l\u0027instant";
-  if (m < 60) return `Il y a ${m} min`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `Il y a ${h} h`;
-  return `Il y a ${Math.floor(h / 24)} j`;
-}
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 // ---------------------------------------------------------------------------
 // Tab: Vue d'ensemble
 // ---------------------------------------------------------------------------
 
 function TabOverview({ object }: { object: MonitoredObject }) {
+  const ov = useAppContent().objects.detail.overview;
+  const dev = useAppContent().devices;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
+  function formatDate(iso?: string) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleString(intl, {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function formatRelative(iso?: string) {
+    if (!iso) return dev.relative.never;
+    const diff = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return dev.relative.justNow;
+    if (m < 60) return dev.relative.minutesAgo(m);
+    const h = Math.floor(m / 60);
+    if (h < 24) return dev.relative.hoursAgo(h);
+    return dev.relative.daysAgo(Math.floor(h / 24));
+  }
+
   const paramCount = object.parametres?.length ?? 0;
   const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
 
   const info = [
-    { label: "Identifiant", value: object.id, mono: true },
-    { label: "Type", value: object.type },
-    { label: "Créé le", value: formatDate(object.createdAt) },
-    { label: "Modifié le", value: formatDate(object.updatedAt) },
-    {
-      label: "Dernière mesure",
-      value: formatRelative(object.lastMeasurementAt),
-    },
+    { label: ov.id, value: object.id, mono: true },
+    { label: ov.type, value: object.type },
+    { label: ov.createdAt, value: formatDate(object.createdAt) },
+    { label: ov.modifiedAt, value: formatDate(object.updatedAt) },
+    { label: ov.lastMeasurement, value: formatRelative(object.lastMeasurementAt) },
   ];
 
   return (
@@ -94,7 +95,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
       {/* Info table */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Informations générales</CardTitle>
+          <CardTitle className="text-sm font-semibold">{ov.generalInfo}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {object.description && (
@@ -123,30 +124,30 @@ function TabOverview({ object }: { object: MonitoredObject }) {
         <Card className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
             <Layers className="size-4" />
-            <span className="text-xs font-medium">Paramètres</span>
+            <span className="text-xs font-medium">{ov.parameters}</span>
           </div>
           <p className="text-2xl font-bold">{paramCount}</p>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
             <Cpu className="size-4" />
-            <span className="text-xs font-medium">Appareil</span>
+            <span className="text-xs font-medium">{ov.device}</span>
           </div>
           <Badge
             variant="outline"
             className={
               deviceActive
-                ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                ? "text-[#e04e03] dark:text-[#f35704] bg-[#f35704]/10 border-[#f35704]/20"
                 : "text-slate-500 bg-slate-500/10 border-slate-500/20"
             }
           >
-            {deviceActive ? "En ligne" : "Hors ligne"}
+            {deviceActive ? dev.status.online : dev.status.offline}
           </Badge>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
             <Clock className="size-4" />
-            <span className="text-xs font-medium">Dernière mesure</span>
+            <span className="text-xs font-medium">{ov.lastMeasurement}</span>
           </div>
           <p className="text-xs font-medium">
             {formatRelative(object.lastMeasurementAt)}
@@ -178,14 +179,15 @@ function TabParameters({
   canAddParameter: boolean;
   limitMessage?: string;
 }) {
+  const p = useAppContent().objects;
+  const dp = p.detail.params;
   const parametres = object.parametres ?? [];
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {parametres.length} paramètre{parametres.length !== 1 ? "s" : ""} configuré
-          {parametres.length !== 1 ? "s" : ""}
+          {dp.configured(parametres.length)}
         </p>
         <Button
           size="sm"
@@ -195,7 +197,7 @@ function TabParameters({
           title={limitMessage}
         >
           <Plus className="size-4" />
-          Ajouter un paramètre
+          {dp.addParameter}
         </Button>
       </div>
 
@@ -206,11 +208,8 @@ function TabParameters({
               <Layers className="size-6 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-medium">Aucun paramètre</p>
-              <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                Cet objet n&apos;a pas encore de paramètres. Ajoutez un paramètre
-                pour commencer la surveillance.
-              </p>
+              <p className="font-medium">{dp.emptyTitle}</p>
+              <p className="text-sm text-muted-foreground mt-1 max-w-md">{dp.emptyDesc}</p>
             </div>
             <Button
               size="sm"
@@ -220,7 +219,7 @@ function TabParameters({
               title={limitMessage}
             >
               <Plus className="size-4" />
-              Ajouter un paramètre
+              {dp.addParameter}
             </Button>
             {!canAddParameter && limitMessage && (
               <p className="text-xs text-destructive max-w-sm">{limitMessage}</p>
@@ -237,7 +236,7 @@ function TabParameters({
                     ? "bg-blue-500"
                     : param.type === TypeParametre.GEOSPATIAL
                     ? "bg-violet-500"
-                    : "bg-teal-500"
+                    : "bg-[#f35704]"
                 }`}
               />
               <CardContent className="p-4">
@@ -248,7 +247,7 @@ function TabParameters({
                       <ParameterBadge type={param.type} />
                       {!param.estActif && (
                         <Badge variant="outline" className="text-[11px] text-muted-foreground">
-                          Désactivé
+                          {dp.disabled}
                         </Badge>
                       )}
                     </div>
@@ -268,7 +267,7 @@ function TabParameters({
                         )}
                         {"regles" in param && param.regles.length > 0 && (
                           <span className="text-xs text-muted-foreground">
-                            {param.regles.length} seuil{param.regles.length !== 1 ? "s" : ""}
+                            {dp.thresholds(param.regles.length)}
                           </span>
                         )}
                       </div>
@@ -278,10 +277,11 @@ function TabParameters({
                         <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                           <MapPin className="size-3" />
                           <span>
-                            {(param.configuration.zonesCercle?.length ?? 0) +
-                              (param.configuration.zonesPolygone?.length ?? 0)}{" "}
-                            zone(s)
-                            {param.configuration.trajetPredefini ? " · 1 trajet" : ""}
+                            {dp.zones(
+                              (param.configuration.zonesCercle?.length ?? 0) +
+                                (param.configuration.zonesPolygone?.length ?? 0),
+                              !!param.configuration.trajetPredefini
+                            )}
                           </span>
                         </div>
                       )}
@@ -291,8 +291,8 @@ function TabParameters({
                           <Type className="size-3" />
                           <span>
                             {param.configuration.valeursAutorisees.length === 0
-                              ? "Toutes valeurs acceptées"
-                              : `${param.configuration.valeursAutorisees.length} valeur(s) autorisée(s)`}
+                              ? dp.allValuesAccepted
+                              : dp.valuesAllowed(param.configuration.valeursAutorisees.length)}
                           </span>
                         </div>
                       )}
@@ -303,7 +303,7 @@ function TabParameters({
                       type="button"
                       onClick={() => onEditParameter(param)}
                       className="text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded hover:bg-muted"
-                      aria-label={`Modifier ${param.nom}`}
+                      aria-label={p.editObject(param.nom)}
                     >
                       <Edit2 className="size-3.5" />
                     </button>
@@ -312,7 +312,7 @@ function TabParameters({
                       onClick={() => onDeleteParameter(param.id)}
                       disabled={deletingParamId === param.id}
                       className="text-muted-foreground hover:text-destructive transition-colors p-1.5 rounded hover:bg-muted disabled:opacity-50"
-                      aria-label={`Supprimer ${param.nom}`}
+                      aria-label={`${p.delete} ${param.nom}`}
                     >
                       {deletingParamId === param.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -336,6 +336,7 @@ function TabParameters({
 // ---------------------------------------------------------------------------
 
 function TabAlerts({ object }: { object: MonitoredObject }) {
+  const da = useAppContent().objects.detail.alerts;
   const dispatch = useAppDispatch();
   const alerts = useAppSelector((state) =>
     state.alerts.items.filter((a) => a.objectId === object.id)
@@ -348,10 +349,8 @@ function TabAlerts({ object }: { object: MonitoredObject }) {
       <Card className="py-12">
         <div className="flex flex-col items-center gap-3 text-center text-muted-foreground">
           <AlertTriangle className="size-10 opacity-30" />
-          <p className="text-sm font-medium">Aucune alerte</p>
-          <p className="text-xs max-w-xs">
-            Aucun événement d&apos;alerte n&apos;a été enregistré pour cet objet.
-          </p>
+          <p className="text-sm font-medium">{da.emptyTitle}</p>
+          <p className="text-xs max-w-xs">{da.emptyDesc}</p>
         </div>
       </Card>
     );
@@ -400,6 +399,7 @@ export function ObjectDetailTabs({
   onObjectUpdate,
   defaultTab = "overview",
 }: ObjectDetailTabsProps) {
+  const tabs = useAppContent().objects.detail.tabs;
   const [paramFormOpen, setParamFormOpen] = useState(false);
   const [editingParam, setEditingParam] = useState<Parametre | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -495,11 +495,11 @@ export function ObjectDetailTabs({
         <TabsList className="flex-wrap h-auto gap-1">
           <TabsTrigger value="overview" className="gap-1.5">
             <Info className="size-3.5" />
-            Vue d&apos;ensemble
+            {tabs.overview}
           </TabsTrigger>
           <TabsTrigger value="parameters" className="gap-1.5">
             <Layers className="size-3.5" />
-            Paramètres
+            {tabs.parameters}
             {(object.parametres?.length ?? 0) > 0 && (
               <span className="ml-1 text-[10px] bg-primary/15 text-primary rounded-full px-1.5 py-0.5 font-semibold">
                 {object.parametres?.length}
@@ -507,15 +507,15 @@ export function ObjectDetailTabs({
             )}
           </TabsTrigger>
           <TabsTrigger value="device" className="gap-1.5">
-            Appareil
+            {tabs.device}
           </TabsTrigger>
           <TabsTrigger value="history" className="gap-1.5">
             <Activity className="size-3.5" />
-            Historique
+            {tabs.history}
           </TabsTrigger>
           <TabsTrigger value="alerts" className="gap-1.5">
             <AlertTriangle className="size-3.5" />
-            Alertes
+            {tabs.alerts}
           </TabsTrigger>
         </TabsList>
 

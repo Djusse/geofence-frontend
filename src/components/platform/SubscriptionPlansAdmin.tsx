@@ -38,22 +38,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { PlanAbonnementForm } from "./PlanAbonnementForm";
+import { useAppContent } from "@/hooks/useAppContent";
 import platformService from "@/lib/platform-service";
 import type { PlanAbonnement } from "@/types/subscriptions";
 import { TypePlan } from "@/types/subscriptions";
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatLimite(val: number): string {
-  return val === -1 ? "Illimité" : String(val);
-}
-
-function formatPrix(prix: number, devise: string): string {
-  if (prix === 0) return "Gratuit";
-  return `${prix.toFixed(2)} ${devise}/mois`;
-}
 
 // ---------------------------------------------------------------------------
 // Composant principal
@@ -68,6 +56,9 @@ export function SubscriptionPlansAdmin({
   plans,
   onPlansChange,
 }: SubscriptionPlansAdminProps) {
+  const sp = useAppContent().platform.subscriptionPlans;
+  const a = sp.admin;
+
   const [formOpen, setFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<PlanAbonnement | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,6 +69,19 @@ export function SubscriptionPlansAdmin({
 
   const particuliers = plans.filter((p) => p.typePlan === TypePlan.PARTICULIER);
   const orgs = plans.filter((p) => p.typePlan === TypePlan.PLATEFORME);
+
+  function formatLimite(val: number): string {
+    return val === -1 ? sp.unlimited : String(val);
+  }
+
+  function formatPrix(prix: number, devise: string): string {
+    if (prix === 0) return sp.free;
+    return `${prix.toFixed(2)} ${devise}${a.perMonthSuffix}`;
+  }
+
+  function formatRetention(jours: number): string {
+    return jours === -1 ? sp.unlimited : a.retentionDays(jours);
+  }
 
   // ── Créer ──────────────────────────────────────────────────────────────────
   function ouvrirCreation() {
@@ -107,7 +111,7 @@ export function SubscriptionPlansAdmin({
       }
       setFormOpen(false);
     } catch {
-      setErreur("Impossible d'enregistrer le plan. Réessayez.");
+      setErreur(a.saveError);
     } finally {
       setIsSubmitting(false);
     }
@@ -123,7 +127,7 @@ export function SubscriptionPlansAdmin({
       });
       onPlansChange(plans.map((p) => (p.id === plan.id ? updated : p)));
     } catch {
-      setErreur("Impossible de modifier le statut du plan.");
+      setErreur(a.toggleStatusError);
     } finally {
       setTogglingId(null);
     }
@@ -139,7 +143,7 @@ export function SubscriptionPlansAdmin({
       onPlansChange(plans.filter((p) => p.id !== confirmDelete.id));
       setConfirmDelete(null);
     } catch {
-      setErreur("Impossible de supprimer le plan.");
+      setErreur(a.deleteError);
     } finally {
       setDeletingId(null);
     }
@@ -155,6 +159,11 @@ export function SubscriptionPlansAdmin({
     titre: string;
     typePlan: TypePlan;
   }) {
+    const typeLabel =
+      typePlan === TypePlan.PARTICULIER
+        ? sp.form.types.particulier.toLowerCase()
+        : sp.form.types.plateforme.toLowerCase();
+
     return (
       <Card>
         <CardHeader className="pb-2">
@@ -163,7 +172,7 @@ export function SubscriptionPlansAdmin({
               <CreditCard className="size-4" aria-hidden />
               {titre}
               <span className="text-xs font-normal text-muted-foreground">
-                ({items.length} plan{items.length !== 1 ? "s" : ""})
+                {a.planCount(items.length)}
               </span>
             </CardTitle>
             <Button
@@ -173,30 +182,30 @@ export function SubscriptionPlansAdmin({
               onClick={ouvrirCreation}
             >
               <Plus className="size-3.5" />
-              Nouveau plan
+              {a.newPlan}
             </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {items.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
-              Aucun plan {typePlan === TypePlan.PARTICULIER ? "particulier" : "plateforme"}.
+              {a.empty(typeLabel)}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Plan</TableHead>
-                    <TableHead>Prix</TableHead>
-                    <TableHead>Objets</TableHead>
-                    <TableHead>Params/objet</TableHead>
+                    <TableHead>{a.columns.name}</TableHead>
+                    <TableHead>{a.columns.price}</TableHead>
+                    <TableHead>{a.columns.objects}</TableHead>
+                    <TableHead>{a.columns.parameters}</TableHead>
                     {typePlan === TypePlan.PLATEFORME && (
-                      <TableHead>Utilisateurs</TableHead>
+                      <TableHead>{a.columns.users}</TableHead>
                     )}
-                    <TableHead>Rétention</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{a.columns.retention}</TableHead>
+                    <TableHead>{a.columns.status}</TableHead>
+                    <TableHead className="text-right">{a.columns.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -214,7 +223,7 @@ export function SubscriptionPlansAdmin({
                                 className="text-[10px] gap-0.5 text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-950/30"
                               >
                                 <Star className="size-2.5" />
-                                Recommandé
+                                {a.recommended}
                               </Badge>
                             )}
                           </div>
@@ -237,32 +246,28 @@ export function SubscriptionPlansAdmin({
                           </TableCell>
                         )}
                         <TableCell className="text-sm">
-                          {plan.limites.retentionDonneeJours === -1
-                            ? "Illimité"
-                            : `${plan.limites.retentionDonneeJours}j`}
+                          {formatRetention(plan.limites.retentionDonneeJours)}
                         </TableCell>
                         <TableCell>
                           <Badge
                             variant={plan.estActif ? "default" : "secondary"}
                             className="text-[11px]"
                           >
-                            {plan.estActif ? "Actif" : "Inactif"}
+                            {plan.estActif ? a.status.active : a.status.inactive}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-1">
-                            {/* Modifier */}
                             <button
                               type="button"
                               onClick={() => ouvrirModification(plan)}
                               disabled={isToggling || isDeleting}
                               className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                              aria-label={`Modifier ${plan.nom}`}
+                              aria-label={a.editPlan(plan.nom)}
                             >
                               <Edit2 className="size-3.5" />
                             </button>
 
-                            {/* Activer / Désactiver */}
                             <button
                               type="button"
                               onClick={() => void toggleActif(plan)}
@@ -271,9 +276,13 @@ export function SubscriptionPlansAdmin({
                                 "p-1.5 rounded transition-colors disabled:opacity-40",
                                 plan.estActif
                                   ? "text-muted-foreground hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-                                  : "text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30",
+                                  : "text-muted-foreground hover:text-[#f35704] hover:bg-[#fff5ee] dark:hover:bg-[#f35704]/20",
                               ].join(" ")}
-                              aria-label={plan.estActif ? `Désactiver ${plan.nom}` : `Activer ${plan.nom}`}
+                              aria-label={
+                                plan.estActif
+                                  ? a.deactivatePlan(plan.nom)
+                                  : a.activatePlan(plan.nom)
+                              }
                             >
                               {isToggling ? (
                                 <Loader2 className="size-3.5 animate-spin" />
@@ -284,13 +293,12 @@ export function SubscriptionPlansAdmin({
                               )}
                             </button>
 
-                            {/* Supprimer */}
                             <button
                               type="button"
                               onClick={() => setConfirmDelete(plan)}
                               disabled={isToggling || isDeleting}
                               className="p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-40"
-                              aria-label={`Supprimer ${plan.nom}`}
+                              aria-label={a.deletePlan(plan.nom)}
                             >
                               {isDeleting ? (
                                 <Loader2 className="size-3.5 animate-spin" />
@@ -314,7 +322,6 @@ export function SubscriptionPlansAdmin({
 
   return (
     <div className="space-y-6">
-      {/* Erreur globale */}
       {erreur && (
         <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <AlertTriangle className="size-4 shrink-0" />
@@ -329,18 +336,20 @@ export function SubscriptionPlansAdmin({
         </div>
       )}
 
-      {/* Bouton global de création */}
       <div className="flex justify-end">
         <Button onClick={ouvrirCreation} className="gap-1.5">
           <Plus className="size-4" />
-          Créer un plan
+          {a.create}
         </Button>
       </div>
 
-      <PlanTable items={particuliers} titre="Plans particuliers" typePlan={TypePlan.PARTICULIER} />
-      <PlanTable items={orgs} titre="Plans plateforme" typePlan={TypePlan.PLATEFORME} />
+      <PlanTable
+        items={particuliers}
+        titre={a.titleIndividuals}
+        typePlan={TypePlan.PARTICULIER}
+      />
+      <PlanTable items={orgs} titre={a.titlePlatforms} typePlan={TypePlan.PLATEFORME} />
 
-      {/* Formulaire création / modification */}
       <PlanAbonnementForm
         open={formOpen}
         onOpenChange={(open) => {
@@ -352,18 +361,17 @@ export function SubscriptionPlansAdmin({
         isLoading={isSubmitting}
       />
 
-      {/* Dialog de confirmation de suppression */}
-      <Dialog open={!!confirmDelete} onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}>
+      <Dialog
+        open={!!confirmDelete}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDelete(null);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Supprimer le plan</DialogTitle>
+            <DialogTitle>{a.deleteTitle}</DialogTitle>
             <DialogDescription>
-              Êtes-vous sûr de vouloir supprimer le plan{" "}
-              <span className="font-semibold text-foreground">
-                {confirmDelete?.nom}
-              </span>{" "}
-              ? Cette action est irréversible. Les abonnements existants sur ce plan
-              ne seront pas affectés immédiatement.
+              {confirmDelete && a.deleteDescription(confirmDelete.nom)}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -372,7 +380,7 @@ export function SubscriptionPlansAdmin({
               onClick={() => setConfirmDelete(null)}
               disabled={!!deletingId}
             >
-              Annuler
+              {a.cancel}
             </Button>
             <Button
               variant="destructive"
@@ -382,10 +390,10 @@ export function SubscriptionPlansAdmin({
               {deletingId ? (
                 <>
                   <Loader2 className="size-4 mr-1.5 animate-spin" />
-                  Suppression…
+                  {a.deleting}
                 </>
               ) : (
-                "Supprimer"
+                a.delete
               )}
             </Button>
           </DialogFooter>

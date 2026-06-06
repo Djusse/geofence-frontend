@@ -25,18 +25,26 @@ import { exporterEtTelecharger } from "@/lib/export-utils";
 import type { FormatExport } from "@/types/api";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre } from "@/types/objects";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
-const PERIODES = [
-  { id: "24h", label: "24 dernières heures", heures: 24 },
-  { id: "7d", label: "7 derniers jours", heures: 24 * 7 },
-  { id: "30d", label: "30 derniers jours", heures: 24 * 30 },
-] as const;
+const PERIODE_IDS = ["24h", "7d", "30d"] as const;
+const PERIODE_HOURS: Record<(typeof PERIODE_IDS)[number], number> = {
+  "24h": 24,
+  "7d": 24 * 7,
+  "30d": 24 * 30,
+};
 
 export interface DataExporterProps {
   objects: MonitoredObject[];
 }
 
 export function DataExporter({ objects }: DataExporterProps) {
+  const e = useAppContent().reports.export;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
   const [objetId, setObjetId] = useState(objects[0]?.id ?? "");
   const [paramIds, setParamIds] = useState<string[]>([]);
   const [periode, setPeriode] = useState<string>("7d");
@@ -50,9 +58,9 @@ export function DataExporter({ objects }: DataExporterProps) {
   const parametres = selectedObject?.parametres ?? [];
 
   const plageDate = useMemo(() => {
-    const p = PERIODES.find((x) => x.id === periode) ?? PERIODES[1];
+    const heures = PERIODE_HOURS[periode as (typeof PERIODE_IDS)[number]] ?? PERIODE_HOURS["7d"];
     const fin = new Date();
-    const debut = new Date(fin.getTime() - p.heures * 3600_000);
+    const debut = new Date(fin.getTime() - heures * 3600_000);
     return { debut: debut.toISOString(), fin: fin.toISOString() };
   }, [periode]);
 
@@ -64,7 +72,7 @@ export function DataExporter({ objects }: DataExporterProps) {
 
   async function handleExport() {
     if (paramIds.length === 0) {
-      setMessage("Sélectionnez au moins un paramètre.");
+      setMessage(e.errors.selectParameter);
       return;
     }
     setIsExporting(true);
@@ -82,15 +90,15 @@ export function DataExporter({ objects }: DataExporterProps) {
       if (result.tronque) {
         setAvertissement(
           echantillonnage
-            ? `Jeu de données échantillonné : ${result.mesures.length} lignes exportées sur ${result.total} (${result.limiteAppliquee} max).`
-            : `Export tronqué à ${result.limiteAppliquee} lignes sur ${result.total} disponibles. Activez l'échantillonnage pour couvrir toute la période.`
+            ? e.sampled(result.mesures.length, result.total, result.limiteAppliquee)
+            : e.truncated(result.mesures.length, result.total, result.limiteAppliquee)
         );
       }
 
       exporterEtTelecharger(result.mesures, format, "geofence-mesures");
-      setMessage(`${result.mesures.length} mesure(s) exportée(s) en ${format.toUpperCase()}.`);
+      setMessage(e.success(result.mesures.length, format.toUpperCase()));
     } catch {
-      setMessage("Erreur lors de l'export.");
+      setMessage(e.errors.exportFailed);
     } finally {
       setIsExporting(false);
     }
@@ -100,31 +108,30 @@ export function DataExporter({ objects }: DataExporterProps) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          Créez au moins un objet surveillé pour exporter des mesures.
+          {e.empty}
         </CardContent>
       </Card>
     );
   }
+
+  const exportLimit = exportService.obtenirLimiteExport().toLocaleString(intl);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-sm flex items-center gap-2">
           <Download className="size-4" aria-hidden />
-          Export des mesures
+          {e.title}
         </CardTitle>
-        <CardDescription className="text-xs">
-          Téléchargez l&apos;historique au format CSV ou JSON. Limite :{" "}
-          {exportService.obtenirLimiteExport().toLocaleString("fr-FR")} lignes par export.
-        </CardDescription>
+        <CardDescription className="text-xs">{e.description(exportLimit)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Objet</Label>
+            <Label>{e.object}</Label>
             <Select value={objetId} onValueChange={(v) => { if (v) { setObjetId(v); setParamIds([]); } }}>
               <SelectTrigger>
-                <SelectValue placeholder="Choisir un objet" />
+                <SelectValue placeholder={e.objectPlaceholder} />
               </SelectTrigger>
               <SelectContent>
                 {objects.map((o) => (
@@ -136,15 +143,15 @@ export function DataExporter({ objects }: DataExporterProps) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Période</Label>
+            <Label>{e.period}</Label>
             <Select value={periode} onValueChange={(v) => v && setPeriode(v)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {PERIODES.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.label}
+                {PERIODE_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {e.periods[id]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -153,10 +160,10 @@ export function DataExporter({ objects }: DataExporterProps) {
         </div>
 
         <div className="space-y-2">
-          <Label>Paramètres</Label>
+          <Label>{e.parameters}</Label>
           <div className="flex flex-wrap gap-2">
             {parametres.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Aucun paramètre sur cet objet.</p>
+              <p className="text-xs text-muted-foreground">{e.noParameters}</p>
             ) : (
               parametres.map((p) => (
                 <label
@@ -169,7 +176,13 @@ export function DataExporter({ objects }: DataExporterProps) {
                   />
                   <span>{p.nom}</span>
                   <span className="text-muted-foreground">
-                    ({p.type === TypeParametre.NUMERIQUE ? "num." : p.type === TypeParametre.GEOSPATIAL ? "géo." : "txt."})
+                    (
+                    {p.type === TypeParametre.NUMERIQUE
+                      ? e.paramTypes.numeric
+                      : p.type === TypeParametre.GEOSPATIAL
+                        ? e.paramTypes.geospatial
+                        : e.paramTypes.string}
+                    )
                   </span>
                 </label>
               ))
@@ -179,7 +192,7 @@ export function DataExporter({ objects }: DataExporterProps) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Format</Label>
+            <Label>{e.format}</Label>
             <Select value={format} onValueChange={(v) => v && setFormat(v as FormatExport)}>
               <SelectTrigger>
                 <SelectValue />
@@ -204,14 +217,14 @@ export function DataExporter({ objects }: DataExporterProps) {
                 checked={echantillonnage}
                 onCheckedChange={(v) => setEchantillonnage(v === true)}
               />
-              Échantillonnage si limite dépassée
+              {e.sampling}
             </label>
           </div>
         </div>
 
         {avertissement && (
           <Alert>
-            <AlertTitle className="text-sm">Limite d&apos;export</AlertTitle>
+            <AlertTitle className="text-sm">{e.limitTitle}</AlertTitle>
             <AlertDescription className="text-xs">{avertissement}</AlertDescription>
           </Alert>
         )}
@@ -222,7 +235,7 @@ export function DataExporter({ objects }: DataExporterProps) {
           ) : (
             <Download className="size-4" aria-hidden />
           )}
-          Télécharger l&apos;export
+          {e.download}
         </Button>
 
         {message && (

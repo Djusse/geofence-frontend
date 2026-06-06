@@ -1,5 +1,6 @@
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { GF_MARKETING } from "@/lib/marketing-theme";
 import { createPageMetadata, jsonLdPlateforme, jsonLdSoftwareApplication } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
@@ -15,7 +16,7 @@ export default function MarketingLayout({
   const jsonLd = [jsonLdPlateforme(), jsonLdSoftwareApplication()];
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className={`flex min-h-screen flex-col ${GF_MARKETING} bg-white`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

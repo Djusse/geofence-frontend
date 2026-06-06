@@ -45,17 +45,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
+import { cn } from "@/lib/utils";
+import { PARTICULIER_CARD } from "@/lib/particulier-ui";
 
 // ---------------------------------------------------------------------------
 // Generate alert frequency data from last 7 days
 // ---------------------------------------------------------------------------
 
-function buildFrequencyData(alerts: Alert[]) {
+function buildFrequencyData(alerts: Alert[], locale: string) {
   const days: { date: string; critique: number; avertissement: number; info: number }[] = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    const key = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+    const key = d.toLocaleDateString(locale, { day: "2-digit", month: "short" });
     const dayAlerts = alerts.filter((a) => {
       const ad = new Date(a.triggeredAt);
       return (
@@ -92,6 +98,15 @@ function alertDansPeriode(triggeredAt: string, periode: FiltrePeriode): boolean 
 }
 
 export function AlertList() {
+  const app = useAppContent();
+  const a = app.alerts;
+  const st = app.status;
+  const { isParticulier } = useAuth();
+  const { locale } = useI18n();
+  const neutral = isParticulier;
+  const cardClass = neutral
+    ? cn(PARTICULIER_CARD, "border-slate-200/80 shadow-none")
+    : undefined;
   const dispatch = useAppDispatch();
   const alerts = useAppSelector((s) => s.alerts.items);
   const unreadCount = useAppSelector((s) => s.alerts.unreadCount);
@@ -128,7 +143,10 @@ export function AlertList() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const frequencyData = useMemo(() => buildFrequencyData(alerts), [alerts]);
+  const frequencyData = useMemo(
+    () => buildFrequencyData(alerts, toIntlLocale(locale)),
+    [alerts, locale]
+  );
 
   const hasActiveFilters =
     filterSeverity !== "all" ||
@@ -183,11 +201,18 @@ export function AlertList() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Centre d&apos;alertes</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{a.center}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {alerts.length} alerte{alerts.length !== 1 ? "s" : ""}
+            {a.total(alerts.length)}
             {unreadCount > 0 && (
-              <span className="ml-2 text-primary font-medium">· {unreadCount} non lue{unreadCount !== 1 ? "s" : ""}</span>
+              <span
+                className={cn(
+                  "ml-2 font-medium",
+                  neutral ? "text-[#f35704]" : "text-primary"
+                )}
+              >
+                · {a.unread(unreadCount)}
+              </span>
             )}
           </p>
         </div>
@@ -200,7 +225,7 @@ export function AlertList() {
               setSelectedIds(new Set());
             }}
           >
-            {selectionMode ? "Annuler la sélection" : "Sélection multiple"}
+            {selectionMode ? a.cancelMultiSelect : a.multiSelect}
           </Button>
           {unreadCount > 0 && (
             <Button
@@ -211,19 +236,24 @@ export function AlertList() {
               id="btn-mark-all-read"
             >
               <CheckCheck className="size-4" />
-              Tout marquer comme lu
+              {a.markAllRead}
             </Button>
           )}
         </div>
       </div>
 
       {selectionMode && (
-        <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg border bg-muted/30">
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2 p-3 rounded-lg border",
+            neutral ? "border-slate-200 bg-slate-50" : "bg-muted/30"
+          )}
+        >
           <span className="text-sm text-muted-foreground">
-            {selectedIds.size} sélectionnée{selectedIds.size !== 1 ? "s" : ""}
+            {a.selected(selectedIds.size)}
           </span>
           <Button variant="ghost" size="sm" onClick={selectAllOnPage}>
-            Tout sélectionner (page)
+            {a.selectAllPage}
           </Button>
           <Button
             variant="outline"
@@ -233,7 +263,7 @@ export function AlertList() {
             className="gap-1"
           >
             <CheckCheck className="size-3.5" />
-            Marquer comme lues
+            {a.markReadBulk}
           </Button>
           <Button
             variant="outline"
@@ -243,23 +273,30 @@ export function AlertList() {
             className="gap-1 text-destructive hover:text-destructive"
           >
             <Trash2 className="size-3.5" />
-            Supprimer
+            {a.delete}
           </Button>
         </div>
       )}
 
       {/* Alert frequency chart */}
-      <Card>
+      <Card className={cardClass}>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">Fréquence des alertes — 7 derniers jours</CardTitle>
+          <CardTitle
+            className={cn(
+              "text-sm font-semibold",
+              neutral && "text-slate-900"
+            )}
+          >
+            {a.chartTitle}
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <LazyAlertFrequencyChart data={frequencyData} hauteur={180} />
+          <LazyAlertFrequencyChart data={frequencyData} hauteur={180} palette="muted" />
         </CardContent>
       </Card>
 
       {/* Filters */}
-      <Card>
+      <Card className={cardClass}>
         <CardContent className="pt-4 pb-4">
           <div className="flex flex-wrap gap-3 items-end">
             {/* Search */}
@@ -267,7 +304,7 @@ export function AlertList() {
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
               <Input
                 id="alert-search"
-                placeholder="Rechercher…"
+                placeholder={a.searchPlaceholder}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 className="pl-8 h-8 text-sm"
@@ -277,62 +314,62 @@ export function AlertList() {
             {/* Severity */}
             <Select value={filterSeverity} onValueChange={(v) => { if (v) { setFilterSeverity(v); setPage(1); } }}>
               <SelectTrigger id="filter-severity" className="h-8 text-sm w-[150px]">
-                <SelectValue placeholder="Sévérité" />
+                <SelectValue placeholder={a.filters.severity} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes sévérités</SelectItem>
-                <SelectItem value="critical">Critique</SelectItem>
-                <SelectItem value="warning">Avertissement</SelectItem>
-                <SelectItem value="info">Info</SelectItem>
+                <SelectItem value="all">{a.allSeverities}</SelectItem>
+                <SelectItem value="critical">{st.alertSeverity.critical}</SelectItem>
+                <SelectItem value="warning">{st.alertSeverity.warning}</SelectItem>
+                <SelectItem value="info">{st.alertSeverity.info}</SelectItem>
               </SelectContent>
             </Select>
 
             {/* Type */}
             <Select value={filterType} onValueChange={(v) => { if (v) { setFilterType(v); setPage(1); } }}>
               <SelectTrigger id="filter-type" className="h-8 text-sm w-[170px]">
-                <SelectValue placeholder="Type" />
+                <SelectValue placeholder={a.filters.type} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous types</SelectItem>
-                <SelectItem value="threshold">Seuil</SelectItem>
-                <SelectItem value="zone">Zone</SelectItem>
-                <SelectItem value="value">Valeur</SelectItem>
-                <SelectItem value="device">Appareil</SelectItem>
+                <SelectItem value="all">{a.allTypes}</SelectItem>
+                <SelectItem value="threshold">{a.types.threshold}</SelectItem>
+                <SelectItem value="zone">{a.types.zone}</SelectItem>
+                <SelectItem value="value">{a.types.value}</SelectItem>
+                <SelectItem value="device">{a.types.device}</SelectItem>
               </SelectContent>
             </Select>
 
             {/* Read status */}
             <Select value={filterRead} onValueChange={(v) => { if (v) { setFilterRead(v); setPage(1); } }}>
               <SelectTrigger id="filter-read" className="h-8 text-sm w-[140px]">
-                <SelectValue placeholder="Statut" />
+                <SelectValue placeholder={a.filters.status} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous</SelectItem>
-                <SelectItem value="unread">Non lues</SelectItem>
-                <SelectItem value="read">Lues</SelectItem>
+                <SelectItem value="all">{a.filters.all}</SelectItem>
+                <SelectItem value="unread">{a.filters.unread}</SelectItem>
+                <SelectItem value="read">{a.filters.read}</SelectItem>
               </SelectContent>
             </Select>
 
             {/* Period */}
             <Select value={filterPeriod} onValueChange={(v) => { if (v) { setFilterPeriod(v as FiltrePeriode); setPage(1); } }}>
               <SelectTrigger id="filter-period" className="h-8 text-sm w-[140px]">
-                <SelectValue placeholder="Période" />
+                <SelectValue placeholder={a.filters.period} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toute période</SelectItem>
-                <SelectItem value="today">Aujourd&apos;hui</SelectItem>
-                <SelectItem value="7d">7 derniers jours</SelectItem>
-                <SelectItem value="30d">30 derniers jours</SelectItem>
+                <SelectItem value="all">{a.allPeriod}</SelectItem>
+                <SelectItem value="today">{a.filters.today}</SelectItem>
+                <SelectItem value="7d">{a.filters.last7d}</SelectItem>
+                <SelectItem value="30d">{a.filters.last30d}</SelectItem>
               </SelectContent>
             </Select>
 
             {/* Object */}
             <Select value={filterObject} onValueChange={(v) => { if (v) { setFilterObject(v); setPage(1); } }}>
               <SelectTrigger id="filter-object" className="h-8 text-sm w-[180px]">
-                <SelectValue placeholder="Objet" />
+                <SelectValue placeholder={a.filters.object} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les objets</SelectItem>
+                <SelectItem value="all">{a.allObjects}</SelectItem>
                 {objects.map((o) => (
                   <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
                 ))}
@@ -349,7 +386,7 @@ export function AlertList() {
                 onClick={handleClearFilters}
               >
                 <X className="size-3.5" />
-                Réinitialiser
+                {a.resetFilters}
               </Button>
             )}
           </div>
@@ -357,7 +394,7 @@ export function AlertList() {
           {hasActiveFilters && (
             <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
               <Filter className="size-3" />
-              {filtered.length} résultat{filtered.length !== 1 ? "s" : ""} sur {alerts.length}
+              {a.filterResults(filtered.length, alerts.length)}
             </p>
           )}
         </CardContent>
@@ -366,12 +403,19 @@ export function AlertList() {
       {/* Alert list */}
       <div className="space-y-2">
         {paginated.length === 0 ? (
-          <div className="rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center text-muted-foreground">
-            <Bell className="size-10 opacity-30" />
-            <p className="text-sm font-medium">Aucune alerte trouvée</p>
+          <div
+            className={cn(
+              "rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center text-muted-foreground",
+              neutral && "gf-empty-state"
+            )}
+          >
+            <Bell
+              className={cn("size-10 opacity-30", neutral && "text-[#f35704]")}
+            />
+            <p className="text-sm font-medium">{a.emptyFiltered}</p>
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={handleClearFilters}>
-                Réinitialiser les filtres
+                {a.resetFilters}
               </Button>
             )}
           </div>
@@ -381,6 +425,7 @@ export function AlertList() {
               key={alert.id}
               alert={alert}
               object={objects.find((o) => o.id === alert.objectId)}
+              tone={neutral ? "neutral" : "color"}
               selectable={selectionMode}
               selected={selectedIds.has(alert.id)}
               onSelectChange={toggleSelect}
@@ -408,10 +453,10 @@ export function AlertList() {
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
-            Précédent
+            {app.common.previous}
           </Button>
           <span className="text-sm text-muted-foreground">
-            Page {page} / {totalPages}
+            {a.pagination(page, totalPages)}
           </span>
           <Button
             variant="outline"
@@ -419,7 +464,7 @@ export function AlertList() {
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
           >
-            Suivant
+            {app.common.next}
           </Button>
         </div>
       )}

@@ -17,21 +17,24 @@ import { useThrottledValue } from "@/hooks/useThrottledValue";
 import { GeospatialMapWrapper } from "@/components/maps/GeospatialMapWrapper";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export type PeriodeHistorique = "1h" | "24h" | "7j" | "30j";
 
-const PERIODE_CONFIG: Record<PeriodeHistorique, { label: string; points: number; stepMs: number }> = {
-  "1h": { label: "1 h", points: 12, stepMs: 5 * 60_000 },
-  "24h": { label: "24 h", points: 24, stepMs: 3600_000 },
-  "7j": { label: "7 j", points: 7 * 24, stepMs: 3600_000 },
-  "30j": { label: "30 j", points: 30, stepMs: 86400_000 },
+const PERIODE_STEPS: Record<PeriodeHistorique, { points: number; stepMs: number }> = {
+  "1h": { points: 12, stepMs: 5 * 60_000 },
+  "24h": { points: 24, stepMs: 3600_000 },
+  "7j": { points: 7 * 24, stepMs: 3600_000 },
+  "30j": { points: 30, stepMs: 86400_000 },
 };
 
 function genererMesuresMock(
   paramId: string,
   periode: PeriodeHistorique
 ): { timestamp: string; valeur: number }[] {
-  const { points, stepMs } = PERIODE_CONFIG[periode];
+  const { points, stepMs } = PERIODE_STEPS[periode];
   const now = Date.now();
   const baseValue =
     paramId === "param-1-1"
@@ -60,6 +63,9 @@ function genererMesuresMock(
 }
 
 export function MeasurementHistoryPanel({ object }: { object: MonitoredObject }) {
+  const mh = useAppContent().objects.measurementHistory;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
   const parametres = object.parametres ?? [];
   const initialParam = parametres[0]?.id ?? "none";
   const [selectedParamId, setSelectedParamId] = useState<string>(initialParam);
@@ -107,20 +113,18 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
           valeur: sr.valeur,
           direction: sr.direction as "min" | "max",
           severite: sr.severite as "avertissement" | "critique",
-          label: `${sr.severite === "critique" ? "Critique" : "Alerte"} (${sr.valeur})`,
+          label: `${sr.severite === "critique" ? mh.thresholdCritical : mh.thresholdWarning} (${sr.valeur})`,
         };
       });
-  }, [selectedParam]);
+  }, [selectedParam, mh.thresholdCritical, mh.thresholdWarning]);
 
   if (parametres.length === 0) {
     return (
       <Card className="py-12">
         <div className="flex flex-col items-center gap-3 text-center text-muted-foreground">
           <Activity className="size-10 opacity-30" />
-          <p className="text-sm font-medium">Historique des mesures</p>
-          <p className="text-xs max-w-xs">
-            Configurez au moins un paramètre pour voir l&apos;historique des mesures de cet objet.
-          </p>
+          <p className="text-sm font-medium">{mh.emptyTitle}</p>
+          <p className="text-xs max-w-xs">{mh.emptyDesc}</p>
         </div>
       </Card>
     );
@@ -141,14 +145,12 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-sm font-semibold">Historique des mesures</CardTitle>
-              <CardDescription className="text-xs">
-                Filtrez par période et paramètre.
-              </CardDescription>
+              <CardTitle className="text-sm font-semibold">{mh.title}</CardTitle>
+              <CardDescription className="text-xs">{mh.description}</CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex rounded-lg border p-0.5 bg-muted/30">
-                {(Object.keys(PERIODE_CONFIG) as PeriodeHistorique[]).map((p) => (
+                {(Object.keys(PERIODE_STEPS) as PeriodeHistorique[]).map((p) => (
                   <Button
                     key={p}
                     type="button"
@@ -157,7 +159,7 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
                     className="h-7 px-2.5 text-xs"
                     onClick={() => setPeriode(p)}
                   >
-                    {PERIODE_CONFIG[p].label}
+                    {mh.periods[p]}
                   </Button>
                 ))}
               </div>
@@ -168,7 +170,7 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
                 }}
               >
                 <SelectTrigger className="w-[200px] h-8 text-xs">
-                  <SelectValue placeholder="Paramètre" />
+                  <SelectValue placeholder={mh.parameterPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
                   {parametres.map((p) => (
@@ -183,15 +185,15 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
           {stats && selectedParam?.type === TypeParametre.NUMERIQUE && (
             <div className="flex flex-wrap gap-3 pt-2 text-xs text-muted-foreground">
               <span>
-                Min : <strong className="text-foreground">{stats.min.toFixed(2)}</strong>
+                {mh.min} : <strong className="text-foreground">{stats.min.toFixed(2)}</strong>
               </span>
               <span>
-                Max : <strong className="text-foreground">{stats.max.toFixed(2)}</strong>
+                {mh.max} : <strong className="text-foreground">{stats.max.toFixed(2)}</strong>
               </span>
               <span>
-                Moy. : <strong className="text-foreground">{stats.moy.toFixed(2)}</strong>
+                {mh.avg} : <strong className="text-foreground">{stats.moy.toFixed(2)}</strong>
               </span>
-              <span>{mesures.length} points</span>
+              <span>{mh.points(mesures.length)}</span>
             </div>
           )}
         </CardHeader>
@@ -201,7 +203,7 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
               mesures={mesures}
               seuils={refSeuils}
               unite={"unite" in selectedParam ? selectedParam.unite : undefined}
-              couleur="#3b82f6"
+              couleur="#061939"
             />
           )}
 
@@ -219,16 +221,16 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
               <table className="w-full text-sm text-left">
                 <thead className="bg-muted text-muted-foreground text-xs uppercase">
                   <tr>
-                    <th className="p-3">Horodatage</th>
-                    <th className="p-3">Valeur</th>
-                    <th className="p-3">Statut</th>
+                    <th className="p-3">{mh.timestamp}</th>
+                    <th className="p-3">{mh.value}</th>
+                    <th className="p-3">{mh.status}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {mesures.slice(-10).reverse().map((m, i) => (
                     <tr key={i}>
                       <td className="p-3 text-xs text-muted-foreground">
-                        {new Date(m.timestamp).toLocaleString("fr-FR")}
+                        {new Date(m.timestamp).toLocaleString(intl)}
                       </td>
                       <td className="p-3 font-semibold text-xs">
                         {m.valeur > 10 ? "ACTIF" : "NORMAL"}
@@ -236,9 +238,9 @@ export function MeasurementHistoryPanel({ object }: { object: MonitoredObject })
                       <td className="p-3">
                         <Badge
                           variant="outline"
-                          className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/20"
+                          className="text-[10px] bg-[#f35704]/10 text-[#e04e03] border-[#f35704]/20"
                         >
-                          Conforme
+                          {mh.compliant}
                         </Badge>
                       </td>
                     </tr>

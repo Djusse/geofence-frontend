@@ -19,6 +19,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface AlertFrequencyPoint {
   date: string;        // e.g. "25 mai"
@@ -34,7 +35,7 @@ const BAR_COLORS: Record<
   { critique: string; avertissement: string; info: string }
 > = {
   severity: { critique: "#ef4444", avertissement: "#f59e0b", info: "#6366f1" },
-  muted: { critique: "#157a62", avertissement: "#7eb8a8", info: "#cbd5e1" },
+  muted: { critique: "#061939", avertissement: "#7e95b8", info: "#cbd5e1" },
 };
 
 export interface AlertFrequencyChartProps {
@@ -47,10 +48,12 @@ function CustomTooltip({
   active,
   payload,
   label,
+  totalLabel,
 }: {
   active?: boolean;
   payload?: Array<{ name: string; value: number; color: string }>;
   label?: string;
+  totalLabel: string;
 }) {
   if (!active || !payload?.length) return null;
   const total = payload.reduce((s, p) => s + p.value, 0);
@@ -63,12 +66,12 @@ function CustomTooltip({
             className="inline-block size-2 rounded-full flex-shrink-0"
             style={{ background: p.color }}
           />
-          <span className="capitalize text-xs">{p.name}</span>
+          <span className="text-xs">{p.name}</span>
           <span className="font-semibold ml-auto">{p.value}</span>
         </div>
       ))}
       <div className="border-t pt-1 flex justify-between text-xs text-muted-foreground">
-        <span>Total</span>
+        <span>{totalLabel}</span>
         <span className="font-semibold">{total}</span>
       </div>
     </div>
@@ -78,16 +81,17 @@ function CustomTooltip({
 export function AlertFrequencyChart({
   data,
   hauteur = 200,
-  palette = "severity",
+  palette = "muted",
 }: AlertFrequencyChartProps) {
+  const charts = useAppContent().dashboard.charts;
   const colors = BAR_COLORS[palette];
   if (!data.length) {
     return (
       <div
-        className="flex items-center justify-center text-sm text-muted-foreground rounded-lg border border-dashed"
+        className="flex items-center justify-center text-sm text-muted-foreground rounded-lg border border-dashed border-[#eaeaec] bg-[#f7f7f9]"
         style={{ height: hauteur }}
       >
-        Aucune donnée
+        {charts.empty}
       </div>
     );
   }
@@ -108,7 +112,7 @@ export function AlertFrequencyChart({
           axisLine={false}
           allowDecimals={false}
         />
-        <Tooltip content={<CustomTooltip />} />
+        <Tooltip content={<CustomTooltip totalLabel={charts.total} />} />
         <Legend
           iconType="circle"
           iconSize={8}
@@ -116,19 +120,25 @@ export function AlertFrequencyChart({
         />
         <Bar
           dataKey="critique"
-          name="critique"
+          name={charts.series.critical}
           fill={colors.critique}
           radius={[3, 3, 0, 0]}
           stackId="a"
         />
         <Bar
           dataKey="avertissement"
-          name="avertissement"
+          name={charts.series.warning}
           fill={colors.avertissement}
           radius={[0, 0, 0, 0]}
           stackId="a"
         />
-        <Bar dataKey="info" name="info" fill={colors.info} radius={[0, 0, 3, 3]} stackId="a" />
+        <Bar
+          dataKey="info"
+          name={charts.series.info}
+          fill={colors.info}
+          radius={[0, 0, 3, 3]}
+          stackId="a"
+        />
       </BarChart>
     </ResponsiveContainer>
   );

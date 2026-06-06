@@ -19,8 +19,13 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import profileService from "@/lib/profile-service";
 import type { EntreeHistoriqueConnexion } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export function SecuritySettings() {
+  const sec = useAppContent().profile.security;
+  const { locale } = useI18n();
   const [sessions, setSessions] = useState<EntreeHistoriqueConnexion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
@@ -41,7 +46,7 @@ export function SecuritySettings() {
       setSessions((prev) =>
         prev.map((s) => ({ ...s, estSessionActive: s.id === "sess-1" }))
       );
-      setMessage("Les autres sessions ont été déconnectées.");
+      setMessage(sec.sessionsDisconnected);
     } finally {
       setIsDisconnecting(false);
     }
@@ -53,11 +58,9 @@ export function SecuritySettings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="size-5 text-primary" aria-hidden />
-            Sessions actives
+            {sec.sessionsTitle}
           </CardTitle>
-          <CardDescription>
-            Gérez les appareils connectés à votre compte.
-          </CardDescription>
+          <CardDescription>{sec.sessionsDesc}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {message && (
@@ -78,27 +81,25 @@ export function SecuritySettings() {
             ) : (
               <LogOut className="size-4" aria-hidden />
             )}
-            Déconnecter les autres sessions
+            {sec.disconnectOthers}
           </Button>
         </CardContent>
       </Card>
 
       <Card className="overflow-visible">
         <CardHeader>
-          <CardTitle>Historique de connexion</CardTitle>
-          <CardDescription>
-            Dernières connexions enregistrées sur votre compte.
-          </CardDescription>
+          <CardTitle>{sec.loginHistory}</CardTitle>
+          <CardDescription>{sec.loginHistoryDesc}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              Chargement de l&apos;historique…
+              {sec.loadingHistory}
             </div>
           ) : sessions.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Aucune connexion enregistrée.
+              {sec.noSessions}
             </p>
           ) : (
             sessions.map((session) => (
@@ -118,7 +119,7 @@ export function SecuritySettings() {
                         ` · ${session.localisationApproximative}`}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {new Date(session.connectedAt).toLocaleString("fr-FR", {
+                      {new Date(session.connectedAt).toLocaleString(toIntlLocale(locale), {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
@@ -127,7 +128,7 @@ export function SecuritySettings() {
                 </div>
                 {session.estSessionActive && (
                   <Badge className="w-fit shrink-0 bg-primary/10 text-primary hover:bg-primary/10">
-                    Session actuelle
+                    {sec.currentSession}
                   </Badge>
                 )}
               </div>

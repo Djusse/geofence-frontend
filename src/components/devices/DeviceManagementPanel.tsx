@@ -15,6 +15,7 @@ import { IntegrationExamples } from "./IntegrationExamples";
 import { InactiveDeviceAlert } from "./InactiveDeviceAlert";
 import objectsService from "@/lib/objects-service";
 import type { Appareil } from "@/types/objects";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface DeviceManagementPanelProps {
   objetId: string;
@@ -29,6 +30,7 @@ export function DeviceManagementPanel({
   seuilInactiviteMinutes = 60,
   onAppareilUpdate,
 }: DeviceManagementPanelProps) {
+  const d = useAppContent().devices;
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [localAppareil, setLocalAppareil] = useState(appareil);
 
@@ -59,11 +61,8 @@ export function DeviceManagementPanel({
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
             <Cpu className="size-6 text-muted-foreground" aria-hidden />
           </div>
-          <p className="font-medium">Dispositif introuvable</p>
-          <p className="text-sm text-muted-foreground max-w-xs">
-            Le dispositif associé à cet objet n&apos;a pas pu être chargé.
-            Rechargez la page ou contactez le support.
-          </p>
+          <p className="font-medium">{d.notFound.title}</p>
+          <p className="text-sm text-muted-foreground max-w-xs">{d.notFound.description}</p>
         </div>
       </Card>
     );

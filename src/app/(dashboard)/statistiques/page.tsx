@@ -10,18 +10,16 @@ import { PlateformeStats } from "@/components/plateforme/PlateformeStats";
 import { GlobalStatistics } from "@/components/platform/GlobalStatistics";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { RoleUtilisateur } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export default function StatistiquesPage() {
+  const p = useAppContent().pages.statistics;
   const { isSuperAdmin, isOrgAdmin } = useAuth();
   const org = usePlateforme();
   const platform = usePlatform();
 
-  const titre = isSuperAdmin
-    ? "Statistiques globales"
-    : "Statistiques plateforme";
-  const description = isSuperAdmin
-    ? "Analytiques et tendances sur l'ensemble de la plateforme Geofence."
-    : "Activité et usage au sein de votre plateforme.";
+  const titre = isSuperAdmin ? p.titleGlobal : p.titlePlateforme;
+  const description = isSuperAdmin ? p.descriptionGlobal : p.descriptionPlateforme;
 
   return (
     <RoleGuard
@@ -29,7 +27,7 @@ export default function StatistiquesPage() {
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">
-            Les statistiques détaillées sont réservées aux administrateurs.
+            {p.accessDenied}
           </p>
         </Container>
       }

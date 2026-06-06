@@ -8,8 +8,11 @@ import { PlateformeOverview } from "@/components/plateforme/PlateformeOverview";
 import { TemplateManager } from "@/components/plateforme/TemplateManager";
 import { usePlateforme } from "@/hooks/usePlateforme";
 import { RoleUtilisateur } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export default function TemplatesPage() {
+  const p = useAppContent().pages.templates;
+  const common = useAppContent().common;
   const { plateforme, templates, isLoading, setTemplates } = usePlateforme();
 
   return (
@@ -18,17 +21,13 @@ export default function TemplatesPage() {
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">
-            Accès réservé aux administrateurs d&apos;plateforme.
+            {common.accessDeniedPlatformAdmin}
           </p>
         </Container>
       }
     >
       <Container>
-        <PageHeader
-          titre="Templates d'objets"
-          description="Définissez les types d'objets standardisés pour les utilisateurs de votre plateforme."
-          className="mb-6"
-        />
+        <PageHeader titre={p.title} description={p.description} className="mb-6" />
         {isLoading ? (
           <div className="flex justify-center py-16 text-muted-foreground">
             <Loader2 className="size-6 animate-spin" aria-hidden />

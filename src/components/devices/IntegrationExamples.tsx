@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAppContent } from "@/hooks/useAppContent";
 
 const DEFAULT_ENDPOINT =
   process.env.NEXT_PUBLIC_MEASUREMENT_URL ??
@@ -72,6 +73,7 @@ export function IntegrationExamples({
   objetId,
   endpointUrl = DEFAULT_ENDPOINT,
 }: IntegrationExamplesProps) {
+  const intg = useAppContent().devices.integration;
   const [lang, setLang] = useState("curl");
   const examples = buildExamples(cleApi, endpointUrl, objetId);
 
@@ -80,7 +82,7 @@ export function IntegrationExamples({
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2">
           <Code2 className="size-4" aria-hidden />
-          Exemples d&apos;intégration
+          {intg.title}
         </CardTitle>
       </CardHeader>
       <CardContent>

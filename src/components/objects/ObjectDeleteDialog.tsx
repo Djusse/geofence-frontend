@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * ObjectDeleteDialog — Confirmation dialog before permanently deleting an object.
- *
- * Requirements: 3.8, 16.4
- */
-
 import { useState } from "react";
 import { Trash2, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +12,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
 
 interface ObjectDeleteDialogProps {
   open: boolean;
@@ -34,6 +30,8 @@ export function ObjectDeleteDialog({
   onConfirm,
   isLoading = false,
 }: ObjectDeleteDialogProps) {
+  const d = useAppContent().objects.deleteDialog;
+  const { t } = useI18n();
   const [confirmText, setConfirmText] = useState("");
   const isConfirmed = confirmText.trim() === objectName.trim();
 
@@ -45,26 +43,22 @@ export function ObjectDeleteDialog({
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/15">
               <AlertTriangle className="size-5 text-destructive" />
             </div>
-            <DialogTitle className="text-base">Supprimer l&apos;objet</DialogTitle>
+            <DialogTitle className="text-base">{d.title}</DialogTitle>
           </div>
           <DialogDescription className="text-sm leading-relaxed">
-            Cette action est <strong>irréversible</strong>. L&apos;objet{" "}
-            <span className="font-semibold text-foreground">&quot;{objectName}&quot;</span>, tous
-            ses paramètres, mesures et alertes associés seront définitivement supprimés.
+            {d.description(objectName)}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          <p className="text-sm text-muted-foreground">
-            Pour confirmer, tapez le nom de l&apos;objet ci-dessous :
-          </p>
+          <p className="text-sm text-muted-foreground">{d.confirmHint}</p>
           <Input
             id="confirm-delete"
             placeholder={objectName}
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
             disabled={isLoading}
-            aria-label="Nom de l'objet pour confirmation"
+            aria-label={d.confirmAria}
           />
         </div>
 
@@ -77,7 +71,7 @@ export function ObjectDeleteDialog({
             }}
             disabled={isLoading}
           >
-            Annuler
+            {t.common.cancel}
           </Button>
           <Button
             variant="destructive"
@@ -87,12 +81,12 @@ export function ObjectDeleteDialog({
             {isLoading ? (
               <>
                 <Loader2 className="size-4 mr-1.5 animate-spin" />
-                Suppression…
+                {d.deleting}
               </>
             ) : (
               <>
                 <Trash2 className="size-4 mr-1.5" />
-                Supprimer définitivement
+                {d.deleteForever}
               </>
             )}
           </Button>

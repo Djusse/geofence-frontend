@@ -16,6 +16,7 @@ import {
 import { AccountSuspensionDialog } from "./AccountSuspensionDialog";
 import platformService from "@/lib/platform-service";
 import type { CompteParticulier } from "@/types/admin";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface IndividualAccountTableProps {
   particuliers: CompteParticulier[];
@@ -26,6 +27,7 @@ export function IndividualAccountTable({
   particuliers,
   onChange,
 }: IndividualAccountTableProps) {
+  const a = useAppContent().platform.accounts;
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState<{
     user: CompteParticulier;
@@ -63,7 +65,7 @@ export function IndividualAccountTable({
         <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
         <Input
           className="pl-9"
-          placeholder="Rechercher un particulier…"
+          placeholder={a.searchIndividuals}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -73,11 +75,11 @@ export function IndividualAccountTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Utilisateur</TableHead>
-              <TableHead>Plan</TableHead>
-              <TableHead className="hidden sm:table-cell">Objets</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{a.columns.user}</TableHead>
+              <TableHead>{a.columns.plan}</TableHead>
+              <TableHead className="hidden sm:table-cell">{a.columns.objects}</TableHead>
+              <TableHead>{a.columns.status}</TableHead>
+              <TableHead className="text-right">{a.columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -95,10 +97,10 @@ export function IndividualAccountTable({
                 <TableCell className="hidden sm:table-cell text-sm">{user.nombreObjets}</TableCell>
                 <TableCell>
                   {user.estSuspendue ? (
-                    <Badge variant="destructive">Suspendu</Badge>
+                    <Badge variant="destructive">{a.status.suspended}</Badge>
                   ) : (
-                    <Badge variant="outline" className="text-emerald-700 border-emerald-500/30">
-                      Actif
+                    <Badge variant="outline" className="text-[#e04e03] border-[#f35704]/30">
+                      {a.status.active}
                     </Badge>
                   )}
                 </TableCell>
@@ -111,7 +113,7 @@ export function IndividualAccountTable({
                       onClick={() => setDialog({ user, mode: "reactiver" })}
                     >
                       <CheckCircle className="size-3.5" aria-hidden />
-                      Réactiver
+                      {a.actions.reactivate}
                     </Button>
                   ) : (
                     <Button
@@ -121,7 +123,7 @@ export function IndividualAccountTable({
                       onClick={() => setDialog({ user, mode: "suspendre" })}
                     >
                       <Ban className="size-3.5" aria-hidden />
-                      Suspendre
+                      {a.actions.suspend}
                     </Button>
                   )}
                 </TableCell>

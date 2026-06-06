@@ -39,7 +39,7 @@ export function HelpCenterPanel() {
     },
     {
       icon: Map,
-      label: "Guide des objets",
+      label: t.education.objectsGuide,
       href: "/objects",
       external: false,
     },
@@ -53,10 +53,10 @@ export function HelpCenterPanel() {
           {t.education.helpCenter}
         </CardTitle>
         <CardDescription className="text-xs">
-          Ressources pour prendre en main Geofence rapidement.
+          {t.education.helpCenterDesc}
           {!progression.termine && !progression.ignore && (
             <span className="block mt-1 text-primary">
-              Tutoriel en cours — continuez depuis le tableau de bord.
+              {t.education.tutorialInProgress}
             </span>
           )}
         </CardDescription>

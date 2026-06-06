@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formaterDate } from "@/lib/transformers";
+import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -73,11 +74,11 @@ const configParType: Record<TypeActivite, ConfigActivite> = {
   },
   objet_cree: {
     icone: PlusCircle,
-    couleurIcone: "text-emerald-600 dark:text-emerald-500",
-    couleurFond: "bg-emerald-500/10 dark:bg-emerald-500/[0.08]",
-    couleurBord: "ring-emerald-500/20",
-    couleurLigne: "bg-emerald-500/20",
-    puce: "bg-emerald-500",
+    couleurIcone: "text-[#f35704] dark:text-[#f35704]",
+    couleurFond: "bg-[#f35704]/10 dark:bg-[#f35704]/[0.08]",
+    couleurBord: "ring-[#f35704]/20",
+    couleurLigne: "bg-[#f35704]/20",
+    puce: "bg-[#f35704]",
   },
   dispositif_inactif: {
     icone: WifiOff,
@@ -96,23 +97,25 @@ const configParType: Record<TypeActivite, ConfigActivite> = {
 export function ActivityTimeline({
   activites,
   className,
-  titre = "Activité récente",
+  titre,
 }: ActivityTimelineProps) {
+  const app = useAppContent();
+  const heading = titre ?? app.dashboard.activity.title;
   const dernieresActivites = activites.slice(0, 10);
 
   return (
     <Card className={cn("overflow-hidden", className)}>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold">{titre}</CardTitle>
+        <CardTitle className="text-sm font-semibold">{heading}</CardTitle>
       </CardHeader>
 
       <CardContent className="px-4 pb-4">
         {dernieresActivites.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Aucune activité récente.
+            {app.dashboard.activity.empty}
           </p>
         ) : (
-          <ol className="relative space-y-0" aria-label="Timeline d'activité">
+          <ol className="relative space-y-0" aria-label={app.dashboard.activity.timelineAria}>
             {dernieresActivites.map((activite, index) => {
               const config = configParType[activite.type];
               const Icone = config.icone;

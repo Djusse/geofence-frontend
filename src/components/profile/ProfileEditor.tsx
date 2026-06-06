@@ -23,8 +23,10 @@ import { useAuth } from "@/hooks/useAuth";
 import profileService from "@/lib/profile-service";
 import { useAppDispatch } from "@/store";
 import { mettreAJourUtilisateur } from "@/store/slices/authSlice";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export function ProfileEditor() {
+  const pe = useAppContent().profile.editor;
   const { utilisateur } = useAuth();
   const dispatch = useAppDispatch();
 
@@ -49,9 +51,9 @@ export function ProfileEditor() {
         utilisateur
       );
       dispatch(mettreAJourUtilisateur(updated));
-      setMessage("Profil mis à jour avec succès.");
+      setMessage(pe.updated);
     } catch (err) {
-      setErreur(err instanceof Error ? err.message : "Erreur lors de la mise à jour.");
+      setErreur(err instanceof Error ? err.message : pe.updateError);
     } finally {
       setIsSaving(false);
     }
@@ -60,7 +62,7 @@ export function ProfileEditor() {
   async function handleChangeEmail(e: React.FormEvent) {
     e.preventDefault();
     if (!nouvelEmail || !motDePasseEmail) {
-      setErreur("Email et mot de passe requis.");
+      setErreur(pe.emailPasswordRequired);
       return;
     }
     setIsSaving(true);
@@ -71,13 +73,11 @@ export function ProfileEditor() {
         nouvelEmail,
         motDePasse: motDePasseEmail,
       });
-      setMessage(
-        "Un email de confirmation a été envoyé à votre nouvelle adresse."
-      );
+      setMessage(pe.emailConfirmationSent);
       setNouvelEmail("");
       setMotDePasseEmail("");
     } catch (err) {
-      setErreur(err instanceof Error ? err.message : "Erreur lors du changement d'email.");
+      setErreur(err instanceof Error ? err.message : pe.emailChangeError);
     } finally {
       setIsSaving(false);
     }
@@ -88,11 +88,9 @@ export function ProfileEditor() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <User className="size-5 text-primary" aria-hidden />
-          Informations personnelles
+          {pe.title}
         </CardTitle>
-        <CardDescription>
-          Modifiez votre nom affiché et votre adresse email.
-        </CardDescription>
+        <CardDescription>{pe.description}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -109,7 +107,7 @@ export function ProfileEditor() {
         <form onSubmit={(e) => void handleSaveProfile(e)} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="prenom">Prénom</Label>
+              <Label htmlFor="prenom">{pe.firstName}</Label>
               <Input
                 id="prenom"
                 value={prenom}
@@ -118,7 +116,7 @@ export function ProfileEditor() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="nom">Nom</Label>
+              <Label htmlFor="nom">{pe.lastName}</Label>
               <Input
                 id="nom"
                 value={nom}
@@ -128,7 +126,7 @@ export function ProfileEditor() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email-actuel">Email actuel</Label>
+            <Label htmlFor="email-actuel">{pe.currentEmail}</Label>
             <Input
               id="email-actuel"
               value={utilisateur.email}
@@ -142,7 +140,7 @@ export function ProfileEditor() {
             ) : (
               <Save className="size-4" aria-hidden />
             )}
-            Enregistrer les modifications
+            {pe.save}
           </Button>
         </form>
 
@@ -152,26 +150,24 @@ export function ProfileEditor() {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Mail className="size-4 text-primary" aria-hidden />
-              Changer d&apos;email
+              {pe.changeEmailTitle}
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Un email de confirmation sera envoyé à la nouvelle adresse.
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{pe.changeEmailDesc}</p>
           </div>
 
           <form onSubmit={(e) => void handleChangeEmail(e)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="nouvel-email">Nouvel email</Label>
+              <Label htmlFor="nouvel-email">{pe.newEmail}</Label>
               <Input
                 id="nouvel-email"
                 type="email"
-                placeholder="nouveau@exemple.com"
+                placeholder={pe.newEmailPlaceholder}
                 value={nouvelEmail}
                 onChange={(e) => setNouvelEmail(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mdp-email">Mot de passe actuel</Label>
+              <Label htmlFor="mdp-email">{pe.currentPassword}</Label>
               <Input
                 id="mdp-email"
                 type="password"
@@ -180,7 +176,7 @@ export function ProfileEditor() {
               />
             </div>
             <Button type="submit" variant="outline" disabled={isSaving}>
-              Demander le changement
+              {pe.requestChange}
             </Button>
           </form>
         </div>

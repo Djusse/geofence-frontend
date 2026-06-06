@@ -3,34 +3,33 @@ import type { Messages } from "./locales/fr";
 
 export type { Messages };
 import { en } from "./locales/en";
-import { ar } from "./locales/ar";
 
-export type Locale = "fr" | "en" | "ar";
+export type Locale = "fr" | "en";
 
-export const LOCALES: Locale[] = ["fr", "en", "ar"];
+export const LOCALES: Locale[] = ["fr", "en"];
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   fr: "Français",
   en: "English",
-  ar: "العربية",
 };
 
-export const RTL_LOCALES: Locale[] = ["ar"];
-
-const dictionaries: Record<Locale, Messages> = { fr, en, ar };
+const dictionaries: Record<Locale, Messages> = { fr, en };
 
 export function getMessages(locale: Locale): Messages {
   return dictionaries[locale] ?? fr;
 }
 
-export function isRtl(locale: Locale): boolean {
-  return RTL_LOCALES.includes(locale);
+export function isRtl(_locale: Locale): boolean {
+  return false;
+}
+
+export function isValidLocale(value: string | null | undefined): value is Locale {
+  return value === "fr" || value === "en";
 }
 
 export function detectBrowserLocale(): Locale {
   if (typeof navigator === "undefined") return "fr";
   const lang = navigator.language.toLowerCase();
-  if (lang.startsWith("ar")) return "ar";
   if (lang.startsWith("en")) return "en";
   return "fr";
 }

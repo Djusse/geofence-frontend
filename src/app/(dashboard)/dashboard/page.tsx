@@ -1,37 +1,32 @@
 "use client";
 
-/**
- * Page principale du tableau de bord — contenu par rôle (phase 8).
- * Requirements: 2.1–2.6, 28.1, 29.1, 30.1
- */
-
 import { useAuth } from "@/hooks/useAuth";
+import { useAppContent } from "@/hooks/useAppContent";
 import { UserDashboard } from "@/components/dashboard/UserDashboard";
 import { PlateformeAdminDashboard } from "@/components/dashboard/PlateformeAdminDashboard";
 import { SuperAdminHomeDashboard } from "@/components/dashboard/SuperAdminHomeDashboard";
-import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { OnboardingProgressBanner } from "@/components/onboarding/OnboardingProgressBanner";
 
 export default function DashboardPage() {
-  const { utilisateur, isSuperAdmin, isOrgAdmin, isParticulier } = useAuth();
+  const app = useAppContent();
+  const { utilisateur, isSuperAdmin, isOrgAdmin } = useAuth();
 
-  const titreRole = isSuperAdmin
-    ? "Vue plateforme"
-    : isOrgAdmin
-      ? "Vue plateforme"
-      : "Mon tableau de bord";
+  const titreRole = isSuperAdmin || isOrgAdmin
+    ? app.dashboard.subtitlePlateforme
+    : app.dashboard.subtitleParticulier;
 
   return (
     <div className="space-y-6" data-onboarding="dashboard">
-      <OnboardingTour />
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Bonjour{utilisateur ? `, ${utilisateur.prenom}` : ""} 👋
+          {utilisateur
+            ? app.dashboard.greeting(utilisateur.prenom)
+            : app.dashboard.greeting("")}
         </h1>
         <p className="text-muted-foreground text-sm sm:text-base">{titreRole}</p>
       </div>
 
-      {!isSuperAdmin && !isOrgAdmin && <OnboardingProgressBanner />}
+      <OnboardingProgressBanner />
 
       {isSuperAdmin && <SuperAdminHomeDashboard />}
       {isOrgAdmin && !isSuperAdmin && <PlateformeAdminDashboard />}

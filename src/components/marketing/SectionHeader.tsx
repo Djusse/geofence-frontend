@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { RevealSection } from "@/components/marketing/RevealSection";
+import { MARKETING_BADGE } from "@/lib/marketing-theme";
+import { cn } from "@/lib/utils";
 
 interface SectionHeaderProps {
   badge: string;
@@ -13,7 +15,7 @@ export function SectionHeader({ badge, title, description, className }: SectionH
     <RevealSection className={`text-center max-w-2xl mx-auto mb-12 ${className ?? ""}`}>
       <Badge
         variant="secondary"
-        className="mb-4 border border-[#1fa882]/20 bg-[#1fa882]/10 text-[#157a62] dark:text-[#1fa882] px-3 py-1 text-sm font-medium"
+        className={cn("mb-4 px-3 py-1 text-sm font-medium", MARKETING_BADGE)}
       >
         {badge}
       </Badge>

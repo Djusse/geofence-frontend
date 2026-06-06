@@ -29,8 +29,10 @@ import {
 import profileService from "@/lib/profile-service";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export function AccountDeletionDialog() {
+  const del = useAppContent().profile.deletion;
   const { logout } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,7 +51,7 @@ export function AccountDeletionDialog() {
 
   async function handleDelete() {
     if (!motDePasse) {
-      setErreur("Mot de passe requis.");
+      setErreur(del.passwordRequired);
       return;
     }
     setIsDeleting(true);
@@ -60,7 +62,7 @@ export function AccountDeletionDialog() {
       router.push("/");
     } catch (err) {
       setErreur(
-        err instanceof Error ? err.message : "Suppression impossible."
+        err instanceof Error ? err.message : del.error
       );
     } finally {
       setIsDeleting(false);
@@ -72,13 +74,9 @@ export function AccountDeletionDialog() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-destructive">
           <AlertTriangle className="size-5" aria-hidden />
-          Zone de danger
+          {del.dangerZone}
         </CardTitle>
-        <CardDescription>
-          La suppression de votre compte est irréversible. Toutes vos données
-          seront définitivement effacées conformément à notre politique de
-          rétention.
-        </CardDescription>
+        <CardDescription>{del.dangerDesc}</CardDescription>
       </CardHeader>
       <CardContent>
         <Button
@@ -88,7 +86,7 @@ export function AccountDeletionDialog() {
           onClick={() => setOpen(true)}
         >
           <Trash2 className="size-4" aria-hidden />
-          Supprimer mon compte
+          {del.deleteAccount}
         </Button>
 
         <Dialog
@@ -104,14 +102,9 @@ export function AccountDeletionDialog() {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <AlertTriangle className="size-5 text-destructive" aria-hidden />
-                    Supprimer votre compte ?
+                    {del.dialogStep1Title}
                   </DialogTitle>
-                  <DialogDescription>
-                    Cette action est <strong>irréversible</strong>. Vous perdrez
-                    l&apos;accès à tous vos objets surveillés, paramètres,
-                    historiques de mesures et alertes. Les données seront
-                    supprimées sous 30 jours.
-                  </DialogDescription>
+                  <DialogDescription>{del.dialogStep1Desc}</DialogDescription>
                 </DialogHeader>
                 <div className="flex items-start gap-2 py-2">
                   <Checkbox
@@ -123,34 +116,30 @@ export function AccountDeletionDialog() {
                     htmlFor="confirm-delete"
                     className="text-sm leading-snug cursor-pointer"
                   >
-                    Je comprends que cette action est définitive et ne peut pas
-                    être annulée.
+                    {del.confirmCheckbox}
                   </Label>
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setOpen(false)}>
-                    Annuler
+                    {del.cancel}
                   </Button>
                   <Button
                     variant="destructive"
                     disabled={!confirme}
                     onClick={() => setStep(2)}
                   >
-                    Continuer
+                    {del.continue}
                   </Button>
                 </DialogFooter>
               </>
             ) : (
               <>
                 <DialogHeader>
-                  <DialogTitle>Confirmer avec votre mot de passe</DialogTitle>
-                  <DialogDescription>
-                    Saisissez votre mot de passe pour confirmer la suppression
-                    définitive de votre compte.
-                  </DialogDescription>
+                  <DialogTitle>{del.dialogStep2Title}</DialogTitle>
+                  <DialogDescription>{del.dialogStep2Desc}</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-2 py-2">
-                  <Label htmlFor="mdp-delete">Mot de passe</Label>
+                  <Label htmlFor="mdp-delete">{del.passwordLabel}</Label>
                   <Input
                     id="mdp-delete"
                     type="password"
@@ -166,7 +155,7 @@ export function AccountDeletionDialog() {
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setStep(1)}>
-                    Retour
+                    {del.back}
                   </Button>
                   <Button
                     variant="destructive"
@@ -174,9 +163,12 @@ export function AccountDeletionDialog() {
                     onClick={() => void handleDelete()}
                   >
                     {isDeleting ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      <>
+                        <Loader2 className="size-4 animate-spin" aria-hidden />
+                        {del.deleting}
+                      </>
                     ) : (
-                      "Supprimer définitivement"
+                      del.deleteForever
                     )}
                   </Button>
                 </DialogFooter>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
 
 export type ZoneRestriction = "sortie" | "entree";
@@ -35,7 +36,7 @@ interface GeospatialParameterEditorProps<T extends GeospatialFormState = Geospat
 function formatCoords(point?: LatLng) {
   if (!point) return "—";
   const latDir = point.lat >= 0 ? "N" : "S";
-  const lngDir = point.lng >= 0 ? "E" : "O";
+  const lngDir = point.lng >= 0 ? "E" : "W";
   return `${Math.abs(point.lat).toFixed(4)}° ${latDir}, ${Math.abs(point.lng).toFixed(4)}° ${lngDir}`;
 }
 
@@ -45,6 +46,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
   errors,
   disabled = false,
 }: GeospatialParameterEditorProps<T>) {
+  const geo = useAppContent().objects.parameters.geospatial;
   const [editTarget, setEditTarget] = useState<"zone" | "trajet">("zone");
 
   const mapMode = !form.zoneActive && form.trajetActive
@@ -83,6 +85,8 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
   }
 
   const showSharedMap = form.zoneActive || form.trajetActive;
+  const polygonMinRequired =
+    form.polygonePoints.length > 0 && form.polygonePoints.length < 3;
 
   return (
     <div className="space-y-5">
@@ -97,7 +101,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                 className="h-7 text-xs"
                 onClick={() => setEditTarget("zone")}
               >
-                Éditer la zone
+                {geo.editZone}
               </Button>
               <Button
                 type="button"
@@ -106,7 +110,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                 className="h-7 text-xs"
                 onClick={() => setEditTarget("trajet")}
               >
-                Éditer le trajet
+                {geo.editRoute}
               </Button>
             </div>
           )}
@@ -122,14 +126,11 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
         </div>
       )}
 
-      {/* Section A — Zone */}
       <div className="rounded-xl border p-4 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="font-medium text-sm">Zone géographique</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Définir une zone d&apos;alerte (cercle ou polygone)
-            </p>
+            <p className="font-medium text-sm">{geo.zoneTitle}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{geo.zoneDesc}</p>
           </div>
           <Switch
             checked={form.zoneActive}
@@ -145,8 +146,8 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
-                  { type: "cercle" as const, icon: Circle, label: "Cercle" },
-                  { type: "polygone" as const, icon: Hexagon, label: "Polygone" },
+                  { type: "cercle" as const, icon: Circle, label: geo.circle },
+                  { type: "polygone" as const, icon: Hexagon, label: geo.polygon },
                 ] as const
               ).map(({ type, icon: Icon, label }) => (
                 <button
@@ -170,11 +171,11 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
             {form.zoneType === "cercle" && (
               <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">
-                  Centre : {formatCoords(form.centre)}
+                  {geo.center} : {formatCoords(form.centre)}
                 </p>
                 <div className="space-y-1.5">
                   <Label htmlFor="geo-rayon">
-                    Rayon ({Math.round(form.rayonMetres / 1000)} km)
+                    {geo.radiusKm(Math.round(form.rayonMetres / 1000))}
                   </Label>
                   <div className="flex items-center gap-3">
                     <input
@@ -211,7 +212,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                       disabled={disabled}
                       className="w-24 h-8 text-xs"
                     />
-                    <span className="text-xs text-muted-foreground">m</span>
+                    <span className="text-xs text-muted-foreground">{geo.meters}</span>
                   </div>
                 </div>
               </div>
@@ -220,12 +221,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
             {form.zoneType === "polygone" && (
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">
-                  {form.polygonePoints.length} point
-                  {form.polygonePoints.length !== 1 ? "s" : ""} défini
-                  {form.polygonePoints.length !== 1 ? "s" : ""}
-                  {form.polygonePoints.length > 0 && form.polygonePoints.length < 3
-                    ? " (minimum 3 requis)"
-                    : ""}
+                  {geo.pointsDefined(form.polygonePoints.length, polygonMinRequired)}
                 </p>
                 <Button
                   type="button"
@@ -238,25 +234,25 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                   }
                 >
                   <Trash2 className="size-3" />
-                  Effacer
+                  {geo.clear}
                 </Button>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label>Type de restriction</Label>
+              <Label>{geo.restrictionType}</Label>
               <div className="space-y-2">
                 {(
                   [
                     {
                       value: "sortie" as const,
-                      label: "Interdite de sortie",
-                      desc: "L'objet ne doit pas quitter cette zone",
+                      label: geo.exitForbidden.label,
+                      desc: geo.exitForbidden.desc,
                     },
                     {
                       value: "entree" as const,
-                      label: "Interdite d'entrée",
-                      desc: "L'objet ne doit pas entrer dans cette zone",
+                      label: geo.entryForbidden.label,
+                      desc: geo.entryForbidden.desc,
                     },
                   ] as const
                 ).map(({ value, label, desc }) => (
@@ -294,17 +290,14 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
         )}
       </div>
 
-      {/* Section B — Trajet */}
       <div className="rounded-xl border p-4 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-medium text-sm flex items-center gap-1.5">
               <Route className="size-4" aria-hidden />
-              Trajet prédéfini
+              {geo.routeTitle}
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Définir un itinéraire attendu avec points de passage
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">{geo.routeDesc}</p>
           </div>
           <Switch
             checked={form.trajetActive}
@@ -319,11 +312,11 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="trajet-nom">
-                Nom du trajet <span className="text-destructive">*</span>
+                {geo.routeName} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="trajet-nom"
-                placeholder="Ex : Trajet Yaoundé - Douala"
+                placeholder={geo.routeNamePlaceholder}
                 value={form.trajetNom}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, trajetNom: e.target.value }))
@@ -337,7 +330,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="trajet-tolerance">Tolérance de proximité (m)</Label>
+              <Label htmlFor="trajet-tolerance">{geo.tolerance}</Label>
               <Input
                 id="trajet-tolerance"
                 type="number"
@@ -353,8 +346,7 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                 className="h-8"
               />
               <p className="text-xs text-muted-foreground">
-                L&apos;objet doit passer à moins de {form.toleranceMetres} m de chaque
-                point.
+                {geo.toleranceHint(form.toleranceMetres)}
               </p>
             </div>
 
@@ -367,10 +359,10 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
                   >
                     <span>
                       {i === 0
-                        ? "Départ"
+                        ? geo.departure
                         : i === form.trajetPoints.length - 1
-                          ? "Destination ★"
-                          : `Point ${i + 1}`}{" "}
+                          ? geo.destination
+                          : geo.waypoint(i + 1)}{" "}
                       — {formatCoords(p)}
                     </span>
                     <button

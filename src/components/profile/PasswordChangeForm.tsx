@@ -19,8 +19,10 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import profileService from "@/lib/profile-service";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export function PasswordChangeForm() {
+  const pw = useAppContent().profile.password;
   const [actuel, setActuel] = useState("");
   const [nouveau, setNouveau] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -31,11 +33,11 @@ export function PasswordChangeForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (nouveau !== confirmation) {
-      setErreur("Les mots de passe ne correspondent pas.");
+      setErreur(pw.mismatch);
       return;
     }
     if (nouveau.length < 8) {
-      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
+      setErreur(pw.minLength);
       return;
     }
     setIsSaving(true);
@@ -47,13 +49,13 @@ export function PasswordChangeForm() {
         nouveauMotDePasse: nouveau,
         confirmationMotDePasse: confirmation,
       });
-      setMessage("Mot de passe modifié avec succès.");
+      setMessage(pw.success);
       setActuel("");
       setNouveau("");
       setConfirmation("");
     } catch (err) {
       setErreur(
-        err instanceof Error ? err.message : "Erreur lors du changement de mot de passe."
+        err instanceof Error ? err.message : pw.error
       );
     } finally {
       setIsSaving(false);
@@ -65,11 +67,9 @@ export function PasswordChangeForm() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <KeyRound className="size-5 text-primary" aria-hidden />
-          Mot de passe
+          {pw.title}
         </CardTitle>
-        <CardDescription>
-          Modifiez votre mot de passe en saisissant l&apos;actuel.
-        </CardDescription>
+        <CardDescription>{pw.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
@@ -84,7 +84,7 @@ export function PasswordChangeForm() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="mdp-actuel">Mot de passe actuel</Label>
+            <Label htmlFor="mdp-actuel">{pw.current}</Label>
             <Input
               id="mdp-actuel"
               type="password"
@@ -95,7 +95,7 @@ export function PasswordChangeForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="mdp-nouveau">Nouveau mot de passe</Label>
+            <Label htmlFor="mdp-nouveau">{pw.new}</Label>
             <Input
               id="mdp-nouveau"
               type="password"
@@ -105,11 +105,11 @@ export function PasswordChangeForm() {
               autoComplete="new-password"
             />
             <p className="text-xs text-muted-foreground">
-              Minimum 8 caractères.
+              {pw.minHint}
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="mdp-confirm">Confirmation</Label>
+            <Label htmlFor="mdp-confirm">{pw.confirm}</Label>
             <Input
               id="mdp-confirm"
               type="password"
@@ -121,7 +121,7 @@ export function PasswordChangeForm() {
           </div>
           <Button type="submit" disabled={isSaving} className="w-full gap-1.5">
             {isSaving && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            Changer le mot de passe
+            {pw.submit}
           </Button>
         </form>
       </CardContent>

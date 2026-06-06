@@ -37,6 +37,9 @@ import { useObjectPhotos } from "@/hooks/useObjectPhotos";
 import { ObjectDeleteDialog } from "@/components/objects/ObjectDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useObjects } from "@/hooks/useObjects";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { getObjectStatusLabel } from "@/lib/object-status-ui";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 // ---------------------------------------------------------------------------
@@ -45,22 +48,19 @@ import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 const STATUS_MAP: Record<
   MonitoredObject["status"],
-  { label: string; icon: React.ElementType; className: string }
+  { icon: React.ElementType; className: string }
 > = {
   active: {
-    label: "Actif",
     icon: Activity,
     className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+      "bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] border-[#f35704]/20",
   },
   warning: {
-    label: "Avertissement",
     icon: AlertTriangle,
     className:
       "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
   },
   inactive: {
-    label: "Inactif",
     icon: WifiOff,
     className: "bg-slate-500/10 text-slate-500 border-slate-500/20",
   },
@@ -75,6 +75,8 @@ interface ObjectDetailPageProps {
 }
 
 export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
+  const o = useAppContent().objects;
+  const { locale } = useI18n();
   const { id } = use(params);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -112,14 +114,12 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   if (!object) {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center">
-        <p className="font-semibold text-lg">Objet introuvable</p>
-        <p className="text-sm text-muted-foreground">
-          Cet objet n&apos;existe pas ou a été supprimé.
-        </p>
+        <p className="font-semibold text-lg">{o.notFound}</p>
+        <p className="text-sm text-muted-foreground">{o.notFoundDetail}</p>
         <Link href="/objects">
           <Button variant="outline" size="sm">
             <ChevronLeft className="size-4 mr-1.5" />
-            Retour aux objets
+            {o.backToList}
           </Button>
         </Link>
       </div>
@@ -172,7 +172,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
         <Alert className="border-gf-success/30 bg-gf-success-muted text-gf-success">
           <CheckCircle2 aria-hidden />
           <AlertDescription>
-            Votre objet est configuré et prêt à recevoir des données !
+            {o.setupSuccess}
           </AlertDescription>
         </Alert>
       )}
@@ -184,7 +184,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="size-4" />
-          Mes objets
+          {o.title}
         </Link>
 
         <div className="flex items-start justify-between gap-3">
@@ -198,7 +198,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                 className={`text-xs gap-1 ${statusCfg.className}`}
               >
                 <StatusIcon className="size-3" />
-                {statusCfg.label}
+                {getObjectStatusLabel(locale, object.status)}
               </Badge>
               <span className="text-xs text-muted-foreground">{object.type}</span>
             </div>
@@ -212,7 +212,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                   variant="outline"
                   size="icon"
                   className="flex-shrink-0"
-                  aria-label="Actions"
+                  aria-label={o.actions}
                 >
                   <MoreVertical className="size-4" />
                 </Button>
@@ -221,7 +221,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setEditOpen(true)}>
                 <Edit2 className="size-4 mr-2" />
-                Modifier
+                {o.edit}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -229,7 +229,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                 className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="size-4 mr-2" />
-                Supprimer
+                {o.delete}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

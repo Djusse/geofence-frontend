@@ -9,6 +9,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -45,13 +46,13 @@ function calculerPourcentage(utilise: number, maximum: number): number {
 }
 
 const couleurIndicateur: Record<NiveauUsage, string> = {
-  normal: "bg-emerald-500",
+  normal: "bg-[#061939]",
   avertissement: "bg-amber-500",
   critique: "bg-destructive",
 };
 
 const couleurTexte: Record<NiveauUsage, string> = {
-  normal: "text-emerald-600 dark:text-emerald-500",
+  normal: "text-[#061939] dark:text-[#061939]",
   avertissement: "text-amber-600 dark:text-amber-500",
   critique: "text-destructive",
 };
@@ -67,12 +68,12 @@ export function UsageWidget({
   unite,
   className,
 }: UsageWidgetProps) {
+  const uw = useAppContent().subscription.usageWidget;
   const niveau = calculerNiveau(utilise, maximum);
   const pourcentage = calculerPourcentage(utilise, maximum);
   const estIllimite = maximum === -1;
   const estProcheLimite = niveau === "avertissement" || niveau === "critique";
 
-  // Texte d'affichage : "X / Y objets" ou "X / ∞"
   const texteValeur = estIllimite
     ? `${utilise} / ∞${unite ? ` ${unite}` : ""}`
     : `${utilise} / ${maximum}${unite ? ` ${unite}` : ""}`;
@@ -90,7 +91,7 @@ export function UsageWidget({
                 "text-xs font-semibold tabular-nums",
                 couleurTexte[niveau]
               )}
-              aria-label={`${pourcentage}% utilisé`}
+              aria-label={uw.percentUsedAria(pourcentage)}
             >
               {pourcentage}%
             </span>
@@ -99,12 +100,10 @@ export function UsageWidget({
       </CardHeader>
 
       <CardContent className="pt-0 space-y-2">
-        {/* Valeur textuelle */}
         <p className="text-2xl font-bold tabular-nums text-foreground">
           {texteValeur}
         </p>
 
-        {/* Barre de progression (uniquement si limité) */}
         {!estIllimite && (
           <div
             className="h-2 w-full overflow-hidden rounded-full bg-muted"
@@ -112,7 +111,7 @@ export function UsageWidget({
             aria-valuenow={pourcentage}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`${titre} : ${pourcentage}% utilisé`}
+            aria-label={uw.progressAria(titre, pourcentage)}
           >
             <div
               className={cn(
@@ -124,7 +123,6 @@ export function UsageWidget({
           </div>
         )}
 
-        {/* Avertissement si proche de la limite */}
         {estProcheLimite && (
           <div
             className={cn(
@@ -137,8 +135,8 @@ export function UsageWidget({
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {niveau === "critique"
-                ? "Limite presque atteinte — pensez à mettre à niveau votre abonnement."
-                : "Vous approchez de votre limite."}
+                ? uw.criticalNearLimit
+                : uw.warningNearLimit}
             </span>
           </div>
         )}

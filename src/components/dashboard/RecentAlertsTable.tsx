@@ -7,45 +7,54 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { Alert } from "@/store/slices/alertsSlice";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
-
-const SEVERITE_CONFIG = {
-  critical: {
-    badge: "text-destructive bg-destructive/10 border-destructive/20",
-    dot: "bg-destructive",
-    icon: AlertCircle,
-    iconColor: "text-destructive",
-    label: "Critique",
-    row: "hover:bg-destructive/[0.03]",
-  },
-  warning: {
-    badge: "text-amber-700 bg-amber-500/10 border-amber-500/20",
-    dot: "bg-amber-500",
-    icon: AlertTriangle,
-    iconColor: "text-amber-600 dark:text-amber-500",
-    label: "Alerte",
-    row: "hover:bg-amber-500/[0.03]",
-  },
-  info: {
-    badge: "text-blue-700 bg-blue-500/10 border-blue-500/20",
-    dot: "bg-blue-500",
-    icon: Info,
-    iconColor: "text-blue-600 dark:text-blue-400",
-    label: "Info",
-    row: "hover:bg-blue-500/[0.03]",
-  },
-} as const;
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export function RecentAlertsTable({
   alerts,
   objects,
   limit = 5,
-  titre = "Alertes récentes",
+  titre,
 }: {
   alerts: Alert[];
   objects: MonitoredObject[];
   limit?: number;
   titre?: string;
 }) {
+  const app = useAppContent();
+  const ra = app.dashboard.recentAlerts;
+  const st = app.status.alertSeverity;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
+  const SEVERITE_CONFIG = {
+    critical: {
+      badge: "text-destructive bg-destructive/10 border-destructive/20",
+      dot: "bg-destructive",
+      icon: AlertCircle,
+      iconColor: "text-destructive",
+      label: st.critical,
+      row: "hover:bg-destructive/[0.03]",
+    },
+    warning: {
+      badge: "text-amber-700 bg-amber-500/10 border-amber-500/20",
+      dot: "bg-amber-500",
+      icon: AlertTriangle,
+      iconColor: "text-amber-600 dark:text-amber-500",
+      label: st.warning,
+      row: "hover:bg-amber-500/[0.03]",
+    },
+    info: {
+      badge: "text-[#061939] bg-[#eaeaec] border-[#061939]/20",
+      dot: "bg-[#061939]",
+      icon: Info,
+      iconColor: "text-[#061939]",
+      label: st.info,
+      row: "hover:bg-[#061939]/[0.03]",
+    },
+  } as const;
+
   const recent = [...alerts]
     .sort((a, b) => new Date(b.triggeredAt).getTime() - new Date(a.triggeredAt).getTime())
     .slice(0, limit);
@@ -57,13 +66,13 @@ export function RecentAlertsTable({
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
             <Bell className="size-3.5 text-primary" aria-hidden />
           </span>
-          {titre}
+          {titre ?? ra.title}
         </CardTitle>
         <Link
           href="/alerts"
           className="group/link flex items-center gap-0.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
         >
-          Centre d&apos;alertes
+          {ra.viewAll}
           <ChevronRight className="size-3 transition-transform group-hover/link:translate-x-0.5" />
         </Link>
       </CardHeader>
@@ -71,7 +80,7 @@ export function RecentAlertsTable({
       <CardContent className="p-0">
         {recent.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Aucune alerte récente.
+            {ra.empty}
           </p>
         ) : (
           <div className="divide-y divide-border/60">
@@ -88,7 +97,6 @@ export function RecentAlertsTable({
                     cfg.row
                   )}
                 >
-                  {/* Severity dot + icon */}
                   <div className="mt-0.5 flex shrink-0 flex-col items-center gap-1">
                     <span
                       className={cn("mt-1.5 h-1.5 w-1.5 rounded-full", cfg.dot)}
@@ -96,7 +104,6 @@ export function RecentAlertsTable({
                     />
                   </div>
 
-                  {/* Content */}
                   <div className="min-w-0 flex-1">
                     <p
                       className={cn(
@@ -111,7 +118,7 @@ export function RecentAlertsTable({
                       <span className="truncate">{obj?.name ?? alert.objectId}</span>
                       <span aria-hidden>·</span>
                       <time dateTime={alert.triggeredAt}>
-                        {new Date(alert.triggeredAt).toLocaleString("fr-FR", {
+                        {new Date(alert.triggeredAt).toLocaleString(intl, {
                           day: "2-digit",
                           month: "short",
                           hour: "2-digit",
@@ -121,7 +128,6 @@ export function RecentAlertsTable({
                     </p>
                   </div>
 
-                  {/* Badge */}
                   <Badge
                     variant="outline"
                     className={cn("shrink-0 text-[10px] font-semibold", cfg.badge)}

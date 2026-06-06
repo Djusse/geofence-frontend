@@ -2,22 +2,24 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAppContent } from "@/hooks/useAppContent";
 
-const ETAPES = [
-  { numero: 1, label: "Objet" },
-  { numero: 2, label: "Paramètres" },
-  { numero: 3, label: "Dispositif" },
-] as const;
-
-export type EtapeSetup = (typeof ETAPES)[number]["numero"];
+export type EtapeSetup = 1 | 2 | 3;
 
 export function ObjectSetupWizardProgress({
   etapeCourante,
 }: {
   etapeCourante: EtapeSetup;
 }) {
+  const w = useAppContent().objects.wizard;
+  const ETAPES = [
+    { numero: 1 as const, label: w.steps.object },
+    { numero: 2 as const, label: w.steps.parameters },
+    { numero: 3 as const, label: w.steps.device },
+  ];
+
   return (
-    <nav aria-label="Progression de configuration" className="flex items-center gap-2 py-2">
+    <nav aria-label={w.progressAria} className="flex items-center gap-2 py-2">
       {ETAPES.map((etape, index) => {
         const terminee = etape.numero < etapeCourante;
         const active = etape.numero === etapeCourante;

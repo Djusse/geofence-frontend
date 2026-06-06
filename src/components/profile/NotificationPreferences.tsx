@@ -21,8 +21,10 @@ import { useAuth } from "@/hooks/useAuth";
 import profileService from "@/lib/profile-service";
 import { useAppDispatch } from "@/store";
 import { mettreAJourUtilisateur } from "@/store/slices/authSlice";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export function NotificationPreferences() {
+  const n = useAppContent().profile.notifications;
   const { utilisateur } = useAuth();
   const dispatch = useAppDispatch();
 
@@ -69,11 +71,9 @@ export function NotificationPreferences() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="size-5 text-primary" aria-hidden />
-          Notifications
+          {n.title}
         </CardTitle>
-        <CardDescription>
-          Configurez comment vous souhaitez être alerté.
-        </CardDescription>
+        <CardDescription>{n.description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-0">
         <div className="flex items-start justify-between gap-4 py-4">
@@ -83,11 +83,9 @@ export function NotificationPreferences() {
             </div>
             <div>
               <Label htmlFor="notif-email" className="text-base font-medium">
-                Alertes par email
+                {n.emailTitle}
               </Label>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Recevoir un email lors du déclenchement d&apos;une alerte.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{n.emailDesc}</p>
             </div>
           </div>
           <Switch
@@ -110,11 +108,9 @@ export function NotificationPreferences() {
             </div>
             <div>
               <Label htmlFor="resume-jour" className="text-base font-medium">
-                Résumé journalier
+                {n.dailyTitle}
               </Label>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Recevoir un récapitulatif quotidien de l&apos;activité.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{n.dailyDesc}</p>
             </div>
           </div>
           <Switch

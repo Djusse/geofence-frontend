@@ -7,7 +7,6 @@ import type { Locale } from "@/i18n";
 const LOCALE_MAP: Record<Locale, string> = {
   fr: "fr-FR",
   en: "en-US",
-  ar: "ar-SA",
 };
 
 export function toIntlLocale(locale: Locale): string {

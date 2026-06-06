@@ -15,13 +15,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
 
-/**
- * User avatar dropdown with profile, settings and logout actions.
- * Requirements: 2.2, 2.3, 13.1
- */
 export function UserMenu() {
+  const app = useAppContent();
   const { utilisateur, logout, isParticulier } = useAuth();
   const router = useRouter();
 
@@ -29,7 +27,6 @@ export function UserMenu() {
 
   const initials =
     `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase();
-
   const fullName = `${utilisateur.prenom} ${utilisateur.nom}`;
 
   const handleLogout = async () => {
@@ -40,66 +37,64 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-1">
       <LanguageSwitcher />
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Menu utilisateur"
-            className="rounded-full"
-          />
-        }
-      >
-        <Avatar size="default">
-          <AvatarFallback
-            className={cn(
-              isParticulier && "bg-[#157a62] text-white font-semibold"
-            )}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={app.chrome.userMenu}
+              className="rounded-full"
+            />
+          }
+        >
+          <Avatar size="default">
+            <AvatarFallback
+              className={cn(isParticulier && "bg-[#f35704] text-white font-semibold")}
+            >
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="end" side="bottom" sideOffset={8}>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5">
+              <span className="text-sm font-medium text-foreground">{fullName}</span>
+              <span className="text-xs text-muted-foreground">{utilisateur.email}</span>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={() => router.push("/profil")}
           >
-            {initials}
-          </AvatarFallback>
-        </Avatar>
-      </DropdownMenuTrigger>
+            <User className="mr-2 size-4" />
+            {app.chrome.profile}
+          </DropdownMenuItem>
 
-      <DropdownMenuContent align="end" side="bottom" sideOffset={8}>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5">
-            <span className="text-sm font-medium text-foreground">{fullName}</span>
-            <span className="text-xs text-muted-foreground">{utilisateur.email}</span>
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={() => router.push("/parametres")}
+          >
+            <Settings className="mr-2 size-4" />
+            {app.chrome.settings}
+          </DropdownMenuItem>
 
-        <DropdownMenuSeparator />
+          <DropdownMenuSeparator />
 
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onClick={() => router.push("/profil")}
-        >
-          <User className="mr-2 size-4" />
-          Mon profil
-        </DropdownMenuItem>
-
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onClick={() => router.push("/parametres")}
-        >
-          <Settings className="mr-2 size-4" />
-          Paramètres
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
-
-        <DropdownMenuItem
-          variant="destructive"
-          className="cursor-pointer"
-          onClick={handleLogout}
-        >
-          <LogOut className="mr-2 size-4" />
-          Déconnexion
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuItem
+            variant="destructive"
+            className="cursor-pointer"
+            onClick={handleLogout}
+          >
+            <LogOut className="mr-2 size-4" />
+            {app.chrome.logout}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

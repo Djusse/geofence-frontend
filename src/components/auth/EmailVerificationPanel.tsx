@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useI18n } from "@/contexts/I18nProvider";
 import authService from "@/lib/auth-service";
 
 type EtatVerification = "en_attente" | "succes" | "erreur" | "chargement";
@@ -27,6 +28,9 @@ export function EmailVerificationPanel({
   token,
   emailInitial = "",
 }: EmailVerificationPanelProps) {
+  const { t } = useI18n();
+  const ev = t.auth.emailVerification;
+
   const [etat, setEtat] = useState<EtatVerification>(
     token ? "chargement" : "en_attente"
   );
@@ -44,33 +48,28 @@ export function EmailVerificationPanel({
       .then((res) => {
         if (annule) return;
         setEtat("succes");
-        setMessage(
-          res.message || "Votre adresse e-mail a été vérifiée avec succès."
-        );
+        setMessage(res.message || ev.verifySuccess);
       })
       .catch((err) => {
         if (annule) return;
         setEtat("erreur");
         const e = err as { message?: string };
-        setMessage(
-          e.message ??
-            "Le lien de vérification est invalide ou a expiré. Demandez un nouvel e-mail."
-        );
+        setMessage(e.message ?? ev.verifyFailed);
       });
 
     return () => {
       annule = true;
     };
-  }, [token]);
+  }, [token, ev.verifySuccess, ev.verifyFailed]);
 
   async function handleRenvoyer(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) {
-      setMessage("L'adresse e-mail est requise.");
+      setMessage(ev.emailRequired);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setMessage("Adresse e-mail invalide.");
+      setMessage(ev.emailInvalid);
       return;
     }
 
@@ -81,12 +80,10 @@ export function EmailVerificationPanel({
         email: email.trim(),
       });
       setEmailEnvoye(true);
-      setMessage(res.message || "Un nouvel e-mail de vérification a été envoyé.");
+      setMessage(res.message || ev.resendSuccess);
     } catch (err) {
       const e = err as { message?: string };
-      setMessage(
-        e.message ?? "Impossible d'envoyer l'e-mail. Réessayez plus tard."
-      );
+      setMessage(e.message ?? ev.resendFailed);
     } finally {
       setEnvoiEnCours(false);
     }
@@ -105,14 +102,13 @@ export function EmailVerificationPanel({
           )}
         </div>
         <CardTitle className="text-xl">
-          {etat === "succes" && "E-mail vérifié"}
-          {etat === "erreur" && "Vérification échouée"}
-          {etat === "chargement" && "Vérification en cours…"}
-          {etat === "en_attente" && "Vérifiez votre e-mail"}
+          {etat === "succes" && ev.verified}
+          {etat === "erreur" && ev.failed}
+          {etat === "chargement" && ev.loading}
+          {etat === "en_attente" && ev.pending}
         </CardTitle>
         <CardDescription>
-          {etat === "en_attente" &&
-            "Consultez votre boîte de réception et cliquez sur le lien de confirmation."}
+          {etat === "en_attente" && ev.pendingDesc}
         </CardDescription>
       </CardHeader>
 
@@ -140,17 +136,16 @@ export function EmailVerificationPanel({
         {etat === "en_attente" && (
           <>
             <p className="text-sm text-muted-foreground text-center">
-              Vous n&apos;avez pas reçu l&apos;e-mail ? Saisissez votre adresse pour en
-              recevoir un nouveau.
+              {ev.resendHint}
             </p>
             <form onSubmit={handleRenvoyer} className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="email-resend">Adresse e-mail</Label>
+                <Label htmlFor="email-resend">{ev.email}</Label>
                 <Input
                   id="email-resend"
                   type="email"
                   autoComplete="email"
-                  placeholder="vous@exemple.com"
+                  placeholder={ev.emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={envoiEnCours}
@@ -172,10 +167,10 @@ export function EmailVerificationPanel({
                 {envoiEnCours ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Envoi…
+                    {ev.resending}
                   </>
                 ) : (
-                  "Renvoyer l'e-mail de vérification"
+                  ev.resend
                 )}
               </Button>
             </form>
@@ -188,7 +183,7 @@ export function EmailVerificationPanel({
           href="/login"
           className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Aller à la connexion
+          {ev.goToLogin}
         </Link>
       </CardFooter>
     </Card>

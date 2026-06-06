@@ -20,6 +20,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { useConfirm } from "@/contexts/ConfirmProvider";
+import { useI18n } from "@/contexts/I18nProvider";
+import { useAppContent } from "@/hooks/useAppContent";
+import { toIntlLocale } from "@/lib/locale-format";
 import plateformeService from "@/lib/plateforme-service";
 import type { CleApiPlateforme } from "@/types/admin";
 
@@ -29,9 +33,14 @@ export interface OrgApiKeyManagerProps {
 }
 
 export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) {
+  const t = useAppContent().plateforme.apiKeys;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+  const { confirm } = useConfirm();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [nom, setNom] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isRevoking, setIsRevoking] = useState(false);
   const [nouvelleCle, setNouvelleCle] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -50,16 +59,26 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
     }
   }
 
-  async function handleRevoke(id: string) {
-    if (!confirm("Révoquer cette clé ? Les intégrations l'utilisant cesseront de fonctionner.")) {
-      return;
+  async function handleRevoke(id: string, nomCle: string) {
+    const ok = await confirm({
+      title: t.revokeTitle,
+      description: t.revokeDesc(nomCle),
+      confirmLabel: t.revokeConfirm,
+      variant: "destructive",
+    });
+    if (!ok) return;
+
+    setIsRevoking(true);
+    try {
+      await plateformeService.revoquerCleApi(id);
+      onClesChange(
+        cles.map((k) =>
+          k.id === id ? { ...k, estActive: false, revokedAt: new Date().toISOString() } : k
+        )
+      );
+    } finally {
+      setIsRevoking(false);
     }
-    await plateformeService.revoquerCleApi(id);
-    onClesChange(
-      cles.map((k) =>
-        k.id === id ? { ...k, estActive: false, revokedAt: new Date().toISOString() } : k
-      )
-    );
   }
 
   function copyCle() {
@@ -75,33 +94,29 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
       <div className="flex justify-end">
         <Button size="sm" className="gap-1.5" onClick={() => setDialogOpen(true)}>
           <Plus className="size-4" aria-hidden />
-          Générer une clé
+          {t.generate}
         </Button>
       </div>
 
       {nouvelleCle && (
         <Card className="border-primary/50 bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-primary">
-              Clé générée — copiez-la maintenant
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Cette clé ne sera plus affichée en entier après fermeture.
-            </CardDescription>
+            <CardTitle className="text-sm text-primary">{t.generatedTitle}</CardTitle>
+            <CardDescription className="text-xs">{t.generatedDesc}</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center gap-2">
             <code className="flex-1 text-xs bg-muted p-2 rounded truncate font-mono">
               {nouvelleCle}
             </code>
-            <Button variant="outline" size="icon-sm" onClick={copyCle} aria-label="Copier">
+            <Button variant="outline" size="icon-sm" onClick={copyCle} aria-label={t.copyAria}>
               {copied ? (
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-[#f35704]" />
               ) : (
                 <Copy className="size-4" />
               )}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setNouvelleCle(null)}>
-              Fermer
+              {t.close}
             </Button>
           </CardContent>
         </Card>
@@ -117,20 +132,21 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
                   <p className="font-medium text-sm truncate">{cle.nom}</p>
                   <p className="font-mono text-xs text-muted-foreground">{cle.clePartielle}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
-                    Créée le {new Date(cle.createdAt).toLocaleDateString("fr-FR")}
+                    {t.createdOn(new Date(cle.createdAt).toLocaleDateString(intl))}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <Badge variant={cle.estActive ? "default" : "secondary"}>
-                  {cle.estActive ? "Active" : "Révoquée"}
+                  {cle.estActive ? t.status.active : t.status.revoked}
                 </Badge>
                 {cle.estActive && (
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    onClick={() => void handleRevoke(cle.id)}
-                    aria-label="Révoquer"
+                    onClick={() => void handleRevoke(cle.id, cle.nom)}
+                    disabled={isRevoking}
+                    aria-label={t.revokeAria}
                   >
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
@@ -144,26 +160,26 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nouvelle clé API plateforme</DialogTitle>
+            <DialogTitle>{t.dialogTitle}</DialogTitle>
           </DialogHeader>
           <form onSubmit={(e) => void handleGenerate(e)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="key-nom">Nom de la clé</Label>
+              <Label htmlFor="key-nom">{t.nameLabel}</Label>
               <Input
                 id="key-nom"
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
-                placeholder="Ex. Intégration ERP"
+                placeholder={t.namePlaceholder}
                 required
               />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Annuler
+                {t.cancel}
               </Button>
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="size-4 animate-spin mr-2" aria-hidden />}
-                Générer
+                {t.generateAction}
               </Button>
             </DialogFooter>
           </form>

@@ -1,10 +1,5 @@
 "use client";
 
-/**
- * Confirmation dialog before API key regeneration.
- * Requirements: 7.5, 13.2
- */
-
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
 
 export interface ApiKeyRegenerateDialogProps {
   open: boolean;
@@ -29,19 +26,18 @@ export function ApiKeyRegenerateDialog({
   onConfirm,
   isLoading = false,
 }: ApiKeyRegenerateDialogProps) {
+  const rd = useAppContent().devices.regenerateDialog;
+  const { t } = useI18n();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="size-5 text-amber-500" aria-hidden />
-            Régénérer la clé API ?
+            {rd.title}
           </DialogTitle>
-          <DialogDescription>
-            L&apos;ancienne clé sera immédiatement invalidée. Tous les appareils
-            utilisant l&apos;ancienne clé cesseront d&apos;envoyer des mesures
-            jusqu&apos;à mise à jour de leur configuration.
-          </DialogDescription>
+          <DialogDescription>{rd.description}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button
@@ -49,7 +45,7 @@ export function ApiKeyRegenerateDialog({
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
           >
-            Annuler
+            {t.common.cancel}
           </Button>
           <Button
             variant="destructive"
@@ -59,10 +55,10 @@ export function ApiKeyRegenerateDialog({
             {isLoading ? (
               <>
                 <Loader2 className="size-4 animate-spin mr-2" aria-hidden />
-                Régénération…
+                {rd.regenerating}
               </>
             ) : (
-              "Régénérer"
+              rd.regenerate
             )}
           </Button>
         </DialogFooter>

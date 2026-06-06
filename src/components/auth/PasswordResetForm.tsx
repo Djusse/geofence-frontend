@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Loader2, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,6 +14,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { AUTH_ACCENT_BG, AUTH_ACCENT_TEXT, AUTH_CARD, AUTH_CTA, AUTH_LINK } from "@/lib/auth-ui";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/contexts/I18nProvider";
 
 interface FormErrors {
   email?: string;
@@ -22,27 +24,26 @@ interface FormErrors {
 }
 
 export function PasswordResetForm() {
+  const { t } = useI18n();
+  const a = t.auth.resetPassword;
+
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);
   const [envoye, setEnvoye] = useState(false);
 
-  // ---- Validation ----------------------------------------------------------
-
   function valider(): boolean {
     const nouvellesErreurs: FormErrors = {};
 
     if (!email.trim()) {
-      nouvellesErreurs.email = "L'adresse e-mail est requise.";
+      nouvellesErreurs.email = a.emailRequired;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      nouvellesErreurs.email = "Veuillez saisir une adresse e-mail valide.";
+      nouvellesErreurs.email = a.emailInvalid;
     }
 
     setErrors(nouvellesErreurs);
     return Object.keys(nouvellesErreurs).length === 0;
   }
-
-  // ---- Submit --------------------------------------------------------------
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -52,69 +53,53 @@ export function PasswordResetForm() {
 
     setIsLoading(true);
     try {
-      // TODO: appeler l'endpoint /auth/reset-password quand disponible
-      // Pour l'instant on simule un délai réseau
       await new Promise<void>((resolve) => setTimeout(resolve, 800));
       setEnvoye(true);
     } catch {
-      setErrors({
-        global:
-          "Une erreur est survenue. Veuillez réessayer dans quelques instants.",
-      });
+      setErrors({ global: a.globalError });
     } finally {
       setIsLoading(false);
     }
   }
 
-  // ---- Confirmation screen -------------------------------------------------
-
   if (envoye) {
     return (
-      <Card className="w-full">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <Card className={cn(AUTH_CARD, "border-0 shadow-none p-0")}>
+        <CardHeader className="text-center px-0">
+          <div
+            className={cn(
+              "mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full",
+              AUTH_ACCENT_BG,
+              AUTH_ACCENT_TEXT
+            )}
+          >
             <CheckCircle2 className="size-6" />
           </div>
-          <CardTitle className="text-xl">E-mail envoyé</CardTitle>
-          <CardDescription>
-            Si un compte est associé à{" "}
-            <span className="font-medium text-foreground">{email}</span>, vous
-            recevrez un lien de réinitialisation dans quelques minutes.
-          </CardDescription>
+          <CardTitle className="text-xl">{a.sentTitle}</CardTitle>
+          <CardDescription>{a.sentDescription(email)}</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground text-center">
-            Pensez à vérifier votre dossier spam si vous ne trouvez pas l&apos;e-mail.
-          </p>
+          <p className="text-sm text-muted-foreground text-center">{a.sentSpamHint}</p>
         </CardContent>
-        <CardFooter className="flex-col gap-3">
+        <CardFooter className="flex-col gap-3 px-0">
           <Separator />
-          <Link
-            href="/login"
-            className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Retour à la connexion
+          <Link href="/login" className={cn("text-sm font-medium underline-offset-4 hover:underline", AUTH_LINK)}>
+            {a.backToLogin}
           </Link>
         </CardFooter>
       </Card>
     );
   }
 
-  // ---- Form ----------------------------------------------------------------
-
   return (
-    <Card className="w-full">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Mot de passe oublié ?</CardTitle>
-        <CardDescription>
-          Saisissez votre adresse e-mail et nous vous enverrons un lien pour
-          réinitialiser votre mot de passe.
-        </CardDescription>
+    <Card className={cn(AUTH_CARD, "border-0 shadow-none p-0")}>
+      <CardHeader className="text-center px-0">
+        <CardTitle className="text-xl text-[#061939]">{a.title}</CardTitle>
+        <CardDescription>{a.description}</CardDescription>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="px-0">
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          {/* Global error */}
           {errors.global && (
             <div
               role="alert"
@@ -124,14 +109,13 @@ export function PasswordResetForm() {
             </div>
           )}
 
-          {/* Email */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email">Adresse e-mail</Label>
+            <Label htmlFor="email">{a.email}</Label>
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="vous@exemple.com"
+              placeholder={a.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={!!errors.email}
@@ -145,27 +129,23 @@ export function PasswordResetForm() {
             )}
           </div>
 
-          {/* Submit */}
-          <Button type="submit" className="w-full mt-1" disabled={isLoading}>
+          <button type="submit" disabled={isLoading} className={cn(AUTH_CTA, "mt-1")}>
             {isLoading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Envoi en cours…
+                {a.submitting}
               </>
             ) : (
-              "Envoyer le lien"
+              a.submit
             )}
-          </Button>
+          </button>
         </form>
       </CardContent>
 
-      <CardFooter className="flex-col gap-3">
+      <CardFooter className="flex-col gap-3 px-0">
         <Separator />
-        <Link
-          href="/login"
-          className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-        >
-          Retour à la connexion
+        <Link href="/login" className={cn("text-sm font-medium underline-offset-4 hover:underline", AUTH_LINK)}>
+          {a.backToLogin}
         </Link>
       </CardFooter>
     </Card>

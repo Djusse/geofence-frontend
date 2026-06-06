@@ -13,16 +13,25 @@ import { FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { RapportGenere } from "@/types/reports";
-
-const PORTEE_LABEL: Record<RapportGenere["portee"], string> = {
-  objet: "Objet",
-  utilisateur: "Personnel",
-  plateforme: "Plateforme",
-  plateforme: "Plateforme",
-};
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export function ReportPreview({ rapport }: { rapport: RapportGenere }) {
+  const p = useAppContent().reports.preview;
+  const g = useAppContent().reports.generator;
+  const st = useAppContent().status.alertSeverity;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
   const { statistiques: s } = rapport;
+
+  const severityLabel: Record<string, string> = {
+    critical: st.critical,
+    warning: st.warning,
+    info: st.info,
+    critique: st.critical,
+    avertissement: st.warning,
+  };
 
   return (
     <div className="space-y-4">
@@ -33,37 +42,39 @@ export function ReportPreview({ rapport }: { rapport: RapportGenere }) {
             {rapport.titre}
           </CardTitle>
           <div className="flex flex-wrap gap-2 mt-2">
-            <Badge variant="outline">{PORTEE_LABEL[rapport.portee]}</Badge>
+            <Badge variant="outline">{g.scopes[rapport.portee]}</Badge>
             <span className="text-xs text-muted-foreground">
-              {new Date(rapport.plageDate.debut).toLocaleDateString("fr-FR")} →{" "}
-              {new Date(rapport.plageDate.fin).toLocaleDateString("fr-FR")}
+              {new Date(rapport.plageDate.debut).toLocaleDateString(intl)} →{" "}
+              {new Date(rapport.plageDate.fin).toLocaleDateString(intl)}
             </span>
             <span className="text-xs text-muted-foreground">
-              Généré le {new Date(rapport.genereLe).toLocaleString("fr-FR")}
+              {p.generatedOn(new Date(rapport.genereLe).toLocaleString(intl))}
             </span>
           </div>
         </CardHeader>
       </Card>
 
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-        <Stat label="Mesures" value={s.nombreMesures.toLocaleString("fr-FR")} />
-        <Stat label="Alertes" value={String(s.nombreAlertes)} />
-        <Stat label="Objets" value={String(s.objetsConcernes)} />
+        <Stat label={p.stats.measurements} value={s.nombreMesures.toLocaleString(intl)} />
+        <Stat label={p.stats.alerts} value={String(s.nombreAlertes)} />
+        <Stat label={p.stats.objects} value={String(s.objetsConcernes)} />
         {s.moyenne !== undefined && (
-          <Stat label="Moyenne" value={`${s.moyenne.toFixed(1)}`} />
+          <Stat label={p.stats.average} value={`${s.moyenne.toFixed(1)}`} />
         )}
       </div>
 
       {rapport.alertesResume && rapport.alertesResume.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium">Répartition des alertes</CardTitle>
+            <CardTitle className="text-xs font-medium">{p.alertBreakdown}</CardTitle>
           </CardHeader>
           <CardContent className="flex gap-4">
             {rapport.alertesResume.map((a) => (
               <div key={a.severite} className="text-center">
                 <p className="text-xl font-bold">{a.count}</p>
-                <p className="text-xs text-muted-foreground capitalize">{a.severite}</p>
+                <p className="text-xs text-muted-foreground capitalize">
+                  {severityLabel[a.severite] ?? a.severite}
+                </p>
               </div>
             ))}
           </CardContent>
@@ -73,12 +84,12 @@ export function ReportPreview({ rapport }: { rapport: RapportGenere }) {
       {rapport.series && rapport.series.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-2">
           {rapport.series.map((serie) => {
-            const data = serie.points.map((p) => ({
-              h: new Date(p.timestamp).toLocaleTimeString("fr-FR", {
+            const data = serie.points.map((pt) => ({
+              h: new Date(pt.timestamp).toLocaleTimeString(intl, {
                 hour: "2-digit",
                 minute: "2-digit",
               }),
-              v: p.valeur,
+              v: pt.valeur,
             }));
             return (
               <Card key={serie.parametreId}>

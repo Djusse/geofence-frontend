@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { RoleUtilisateur } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -58,23 +59,22 @@ const DEFAUTS: ParametresSysteme = {
 // ---------------------------------------------------------------------------
 
 export default function ParametresPlateformePage() {
+  const p = useAppContent().pages.settings;
+  const common = useAppContent().common;
+
   return (
     <RoleGuard
       roles={[RoleUtilisateur.SUPERADMIN]}
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">
-            Accès réservé aux SuperAdmin.
+            {common.accessDeniedSuperAdmin}
           </p>
         </Container>
       }
     >
       <Container>
-        <PageHeader
-          titre="Paramètres plateforme"
-          description="Configuration système, notifications et politique de rétention."
-          className="mb-6"
-        />
+        <PageHeader titre={p.title} description={p.description} className="mb-6" />
         <ParametresForm />
       </Container>
     </RoleGuard>
@@ -86,6 +86,7 @@ export default function ParametresPlateformePage() {
 // ---------------------------------------------------------------------------
 
 function ParametresForm() {
+  const f = useAppContent().pages.settings.form;
   const [form, setForm] = useState<ParametresSysteme>({ ...DEFAUTS });
   const [isSaving, setIsSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -101,26 +102,26 @@ function ParametresForm() {
     const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRe.test(form.emailAlerteSysteme.trim())) {
-      e.emailAlerteSysteme = "Adresse e-mail invalide.";
+      e.emailAlerteSysteme = f.errors.invalidEmail;
     }
     if (form.envoyerRapportJournalier && !emailRe.test(form.emailRapportJournalier.trim())) {
-      e.emailRapportJournalier = "Adresse e-mail invalide.";
+      e.emailRapportJournalier = f.errors.invalidEmail;
     }
     const seuil1 = parseInt(form.seuilAlertesParJourGlobal);
     if (isNaN(seuil1) || seuil1 <= 0) {
-      e.seuilAlertesParJourGlobal = "Valeur entière positive requise.";
+      e.seuilAlertesParJourGlobal = f.errors.positiveInteger;
     }
     const seuil2 = parseInt(form.seuilMesuresParMinuteGlobal);
     if (isNaN(seuil2) || seuil2 <= 0) {
-      e.seuilMesuresParMinuteGlobal = "Valeur entière positive requise.";
+      e.seuilMesuresParMinuteGlobal = f.errors.positiveInteger;
     }
     const ret1 = parseInt(form.retentionDonneesDefautJours);
     if (isNaN(ret1) || ret1 <= 0) {
-      e.retentionDonneesDefautJours = "Valeur entière positive requise.";
+      e.retentionDonneesDefautJours = f.errors.positiveInteger;
     }
     const ret2 = parseInt(form.retentionLogsJours);
     if (isNaN(ret2) || ret2 <= 0) {
-      e.retentionLogsJours = "Valeur entière positive requise.";
+      e.retentionLogsJours = f.errors.positiveInteger;
     }
 
     setErrors(e);
@@ -149,15 +150,15 @@ function ParametresForm() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
             <Bell className="size-4" aria-hidden />
-            Seuils d&apos;alerte globaux
+            {f.thresholds.title}
           </CardTitle>
           <CardDescription className="text-xs">
-            Déclenchent une alerte système si ces valeurs sont dépassées sur l&apos;ensemble de la plateforme.
+            {f.thresholds.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="seuil-alertes">Alertes / jour (global)</Label>
+            <Label htmlFor="seuil-alertes">{f.thresholds.alertsPerDay}</Label>
             <Input
               id="seuil-alertes"
               type="number"
@@ -173,7 +174,7 @@ function ParametresForm() {
             )}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="seuil-mesures">Mesures / minute (global)</Label>
+            <Label htmlFor="seuil-mesures">{f.thresholds.measuresPerMinute}</Label>
             <Input
               id="seuil-mesures"
               type="number"
@@ -196,10 +197,10 @@ function ParametresForm() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
             <Wrench className="size-4" aria-hidden />
-            Mode maintenance
+            {f.maintenance.title}
           </CardTitle>
           <CardDescription className="text-xs">
-            Lorsqu&apos;il est activé, les utilisateurs voient le message de maintenance et ne peuvent pas se connecter.
+            {f.maintenance.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -212,9 +213,9 @@ function ParametresForm() {
             />
             <Label htmlFor="mode-maintenance" className="font-normal">
               {form.modeMaintenance ? (
-                <span className="text-amber-600 dark:text-amber-400 font-medium">Maintenance activée</span>
+                <span className="text-amber-600 dark:text-amber-400 font-medium">{f.maintenance.enabled}</span>
               ) : (
-                "Maintenance désactivée"
+                f.maintenance.disabled
               )}
             </Label>
           </div>
@@ -222,7 +223,7 @@ function ParametresForm() {
           {form.modeMaintenance && (
             <div className="grid gap-3 sm:grid-cols-2 pt-1">
               <div className="space-y-1.5">
-                <Label htmlFor="msg-fr" className="text-xs">Message (français)</Label>
+                <Label htmlFor="msg-fr" className="text-xs">{f.maintenance.messageFr}</Label>
                 <textarea
                   id="msg-fr"
                   rows={3}
@@ -233,7 +234,7 @@ function ParametresForm() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="msg-en" className="text-xs">Message (anglais)</Label>
+                <Label htmlFor="msg-en" className="text-xs">{f.maintenance.messageEn}</Label>
                 <textarea
                   id="msg-en"
                   rows={3}
@@ -253,15 +254,15 @@ function ParametresForm() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
             <Bell className="size-4" aria-hidden />
-            Notifications système
+            {f.notifications.title}
           </CardTitle>
           <CardDescription className="text-xs">
-            Destinataires des alertes techniques et rapports automatiques.
+            {f.notifications.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="email-alerte">E-mail d&apos;alerte système</Label>
+            <Label htmlFor="email-alerte">{f.notifications.systemEmail}</Label>
             <Input
               id="email-alerte"
               type="email"
@@ -288,13 +289,13 @@ function ParametresForm() {
                 disabled={isSaving}
               />
               <Label htmlFor="rapport-journalier" className="font-normal">
-                Envoyer un rapport journalier automatique
+                {f.notifications.dailyReport}
               </Label>
             </div>
 
             {form.envoyerRapportJournalier && (
               <div className="space-y-1.5 pl-1">
-                <Label htmlFor="email-rapport" className="text-xs">Destinataire du rapport</Label>
+                <Label htmlFor="email-rapport" className="text-xs">{f.notifications.dailyReportRecipient}</Label>
                 <Input
                   id="email-rapport"
                   type="email"
@@ -319,15 +320,15 @@ function ParametresForm() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
             <Database className="size-4" aria-hidden />
-            Politique de rétention
+            {f.retention.title}
           </CardTitle>
           <CardDescription className="text-xs">
-            Durée de conservation des données par défaut (peut être surchargée par plan).
+            {f.retention.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="retention-donnees">Données de mesures (jours)</Label>
+            <Label htmlFor="retention-donnees">{f.retention.measurements}</Label>
             <Input
               id="retention-donnees"
               type="number"
@@ -343,7 +344,7 @@ function ParametresForm() {
             )}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="retention-logs">Logs système (jours)</Label>
+            <Label htmlFor="retention-logs">{f.retention.logs}</Label>
             <Input
               id="retention-logs"
               type="number"
@@ -364,21 +365,21 @@ function ParametresForm() {
       {/* ── Actions ── */}
       <div className="flex items-center gap-3 justify-end">
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
+          <span className="flex items-center gap-1.5 text-sm text-[#f35704] dark:text-[#f35704]">
             <CheckCircle2 className="size-4" />
-            Paramètres enregistrés
+            {f.saved}
           </span>
         )}
         <Button type="submit" disabled={isSaving} className="gap-1.5">
           {isSaving ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Enregistrement…
+              {f.saving}
             </>
           ) : (
             <>
               <Save className="size-4" />
-              Enregistrer
+              {f.save}
             </>
           )}
         </Button>

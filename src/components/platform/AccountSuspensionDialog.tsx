@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -14,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface AccountSuspensionDialogProps {
   open: boolean;
@@ -32,6 +32,7 @@ export function AccountSuspensionDialog({
   onConfirm,
   isLoading = false,
 }: AccountSuspensionDialogProps) {
+  const s = useAppContent().platform.accounts.suspension;
   const [raison, setRaison] = useState("");
 
   async function handleConfirm() {
@@ -46,22 +47,22 @@ export function AccountSuspensionDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldAlert className="size-5 text-amber-500" aria-hidden />
-            {mode === "suspendre" ? "Suspendre le compte" : "Réactiver le compte"}
+            {mode === "suspendre" ? s.suspendTitle : s.reactivateTitle}
           </DialogTitle>
           <DialogDescription>
             {mode === "suspendre"
-              ? `Le compte « ${accountLabel} » sera suspendu et ne pourra plus accéder à la plateforme.`
-              : `Le compte « ${accountLabel} » sera réactivé.`}
+              ? s.suspendDesc(accountLabel)
+              : s.reactivateDesc(accountLabel)}
           </DialogDescription>
         </DialogHeader>
         {mode === "suspendre" && (
           <div className="space-y-2 py-2">
-            <Label htmlFor="raison">Raison de la suspension</Label>
+            <Label htmlFor="raison">{s.reason}</Label>
             <Textarea
               id="raison"
               value={raison}
               onChange={(e) => setRaison(e.target.value)}
-              placeholder="Ex. Impayé, violation des CGU…"
+              placeholder={s.reasonPlaceholder}
               required
               rows={3}
             />
@@ -69,7 +70,7 @@ export function AccountSuspensionDialog({
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-            Annuler
+            {s.cancel}
           </Button>
           <Button
             variant={mode === "suspendre" ? "destructive" : "default"}
@@ -77,7 +78,7 @@ export function AccountSuspensionDialog({
             disabled={isLoading || (mode === "suspendre" && !raison.trim())}
           >
             {isLoading && <Loader2 className="size-4 animate-spin mr-2" aria-hidden />}
-            {mode === "suspendre" ? "Suspendre" : "Réactiver"}
+            {mode === "suspendre" ? s.confirmSuspend : s.confirmReactivate}
           </Button>
         </DialogFooter>
       </DialogContent>

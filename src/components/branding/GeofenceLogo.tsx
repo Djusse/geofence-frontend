@@ -1,11 +1,29 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+export type GeofenceLogoTint = "default" | "night" | "orange";
+
+const LOGO_TINT_CLASS: Record<Exclude<GeofenceLogoTint, "default">, string> = {
+  night: "gf-logo-tint--night",
+  orange: "gf-logo-tint--orange",
+};
+
 interface GeofenceLogoIconProps {
   className?: string;
+  /** Teinte du pictogramme — orange (#f35704) ou bleu nuit (#061939) */
+  tint?: GeofenceLogoTint;
 }
 
-export function GeofenceLogoIcon({ className }: GeofenceLogoIconProps) {
+export function GeofenceLogoIcon({ className, tint = "default" }: GeofenceLogoIconProps) {
+  if (tint === "night" || tint === "orange") {
+    return (
+      <span
+        aria-hidden
+        className={cn("gf-logo-tint shrink-0", LOGO_TINT_CLASS[tint], className)}
+      />
+    );
+  }
+
   return (
     <span
       className={cn(
@@ -28,6 +46,7 @@ interface GeofenceLogoProps {
   href?: string;
   showText?: boolean;
   iconClassName?: string;
+  iconTint?: GeofenceLogoTint;
   textClassName?: string;
   className?: string;
 }
@@ -36,12 +55,14 @@ export function GeofenceLogo({
   href = "/",
   showText = true,
   iconClassName,
+  iconTint = "default",
   textClassName,
   className,
 }: GeofenceLogoProps) {
   const content = (
     <>
       <GeofenceLogoIcon
+        tint={iconTint}
         className={cn(
           "size-[2.1rem] transition-transform duration-300 group-hover:scale-110",
           iconClassName

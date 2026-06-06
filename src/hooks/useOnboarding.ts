@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAppContent } from "@/hooks/useAppContent";
 import {
   ETAPES_ONBOARDING_PARTICULIER,
+  ETAPES_ONBOARDING_PLATEFORME,
+  ETAPES_ONBOARDING_SUPERADMIN,
   type EtapeOnboarding,
+  type EtapeOnboardingDef,
   type ProgressionOnboarding,
   doitAfficherOnboarding,
   lireProgression,
@@ -12,9 +16,41 @@ import {
   sauvegarderProgression,
 } from "@/lib/onboarding-service";
 
+function buildEtapes(
+  defs: EtapeOnboardingDef[],
+  content: Record<string, { title: string; description: string }>
+): EtapeOnboarding[] {
+  return defs.map((def) => {
+    const step = content[def.id];
+    return {
+      ...def,
+      titre: step?.title ?? def.id,
+      description: step?.description ?? "",
+    };
+  });
+}
+
 export function useOnboarding() {
-  const { utilisateur } = useAuth();
+  const { utilisateur, isSuperAdmin, isOrgAdmin } = useAuth();
+  const app = useAppContent();
   const userId = utilisateur?.id ?? "";
+
+  const defs = isSuperAdmin
+    ? ETAPES_ONBOARDING_SUPERADMIN
+    : isOrgAdmin
+      ? ETAPES_ONBOARDING_PLATEFORME
+      : ETAPES_ONBOARDING_PARTICULIER;
+
+  const stepContent = isSuperAdmin
+    ? app.onboarding.steps.superadmin
+    : isOrgAdmin
+      ? app.onboarding.steps.plateforme
+      : app.onboarding.steps.particulier;
+
+  const etapes = useMemo(
+    () => buildEtapes(defs, stepContent as Record<string, { title: string; description: string }>),
+    [defs, stepContent]
+  );
 
   const [actif, setActif] = useState(false);
   const [etapeCourante, setEtapeCourante] = useState(0);
@@ -23,8 +59,6 @@ export function useOnboarding() {
     termine: false,
     ignore: false,
   });
-
-  const etapes: EtapeOnboarding[] = ETAPES_ONBOARDING_PARTICULIER;
 
   useEffect(() => {
     if (!userId) return;
@@ -37,7 +71,7 @@ export function useOnboarding() {
       setEtapeCourante(premiereIncomplete >= 0 ? premiereIncomplete : 0);
       setActif(true);
     }
-  }, [userId]);
+  }, [userId, etapes]);
 
   const persister = useCallback(
     (next: ProgressionOnboarding) => {

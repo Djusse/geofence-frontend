@@ -2,15 +2,17 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const ETAPES = [
-  { numero: 1, label: "Type" },
-  { numero: 2, label: "Configuration" },
-] as const;
+import { useAppContent } from "@/hooks/useAppContent";
 
 export function ParameterWizardProgress({ etapeCourante }: { etapeCourante: 1 | 2 }) {
+  const pw = useAppContent().objects.parameters.wizard;
+  const ETAPES = [
+    { numero: 1 as const, label: pw.stepType },
+    { numero: 2 as const, label: pw.stepConfig },
+  ];
+
   return (
-    <nav aria-label="Progression" className="flex items-center gap-2 py-2">
+    <nav aria-label={pw.progressAria} className="flex items-center gap-2 py-2">
       {ETAPES.map((etape, index) => {
         const terminee = etape.numero < etapeCourante;
         const active = etape.numero === etapeCourante;

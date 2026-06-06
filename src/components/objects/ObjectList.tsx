@@ -22,25 +22,30 @@ import { useAuth } from "@/hooks/useAuth";
 import { useObjectPhotos } from "@/hooks/useObjectPhotos";
 import { ParticulierRainbowLink } from "@/components/ui/ParticulierRainbowLink";
 import { LimitEnforcementBanner } from "@/components/subscriptions/LimitEnforcementBanner";
-import { OBJECT_STATUS_DOT, OBJECT_STATUS_LABEL } from "@/lib/object-status-ui";
+import { OBJECT_STATUS_DOT, getObjectStatusLabel } from "@/lib/object-status-ui";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 // ---------------------------------------------------------------------------
 // Status filter pill component
 // ---------------------------------------------------------------------------
 
-const STATUS_FILTERS = [
-  { value: "", label: "Tous" },
-  { value: "active", label: "Actifs" },
-  { value: "warning", label: "Alertes" },
-  { value: "inactive", label: "Inactifs" },
-];
-
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function ObjectList() {
+  const app = useAppContent();
+  const { locale } = useI18n();
+  const o = app.objects;
+  const STATUS_FILTERS = [
+    { value: "", label: o.filters.all },
+    { value: "active", label: o.filters.active },
+    { value: "warning", label: o.filters.alerts },
+    { value: "inactive", label: o.filters.inactive },
+  ];
   const {
     filteredItems,
     filters,
@@ -166,9 +171,9 @@ export function ObjectList() {
       {/* ---- Header ---- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Mes objets</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{o.title}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {total} objet{total !== 1 ? "s" : ""} surveillé{total !== 1 ? "s" : ""}
+            {o.stats.monitored(total)}
           </p>
         </div>
 
@@ -180,7 +185,7 @@ export function ObjectList() {
               innerClassName="px-4 py-2 text-sm"
             >
               <PlusCircle className="size-4" />
-              Créer un objet
+              {o.create}
             </ParticulierRainbowLink>
           ) : (
             <Link
@@ -191,7 +196,7 @@ export function ObjectList() {
               )}
             >
               <PlusCircle className="size-4" />
-              Créer un objet
+              {o.create}
             </Link>
           )
         ) : (
@@ -202,7 +207,7 @@ export function ObjectList() {
             title={limiteObjets.message}
           >
             <PlusCircle className="size-4" />
-            Créer un objet
+            {o.create}
           </Button>
         )}
       </div>
@@ -213,31 +218,31 @@ export function ObjectList() {
           <>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
               <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.active)} aria-hidden />
-              {activeCount} actif{activeCount !== 1 ? "s" : ""}
+              {o.stats.active(activeCount)}
             </span>
             {warningCount > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                 <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.warning)} aria-hidden />
-                {warningCount} en alerte
+                {o.stats.inAlert(warningCount)}
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
               <span className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT.inactive)} aria-hidden />
-              {inactiveCount} inactif{inactiveCount !== 1 ? "s" : ""}
+              {o.stats.inactive(inactiveCount)}
             </span>
           </>
         ) : (
           <>
-            <span className="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium border border-emerald-500/20">
-              ● {activeCount} actif{activeCount !== 1 ? "s" : ""}
+            <span className="text-xs px-3 py-1.5 rounded-full bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] font-medium border border-[#f35704]/20">
+              ● {o.stats.active(activeCount)}
             </span>
             {warningCount > 0 && (
               <span className="text-xs px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium border border-amber-500/20">
-                ▲ {warningCount} en alerte
+                ▲ {o.stats.inAlert(warningCount)}
               </span>
             )}
             <span className="text-xs px-3 py-1.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 font-medium border border-slate-500/20">
-              ○ {inactiveCount} inactif{inactiveCount !== 1 ? "s" : ""}
+              ○ {o.stats.inactive(inactiveCount)}
             </span>
           </>
         )}
@@ -250,7 +255,7 @@ export function ObjectList() {
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             id="objects-search"
-            placeholder="Rechercher par nom, type…"
+            placeholder={o.searchPlaceholder}
             value={searchValue}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-8"
@@ -281,7 +286,7 @@ export function ObjectList() {
               }}
               className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 ml-1"
             >
-              Réinitialiser
+              {o.resetFilters}
             </button>
           )}
         </div>
@@ -295,7 +300,7 @@ export function ObjectList() {
         >
           <button
             onClick={() => setViewMode("grid")}
-            aria-label="Vue grille"
+            aria-label={o.viewGrid}
             className={cn(
               "rounded-md p-1.5 transition-colors",
               viewMode === "grid" ? toggleActive : toggleInactive
@@ -305,7 +310,7 @@ export function ObjectList() {
           </button>
           <button
             onClick={() => setViewMode("list")}
-            aria-label="Vue liste"
+            aria-label={o.viewList}
             className={cn(
               "rounded-md p-1.5 transition-colors",
               viewMode === "list" ? toggleActive : toggleInactive
@@ -322,11 +327,9 @@ export function ObjectList() {
           <div className="gf-empty-state-icon h-14 w-14 rounded-full bg-muted flex items-center justify-center mb-4">
             <Search className="size-6 text-muted-foreground" />
           </div>
-          <p className="font-medium">Aucun objet trouvé</p>
+          <p className="font-medium">{o.empty.title}</p>
           <p className="text-sm text-muted-foreground mt-1">
-            {filters.search || filters.status
-              ? "Essayez de modifier vos filtres ou votre recherche."
-              : "Commencez par créer votre premier objet surveillé."}
+            {filters.search || filters.status ? o.empty.filtered : o.empty.cta}
           </p>
           {!filters.search && !filters.status && limiteObjets.autorise && (
             isParticulier ? (
@@ -336,7 +339,7 @@ export function ObjectList() {
                 innerClassName="px-4 py-2 text-sm"
               >
                 <PlusCircle className="size-4" />
-                Créer un objet
+                {o.create}
               </ParticulierRainbowLink>
             ) : (
               <Link
@@ -344,7 +347,7 @@ export function ObjectList() {
                 className={cn(buttonVariants({ size: "sm" }), "mt-4 gap-1.5")}
               >
                 <PlusCircle className="size-4" />
-                Créer un objet
+                {o.create}
               </Link>
             )
           )}
@@ -368,8 +371,8 @@ export function ObjectList() {
                     handleOpenEdit(obj);
                   }}
                   className={iconActionEdit}
-                  aria-label={`Modifier ${obj.name}`}
-                  title="Modifier"
+                  aria-label={o.editObject(obj.name)}
+                  title={o.edit}
                 >
                   <Pencil className="size-3.5" aria-hidden />
                 </button>
@@ -381,8 +384,8 @@ export function ObjectList() {
                     handleOpenDelete(obj);
                   }}
                   className={iconActionDelete}
-                  aria-label={`Supprimer ${obj.name}`}
-                  title="Supprimer"
+                  aria-label={`${o.delete} ${obj.name}`}
+                  title={o.delete}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
                 </button>
@@ -401,14 +404,14 @@ export function ObjectList() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 border-b">
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Nom</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">Type</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">Statut</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground">{o.table.name}</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">{o.table.type}</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground">{o.table.status}</th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">
-                  Dernière mesure
+                  {o.table.lastMeasurement}
                 </th>
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">
-                  Paramètres
+                  {o.table.parameters}
                 </th>
                 <th className="px-4 py-3" />
               </tr>
@@ -447,39 +450,35 @@ export function ObjectList() {
                           className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT[obj.status])}
                           aria-hidden
                         />
-                        {OBJECT_STATUS_LABEL[obj.status]}
+                        {getObjectStatusLabel(locale, obj.status)}
                       </span>
                     ) : (
                       <Badge
                         variant="outline"
                         className={
                           obj.status === "active"
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 text-xs"
+                            ? "bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] border-[#f35704]/20 text-xs"
                             : obj.status === "warning"
                               ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 text-xs"
                               : "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20 text-xs"
                         }
                       >
-                        {obj.status === "active"
-                          ? "Actif"
-                          : obj.status === "warning"
-                            ? "Alerte"
-                            : "Inactif"}
+                        {getObjectStatusLabel(locale, obj.status)}
                       </Badge>
                     )}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground text-xs hidden md:table-cell">
                     {obj.lastMeasurementAt
-                      ? new Date(obj.lastMeasurementAt).toLocaleString("fr-FR", {
+                      ? new Date(obj.lastMeasurementAt).toLocaleString(toIntlLocale(locale), {
                           day: "2-digit",
                           month: "2-digit",
                           hour: "2-digit",
                           minute: "2-digit",
                         })
-                      : "Jamais"}
+                      : app.common.never}
                   </td>
                   <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground text-xs">
-                    {obj.parametres?.length ?? 0} paramètre{(obj.parametres?.length ?? 0) !== 1 ? "s" : ""}
+                    {o.parametersCount(obj.parametres?.length ?? 0)}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
@@ -487,8 +486,8 @@ export function ObjectList() {
                         type="button"
                         onClick={() => handleOpenEdit(obj)}
                         className={iconActionEdit}
-                        aria-label={`Modifier ${obj.name}`}
-                        title="Modifier"
+                        aria-label={o.editObject(obj.name)}
+                        title={o.edit}
                       >
                         <Pencil className="size-3.5" aria-hidden />
                       </button>
@@ -496,8 +495,8 @@ export function ObjectList() {
                         type="button"
                         onClick={() => handleOpenDelete(obj)}
                         className={iconActionDelete}
-                        aria-label={`Supprimer ${obj.name}`}
-                        title="Supprimer"
+                        aria-label={`${o.delete} ${obj.name}`}
+                        title={o.delete}
                       >
                         <Trash2 className="size-3.5" aria-hidden />
                       </button>

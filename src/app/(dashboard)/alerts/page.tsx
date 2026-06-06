@@ -1,5 +1,4 @@
 import { AlertList } from "@/components/alerts/AlertList";
-import { Container } from "@/components/layout/Container";
 
 export const metadata = {
   title: "Alertes — Geofence",
@@ -7,9 +6,5 @@ export const metadata = {
 };
 
 export default function AlertsPage() {
-  return (
-    <Container variant="narrow">
-      <AlertList />
-    </Container>
-  );
+  return <AlertList />;
 }

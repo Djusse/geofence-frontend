@@ -14,6 +14,7 @@ import {
   detectBrowserLocale,
   getMessages,
   isRtl,
+  isValidLocale,
 } from "@/i18n";
 import type { Messages } from "@/i18n/locales/fr";
 
@@ -32,8 +33,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
-    setLocaleState(stored ?? detectBrowserLocale());
+    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+    setLocaleState(
+      isValidLocale(stored) ? stored : detectBrowserLocale()
+    );
     setHydrated(true);
   }, []);
 

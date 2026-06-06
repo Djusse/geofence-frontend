@@ -16,6 +16,7 @@ import {
 import { AccountSuspensionDialog } from "./AccountSuspensionDialog";
 import platformService from "@/lib/platform-service";
 import type { ComptePlateforme } from "@/types/admin";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface PlateformeAccountTableProps {
   plateformes: ComptePlateforme[];
@@ -26,6 +27,7 @@ export function PlateformeAccountTable({
   plateformes,
   onChange,
 }: PlateformeAccountTableProps) {
+  const a = useAppContent().platform.accounts;
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState<{
     org: ComptePlateforme;
@@ -63,7 +65,7 @@ export function PlateformeAccountTable({
         <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
         <Input
           className="pl-9"
-          placeholder="Rechercher une plateforme…"
+          placeholder={a.searchPlatforms}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -73,12 +75,12 @@ export function PlateformeAccountTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Plateforme</TableHead>
-              <TableHead>Plan</TableHead>
-              <TableHead className="hidden sm:table-cell">Utilisateurs</TableHead>
-              <TableHead className="hidden sm:table-cell">Objets</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{a.columns.platform}</TableHead>
+              <TableHead>{a.columns.plan}</TableHead>
+              <TableHead className="hidden sm:table-cell">{a.columns.users}</TableHead>
+              <TableHead className="hidden sm:table-cell">{a.columns.objects}</TableHead>
+              <TableHead>{a.columns.status}</TableHead>
+              <TableHead className="text-right">{a.columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -97,7 +99,7 @@ export function PlateformeAccountTable({
                   {org.estSuspendue ? (
                     <Badge variant="destructive">Suspendue</Badge>
                   ) : (
-                    <Badge variant="outline" className="text-emerald-700 border-emerald-500/30">
+                    <Badge variant="outline" className="text-[#e04e03] border-[#f35704]/30">
                       Active
                     </Badge>
                   )}
