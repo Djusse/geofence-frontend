@@ -15,23 +15,24 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAppContent } from "@/hooks/useAppContent";
-
-const DEFAULT_ENDPOINT =
-  process.env.NEXT_PUBLIC_MEASUREMENT_URL ??
-  `${process.env.NEXT_PUBLIC_API_URL ?? "https://api.geofence.local/v1"}/mesures`;
+import { buildMeasurementIngestUrl } from "@/lib/measurement-endpoint";
 
 export interface EndpointUrlDisplayProps {
   objetId?: string;
+  cleApi?: string;
   url?: string;
 }
 
 export function EndpointUrlDisplay({
   objetId,
-  url = DEFAULT_ENDPOINT,
+  cleApi,
+  url,
 }: EndpointUrlDisplayProps) {
   const e = useAppContent().devices.endpoint;
   const [copied, setCopied] = useState(false);
-  const fullUrl = objetId ? `${url}?objetId=${objetId}` : url;
+  const fullUrl =
+    url ??
+    (objetId ? buildMeasurementIngestUrl(objetId, cleApi) : buildMeasurementIngestUrl("OBJET_ID", "CLE_API"));
 
   function copyUrl() {
     void navigator.clipboard.writeText(fullUrl).then(() => {

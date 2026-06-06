@@ -83,7 +83,7 @@ export function DeviceManagementPanel({
         onRegenerate={handleRegenerate}
         isRegenerating={isRegenerating}
       />
-      <EndpointUrlDisplay objetId={objetId} />
+      <EndpointUrlDisplay objetId={objetId} cleApi={current.cleApi} />
       <IntegrationExamples cleApi={current.cleApi} objetId={objetId} />
     </div>
   );

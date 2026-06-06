@@ -15,10 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppContent } from "@/hooks/useAppContent";
-
-const DEFAULT_ENDPOINT =
-  process.env.NEXT_PUBLIC_MEASUREMENT_URL ??
-  `${process.env.NEXT_PUBLIC_API_URL ?? "https://api.geofence.local/v1"}/mesures`;
+import { buildMeasurementIngestUrl } from "@/lib/measurement-endpoint";
 
 export interface IntegrationExamplesProps {
   cleApi: string;
@@ -26,21 +23,17 @@ export interface IntegrationExamplesProps {
   endpointUrl?: string;
 }
 
-function buildExamples(cleApi: string, endpointUrl: string, objetId?: string) {
-  const body = objetId
-    ? `{"objetId": "${objetId}", "valeur": 23.5, "timestamp": "2026-05-26T12:00:00Z"}`
-    : `{"valeur": 23.5, "timestamp": "2026-05-26T12:00:00Z"}`;
+function buildExamples(cleApi: string, endpointUrl: string) {
+  const body = `{"parametreId": "VOTRE_PARAMETRE_ID", "valeur": 23.5, "timestamp": "2026-05-26T12:00:00Z"}`;
 
   return {
     curl: `curl -X POST "${endpointUrl}" \\
-  -H "X-API-Key: ${cleApi}" \\
   -H "Content-Type: application/json" \\
   -d '${body}'`,
 
     javascript: `const response = await fetch("${endpointUrl}", {
   method: "POST",
   headers: {
-    "X-API-Key": "${cleApi}",
     "Content-Type": "application/json",
   },
   body: JSON.stringify(${body.replace(/'/g, "")}),
@@ -51,14 +44,12 @@ const data = await response.json();`,
 
 response = requests.post(
     "${endpointUrl}",
-    headers={"X-API-Key": "${cleApi}"},
     json=${body.replace(/'/g, '"')},
 )
 print(response.status_code, response.json())`,
 
     java: `HttpRequest request = HttpRequest.newBuilder()
     .uri(URI.create("${endpointUrl}"))
-    .header("X-API-Key", "${cleApi}")
     .header("Content-Type", "application/json")
     .POST(HttpRequest.BodyPublishers.ofString(
         "${body.replace(/"/g, '\\"')}"
@@ -71,11 +62,14 @@ HttpResponse<String> response = client.send(request, BodyHandlers.ofString());`,
 export function IntegrationExamples({
   cleApi,
   objetId,
-  endpointUrl = DEFAULT_ENDPOINT,
+  endpointUrl,
 }: IntegrationExamplesProps) {
   const intg = useAppContent().devices.integration;
   const [lang, setLang] = useState("curl");
-  const examples = buildExamples(cleApi, endpointUrl, objetId);
+  const resolvedEndpoint =
+    endpointUrl ??
+    (objetId ? buildMeasurementIngestUrl(objetId, cleApi) : buildMeasurementIngestUrl("OBJET_ID", cleApi));
+  const examples = buildExamples(cleApi, resolvedEndpoint);
 
   return (
     <Card>
