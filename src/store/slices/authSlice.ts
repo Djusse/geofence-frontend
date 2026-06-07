@@ -5,7 +5,7 @@
  */
 
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import authService from "@/lib/auth-service";
+import authService, { tokenStorage } from "@/lib/auth-service";
 import type {
   EtatAuthentification,
   IdentifiantsConnexion,
@@ -92,6 +92,25 @@ export const getCurrentUserThunk = createAsyncThunk<
   try {
     return await authService.getCurrentUser();
   } catch (err) {
+    return rejectWithValue(err as ErreurApi);
+  }
+});
+
+/** Restore session from stored JWT on app boot. */
+export const initializeAuthThunk = createAsyncThunk<
+  { utilisateur: Utilisateur; token: string } | null,
+  void,
+  { rejectValue: ErreurApi }
+>("auth/initialize", async (_, { rejectWithValue }) => {
+  const token = tokenStorage.get();
+  if (!token) {
+    return null;
+  }
+  try {
+    const utilisateur = await authService.getCurrentUser();
+    return { utilisateur, token };
+  } catch (err) {
+    tokenStorage.remove();
     return rejectWithValue(err as ErreurApi);
   }
 });
@@ -215,10 +234,33 @@ const authSlice = createSlice({
       .addCase(getCurrentUserThunk.fulfilled, (state, action) => {
         state.estEnChargement = false;
         state.utilisateur = action.payload;
+        state.token = tokenStorage.get();
+        state.estAuthentifie = Boolean(state.token);
       })
       .addCase(getCurrentUserThunk.rejected, (state, action) => {
         state.estEnChargement = false;
         state.erreur = action.payload?.message ?? "Impossible de récupérer l'utilisateur.";
+      });
+
+    // ---- initializeAuthThunk -----------------------------------------------
+    builder
+      .addCase(initializeAuthThunk.pending, (state) => {
+        state.estEnChargement = true;
+      })
+      .addCase(initializeAuthThunk.fulfilled, (state, action) => {
+        state.estEnChargement = false;
+        if (action.payload) {
+          state.utilisateur = action.payload.utilisateur;
+          state.token = action.payload.token;
+          state.estAuthentifie = true;
+        }
+        state.erreur = null;
+      })
+      .addCase(initializeAuthThunk.rejected, (state) => {
+        state.estEnChargement = false;
+        state.utilisateur = null;
+        state.token = null;
+        state.estAuthentifie = false;
       });
   },
 });

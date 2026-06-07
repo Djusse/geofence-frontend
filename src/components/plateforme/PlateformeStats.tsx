@@ -16,7 +16,7 @@ import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateformeChartTooltip } from "@/components/charts/PlateformeChartTooltip";
 import { PLATEFORME_CHART } from "@/lib/plateforme-ui";
-import type { StatistiquesPlateforme } from "@/types/admin";
+import type { StatistiquesOrganisation } from "@/types/admin";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
@@ -38,7 +38,7 @@ function ChartGradients() {
   );
 }
 
-export function PlateformeStats({ stats }: { stats: StatistiquesPlateforme }) {
+export function PlateformeStats({ stats }: { stats: StatistiquesOrganisation }) {
   const s = useAppContent().platform.statistics;
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);

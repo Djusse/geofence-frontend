@@ -8,7 +8,7 @@ import type {
   ComptePlateforme,
   CompteParticulier,
   AlerteSysteme,
-  StatistiquesPlateforme,
+  StatistiquesGlobales,
   RequeteSuspensionCompte,
 } from "@/types/admin";
 import { PLANS_MOCK } from "./subscriptions-service";
@@ -119,7 +119,7 @@ export const ALERTES_SYSTEME_MOCK: AlerteSysteme[] = [
   },
 ];
 
-export const STATS_PLATEFORME_MOCK: StatistiquesPlateforme = {
+export const STATS_PLATEFORME_MOCK: StatistiquesGlobales = {
   plateformesActives: 38,
   particuliersActifs: 1204,
   objetsSurveilles: 8431,
@@ -268,9 +268,9 @@ const platformService = {
     }
   },
 
-  async obtenirStatistiquesPlateforme(): Promise<StatistiquesPlateforme> {
+  async obtenirStatistiquesPlateforme(): Promise<StatistiquesGlobales> {
     try {
-      const { data } = await apiClient.get<StatistiquesPlateforme>(
+      const { data } = await apiClient.get<StatistiquesGlobales>(
         "/admin/statistiques"
       );
       return data;

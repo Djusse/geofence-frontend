@@ -101,7 +101,7 @@ export type {
   EntreeHistoriqueAbonnement,
   RequeteChangementPlan,
 } from "./subscriptions";
-export { StatutAbonnement, PeriodeFacturation, TypePlan } from "./subscriptions";
+export { StatutAbonnement, PeriodeFacturation, TypePlan, DeviseAbonnement } from "./subscriptions";
 
 // Export & reports
 export type {
@@ -122,7 +122,8 @@ export type {
 export type {
   CleApiPlateforme,
   ConfigurationWebhookEtendue,
-  StatistiquesPlateforme,
+  StatistiquesOrganisation,
+  StatistiquesGlobales,
   ComptePlateforme,
   CompteParticulier,
   AlerteSysteme,

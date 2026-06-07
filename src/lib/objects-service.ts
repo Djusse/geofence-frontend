@@ -8,7 +8,7 @@
  * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1–4.8
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type { ReponsePaginee, ParamsPagination } from "@/types/api";
 import {
   StatutAppareil,
@@ -137,8 +137,11 @@ const objectsService = {
     try {
       const { data } = await apiClient.post<ObjetSurveille>("/objets", payload);
       return data;
-    } catch {
-      return creerObjetMock(payload);
+    } catch (err) {
+      if (USE_MOCKS) {
+        return creerObjetMock(payload);
+      }
+      throw err;
     }
   },
 
@@ -203,14 +206,17 @@ const objectsService = {
         payload
       );
       return data;
-    } catch {
-      const now = new Date().toISOString();
-      return {
-        ...payload,
-        id: `param-${Date.now()}`,
-        createdAt: now,
-        updatedAt: now,
-      } as Parametre;
+    } catch (err) {
+      if (USE_MOCKS) {
+        const now = new Date().toISOString();
+        return {
+          ...payload,
+          id: `param-${Date.now()}`,
+          createdAt: now,
+          updatedAt: now,
+        } as Parametre;
+      }
+      throw err;
     }
   },
 

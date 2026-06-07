@@ -85,7 +85,7 @@ export function QuickObjectGrid({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium truncate">{obj.nom}</p>
+                  <p className="text-sm font-medium truncate">{obj.name}</p>
                   <div className="mt-1 flex items-center gap-1.5">
                     <span
                       className={cn("size-1.5 rounded-full", OBJECT_STATUS_DOT[obj.status])}

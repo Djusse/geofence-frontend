@@ -23,11 +23,6 @@ import {
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import {
-  markAlertAsRead,
-  markAllAlertsAsRead,
-  markAlertsAsReadBulk,
-  removeAlert,
-  removeAlertsBulk,
   clearFilters,
 } from "@/store/slices/alertsSlice";
 import type { Alert, AlertSeverity, AlertType } from "@/store/slices/alertsSlice";
@@ -47,6 +42,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useAuth } from "@/hooks/useAuth";
+import { useAlertsLoader } from "@/hooks/useAlertsLoader";
+import { useAlertsActions } from "@/hooks/useAlertsActions";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
@@ -102,6 +99,9 @@ export function AlertList() {
   const a = app.alerts;
   const st = app.status;
   const { isParticulier } = useAuth();
+  useAlertsLoader();
+  const { markRead, markAllRead, markReadBulk, deleteAlert, deleteBulk } =
+    useAlertsActions();
   const { locale } = useI18n();
   const neutral = isParticulier;
   const cardClass = neutral
@@ -179,16 +179,18 @@ export function AlertList() {
 
   function handleBulkMarkRead() {
     if (selectedIds.size === 0) return;
-    dispatch(markAlertsAsReadBulk([...selectedIds]));
-    setSelectedIds(new Set());
-    setSelectionMode(false);
+    void markReadBulk([...selectedIds]).then(() => {
+      setSelectedIds(new Set());
+      setSelectionMode(false);
+    });
   }
 
   function handleBulkDelete() {
     if (selectedIds.size === 0) return;
-    dispatch(removeAlertsBulk([...selectedIds]));
-    setSelectedIds(new Set());
-    setSelectionMode(false);
+    void deleteBulk([...selectedIds]).then(() => {
+      setSelectedIds(new Set());
+      setSelectionMode(false);
+    });
   }
 
   function selectAllOnPage() {
@@ -231,7 +233,7 @@ export function AlertList() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => dispatch(markAllAlertsAsRead())}
+              onClick={() => void markAllRead()}
               className="gap-1.5"
               id="btn-mark-all-read"
             >
@@ -429,14 +431,13 @@ export function AlertList() {
               selectable={selectionMode}
               selected={selectedIds.has(alert.id)}
               onSelectChange={toggleSelect}
-              onMarkRead={(id) => dispatch(markAlertAsRead(id))}
-              onDelete={(id) => dispatch(removeAlert(id))}
+              onMarkRead={(id) => void markRead(id)}
+              onDelete={(id) => void deleteAlert(id)}
               onClick={
                 selectionMode
                   ? undefined
                   : () => {
-                      dispatch(markAlertAsRead(alert.id));
-                      setSelectedAlert(alert);
+                      void markRead(alert.id).then(() => setSelectedAlert(alert));
                     }
               }
             />

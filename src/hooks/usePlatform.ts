@@ -6,7 +6,7 @@ import type {
   ComptePlateforme,
   CompteParticulier,
   AlerteSysteme,
-  StatistiquesPlateforme,
+  StatistiquesGlobales,
 } from "@/types/admin";
 import type { PlanAbonnement } from "@/types/subscriptions";
 
@@ -14,7 +14,7 @@ export function usePlatform() {
   const [plateformes, setPlateformes] = useState<ComptePlateforme[]>([]);
   const [particuliers, setParticuliers] = useState<CompteParticulier[]>([]);
   const [alertes, setAlertes] = useState<AlerteSysteme[]>([]);
-  const [statistiques, setStatistiques] = useState<StatistiquesPlateforme | null>(null);
+  const [statistiques, setStatistiques] = useState<StatistiquesGlobales | null>(null);
   const [plans, setPlans] = useState<PlanAbonnement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

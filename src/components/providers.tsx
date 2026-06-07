@@ -10,6 +10,7 @@ import { BrowserCompatBanner } from "@/components/layout/BrowserCompatBanner";
 import { I18nProvider } from "@/contexts/I18nProvider";
 import { ConfirmProvider } from "@/contexts/ConfirmProvider";
 import { GlobalErrorBoundary } from "@/components/errors/GlobalErrorBoundary";
+import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
 import { store } from "@/store";
 
 interface ProvidersProps {
@@ -41,7 +42,8 @@ export default function Providers({ children }: ProvidersProps) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <I18nProvider>
+        <AuthBootstrap>
+          <I18nProvider>
           <ConfirmProvider>
             <TooltipProvider>
               <GlobalErrorBoundary>
@@ -53,6 +55,7 @@ export default function Providers({ children }: ProvidersProps) {
             </TooltipProvider>
           </ConfirmProvider>
         </I18nProvider>
+        </AuthBootstrap>
       </QueryClientProvider>
     </Provider>
   );

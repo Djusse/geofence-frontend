@@ -2,15 +2,19 @@
  * useObjects — hook for monitored object state and actions.
  *
  * Reads from the Redux objects slice and provides typed helpers
- * for filtering, selection, and derived computed values.
- *
- * Requirements: 3.1, 3.2, 3.7, 3.8
+ * for filtering, selection, and backend CRUD via /v1/objets.
  */
 
 "use client";
 
 import { useCallback, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
+import objectsService from "@/lib/objects-service";
+import {
+  objetSurveilleVersMonitoredObject,
+  monitoredObjectVersRequeteModifier,
+  uiStatutVersApi,
+} from "@/lib/object-transformers";
 import {
   setObjects,
   addObject,
@@ -19,6 +23,9 @@ import {
   setSelectedObject,
   setFilters,
   clearFilters,
+  setLoading,
+  setError,
+  setPagination,
   type MonitoredObject,
   type ObjectFilters,
 } from "@/store/slices/objectsSlice";
@@ -26,7 +33,6 @@ import {
 export function useObjects() {
   const dispatch = useAppDispatch();
 
-  // ---- State selectors ------------------------------------------------------
   const items = useAppSelector((state) => state.objects.items);
   const selectedId = useAppSelector((state) => state.objects.selectedId);
   const isLoading = useAppSelector((state) => state.objects.isLoading);
@@ -34,7 +40,6 @@ export function useObjects() {
   const pagination = useAppSelector((state) => state.objects.pagination);
   const filters = useAppSelector((state) => state.objects.filters);
 
-  // ---- Derived values -------------------------------------------------------
   const selectedObject = useMemo(
     () => items.find((obj) => obj.id === selectedId) ?? null,
     [items, selectedId]
@@ -55,7 +60,6 @@ export function useObjects() {
     [items]
   );
 
-  /** Client-side filtered items (search + status). */
   const filteredItems = useMemo(() => {
     let result = items;
 
@@ -80,7 +84,94 @@ export function useObjects() {
     return result;
   }, [items, filters]);
 
-  // ---- Actions --------------------------------------------------------------
+  const loadObjects = useCallback(async () => {
+    dispatch(setLoading(true));
+    dispatch(setError(null));
+    try {
+      const response = await objectsService.listerObjets(
+        {
+          recherche: filters.search,
+          statut: uiStatutVersApi(filters.status as MonitoredObject["status"]),
+          type: filters.type,
+        },
+        {
+          page: pagination.page,
+          limite: pagination.limit,
+        }
+      );
+      dispatch(
+        setObjects(response.elements.map(objetSurveilleVersMonitoredObject))
+      );
+      dispatch(
+        setPagination({
+          page: response.page,
+          limit: response.limite,
+          total: response.total,
+          totalPages: response.totalPages,
+          hasNext: response.aSuivant,
+          hasPrev: response.aPrecedent,
+        })
+      );
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String((err as { message: string }).message)
+          : "Impossible de charger les objets.";
+      dispatch(setError(message));
+    } finally {
+      dispatch(setLoading(false));
+    }
+  }, [dispatch, filters.search, filters.status, filters.type, pagination.limit, pagination.page]);
+
+  const loadObjectById = useCallback(
+    async (id: string): Promise<MonitoredObject | null> => {
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+      try {
+        const objet = await objectsService.obtenirObjet(id);
+        const mapped = objetSurveilleVersMonitoredObject(objet);
+        const existing = items.find((item) => item.id === id);
+        if (existing) {
+          dispatch(updateObject(mapped));
+        } else {
+          dispatch(addObject(mapped));
+        }
+        return mapped;
+      } catch (err) {
+        const message =
+          err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "Objet introuvable.";
+        dispatch(setError(message));
+        return null;
+      } finally {
+        dispatch(setLoading(false));
+      }
+    },
+    [dispatch, items]
+  );
+
+  const persistObject = useCallback(
+    async (obj: MonitoredObject): Promise<MonitoredObject> => {
+      const updated = await objectsService.modifierObjet(
+        obj.id,
+        monitoredObjectVersRequeteModifier(obj)
+      );
+      const mapped = objetSurveilleVersMonitoredObject(updated);
+      dispatch(updateObject(mapped));
+      return mapped;
+    },
+    [dispatch]
+  );
+
+  const removeObjectFromApi = useCallback(
+    async (id: string): Promise<void> => {
+      await objectsService.supprimerObjet(id);
+      dispatch(removeObject(id));
+    },
+    [dispatch]
+  );
+
   const selectObject = useCallback(
     (id: string | null) => dispatch(setSelectedObject(id)),
     [dispatch]
@@ -117,7 +208,6 @@ export function useObjects() {
   );
 
   return {
-    // State
     items,
     filteredItems,
     selectedId,
@@ -126,12 +216,10 @@ export function useObjects() {
     error,
     pagination,
     filters,
-    // Derived
     activeCount,
     inactiveCount,
     warningCount,
     total: items.length,
-    // Actions
     selectObject,
     setAllObjects,
     addNewObject,
@@ -139,6 +227,10 @@ export function useObjects() {
     deleteObject,
     updateFilters,
     resetFilters,
+    loadObjects,
+    loadObjectById,
+    persistObject,
+    removeObjectFromApi,
   };
 }
 

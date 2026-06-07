@@ -1,7 +1,10 @@
 "use client";
 
 import { Box, Bell, Wifi, WifiOff } from "lucide-react";
+import { useEffect } from "react";
 import { useAppSelector } from "@/store";
+import { useObjects } from "@/hooks/useObjects";
+import { useAlertsLoader } from "@/hooks/useAlertsLoader";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 import { StatsCard } from "@/components/dashboard/StatsCard";
@@ -39,9 +42,15 @@ function buildFrequencyData(alerts: Alert[], locale: string) {
 export function UserDashboard() {
   const app = useAppContent();
   const { locale } = useI18n();
+  const { loadObjects } = useObjects();
+  useAlertsLoader();
   const objects = useAppSelector((s) => s.objects.items);
   const alerts = useAppSelector((s) => s.alerts.items);
   const unreadCount = useAppSelector((s) => s.alerts.unreadCount);
+
+  useEffect(() => {
+    void loadObjects();
+  }, [loadObjects]);
 
   const actifs = objects.filter((o) => o.status === "active").length;
   const inactifs = objects.filter((o) => o.status === "inactive").length;

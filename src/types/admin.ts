@@ -50,7 +50,7 @@ export interface ConfigurationWebhookEtendue extends ConfigurationWebhook {
 // Plateforme statistics
 // ---------------------------------------------------------------------------
 
-export interface StatistiquesPlateforme {
+export interface StatistiquesOrganisation {
   utilisateursActifs: number;
   objetsSurveilles: number;
   mesuresAujourdhui: number;
@@ -100,7 +100,7 @@ export interface AlerteSysteme {
   createdAt: string;
 }
 
-export interface StatistiquesPlateforme {
+export interface StatistiquesGlobales {
   plateformesActives: number;
   particuliersActifs: number;
   objetsSurveilles: number;

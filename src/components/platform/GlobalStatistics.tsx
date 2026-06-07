@@ -24,14 +24,14 @@ import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateformeChartTooltip } from "@/components/charts/PlateformeChartTooltip";
 import { PLATEFORME_CHART } from "@/lib/plateforme-ui";
-import type { StatistiquesPlateforme } from "@/types/admin";
+import type { StatistiquesGlobales } from "@/types/admin";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 
 const AXIS_TICK = { fontSize: 10, fill: PLATEFORME_CHART.axis };
 
-export function GlobalStatistics({ stats }: { stats: StatistiquesPlateforme }) {
+export function GlobalStatistics({ stats }: { stats: StatistiquesGlobales }) {
   const s = useAppContent().platform.statistics;
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);

@@ -6,7 +6,7 @@
  * Requirements: 3.1, 3.2, 3.8, 14.2, 24.5
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { PlusCircle, Search, LayoutGrid, List, Filter, Pencil, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -57,6 +57,10 @@ export function ObjectList() {
     resetFilters,
     updateExistingObject,
     deleteObject,
+    loadObjects,
+    persistObject,
+    removeObjectFromApi,
+    isLoading,
   } = useObjects();
 
   const { verifier } = useSubscription();
@@ -73,6 +77,10 @@ export function ObjectList() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchValue, setSearchValue] = useState(filters.search ?? "");
+
+  useEffect(() => {
+    void loadObjects();
+  }, [loadObjects]);
 
   // ---------------------------------------------------------------------------
   // Handlers
@@ -104,14 +112,12 @@ export function ObjectList() {
     if (!editingObject) return;
     setIsSubmitting(true);
     try {
-      const updated: MonitoredObject = {
+      await persistObject({
         ...editingObject,
         name: data.nom,
         description: data.description,
         type: data.type,
-        updatedAt: new Date().toISOString(),
-      };
-      updateExistingObject(updated);
+      });
       setFormOpen(false);
       setEditingObject(null);
     } finally {
@@ -123,8 +129,7 @@ export function ObjectList() {
     if (!deletingObject) return;
     setIsDeleting(true);
     try {
-      await new Promise((r) => setTimeout(r, 600));
-      deleteObject(deletingObject.id);
+      await removeObjectFromApi(deletingObject.id);
       setDeletingObject(null);
     } finally {
       setIsDeleting(false);

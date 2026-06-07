@@ -35,7 +35,7 @@ import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre } from "@/types/objects";
 import type { Parametre } from "@/types/objects";
 import { useAppSelector, useAppDispatch } from "@/store";
-import { markAlertAsRead, removeAlert } from "@/store/slices/alertsSlice";
+import { useAlertsActions } from "@/hooks/useAlertsActions";
 import { MeasurementHistoryPanel } from "./MeasurementHistoryPanel";
 import { AlertCard } from "@/components/alerts/AlertCard";
 import { AlertDetailModal } from "@/components/alerts/AlertDetailModal";
@@ -337,7 +337,7 @@ function TabParameters({
 
 function TabAlerts({ object }: { object: MonitoredObject }) {
   const da = useAppContent().objects.detail.alerts;
-  const dispatch = useAppDispatch();
+  const { markRead, deleteAlert } = useAlertsActions();
   const alerts = useAppSelector((state) =>
     state.alerts.items.filter((a) => a.objectId === object.id)
   );
@@ -363,11 +363,10 @@ function TabAlerts({ object }: { object: MonitoredObject }) {
           key={alert.id}
           alert={alert}
           object={object}
-          onMarkRead={(id) => dispatch(markAlertAsRead(id))}
-          onDelete={(id) => dispatch(removeAlert(id))}
+          onMarkRead={(id) => void markRead(id)}
+          onDelete={(id) => void deleteAlert(id)}
           onClick={() => {
-            dispatch(markAlertAsRead(alert.id));
-            setSelectedAlert(alert);
+            void markRead(alert.id).then(() => setSelectedAlert(alert));
           }}
         />
       ))}

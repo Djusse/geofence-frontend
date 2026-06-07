@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { USE_MOCKS } from "@/lib/api-client";
 import {
   TypeParametre,
   StatutAppareil,
@@ -279,15 +280,15 @@ const mockObjects: MonitoredObject[] = [
 ];
 
 const initialState: ObjectsState = {
-  items: mockObjects,
+  items: USE_MOCKS ? mockObjects : [],
   selectedId: null,
   isLoading: false,
   error: null,
   pagination: {
     page: 1,
     limit: 10,
-    total: mockObjects.length,
-    totalPages: 1,
+    total: USE_MOCKS ? mockObjects.length : 0,
+    totalPages: USE_MOCKS ? 1 : 0,
     hasNext: false,
     hasPrev: false,
   },

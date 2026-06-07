@@ -80,8 +80,9 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const { id } = use(params);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { items, updateExistingObject, deleteObject } = useObjects();
-  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+  const { items, loadObjectById, persistObject, removeObjectFromApi, isLoading, updateExistingObject } =
+    useObjects();
+  const { getPhotos, uploadPhotos, deletePhoto, refreshPhotos, isLoading: photosLoading } =
     useObjectPhotos();
 
   const tabParam = searchParams.get("tab");
@@ -96,6 +97,27 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const [setupSuccess, setSetupSuccess] = useState(
     searchParams.get("setup") === "done"
   );
+  const [loaded, setLoaded] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadObjectById(id).finally(() => {
+      if (!cancelled) {
+        setLoaded(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, loadObjectById]);
+
+  useEffect(() => {
+    void refreshPhotos(id);
+  }, [id, refreshPhotos]);
 
   useEffect(() => {
     if (searchParams.get("setup") === "done") {
@@ -105,10 +127,44 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
 
   const object: MonitoredObject | null = items.find((o) => o.id === id) ?? null;
 
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  async function handleEdit(data: {
+    nom: string;
+    description: string;
+    type: string;
+  }) {
+    if (!object) return;
+    setIsSubmitting(true);
+    try {
+      await persistObject({
+        ...object,
+        name: data.nom,
+        description: data.description,
+        type: data.type,
+      });
+      setEditOpen(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!object) return;
+    setIsDeleting(true);
+    try {
+      await removeObjectFromApi(object.id);
+      router.push("/objects");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  if (!loaded || (isLoading && !object)) {
+    return (
+      <div className="flex items-center justify-center py-20 text-muted-foreground">
+        Chargement…
+      </div>
+    );
+  }
 
   // ---- Not found ----
   if (!object) {
@@ -128,42 +184,6 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
 
   const statusCfg = STATUS_MAP[object.status];
   const StatusIcon = statusCfg.icon;
-
-  // ---- Handlers (only called when object is non-null, guaranteed by early return) ----
-  const obj = object as MonitoredObject;
-
-  async function handleEdit(data: {
-    nom: string;
-    description: string;
-    type: string;
-  }) {
-    setIsSubmitting(true);
-    try {
-      await new Promise<void>((r) => setTimeout(r, 600));
-      const updated: MonitoredObject = {
-        ...obj,
-        name: data.nom,
-        description: data.description,
-        type: data.type,
-        updatedAt: new Date().toISOString(),
-      };
-      updateExistingObject(updated);
-      setEditOpen(false);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleDelete() {
-    setIsDeleting(true);
-    try {
-      await new Promise<void>((r) => setTimeout(r, 600));
-      deleteObject(obj.id);
-      router.push("/objects");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
 
   // ---- Render ----
   return (

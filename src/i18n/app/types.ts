@@ -859,7 +859,7 @@ export interface AppContent {
       title: string;
       description: string;
       scope: string;
-      scopes: { objet: string; utilisateur: string; plateforme: string };
+      scopes: { objet: string; utilisateur: string; plateforme: string; global: string };
       period: string;
       periods: { "7d": string; "30d": string; "90d": string };
       titleOptional: string;
@@ -1024,8 +1024,9 @@ export interface AppContent {
         typeLocked: string;
         types: { particulier: string; plateforme: string };
         price: string;
-        priceSuffix: string;
+        priceSuffixByCurrency: { eur: string; usd: string; fcfa: string };
         currency: string;
+        currencies: { EUR: string; USD: string; FCFA: string };
         period: string;
         periodMonthly: string;
         periodAnnual: string;

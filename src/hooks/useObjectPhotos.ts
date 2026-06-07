@@ -1,31 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import objectPhotosService from "@/lib/object-photos-service";
 import type { ObjectPhoto, ObjectPhotosManifest } from "@/types/object-photo";
 
 export function useObjectPhotos() {
   const [photosByObjectId, setPhotosByObjectId] = useState<ObjectPhotosManifest>({});
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadingObjectIds, setLoadingObjectIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
-  const refreshPhotos = useCallback(async () => {
-    setIsLoading(true);
+  const refreshPhotos = useCallback(async (objectId: string) => {
+    setLoadingObjectIds((current) => new Set(current).add(objectId));
     setError(null);
     try {
-      const res = await fetch("/api/object-photos", { cache: "no-store" });
-      if (!res.ok) throw new Error("Impossible de charger les photos");
-      const data = (await res.json()) as ObjectPhotosManifest;
-      setPhotosByObjectId(data);
+      const photos = await objectPhotosService.listPhotos(objectId);
+      setPhotosByObjectId((current) => ({ ...current, [objectId]: photos }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");
     } finally {
-      setIsLoading(false);
+      setLoadingObjectIds((current) => {
+        const next = new Set(current);
+        next.delete(objectId);
+        return next;
+      });
     }
   }, []);
-
-  useEffect(() => {
-    void refreshPhotos();
-  }, [refreshPhotos]);
 
   function getPhotos(objectId: string): ObjectPhoto[] {
     return (photosByObjectId[objectId] ?? []).sort((a, b) => a.order - b.order);
@@ -33,71 +32,35 @@ export function useObjectPhotos() {
 
   const uploadPhotos = useCallback(
     async (objectId: string, files: File[]) => {
-      const formData = new FormData();
-      formData.append("objectId", objectId);
+      setError(null);
+      const uploaded: ObjectPhoto[] = [];
       for (const file of files) {
-        formData.append("files", file);
+        uploaded.push(await objectPhotosService.uploadPhoto(objectId, file));
       }
-
-      const res = await fetch("/api/object-photos", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = (await res.json()) as {
-        photos?: ObjectPhoto[];
-        error?: string;
-      };
-
-      if (!res.ok) {
-        throw new Error(data.error ?? "Échec de l'upload");
-      }
-
-      if (data.photos) {
-        setPhotosByObjectId((prev) => ({
-          ...prev,
-          [objectId]: data.photos!,
-        }));
-      } else {
-        await refreshPhotos();
-      }
+      setPhotosByObjectId((prev) => ({
+        ...prev,
+        [objectId]: [...(prev[objectId] ?? []), ...uploaded].sort(
+          (a, b) => a.order - b.order
+        ),
+      }));
     },
-    [refreshPhotos]
+    []
   );
 
-  const deletePhoto = useCallback(
-    async (objectId: string, photoId: string) => {
-      const res = await fetch("/api/object-photos", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ objectId, photoId }),
-      });
-
-      const data = (await res.json()) as {
-        photos?: ObjectPhoto[];
-        error?: string;
-      };
-
-      if (!res.ok) {
-        throw new Error(data.error ?? "Échec de la suppression");
-      }
-
-      if (data.photos) {
-        setPhotosByObjectId((prev) => {
-          const next = { ...prev };
-          if (data.photos!.length === 0) {
-            delete next[objectId];
-          } else {
-            next[objectId] = data.photos!;
-          }
-          return next;
-        });
+  const deletePhoto = useCallback(async (objectId: string, photoId: string) => {
+    setError(null);
+    await objectPhotosService.deletePhoto(objectId, photoId);
+    setPhotosByObjectId((prev) => {
+      const next = { ...prev };
+      const remaining = (next[objectId] ?? []).filter((photo) => photo.id !== photoId);
+      if (remaining.length === 0) {
+        delete next[objectId];
       } else {
-        await refreshPhotos();
+        next[objectId] = remaining;
       }
-    },
-    [refreshPhotos]
-  );
+      return next;
+    });
+  }, []);
 
   return {
     photosByObjectId,
@@ -105,7 +68,7 @@ export function useObjectPhotos() {
     refreshPhotos,
     uploadPhotos,
     deletePhoto,
-    isLoading,
+    isLoading: loadingObjectIds.size > 0,
     error,
   };
 }

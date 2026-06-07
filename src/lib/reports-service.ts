@@ -62,7 +62,7 @@ function buildRapportMock(requete: RequeteRapport): RapportGenere {
     statsBase.nombreMesures = STATS_ORG_MOCK.mesuresAujourdhui;
     statsBase.nombreAlertes = STATS_ORG_MOCK.alertesAujourdhui;
     statsBase.objetsConcernes = STATS_ORG_MOCK.objetsSurveilles;
-  } else if (requete.portee === "plateforme") {
+  } else if (requete.portee === "global") {
     statsBase.nombreMesures = STATS_PLATEFORME_MOCK.mesuresAujourdhui;
     statsBase.nombreAlertes = STATS_PLATEFORME_MOCK.alertesAujourdhui;
     statsBase.objetsConcernes = STATS_PLATEFORME_MOCK.objetsSurveilles;

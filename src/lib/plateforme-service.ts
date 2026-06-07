@@ -10,7 +10,8 @@ import type {
   CleApiPlateforme,
   LivraisonWebhook,
   ConfigurationWebhookEtendue,
-  StatistiquesPlateforme,
+  StatistiquesOrganisation,
+  StatistiquesGlobales,
 } from "@/types/admin";
 
 // ---------------------------------------------------------------------------
@@ -128,7 +129,7 @@ export const CLES_API_ORG_MOCK: CleApiPlateforme[] = [
 
 let clesApiStore = [...CLES_API_ORG_MOCK];
 
-export const STATS_ORG_MOCK: StatistiquesPlateforme = {
+export const STATS_ORG_MOCK: StatistiquesOrganisation = {
   utilisateursActifs: 24,
   objetsSurveilles: 142,
   mesuresAujourdhui: 12847,
@@ -314,9 +315,9 @@ const plateformeService = {
     }
   },
 
-  async obtenirStatistiques(): Promise<StatistiquesPlateforme> {
+  async obtenirStatistiques(): Promise<StatistiquesOrganisation> {
     try {
-      const { data } = await apiClient.get<StatistiquesPlateforme>(
+      const { data } = await apiClient.get<StatistiquesOrganisation>(
         "/plateforme/statistiques"
       );
       return data;

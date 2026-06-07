@@ -7,7 +7,7 @@ import type {
   CleApiPlateforme,
   ConfigurationWebhookEtendue,
   LivraisonWebhook,
-  StatistiquesPlateforme,
+  StatistiquesOrganisation,
 } from "@/types/admin";
 
 export function usePlateforme() {
@@ -16,7 +16,7 @@ export function usePlateforme() {
   const [webhook, setWebhook] = useState<ConfigurationWebhookEtendue | null>(null);
   const [livraisons, setLivraisons] = useState<LivraisonWebhook[]>([]);
   const [clesApi, setClesApi] = useState<CleApiPlateforme[]>([]);
-  const [statistiques, setStatistiques] = useState<StatistiquesPlateforme | null>(null);
+  const [statistiques, setStatistiques] = useState<StatistiquesOrganisation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const charger = useCallback(async () => {
