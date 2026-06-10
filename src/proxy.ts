@@ -35,6 +35,7 @@ const PUBLIC_ROUTES = [
   "/documentation-api",
   "/cgu",
   "/confidentialite",
+  "/admin-access",
   // Legacy aliases
   "/pricing",
   "/features",
@@ -82,13 +83,13 @@ const ROLE_ORG_ADMIN = "PLATEFORME_ADMIN";
 
 function isPublicRoute(pathname: string): boolean {
   return PUBLIC_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(route + "/")
+    (route) => pathname === route || pathname.startsWith(route + "/"),
   );
 }
 
 function matchesPrefixes(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/")
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
   );
 }
 

@@ -38,14 +38,8 @@ export function PlateformeAdminDashboard() {
         <div className="space-y-6">
           <DashboardGrid colonnes={3}>
             <StatsCard
-              titre={s.users}
-              valeur={statistiques.utilisateursActifs}
-              icone={Users}
-              variante="default"
-            />
-            <StatsCard
               titre={s.monitoredObjects}
-              valeur={objects.length || statistiques.objetsSurveilles}
+              valeur={statistiques.objetsSurveilles}
               icone={Box}
               variante="default"
             />

@@ -42,7 +42,6 @@ export interface WebhookConfigProps {
   webhook: ConfigurationWebhookEtendue;
   livraisons: LivraisonWebhook[];
   onWebhookChange: (wh: ConfigurationWebhookEtendue) => void;
-  onLivraisonsChange: (liv: LivraisonWebhook[]) => void;
 }
 
 export function WebhookConfig({
@@ -54,7 +53,7 @@ export function WebhookConfig({
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);
 
-  const [url, setUrl] = useState(webhook.url);
+  const [url, setUrl] = useState(webhook.url ?? "");
   const [estActive, setEstActive] = useState(webhook.estActive);
   const [maxRetries, setMaxRetries] = useState(webhook.nombreTentativesMax);
   const [alerteEmail, setAlerteEmail] = useState(webhook.alerteEmailApresEchec);
@@ -100,7 +99,10 @@ export function WebhookConfig({
   return (
     <div className="space-y-6">
       {echecsRecents > 0 && alerteEmail && (
-        <Alert variant="destructive" className="border-amber-500/50 bg-amber-500/5">
+        <Alert
+          variant="destructive"
+          className="border-amber-500/50 bg-amber-500/5"
+        >
           <AlertTitle className="text-amber-800 dark:text-amber-400">
             {t.deliveryFailures}
           </AlertTitle>
@@ -121,7 +123,10 @@ export function WebhookConfig({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => void handleSave(e)} className="space-y-4 max-w-xl">
+          <form
+            onSubmit={(e) => void handleSave(e)}
+            className="space-y-4 max-w-xl"
+          >
             <div className="space-y-2">
               <Label htmlFor="wh-url">{t.url}</Label>
               <Input
@@ -158,7 +163,9 @@ export function WebhookConfig({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <Label htmlFor="wh-email">{t.emailAlert}</Label>
-                <p className="text-xs text-muted-foreground">{t.emailAlertHint}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t.emailAlertHint}
+                </p>
               </div>
               <Switch
                 id="wh-email"
@@ -168,7 +175,9 @@ export function WebhookConfig({
             </div>
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={isSaving}>
-                {isSaving && <Loader2 className="size-4 animate-spin mr-2" aria-hidden />}
+                {isSaving && (
+                  <Loader2 className="size-4 animate-spin mr-2" aria-hidden />
+                )}
                 {t.save}
               </Button>
               <Button
@@ -217,8 +226,12 @@ export function WebhookConfig({
                   <TableHead>{t.columns.date}</TableHead>
                   <TableHead>{t.columns.status}</TableHead>
                   <TableHead>{t.columns.attempt}</TableHead>
-                  <TableHead className="hidden sm:table-cell">{t.columns.http}</TableHead>
-                  <TableHead className="hidden md:table-cell">{t.columns.error}</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {t.columns.http}
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {t.columns.error}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -12,7 +12,7 @@ import { useAppContent } from "@/hooks/useAppContent";
 export default function WebhookPage() {
   const p = useAppContent().pages.webhook;
   const common = useAppContent().common;
-  const { webhook, livraisons, isLoading, error, recharger, setWebhook, setLivraisons } =
+  const { webhook, livraisons, isLoading, error, recharger, setWebhook } =
     usePlateforme();
 
   return (
@@ -27,14 +27,17 @@ export default function WebhookPage() {
       }
     >
       <Container>
-        <PageHeader titre={p.title} description={p.description} className="mb-6" />
+        <PageHeader
+          titre={p.title}
+          description={p.description}
+          className="mb-6"
+        />
         <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
           {webhook && (
             <WebhookConfig
               webhook={webhook}
               livraisons={livraisons}
               onWebhookChange={setWebhook}
-              onLivraisonsChange={setLivraisons}
             />
           )}
         </ApiLoadState>

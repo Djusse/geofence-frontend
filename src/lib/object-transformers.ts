@@ -33,6 +33,7 @@ export function objetSurveilleVersMonitoredObject(
     lastMeasurementAt: obj.derniereMesureAt,
     parametres: obj.parametres,
     appareils: obj.appareils,
+    photos: obj.photos,
   };
 }
 

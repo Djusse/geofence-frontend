@@ -33,7 +33,12 @@ import {
 export function useObjects() {
   const dispatch = useAppDispatch();
 
-  const items = useAppSelector((state) => state.objects.items);
+  const rawItems = useAppSelector((state) => state.objects.items);
+  const items = useMemo(() => {
+    const map = new Map<string, MonitoredObject>();
+    rawItems.forEach(o => map.set(o.id, o));
+    return Array.from(map.values());
+  }, [rawItems]);
   const selectedId = useAppSelector((state) => state.objects.selectedId);
   const isLoading = useAppSelector((state) => state.objects.isLoading);
   const error = useAppSelector((state) => state.objects.error);

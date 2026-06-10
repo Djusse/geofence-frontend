@@ -65,7 +65,7 @@ export function ObjectList() {
 
   const { verifier } = useSubscription();
   const { isParticulier } = useAuth();
-  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+  const { photosByObjectId, getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
     useObjectPhotos();
   const limiteObjets = verifier("objets");
 
@@ -363,7 +363,7 @@ export function ObjectList() {
             <div key={obj.id} className="relative group/card">
               <ObjectCard
                 object={obj}
-                photos={getPhotos(obj.id)}
+                photos={photosByObjectId[obj.id] ? getPhotos(obj.id) : (obj.photos ?? [])}
                 tone={neutral ? "neutral" : "color"}
               />
               {/* Quick action overlay on hover */}
@@ -521,7 +521,7 @@ export function ObjectList() {
         object={editingObject}
         onSubmit={handleFormSubmit}
         isLoading={isSubmitting}
-        photos={editingObject ? getPhotos(editingObject.id) : []}
+        photos={editingObject ? (photosByObjectId[editingObject.id] ? getPhotos(editingObject.id) : (editingObject.photos ?? [])) : []}
         photosLoading={photosLoading}
         onUploadPhotos={
           editingObject

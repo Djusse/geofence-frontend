@@ -8,7 +8,7 @@
  * Requirements: 3.5, 3.6, 4.1, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6
  */
 
-import { Fragment, useState } from "react";
+import { Fragment, useState, useEffect, useCallback } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -22,6 +22,9 @@ import {
   Layers,
   Info,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from "lucide-react";
 import { DeviceManagementPanel } from "@/components/devices/DeviceManagementPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -29,6 +32,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import Image from "next/image";
 import { ParameterBadge } from "./ParameterBadge";
 import { ParameterForm } from "./ParameterForm";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
@@ -56,6 +61,34 @@ function TabOverview({ object }: { object: MonitoredObject }) {
   const dev = useAppContent().devices;
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);
+
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const photos = object.photos ?? [];
+  const currentPhoto = selectedPhotoIndex !== null ? photos[selectedPhotoIndex] : null;
+
+  const handlePrevious = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (selectedPhotoIndex !== null) {
+      setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length);
+    }
+  }, [selectedPhotoIndex, photos.length]);
+
+  const handleNext = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (selectedPhotoIndex !== null) {
+      setSelectedPhotoIndex((selectedPhotoIndex + 1) % photos.length);
+    }
+  }, [selectedPhotoIndex, photos.length]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedPhotoIndex === null) return;
+      if (e.key === "ArrowLeft") handlePrevious();
+      if (e.key === "ArrowRight") handleNext();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedPhotoIndex, handlePrevious, handleNext]);
 
   function formatDate(iso?: string) {
     if (!iso) return "—";
@@ -154,6 +187,88 @@ function TabOverview({ object }: { object: MonitoredObject }) {
           </p>
         </Card>
       </div>
+
+      {/* Galerie de photos */}
+      {(object.photos ?? []).length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Galerie photos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {photos.map((photo, index) => (
+                <div 
+                  key={photo.id} 
+                  className="relative aspect-square rounded-lg overflow-hidden border bg-slate-100 cursor-pointer group"
+                  onClick={() => setSelectedPhotoIndex(index)}
+                >
+                  <Image
+                    src={photo.url}
+                    alt={photo.alt ?? object.name}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    unoptimized
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Popup de visualisation (Lightbox) */}
+      <Dialog open={selectedPhotoIndex !== null} onOpenChange={(open) => !open && setSelectedPhotoIndex(null)}>
+        <DialogContent className="max-w-5xl p-0 bg-transparent border-none shadow-none focus-visible:outline-none">
+          <DialogTitle className="sr-only">Visualisation de la photo</DialogTitle>
+          <DialogDescription className="sr-only">Vue agrandie de la photo de l'objet</DialogDescription>
+          {currentPhoto && (
+            <div className="relative w-full h-[85vh] flex items-center justify-center group/lightbox">
+              <button 
+                onClick={() => setSelectedPhotoIndex(null)}
+                className="absolute top-0 right-0 z-50 p-2 text-white bg-black/50 hover:bg-black/80 rounded-full m-2 transition-colors"
+                aria-label="Fermer"
+              >
+                <X className="size-5" />
+              </button>
+
+              {photos.length > 1 && (
+                <>
+                  <button
+                    onClick={handlePrevious}
+                    className="absolute left-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
+                    aria-label="Photo précédente"
+                  >
+                    <ChevronLeft className="size-8" />
+                  </button>
+
+                  <button
+                    onClick={handleNext}
+                    className="absolute right-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
+                    aria-label="Photo suivante"
+                  >
+                    <ChevronRight className="size-8" />
+                  </button>
+
+                  <div className="absolute top-4 left-4 z-50 px-3 py-1 text-sm text-white bg-black/50 rounded-full backdrop-blur-sm">
+                    {selectedPhotoIndex! + 1} / {photos.length}
+                  </div>
+                </>
+              )}
+
+              <div className="relative w-full h-full">
+                <Image
+                  src={currentPhoto.url}
+                  alt={currentPhoto.alt ?? object.name}
+                  fill
+                  className="object-contain"
+                  unoptimized
+                />
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

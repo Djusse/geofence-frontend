@@ -59,7 +59,6 @@ export function PlateformeStats({ stats }: { stats: StatistiquesOrganisation }) 
   return (
     <div className="space-y-6">
       <DashboardGrid colonnes={3}>
-        <StatsCard titre={s.activeUsers} valeur={stats.utilisateursActifs} icone={Users} />
         <StatsCard titre={s.monitoredObjects} valeur={stats.objetsSurveilles} icone={Box} />
         <StatsCard titre={s.measurementsToday} valeur={stats.mesuresAujourdhui.toLocaleString(intl)} icone={Activity} />
         <StatsCard titre={s.alertsToday} valeur={stats.alertesAujourdhui} icone={Bell} variante="danger" />

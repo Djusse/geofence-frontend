@@ -8,10 +8,7 @@
  */
 
 import apiClient from "./api-client";
-import {
-  authenticateTestAccount,
-  getTestUserFromToken,
-} from "./test-accounts";
+import { authenticateTestAccount, getTestUserFromToken } from "./test-accounts";
 import type {
   IdentifiantsConnexion,
   ReponseAuthentification,
@@ -84,7 +81,10 @@ function normaliserErreur(err: unknown): ErreurApi {
   if (err && typeof err === "object") {
     const e = err as Record<string, unknown>;
     return {
-      message: typeof e.message === "string" ? e.message : "Une erreur inattendue s'est produite.",
+      message:
+        typeof e.message === "string"
+          ? e.message
+          : "Une erreur inattendue s'est produite.",
       code: typeof e.code === "string" ? e.code : undefined,
       statut: typeof e.status === "number" ? e.status : undefined,
       details: e.details as ErreurApi["details"],
@@ -102,7 +102,9 @@ const authService = {
    * Authenticate a user with email and password.
    * Stores the returned JWT in localStorage on success.
    */
-  async login(credentials: IdentifiantsConnexion): Promise<ReponseAuthentification> {
+  async login(
+    credentials: IdentifiantsConnexion,
+  ): Promise<ReponseAuthentification> {
     const testAuth = authenticateTestAccount(credentials);
     if (testAuth) {
       tokenStorage.set(testAuth.token);
@@ -112,7 +114,7 @@ const authService = {
     try {
       const response = await apiClient.post<ReponseAuthentification>(
         "/auth/login",
-        credentials
+        credentials,
       );
       const data = response.data;
       tokenStorage.set(data.token);
@@ -131,12 +133,12 @@ const authService = {
    * is required before the user can sign in.
    */
   async register(
-    data: RequeteInscriptionParticulier | RequeteInscriptionPlateforme
+    data: RequeteInscriptionParticulier | RequeteInscriptionPlateforme,
   ): Promise<ReponseAuthentification> {
     try {
       const response = await apiClient.post<ReponseAuthentification>(
         "/auth/register",
-        data
+        data,
       );
       return response.data;
     } catch (err) {
@@ -149,7 +151,7 @@ const authService = {
     try {
       const response = await apiClient.post<ReponseVerificationEmail>(
         "/auth/verify-email",
-        { token }
+        { token },
       );
       return response.data;
     } catch (err) {
@@ -159,12 +161,12 @@ const authService = {
 
   /** Resend the verification email to the given address. */
   async resendVerificationEmail(
-    data: RequeteRenvoiVerification
+    data: RequeteRenvoiVerification,
   ): Promise<ReponseVerificationEmail> {
     try {
       const response = await apiClient.post<ReponseVerificationEmail>(
         "/auth/resend-verification",
-        data
+        data,
       );
       return response.data;
     } catch (err) {
@@ -192,15 +194,30 @@ const authService = {
    */
   async refreshToken(): Promise<ReponseAuthentification> {
     try {
-      const response = await apiClient.post<ReponseAuthentification>(
-        "/auth/refresh"
-      );
+      const response =
+        await apiClient.post<ReponseAuthentification>("/auth/refresh");
       const data = response.data;
       tokenStorage.set(data.token);
       return data;
     } catch (err) {
       // If refresh fails, clear the stale token
       tokenStorage.remove();
+      throw normaliserErreur(err);
+    }
+  },
+
+  /**
+   * Exchanges a SuperAdmin magic-link token for a JWT session.
+   * The token comes from the `?token=` query parameter on /admin-access.
+   */
+  async validerLienAdmin(token: string): Promise<ReponseAuthentification> {
+    try {
+      const response = await apiClient.post<ReponseAuthentification>(
+        "/auth/admin-access",
+        { token },
+      );
+      return response.data;
+    } catch (err) {
       throw normaliserErreur(err);
     }
   },

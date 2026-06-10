@@ -57,6 +57,12 @@ export function DataExporter({ objects }: DataExporterProps) {
   const selectedObject = objects.find((o) => o.id === objetId);
   const parametres = selectedObject?.parametres ?? [];
 
+  const uniqueObjects = useMemo(() => {
+    const map = new Map<string, MonitoredObject>();
+    objects.forEach(o => map.set(o.id, o));
+    return Array.from(map.values());
+  }, [objects]);
+
   const plageDate = useMemo(() => {
     const heures = PERIODE_HOURS[periode as (typeof PERIODE_IDS)[number]] ?? PERIODE_HOURS["7d"];
     const fin = new Date();
@@ -134,7 +140,7 @@ export function DataExporter({ objects }: DataExporterProps) {
                 <SelectValue placeholder={e.objectPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                {objects.map((o) => (
+                {uniqueObjects.map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.name}
                   </SelectItem>
