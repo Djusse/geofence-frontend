@@ -122,6 +122,10 @@ export interface AppContent {
       user: string;
       lastMeasurement: string;
       inactivity: string;
+      never: string;
+      hours: (count: number) => string;
+      days: (count: number) => string;
+      empty: string;
     };
     recentRegistrations: {
       title: string;
@@ -134,6 +138,7 @@ export interface AppContent {
       date: string;
       platform: string;
       individual: string;
+      empty: string;
     };
     shortcuts: {
       templates: string;
@@ -342,6 +347,9 @@ export interface AppContent {
       compliant: string;
       thresholdCritical: string;
       thresholdWarning: string;
+      loading: string;
+      noData: string;
+      loadError: string;
       periods: {
         "1h": string;
         "24h": string;
@@ -869,6 +877,7 @@ export interface AppContent {
       includeAlerts: string;
       generate: string;
       exportJson: string;
+      errors: { generateFailed: string };
     };
     preview: {
       generatedOn: (date: string) => string;
@@ -894,6 +903,7 @@ export interface AppContent {
       recipientEmail: string;
       cancel: string;
       create: string;
+      errors: { loadFailed: string; createFailed: string };
     };
   };
   onboarding: {

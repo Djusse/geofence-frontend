@@ -1,9 +1,10 @@
 /**
- * User profile and security API service with mock fallback.
+ * User profile and security API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Requirements: 9.1–9.8
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   Utilisateur,
   PreferencesUtilisateur,
@@ -13,7 +14,7 @@ import type {
 } from "@/types/auth";
 
 // ---------------------------------------------------------------------------
-// Mock data
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 export const HISTORIQUE_CONNEXIONS_MOCK: EntreeHistoriqueConnexion[] = [
@@ -55,10 +56,7 @@ const profileService = {
     updates: { prenom?: string; nom?: string },
     utilisateurActuel?: Utilisateur | null
   ): Promise<Utilisateur> {
-    try {
-      const { data } = await apiClient.patch<Utilisateur>("/profil", updates);
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       if (!utilisateurActuel) {
         throw new Error("Impossible de mettre à jour le profil.");
       }
@@ -68,79 +66,60 @@ const profileService = {
         updatedAt: new Date().toISOString(),
       };
     }
+    const { data } = await apiClient.patch<Utilisateur>("/profil", updates);
+    return data;
   },
 
   async changerEmail(requete: RequeteChangementEmail): Promise<void> {
-    try {
-      await apiClient.post("/profil/changer-email", requete);
-    } catch {
-      throw new Error(
-        "Impossible de changer l'email. Vérifiez votre mot de passe."
-      );
-    }
+    await apiClient.post("/profil/changer-email", requete);
   },
 
   async changerMotDePasse(requete: RequeteChangementMotDePasse): Promise<void> {
     if (requete.nouveauMotDePasse !== requete.confirmationMotDePasse) {
       throw new Error("Les mots de passe ne correspondent pas.");
     }
-    try {
-      await apiClient.post("/profil/changer-mot-de-passe", requete);
-    } catch {
-      if (!requete.motDePasseActuel) {
-        throw new Error("Mot de passe actuel incorrect ou confirmation invalide.");
-      }
-      // Mock: succeed when API unavailable
+    if (USE_MOCKS) {
+      return;
     }
+    await apiClient.post("/profil/changer-mot-de-passe", requete);
   },
 
   async mettreAJourPreferences(
     preferences: Partial<PreferencesUtilisateur>,
     actuelles?: PreferencesUtilisateur
   ): Promise<PreferencesUtilisateur> {
-    try {
-      const { data } = await apiClient.patch<PreferencesUtilisateur>(
-        "/profil/preferences",
-        preferences
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       if (!actuelles) {
         throw new Error("Impossible de mettre à jour les préférences.");
       }
       return { ...actuelles, ...preferences };
     }
+    const { data } = await apiClient.patch<PreferencesUtilisateur>(
+      "/profil/preferences",
+      preferences
+    );
+    return data;
   },
 
   async obtenirHistoriqueConnexions(): Promise<EntreeHistoriqueConnexion[]> {
-    try {
-      const { data } = await apiClient.get<EntreeHistoriqueConnexion[]>(
-        "/profil/sessions"
-      );
-      return data;
-    } catch {
-      return HISTORIQUE_CONNEXIONS_MOCK;
-    }
+    if (USE_MOCKS) return [...HISTORIQUE_CONNEXIONS_MOCK];
+    const { data } = await apiClient.get<EntreeHistoriqueConnexion[]>(
+      "/profil/sessions"
+    );
+    return data;
   },
 
   async deconnecterAutresSessions(): Promise<void> {
-    try {
-      await apiClient.post("/profil/sessions/deconnecter-autres");
-    } catch {
-      // Mock: no-op
-    }
+    if (USE_MOCKS) return;
+    await apiClient.post("/profil/sessions/deconnecter-autres");
   },
 
   async supprimerCompte(motDePasse: string): Promise<void> {
     if (!motDePasse) {
       throw new Error("Mot de passe requis.");
     }
-    try {
-      await apiClient.delete("/profil", { data: { motDePasse } });
-    } catch {
-      // Mock: accept deletion when API unavailable (development)
-      return;
-    }
+    if (USE_MOCKS) return;
+    await apiClient.delete("/profil", { data: { motDePasse } });
   },
 };
 

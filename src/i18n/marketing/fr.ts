@@ -309,6 +309,7 @@ export const marketingFr: MarketingContent = {
     ctaFree: "Commencer gratuitement",
     ctaChoose: (plan) => `Choisir ${plan}`,
     compareLink: "Comparer les plans en détail →",
+    loadError: "Impossible de charger les tarifs. Réessayez plus tard.",
   },
   testimonials: {
     title: "Ce que disent nos utilisateurs",
@@ -424,51 +425,330 @@ export const marketingFr: MarketingContent = {
         "Intégrez Geofence à vos dispositifs et applications. Authentification JWT ou clé API dispositif, format JSON, webhooks pour les alertes plateforme.",
       navLabel: "Sections de la documentation",
       badge: "API REST v1",
+      baseUrl: "http://localhost:8080",
       sections: [
         { id: "introduction", titre: "Introduction" },
         { id: "authentification", titre: "Authentification" },
-        { id: "mesures", titre: "Envoyer une mesure" },
+        { id: "inscription", titre: "Inscription" },
+        { id: "mesures", titre: "Mesures" },
+        { id: "mesures-batch", titre: "Mesures par lot" },
         { id: "objets", titre: "Objets" },
         { id: "webhooks", titre: "Webhooks" },
         { id: "erreurs", titre: "Codes d'erreur" },
       ],
       introduction: {
         title: "Introduction",
-        body: "L'API Geofence expose des endpoints REST sous https://api.geofence.io/v1. Toutes les requêtes utilisent JSON et HTTPS. Les réponses paginées incluent les champs total, page et items.",
+        body: "L'API Geofence expose des endpoints REST sous /v1. Toutes les requêtes utilisent JSON et HTTPS. Les réponses paginées suivent le format ReponsePaginee avec les champs : contenu, total, page, taillePage.",
+        baseUrl: "URL de base",
+        baseUrlValue: "http://localhost:8080",
+        baseUrlNote: "En production, remplacez par votre domaine configuré.",
+        format: "Format des données",
+        formatValue: "JSON (Content-Type: application/json)",
+        encoding: "Encodage",
+        encodingValue: "UTF-8",
+        pagination: "Pagination",
+        paginationExample: `{
+  "contenu": [...],
+  "total": 42,
+  "page": 1,
+  "taillePage": 10
+}`,
       },
       auth: {
         title: "Authentification",
-        jwt: "JWT (utilisateurs) — Obtenez un token via POST /auth/login et passez-le dans l'en-tête Authorization: Bearer TOKEN.",
-        deviceKey:
-          "Clé API dispositif — Chaque dispositif possède une clé dédiée pour envoyer des mesures sans session utilisateur.",
+        intro: "L'API Geofence supporte deux types d'authentification selon le cas d'usage :",
+        jwt: {
+          title: "JWT (Utilisateurs)",
+          description: "Pour les opérations utilisateur : création d'objets, consultation des alertes, gestion du profil.",
+          endpoint: "POST /v1/auth/login",
+          requestBody: `{
+  "email": "utilisateur@example.com",
+  "motDePasse": "votreMotDePasse",
+  "seRappelerDeMoi": true
+}`,
+          responseBody: `{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "utilisateur": {
+    "id": "uuid",
+    "prenom": "Jean",
+    "nom": "Dupont",
+    "email": "utilisateur@example.com",
+    "role": "PARTICULIER"
+  },
+  "plateformeId": "uuid"
+}`,
+          usage: "Utilisez le token dans l'en-tête Authorization de vos requêtes :",
+          usageExample: "Authorization: Bearer eyJhbGciOiJIUzI1NiIs...",
+        },
+        deviceKey: {
+          title: "Clé API Dispositif",
+          description: "Pour l'envoi de mesures depuis vos capteurs IoT sans session utilisateur. Chaque objet dispose de sa propre clé API.",
+          where: "Obtenez la clé via le tableau de bord dans Objets > [Votre objet] > Dispositif",
+          usage: "Deux méthodes d'utilisation :",
+          method1: "En-tête HTTP (recommandé)",
+          method1Example: "X-Api-Key: VOTRE_CLE_API_DISPOSITIF",
+          method2: "Paramètre de requête",
+          method2Example: "?apiKey=VOTRE_CLE_API_DISPOSITIF",
+        },
+      },
+      register: {
+        title: "Inscription",
+        description: "Créez un nouveau compte utilisateur (particulier ou plateforme).",
+        endpoint: "POST /v1/auth/register",
+        requestBody: `{
+  "prenom": "Jean",
+  "nom": "Dupont",
+  "email": "jean.dupont@example.com",
+  "motDePasse": "MotDePasseSecurise123!",
+  "confirmationMotDePasse": "MotDePasseSecurise123!",
+  "isPlateforme": false,
+  "acceptationCGU": true
+}`,
+        responseBody: `{
+  "utilisateur": {
+    "id": "uuid",
+    "prenom": "Jean",
+    "nom": "Dupont",
+    "email": "jean.dupont@example.com",
+    "role": "PARTICULIER"
+  },
+  "plateformeId": "uuid",
+  "message": "Un email de vérification a été envoyé."
+}`,
+        notes: [
+          "Le champ isPlateforme: false crée un compte particulier, true crée un compte développeur plateforme",
+          "L'acceptation des CGU (acceptationCGU: true) est obligatoire",
+          "Les deux mots de passe doivent être identiques",
+          "Un email de vérification est envoyé automatiquement",
+        ],
       },
       measurements: {
         title: "Envoyer une mesure",
-        description:
-          "POST /v1/measurements — Corps JSON avec parameterId, value et timestamp ISO 8601.",
+        description: "Envoyez une mesure unique pour un paramètre d'un objet.",
+        endpoint: "POST /v1/mesures/{objetId}",
+        auth: "Clé API Dispositif (X-Api-Key)",
+        requestBody: `{
+  "parametreId": "uuid-du-parametre",
+  "valeur": 24.5,
+  "horodatage": "2026-06-09T10:30:00Z"
+}`,
+        requestFields: [
+          { field: "parametreId", type: "UUID", required: true, description: "Identifiant du paramètre cible" },
+          { field: "valeur", type: "number | string", required: true, description: "Valeur de la mesure (numérique, texte ou coordonnées GPS)" },
+          { field: "horodatage", type: "ISO 8601", required: false, description: "Date/heure de la mesure (défaut: maintenant)" },
+        ],
+        responseBody: `{
+  "accepte": true,
+  "mesureId": "uuid",
+  "alertesDeclenchees": 2
+}`,
+        responseFields: [
+          { field: "accepte", description: "Indique si la mesure a été acceptée" },
+          { field: "mesureId", description: "Identifiant unique de la mesure" },
+          { field: "alertesDeclenchees", description: "Nombre d'alertes déclenchées par cette mesure" },
+        ],
+        ping: {
+          title: "Tester la connexion",
+          endpoint: "GET /v1/mesures/{objetId}/ping",
+          description: "Vérifiez que votre clé API est valide sans enregistrer de mesure.",
+          response: '{"actif": true}',
+        },
+      },
+      measurementsBatch: {
+        title: "Envoyer un lot de mesures",
+        description: "Envoyez jusqu'à 50 mesures en une seule requête pour optimiser les performances.",
+        endpoint: "POST /v1/mesures/{objetId}/lot",
+        auth: "Clé API Dispositif (X-Api-Key)",
+        limit: "Maximum 50 mesures par lot",
+        requestBody: `{
+  "mesures": [
+    {
+      "parametreId": "uuid-parametre-1",
+      "valeur": 24.5,
+      "horodatage": "2026-06-09T10:30:00Z"
+    },
+    {
+      "parametreId": "uuid-parametre-2",
+      "valeur": 42.0,
+      "horodatage": "2026-06-09T10:31:00Z"
+    }
+  ]
+}`,
+        responseBody: `{
+  "acceptees": 2,
+  "rejetees": 0,
+  "alertesTotales": 3,
+  "details": [
+    {
+      "index": 0,
+      "accepte": true,
+      "mesureId": "uuid-1",
+      "alertes": 2
+    },
+    {
+      "index": 1,
+      "accepte": true,
+      "mesureId": "uuid-2",
+      "alertes": 1
+    }
+  ]
+}`,
+        benefits: [
+          "Réduit le nombre de requêtes HTTP",
+          "Améliore les performances pour les envois fréquents",
+          "Idéal pour les collectes de données multi-capteurs",
+          "Transaction atomique : toutes les mesures valides sont acceptées",
+        ],
       },
       objects: {
-        title: "Objets",
-        description:
-          "GET /v1/objects — Liste paginée · POST /v1/objects — Créer un objet · GET /v1/objects/:id — Détail",
+        title: "Gestion des objets",
+        description: "Les objets représentent les entités que vous surveillez (véhicules, capteurs, équipements).",
+        endpoints: [
+          { method: "GET", path: "/v1/objets", description: "Liste paginée de vos objets", auth: "JWT" },
+          { method: "POST", path: "/v1/objets", description: "Créer un nouvel objet", auth: "JWT" },
+          { method: "GET", path: "/v1/objets/{objetId}", description: "Détails d'un objet spécifique", auth: "JWT" },
+          { method: "PUT", path: "/v1/objets/{objetId}", description: "Mettre à jour un objet", auth: "JWT" },
+          { method: "DELETE", path: "/v1/objets/{objetId}", description: "Supprimer un objet", auth: "JWT" },
+        ],
+        queryParams: [
+          { field: "page", type: "number", default: "1", description: "Numéro de page" },
+          { field: "limite", type: "number", default: "10", description: "Objets par page (max 100)" },
+          { field: "recherche", type: "string", optional: true, description: "Filtrer par nom ou identifiant" },
+          { field: "statut", type: "string", optional: true, description: "Filtrer par statut (ACTIF, INACTIF)" },
+          { field: "triPar", type: "string", optional: true, description: "Champ de tri (nom, dateCreation)" },
+          { field: "ordreTri", type: "string", default: "desc", description: "Ordre (asc, desc)" },
+        ],
+        objectStructure: `{
+  "id": "uuid",
+  "nom": "Camion Livraison 42",
+  "description": "Camion frigorifique zone Nord",
+  "identifiantExterne": "TRUCK-042",
+  "statut": "ACTIF",
+  "dateCreation": "2026-06-01T10:00:00Z",
+  "derniereMesure": "2026-06-09T10:30:00Z",
+  "nombreParametres": 5,
+  "nombreAlertes": 12
+}`,
+        createBody: `{
+  "nom": "Camion Livraison 42",
+  "description": "Camion frigorifique zone Nord",
+  "identifiantExterne": "TRUCK-042"
+}`,
       },
       webhooks: {
         title: "Webhooks",
-        description:
-          "Les plateformes configurent une URL webhook pour recevoir les alertes en POST. Chaque payload est signé avec HMAC-SHA256 via l'en-tête X-Geofence-Signature. En cas d'échec, 2 nouvelles tentatives sont effectuées avant notification admin.",
+        description: "Les webhooks permettent aux comptes plateforme de recevoir des notifications en temps réel lors d'événements (alertes déclenchées, mesures reçues).",
+        availability: "⚠️ Disponible uniquement pour les comptes plateforme (développeurs)",
+        configuration: "Configuration",
+        configurationSteps: [
+          "Accédez à votre tableau de bord plateforme",
+          "Dans Paramètres > Webhooks, configurez votre URL de réception",
+          "Enregistrez votre secret webhook pour vérifier les signatures",
+        ],
+        payloadExample: `{
+  "event": "alerte.declenchee",
+  "alerteId": "uuid",
+  "type": "SEUIL_DEPASSE",
+  "severite": "CRITIQUE",
+  "objet": {
+    "id": "uuid",
+    "nom": "Camion 42",
+    "identifiantExterne": "TRUCK-042"
+  },
+  "parametre": {
+    "id": "uuid",
+    "nom": "Température cargo",
+    "type": "NUMERIQUE"
+  },
+  "valeur": 28.5,
+  "seuil": 25.0,
+  "horodatage": "2026-06-09T10:30:00Z",
+  "message": "Température cargo dépasse le seuil critique"
+}`,
+        security: {
+          title: "Sécurité - Vérification de signature",
+          description: "Chaque requête webhook inclut un en-tête X-Geofence-Signature avec une signature HMAC-SHA256. Vérifiez-la pour garantir l'authenticité.",
+          header: "X-Geofence-Signature: sha256=abc123...",
+          algorithm: "HMAC-SHA256 du corps JSON avec votre secret webhook",
+          note: "Ne jamais exposer votre secret webhook publiquement",
+        },
+        retry: {
+          title: "Politique de retry",
+          description: "En cas d'échec (timeout, erreur HTTP), Geofence effectue 2 nouvelles tentatives avec un backoff exponentiel (30s puis 5min). Après 3 échecs, une notification est envoyée à l'administrateur plateforme.",
+        },
       },
       errors: {
         title: "Codes d'erreur",
+        description: "L'API retourne des codes HTTP standards avec des messages d'erreur détaillés au format JSON.",
+        errorFormat: `{
+  "erreur": "MESSAGE_ERREUR",
+  "details": "Description détaillée de l'erreur",
+  "code": "ERROR_CODE",
+  "timestamp": "2026-06-09T10:30:00Z"
+}`,
         codeColumn: "Code",
         meaningColumn: "Signification",
+        descriptionColumn: "Quand cela arrive",
         rows: [
-          { code: "400", meaning: "Requête invalide — vérifiez le corps JSON" },
-          { code: "401", meaning: "Non authentifié — token ou clé API manquant" },
-          { code: "403", meaning: "Accès refusé — permissions insuffisantes" },
-          { code: "404", meaning: "Ressource introuvable" },
-          { code: "429", meaning: "Limite de débit dépassée" },
-          { code: "500", meaning: "Erreur serveur — réessayez plus tard" },
+          { 
+            code: "400", 
+            meaning: "Requête invalide",
+            description: "Corps JSON mal formé, champs manquants ou types de données incorrects"
+          },
+          { 
+            code: "401", 
+            meaning: "Non authentifié",
+            description: "Token JWT manquant, expiré ou clé API dispositif invalide"
+          },
+          { 
+            code: "403", 
+            meaning: "Accès refusé",
+            description: "Permissions insuffisantes pour accéder à la ressource"
+          },
+          { 
+            code: "404", 
+            meaning: "Ressource introuvable",
+            description: "Objet, paramètre ou alerte n'existe pas ou a été supprimé"
+          },
+          { 
+            code: "409", 
+            meaning: "Conflit",
+            description: "Email déjà utilisé, identifiant externe en doublon"
+          },
+          { 
+            code: "422", 
+            meaning: "Entité non traitable",
+            description: "Données valides mais logique métier refusée (ex: limite d'objets atteinte)"
+          },
+          { 
+            code: "429", 
+            meaning: "Limite de débit",
+            description: "Trop de requêtes en peu de temps (voir en-têtes X-RateLimit-*)"
+          },
+          { 
+            code: "500", 
+            meaning: "Erreur serveur",
+            description: "Erreur interne, réessayez plus tard"
+          },
+          { 
+            code: "503", 
+            meaning: "Service indisponible",
+            description: "Maintenance en cours ou service temporairement hors ligne"
+          },
         ],
+        rateLimiting: {
+          title: "Limitation de débit",
+          description: "Pour protéger l'API, des limites de requêtes sont appliquées :",
+          limits: [
+            "Mesures : 1000 mesures/minute par objet",
+            "Requêtes API générales : 60 requêtes/minute par utilisateur",
+            "Batch : 20 lots/minute par objet (max 50 mesures par lot)",
+          ],
+          headers: "Les en-têtes de réponse indiquent votre utilisation :",
+          headersExample: `X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 847
+X-RateLimit-Reset: 1654789200`,
+        },
       },
     },
   },

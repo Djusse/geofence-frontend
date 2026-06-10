@@ -168,6 +168,7 @@ function TabParameters({
   onEditParameter,
   onDeleteParameter,
   deletingParamId,
+  isLoadingParam,
   canAddParameter,
   limitMessage,
 }: {
@@ -176,6 +177,7 @@ function TabParameters({
   onEditParameter: (param: Parametre) => void;
   onDeleteParameter: (parametreId: string) => void;
   deletingParamId: string | null;
+  isLoadingParam: boolean;
   canAddParameter: boolean;
   limitMessage?: string;
 }) {
@@ -302,10 +304,15 @@ function TabParameters({
                     <button
                       type="button"
                       onClick={() => onEditParameter(param)}
-                      className="text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded hover:bg-muted"
+                      disabled={isLoadingParam || deletingParamId !== null}
+                      className="text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded hover:bg-muted disabled:opacity-50"
                       aria-label={p.editObject(param.nom)}
                     >
-                      <Edit2 className="size-3.5" />
+                      {isLoadingParam ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Edit2 className="size-3.5" />
+                      )}
                     </button>
                     <button
                       type="button"
@@ -402,6 +409,7 @@ export function ObjectDetailTabs({
   const [paramFormOpen, setParamFormOpen] = useState(false);
   const [editingParam, setEditingParam] = useState<Parametre | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingParam, setIsLoadingParam] = useState(false);
   const [deletingParamId, setDeletingParamId] = useState<string | null>(null);
   const { abonnement } = useSubscription();
 
@@ -446,7 +454,9 @@ export function ObjectDetailTabs({
         updatedAt: new Date().toISOString(),
       };
       onObjectUpdate(updatedObject);
-    } catch {
+      setParamFormOpen(false); // Fermer le modal après succès
+    } catch (err) {
+      console.error('Erreur lors de la modification du paramètre:', err);
       // modifierParametre has no mock fallback — update locally as best-effort
       const updatedObject: MonitoredObject = {
         ...object,
@@ -456,6 +466,7 @@ export function ObjectDetailTabs({
         updatedAt: new Date().toISOString(),
       };
       onObjectUpdate(updatedObject);
+      setParamFormOpen(false); // Fermer le modal même en cas d'erreur
     } finally {
       setIsSubmitting(false);
     }
@@ -478,9 +489,19 @@ export function ObjectDetailTabs({
     }
   }
 
-  function openEditForm(param: Parametre) {
-    setEditingParam(param);
-    setParamFormOpen(true);
+  async function openEditForm(param: Parametre) {
+    setIsLoadingParam(true);
+    try {
+      const fullParam = await objectsService.obtenirParametre(object.id, param.id);
+      setEditingParam(fullParam);
+      setParamFormOpen(true);
+    } catch (err) {
+      console.error('Erreur lors du chargement du paramètre:', err);
+      setEditingParam(param);
+      setParamFormOpen(true);
+    } finally {
+      setIsLoadingParam(false);
+    }
   }
 
   function openAddForm() {
@@ -529,6 +550,7 @@ export function ObjectDetailTabs({
             onEditParameter={openEditForm}
             onDeleteParameter={handleDeleteParameter}
             deletingParamId={deletingParamId}
+            isLoadingParam={isLoadingParam}
             canAddParameter={limiteParams.autorise}
             limitMessage={limiteParams.message}
           />

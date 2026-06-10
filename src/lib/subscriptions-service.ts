@@ -1,14 +1,12 @@
 /**
- * Subscriptions API service with mock fallback for development.
+ * Subscriptions API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Plans conformes à la spec description_complete.md section 3.
- *
- * Particuliers : Gratuit (2 objets, 2 params) | Standard (10 objets, 5 params) | Premium (illimité)
- * Plateformes  : Gratuit (5 users, 3 objets, 2 params) | Business (50 users, 20 objets, 10 params) | Enterprise (illimité)
  *
  * Requirements: 8.1–8.8
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   Abonnement,
   PlanAbonnement,
@@ -22,7 +20,7 @@ import {
 } from "@/types/subscriptions";
 
 // ---------------------------------------------------------------------------
-// Plans mock — conformes à la spec (section 3)
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 export const PLANS_MOCK: PlanAbonnement[] = [
@@ -254,35 +252,25 @@ export const HISTORIQUE_MOCK: EntreeHistoriqueAbonnement[] = [
 
 const subscriptionsService = {
   async obtenirAbonnement(): Promise<Abonnement> {
-    try {
-      const { data } = await apiClient.get<Abonnement>("/abonnement");
-      return data;
-    } catch {
-      return { ...ABONNEMENT_MOCK };
-    }
+    if (USE_MOCKS) return { ...ABONNEMENT_MOCK };
+    const { data } = await apiClient.get<Abonnement>("/abonnement");
+    return data;
   },
 
   async listerPlans(typePlan?: TypePlan): Promise<PlanAbonnement[]> {
-    try {
-      const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
-        params: typePlan ? { typePlan } : undefined,
-      });
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       return typePlan
         ? PLANS_MOCK.filter((p) => p.typePlan === typePlan)
-        : PLANS_MOCK;
+        : [...PLANS_MOCK];
     }
+    const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
+      params: typePlan ? { typePlan } : undefined,
+    });
+    return data;
   },
 
   async changerPlan(requete: RequeteChangementPlan): Promise<Abonnement> {
-    try {
-      const { data } = await apiClient.post<Abonnement>(
-        "/abonnement/changer-plan",
-        requete
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       const nouveauPlan = PLANS_MOCK.find((p) => p.id === requete.nouveauPlanId);
       return {
         ...ABONNEMENT_MOCK,
@@ -292,17 +280,19 @@ const subscriptionsService = {
         updatedAt: new Date().toISOString(),
       };
     }
+    const { data } = await apiClient.post<Abonnement>(
+      "/abonnement/changer-plan",
+      requete
+    );
+    return data;
   },
 
   async obtenirHistorique(): Promise<EntreeHistoriqueAbonnement[]> {
-    try {
-      const { data } = await apiClient.get<EntreeHistoriqueAbonnement[]>(
-        "/abonnement/historique"
-      );
-      return data;
-    } catch {
-      return HISTORIQUE_MOCK;
-    }
+    if (USE_MOCKS) return [...HISTORIQUE_MOCK];
+    const { data } = await apiClient.get<EntreeHistoriqueAbonnement[]>(
+      "/abonnement/historique"
+    );
+    return data;
   },
 };
 

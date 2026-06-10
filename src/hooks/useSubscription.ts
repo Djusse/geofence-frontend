@@ -72,6 +72,7 @@ export function useSubscription() {
     changerPlanAbonnement,
     recharger: () => {
       void dispatch(fetchAbonnement());
+      void dispatch(fetchPlans());
       void dispatch(fetchHistorique());
     },
   };

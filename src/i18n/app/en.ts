@@ -102,7 +102,8 @@ export const appEn: AppContent = {
       activePlatforms: (count) => `${count} active platform(s) on the platform`,
       suspendedPlatforms: (count) => `${count} suspended platform account(s)`,
       activeIndividuals: (count) => `${count} active individual(s)`,
-      suspendedIndividuals: (count) => `${count} individual(s) suspended pending review`,
+      suspendedIndividuals: (count) =>
+        `${count} individual(s) suspended pending review`,
     },
     charts: {
       alertFrequency7d: "Alert frequency — 7 days",
@@ -145,6 +146,10 @@ export const appEn: AppContent = {
       user: "User",
       lastMeasurement: "Last measurement",
       inactivity: "Inactivity",
+      never: "Never",
+      hours: (count) => `${count} h`,
+      days: (count) => `${count} d`,
+      empty: "No inactive devices.",
     },
     recentRegistrations: {
       title: "Recent sign-ups",
@@ -157,6 +162,7 @@ export const appEn: AppContent = {
       date: "Date",
       platform: "Platforms",
       individual: "Individuals",
+      empty: "No recent sign-ups.",
     },
     shortcuts: {
       templates: "Templates",
@@ -182,7 +188,8 @@ export const appEn: AppContent = {
     },
     profile: {
       title: "My profile",
-      description: "Manage your personal information, security, and preferences.",
+      description:
+        "Manage your personal information, security, and preferences.",
       tabs: {
         profile: "Profile",
         security: "Security",
@@ -192,8 +199,10 @@ export const appEn: AppContent = {
     },
     reports: {
       title: "Export & reports",
-      descriptionParticulier: "Export your measurements and generate personal reports.",
-      descriptionPlateforme: "Export measurements and produce reports for your platform.",
+      descriptionParticulier:
+        "Export your measurements and generate personal reports.",
+      descriptionPlateforme:
+        "Export measurements and produce reports for your platform.",
       descriptionSuperadmin: "Export data and generate platform-wide reports.",
       tabExport: "Data export",
       tabReports: "Reports",
@@ -204,7 +213,8 @@ export const appEn: AppContent = {
     statistics: {
       titleGlobal: "Global statistics",
       titlePlateforme: "Platform statistics",
-      descriptionGlobal: "Analytics and trends across the entire Geofence platform.",
+      descriptionGlobal:
+        "Analytics and trends across the entire Geofence platform.",
       descriptionPlateforme: "Activity and usage within your platform.",
       accessDenied: "Detailed statistics are reserved for administrators.",
     },
@@ -218,11 +228,13 @@ export const appEn: AppContent = {
     },
     webhook: {
       title: "Webhook",
-      description: "Configure alert delivery via webhook with retries and failure notifications.",
+      description:
+        "Configure alert delivery via webhook with retries and failure notifications.",
     },
     platforms: {
       title: "Platforms",
-      description: "Manage platform accounts: suspension, reactivation, and overview.",
+      description:
+        "Manage platform accounts: suspension, reactivation, and overview.",
     },
     individuals: {
       title: "Individuals",
@@ -234,7 +246,8 @@ export const appEn: AppContent = {
     },
     revenue: {
       title: "Revenue",
-      description: "Recurring revenue from platform and individual subscriptions.",
+      description:
+        "Recurring revenue from platform and individual subscriptions.",
     },
     settings: {
       title: "Platform settings",
@@ -265,7 +278,8 @@ export const appEn: AppContent = {
         },
         retention: {
           title: "Retention policy",
-          description: "Default data retention duration (may be overridden per plan).",
+          description:
+            "Default data retention duration (may be overridden per plan).",
           measurements: "Measurement data (days)",
           logs: "System logs (days)",
         },
@@ -281,7 +295,11 @@ export const appEn: AppContent = {
   },
   status: {
     object: { active: "Active", warning: "Alert", inactive: "Inactive" },
-    subscription: { actif: "Active", suspendu: "Suspended", annule: "Cancelled" },
+    subscription: {
+      actif: "Active",
+      suspendu: "Suspended",
+      annule: "Cancelled",
+    },
     alertSeverity: { critical: "Critical", warning: "Warning", info: "Info" },
   },
   objects: {
@@ -289,7 +307,8 @@ export const appEn: AppContent = {
     create: "Create object",
     searchPlaceholder: "Search objects…",
     resetFilters: "Reset",
-    results: (shown, total) => `${shown} of ${total} object${total !== 1 ? "s" : ""}`,
+    results: (shown, total) =>
+      `${shown} of ${total} object${total !== 1 ? "s" : ""}`,
     filters: {
       all: "All",
       active: "Active",
@@ -311,7 +330,8 @@ export const appEn: AppContent = {
     actions: "Actions",
     backToList: "Back to objects",
     stats: {
-      monitored: (count) => `${count} monitored object${count !== 1 ? "s" : ""}`,
+      monitored: (count) =>
+        `${count} monitored object${count !== 1 ? "s" : ""}`,
       active: (count) => `${count} active`,
       inAlert: (count) => `${count} in alert`,
       inactive: (count) => `${count} inactive`,
@@ -329,7 +349,8 @@ export const appEn: AppContent = {
       editTitle: "Edit object",
       createTitle: "Create new object",
       editDesc: "Update this object's basic information.",
-      createDesc: "Set the name, type, and description of the object to monitor.",
+      createDesc:
+        "Set the name, type, and description of the object to monitor.",
       nameLabel: "Name",
       namePlaceholder: "E.g. Delivery truck B-480",
       typeLabel: "Type",
@@ -378,7 +399,8 @@ export const appEn: AppContent = {
         device: "Device",
       },
       params: {
-        configured: (count) => `${count} parameter${count !== 1 ? "s" : ""} configured`,
+        configured: (count) =>
+          `${count} parameter${count !== 1 ? "s" : ""} configured`,
         addParameter: "Add parameter",
         emptyTitle: "No parameters",
         emptyDesc:
@@ -399,7 +421,8 @@ export const appEn: AppContent = {
       title: "Measurement history",
       description: "Filter by period and parameter.",
       emptyTitle: "Measurement history",
-      emptyDesc: "Configure at least one parameter to view this object's measurement history.",
+      emptyDesc:
+        "Configure at least one parameter to view this object's measurement history.",
       parameterPlaceholder: "Parameter",
       min: "Min",
       max: "Max",
@@ -411,6 +434,9 @@ export const appEn: AppContent = {
       compliant: "Compliant",
       thresholdCritical: "Critical",
       thresholdWarning: "Warning",
+      loading: "Loading history...",
+      noData: "No measurements in this period.",
+      loadError: "Unable to load measurement history.",
       periods: {
         "1h": "1 h",
         "24h": "24 h",
@@ -451,7 +477,8 @@ export const appEn: AppContent = {
         namePlaceholder: "E.g. Office Plant, My Scooter, Garage Sensor...",
         nameHint: "3 to 100 characters",
         descriptionLabel: "Description",
-        descriptionPlaceholder: "Briefly describe the object you want to monitor...",
+        descriptionPlaceholder:
+          "Briefly describe the object you want to monitor...",
         creating: "Creating…",
         createButton: "Create object",
       },
@@ -474,9 +501,12 @@ export const appEn: AppContent = {
         finish: "Finish setup",
       },
       errors: {
-        createFailed: "Could not create the object. Check your connection and try again.",
-        saveParamFailed: "Could not save the parameter. Check your connection and try again.",
-        deleteParamFailed: "Could not delete the parameter. Check your connection and try again.",
+        createFailed:
+          "Could not create the object. Check your connection and try again.",
+        saveParamFailed:
+          "Could not save the parameter. Check your connection and try again.",
+        deleteParamFailed:
+          "Could not delete the parameter. Check your connection and try again.",
       },
     },
     parameters: {
@@ -504,7 +534,8 @@ export const appEn: AppContent = {
         selectTypeDesc: "Select the type of data this object will measure.",
         configureDesc: "Complete the configuration for the selected type.",
         draftTitle: "Draft available",
-        draftDesc: "A draft was found for this object. Would you like to resume it?",
+        draftDesc:
+          "A draft was found for this object. Would you like to resume it?",
         resume: "Resume",
         dismiss: "Dismiss",
         savedTitle: "Parameter saved",
@@ -665,10 +696,12 @@ export const appEn: AppContent = {
         nameMax: "Parameter name must not exceed 100 characters.",
         unitRequired: "Unit of measure is required.",
         unitMax: "Unit must not exceed 20 characters.",
-        thresholdRequired: "At least one threshold (minimum or maximum) must be enabled.",
+        thresholdRequired:
+          "At least one threshold (minimum or maximum) must be enabled.",
         minThresholdInvalid: "Minimum threshold must be a valid number.",
         maxThresholdInvalid: "Maximum threshold must be a valid number.",
-        minLessThanMax: "Minimum threshold must be strictly less than maximum threshold.",
+        minLessThanMax:
+          "Minimum threshold must be strictly less than maximum threshold.",
         timeFormatStart: "HH:mm format required (e.g. 08:30).",
         timeFormatEnd: "HH:mm format required (e.g. 17:00).",
         endSameAsStart: "End time cannot be the same as start time.",
@@ -681,14 +714,17 @@ export const appEn: AppContent = {
         percentageRange: "Percentage must be between 0.1 and 100.",
         durationInvalid: "Duration must be a valid whole number.",
         durationMin: "Duration must be at least 1 minute.",
-        sectionsRequired: "At least one section (zone or route) must be enabled.",
+        sectionsRequired:
+          "At least one section (zone or route) must be enabled.",
         circleCenterRequired: "Click on the map to set the circle center.",
         polygonMinPoints: "The polygon must have at least 3 points.",
         routeNameRequired: "Route name is required (2 to 100 characters).",
-        routeMinPoints: "The route must have at least 2 points (start + destination).",
+        routeMinPoints:
+          "The route must have at least 2 points (start + destination).",
         valueRequired: "Value is required.",
         valueMax: "Value must not exceed 100 characters.",
-        valueFormat: "Allowed characters: letters, digits, underscore, hyphen, and space.",
+        valueFormat:
+          "Allowed characters: letters, digits, underscore, hyphen, and space.",
         duplicateValue: "This value already exists.",
       },
     },
@@ -770,7 +806,8 @@ export const appEn: AppContent = {
       updated: "Profile updated successfully.",
       updateError: "Error while updating.",
       emailPasswordRequired: "Email and password are required.",
-      emailConfirmationSent: "A confirmation email was sent to your new address.",
+      emailConfirmationSent:
+        "A confirmation email was sent to your new address.",
       emailChangeError: "Error while changing email.",
     },
     password: {
@@ -818,8 +855,10 @@ export const appEn: AppContent = {
       dialogStep1Desc:
         "This action is irreversible. You will lose access to all monitored objects, parameters, measurement history, and alerts. Data will be deleted within 30 days.",
       dialogStep2Title: "Confirm with your password",
-      dialogStep2Desc: "Enter your password to confirm permanent account deletion.",
-      confirmCheckbox: "I understand this action is permanent and cannot be undone.",
+      dialogStep2Desc:
+        "Enter your password to confirm permanent account deletion.",
+      confirmCheckbox:
+        "I understand this action is permanent and cannot be undone.",
       back: "Back",
       passwordLabel: "Password",
       passwordRequired: "Password is required.",
@@ -920,7 +959,8 @@ export const appEn: AppContent = {
       percentUsedAria: (pct) => `${pct}% used`,
       progressAria: (title, pct) => `${title}: ${pct}% used`,
       warningNearLimit: "You are approaching your limit.",
-      criticalNearLimit: "Limit almost reached — consider upgrading your subscription.",
+      criticalNearLimit:
+        "Limit almost reached — consider upgrading your subscription.",
     },
     unlimitedAlerts: "Unlimited alerts",
     maxAlertsPerDay: (n) => `${n} alerts / day`,
@@ -985,7 +1025,8 @@ export const appEn: AppContent = {
         selectParameter: "Select at least one parameter.",
         exportFailed: "Export failed.",
       },
-      success: (count, format) => `${count} measurement(s) exported as ${format}.`,
+      success: (count, format) =>
+        `${count} measurement(s) exported as ${format}.`,
       truncated: (exported, total, limit) =>
         `Export truncated to ${limit} rows out of ${total} available. Enable sampling to cover the full period.`,
       sampled: (exported, total, limit) =>
@@ -993,7 +1034,8 @@ export const appEn: AppContent = {
     },
     generator: {
       title: "Generate a report",
-      description: "Summary with statistics and charts for the selected period.",
+      description:
+        "Summary with statistics and charts for the selected period.",
       scope: "Scope",
       scopes: {
         objet: "My object",
@@ -1010,6 +1052,9 @@ export const appEn: AppContent = {
       includeAlerts: "Alerts",
       generate: "Generate report",
       exportJson: "Export as JSON",
+      errors: {
+        generateFailed: "Could not generate the report. Please try again.",
+      },
     },
     preview: {
       generatedOn: (date) => `Generated on ${date}`,
@@ -1044,6 +1089,10 @@ export const appEn: AppContent = {
       recipientEmail: "Recipient email",
       cancel: "Cancel",
       create: "Create",
+      errors: {
+        loadFailed: "Could not load scheduled reports.",
+        createFailed: "Could not create the scheduled report.",
+      },
     },
   },
   onboarding: {
@@ -1064,51 +1113,62 @@ export const appEn: AppContent = {
       particulier: {
         dashboard: {
           title: "Dashboard",
-          description: "View your KPIs, recent activity, and a quick overview of monitored objects.",
+          description:
+            "View your KPIs, recent activity, and a quick overview of monitored objects.",
         },
         objects: {
           title: "Your objects",
-          description: "Create and manage connected objects, configure parameters, and view history.",
+          description:
+            "Create and manage connected objects, configure parameters, and view history.",
         },
         alerts: {
           title: "Alert center",
-          description: "View and filter alerts triggered by your monitoring rules.",
+          description:
+            "View and filter alerts triggered by your monitoring rules.",
         },
         subscription: {
           title: "Subscription",
-          description: "Track usage against your plan limits and upgrade when needed.",
+          description:
+            "Track usage against your plan limits and upgrade when needed.",
         },
       },
       plateforme: {
         dashboard: {
           title: "Dashboard",
-          description: "Platform overview: objects, alerts, and team activity at a glance.",
+          description:
+            "Platform overview: objects, alerts, and team activity at a glance.",
         },
         templates: {
           title: "Object templates",
-          description: "Create standardized object models your teams can reuse at scale.",
+          description:
+            "Create standardized object models your teams can reuse at scale.",
         },
         "api-keys": {
           title: "API keys",
-          description: "Generate and manage API keys to integrate Geofence with your systems.",
+          description:
+            "Generate and manage API keys to integrate Geofence with your systems.",
         },
         stats: {
           title: "Statistics",
-          description: "Track multi-user usage and analyze your platform performance.",
+          description:
+            "Track multi-user usage and analyze your platform performance.",
         },
       },
       superadmin: {
         dashboard: {
           title: "Dashboard",
-          description: "Global view of the Geofence ecosystem: platforms, individuals, and activity.",
+          description:
+            "Global view of the Geofence ecosystem: platforms, individuals, and activity.",
         },
         plateformes: {
           title: "Platforms",
-          description: "Manage client organizations, their limits, and access to the solution.",
+          description:
+            "Manage client organizations, their limits, and access to the solution.",
         },
         particuliers: {
           title: "Individuals",
-          description: "Manage individual accounts and track their activity across the service.",
+          description:
+            "Manage individual accounts and track their activity across the service.",
         },
         stats: {
           title: "Statistics",
@@ -1278,7 +1338,12 @@ export const appEn: AppContent = {
     systemAlerts: {
       title: "System alerts",
       empty: "No system alerts.",
-      columns: { type: "Type", message: "Message", status: "Status", date: "Date" },
+      columns: {
+        type: "Type",
+        message: "Message",
+        status: "Status",
+        date: "Date",
+      },
       status: { open: "Open", resolved: "Resolved" },
     },
     dashboard: { loading: "Loading…", systemAlerts: "System alerts" },
@@ -1288,7 +1353,9 @@ export const appEn: AppContent = {
       deliveryFailures: "Webhook delivery failures",
       deliveryFailuresDesc: (count, retries, emailSent) =>
         `${count} delivery failure(s) after ${retries} attempt(s).${
-          emailSent ? " An alert email was sent to the platform administrator." : ""
+          emailSent
+            ? " An alert email was sent to the platform administrator."
+            : ""
         }`,
       configTitle: "Webhook configuration",
       configDesc: (retries) =>
@@ -1303,7 +1370,13 @@ export const appEn: AppContent = {
       save: "Save",
       sendTest: "Send test",
       historyTitle: "Delivery history",
-      columns: { date: "Date", status: "Status", attempt: "Attempt", http: "HTTP", error: "Error" },
+      columns: {
+        date: "Date",
+        status: "Status",
+        attempt: "Attempt",
+        http: "HTTP",
+        error: "Error",
+      },
       status: { succes: "Success", echec: "Failed", retry: "Retrying" },
     },
     apiKeys: {
@@ -1335,7 +1408,8 @@ export const appEn: AppContent = {
       requiredShort: "req.",
       edit: "Edit",
       delete: "Delete",
-      deleteConfirm: "Delete this template? Existing objects will not be affected.",
+      deleteConfirm:
+        "Delete this template? Existing objects will not be affected.",
       form: {
         editTitle: "Edit template",
         createTitle: "New template",
@@ -1345,7 +1419,11 @@ export const appEn: AppContent = {
         addParameter: "Add parameter",
         paramName: "Name",
         paramType: "Type",
-        types: { numeric: "Numeric", geospatial: "Geospatial", string: "String" },
+        types: {
+          numeric: "Numeric",
+          geospatial: "Geospatial",
+          string: "String",
+        },
         required: "Required",
         removeParameter: "Remove parameter",
         cancel: "Cancel",

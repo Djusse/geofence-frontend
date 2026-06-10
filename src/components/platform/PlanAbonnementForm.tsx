@@ -21,8 +21,13 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { useAppContent } from "@/hooks/useAppContent";
-import { TypePlan, PeriodeFacturation } from "@/types/subscriptions";
+import { TypePlan, PeriodeFacturation, DeviseAbonnement } from "@/types/subscriptions";
 import type { PlanAbonnement, LimitesAbonnement } from "@/types/subscriptions";
+import {
+  DEVISES_PLAN_DISPONIBLES,
+  normaliserDevisePlan,
+  suffixePrixMensuel,
+} from "@/lib/plan-currency";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -32,7 +37,7 @@ type FormData = {
   nom: string;
   description: string;
   prix: string;
-  devise: string;
+  devise: DeviseAbonnement;
   periodeFacturation: PeriodeFacturation;
   typePlan: TypePlan;
   estActif: boolean;
@@ -58,7 +63,7 @@ function toFormData(plan?: PlanAbonnement): FormData {
       nom: "",
       description: "",
       prix: "0",
-      devise: "EUR",
+      devise: DeviseAbonnement.EUR,
       periodeFacturation: PeriodeFacturation.MENSUEL,
       typePlan: TypePlan.PARTICULIER,
       estActif: true,
@@ -79,7 +84,7 @@ function toFormData(plan?: PlanAbonnement): FormData {
     nom: plan.nom,
     description: plan.description,
     prix: String(plan.prix),
-    devise: plan.devise,
+    devise: normaliserDevisePlan(plan.devise),
     periodeFacturation: plan.periodeFacturation,
     typePlan: plan.typePlan,
     estActif: plan.estActif,
@@ -112,7 +117,7 @@ function toPayload(form: FormData): Omit<PlanAbonnement, "id" | "createdAt" | "u
     nom: form.nom.trim(),
     description: form.description.trim(),
     prix: parseFloat(form.prix) || 0,
-    devise: form.devise.trim() || "EUR",
+    devise: form.devise,
     periodeFacturation: form.periodeFacturation,
     typePlan: form.typePlan,
     estActif: form.estActif,
@@ -145,6 +150,8 @@ export function PlanAbonnementForm({
   const isEdit = !!plan;
   const [form, setForm] = useState<FormData>(() => toFormData(plan));
   const [errors, setErrors] = useState<FormErrors>({});
+  const priceSuffix = suffixePrixMensuel(form.devise, f.priceSuffixByCurrency);
+  const priceStep = form.devise === DeviseAbonnement.FCFA ? "1" : "0.01";
 
   useEffect(() => {
     if (open) {
@@ -312,7 +319,7 @@ export function PlanAbonnementForm({
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <Label htmlFor="plan-prix">
                   {f.price} <span className="text-destructive">*</span>
@@ -322,17 +329,36 @@ export function PlanAbonnementForm({
                     id="plan-prix"
                     type="number"
                     min="0"
-                    step="0.01"
-                    placeholder="0.00"
+                    step={priceStep}
+                    placeholder={form.devise === DeviseAbonnement.FCFA ? "0" : "0.00"}
                     value={form.prix}
                     onChange={(e) => set("prix", e.target.value)}
                     aria-invalid={!!errors.prix}
                     disabled={isLoading}
                     className="h-8"
                   />
-                  <span className="text-sm text-muted-foreground shrink-0">{f.priceSuffix}</span>
+                  <span className="text-sm text-muted-foreground shrink-0">{priceSuffix}</span>
                 </div>
                 {errors.prix && <p className="text-xs text-destructive">{errors.prix}</p>}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="plan-devise">{f.currency}</Label>
+                <select
+                  id="plan-devise"
+                  value={form.devise}
+                  onChange={(e) =>
+                    set("devise", e.target.value as DeviseAbonnement)
+                  }
+                  disabled={isLoading}
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                >
+                  {DEVISES_PLAN_DISPONIBLES.map((code) => (
+                    <option key={code} value={code}>
+                      {f.currencies[code]}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="space-y-1.5">

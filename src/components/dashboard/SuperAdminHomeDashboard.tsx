@@ -9,11 +9,11 @@ import {
   Bell,
   ShieldAlert,
   ChevronRight,
-  Loader2,
 } from "lucide-react";
 import { useAppSelector } from "@/store";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { usePlatform } from "@/hooks/usePlatform";
 import { useAppContent } from "@/hooks/useAppContent";
 import { StatsCard } from "@/components/dashboard/StatsCard";
@@ -28,7 +28,15 @@ export function SuperAdminHomeDashboard() {
   const app = useAppContent();
   const { locale } = useI18n();
   const alerts = useAppSelector((s) => s.alerts.items);
-  const { statistiques, plateformes, particuliers, isLoading } = usePlatform();
+  const {
+    statistiques,
+    plateformes,
+    particuliers,
+    inscriptionsRecentes,
+    isLoading,
+    error,
+    recharger,
+  } = usePlatform();
   const s = app.dashboard.stats;
   const sc = app.dashboard.shortcuts;
   const sa = app.dashboard.superadminActivity;
@@ -69,11 +77,11 @@ export function SuperAdminHomeDashboard() {
     },
   ];
 
-  if (isLoading) {
+  if (isLoading || error) {
     return (
-      <div className="flex justify-center py-16 text-muted-foreground">
-        <Loader2 className="size-6 animate-spin" aria-hidden />
-      </div>
+      <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+        {null}
+      </ApiLoadState>
     );
   }
 
@@ -142,7 +150,7 @@ export function SuperAdminHomeDashboard() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <RecentRegistrationsTable />
+        <RecentRegistrationsTable inscriptions={inscriptionsRecentes} />
         <ActivityTimeline
           activites={activitePlateforme}
           titre={app.dashboard.activity.platformTitle}

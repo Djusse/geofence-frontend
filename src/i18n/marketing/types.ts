@@ -159,6 +159,7 @@ export interface MarketingContent {
     ctaFree: string;
     ctaChoose: (plan: string) => string;
     compareLink: string;
+    loadError: string;
   };
   testimonials: {
     title: string;
@@ -190,18 +191,16 @@ export interface MarketingContent {
       description: string;
       navLabel: string;
       badge: string;
+      baseUrl: string;
       sections: MarketingApiSection[];
-      introduction: { title: string; body: string };
-      auth: { title: string; jwt: string; deviceKey: string };
-      measurements: { title: string; description: string };
-      objects: { title: string; description: string };
-      webhooks: { title: string; description: string };
-      errors: {
-        title: string;
-        codeColumn: string;
-        meaningColumn: string;
-        rows: Array<{ code: string; meaning: string }>;
-      };
+      introduction: any;
+      auth: any;
+      register: any;
+      measurements: any;
+      measurementsBatch: any;
+      objects: any;
+      webhooks: any;
+      errors: any;
     };
   };
 }

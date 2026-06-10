@@ -4,11 +4,7 @@
  */
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import subscriptionsService, {
-  ABONNEMENT_MOCK,
-  HISTORIQUE_MOCK,
-  PLANS_MOCK,
-} from "@/lib/subscriptions-service";
+import subscriptionsService from "@/lib/subscriptions-service";
 import type {
   Abonnement,
   PlanAbonnement,
@@ -24,9 +20,9 @@ interface SubscriptionsState {
 }
 
 const initialState: SubscriptionsState = {
-  abonnement: ABONNEMENT_MOCK,
-  plans: PLANS_MOCK,
-  historique: HISTORIQUE_MOCK,
+  abonnement: null,
+  plans: [],
+  historique: [],
   isLoading: false,
   error: null,
 };
@@ -83,11 +79,26 @@ const subscriptionsSlice = createSlice({
       .addCase(fetchPlans.fulfilled, (state, action) => {
         state.plans = action.payload;
       })
+      .addCase(fetchPlans.rejected, (state, action) => {
+        state.plans = [];
+        if (!state.error) {
+          state.error = action.error.message ?? "Erreur de chargement des plans";
+        }
+      })
       .addCase(fetchHistorique.fulfilled, (state, action) => {
         state.historique = action.payload;
       })
+      .addCase(fetchHistorique.rejected, (state) => {
+        state.historique = [];
+      })
+      .addCase(changerPlan.pending, (state) => {
+        state.error = null;
+      })
       .addCase(changerPlan.fulfilled, (state, action) => {
         state.abonnement = action.payload;
+      })
+      .addCase(changerPlan.rejected, (state, action) => {
+        state.error = action.error.message ?? "Impossible de changer de plan";
       });
   },
 });

@@ -6,6 +6,7 @@
  */
 
 import { CreditCard, Loader2 } from "lucide-react";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { UsageWidget } from "@/components/dashboard/UsageWidget";
@@ -38,6 +39,8 @@ export function SubscriptionManager() {
     abonnement,
     plans,
     isLoading,
+    error,
+    recharger,
     changerPlanAbonnement,
   } = useSubscription();
   const { isOrgAdmin } = useAuth();
@@ -57,6 +60,14 @@ export function SubscriptionManager() {
     );
   }
 
+  if (error && !abonnement) {
+    return (
+      <ApiLoadState isLoading={false} error={error} onRetry={recharger}>
+        {null}
+      </ApiLoadState>
+    );
+  }
+
   if (!abonnement) return null;
 
   const plan = abonnement.plan;
@@ -65,6 +76,14 @@ export function SubscriptionManager() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <Card className="border-destructive/50 bg-destructive/5">
+          <CardContent className="pt-4">
+            <p className="text-sm text-destructive">{error}</p>
+          </CardContent>
+        </Card>
+      )}
+
       {depasseObjets && (
         <Card className="border-destructive/50 bg-destructive/5">
           <CardContent className="pt-4">

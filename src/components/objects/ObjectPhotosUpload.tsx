@@ -125,7 +125,7 @@ export function ObjectPhotosUpload({
                 src={photo.url}
                 alt={photo.alt ?? p.alt}
                 fill
-                className="object-cover"
+                className="object-cover pointer-events-none"
                 sizes="(max-width: 640px) 50vw, 200px"
                 unoptimized
               />

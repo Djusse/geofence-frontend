@@ -26,8 +26,11 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
   const [plansParticulier, setPlansParticulier] = useState<PlanAbonnement[]>([]);
   const [plansPlateforme, setPlansPlateforme] = useState<PlanAbonnement[]>([]);
   const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
+    setChargement(true);
+    setErreur(null);
     Promise.all([
       subscriptionsService.listerPlans(TypePlan.PARTICULIER),
       subscriptionsService.listerPlans(TypePlan.PLATEFORME),
@@ -36,8 +39,13 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
         setPlansParticulier(p);
         setPlansPlateforme(o);
       })
+      .catch(() => {
+        setPlansParticulier([]);
+        setPlansPlateforme([]);
+        setErreur(p.loadError);
+      })
       .finally(() => setChargement(false));
-  }, []);
+  }, [p.loadError]);
 
   function renderPlans(plans: PlanAbonnement[]) {
     if (chargement) {
@@ -45,6 +53,20 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
         <div className="flex justify-center py-12">
           <Loader2 className="size-8 animate-spin text-[#061939]/40" />
         </div>
+      );
+    }
+
+    if (erreur) {
+      return (
+        <p className="py-12 text-center text-sm text-[#061939]/70">{erreur}</p>
+      );
+    }
+
+    if (plans.length === 0) {
+      return (
+        <p className="py-12 text-center text-sm text-[#061939]/55">
+          {p.loadError}
+        </p>
       );
     }
 

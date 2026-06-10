@@ -145,6 +145,10 @@ export const appFr: AppContent = {
       user: "Utilisateur",
       lastMeasurement: "Dernière mesure",
       inactivity: "Inactivité",
+      never: "Jamais",
+      hours: (count) => `${count} h`,
+      days: (count) => `${count} j`,
+      empty: "Aucun appareil inactif.",
     },
     recentRegistrations: {
       title: "Inscriptions récentes",
@@ -157,6 +161,7 @@ export const appFr: AppContent = {
       date: "Date",
       platform: "Plateformes",
       individual: "Particuliers",
+      empty: "Aucune inscription récente.",
     },
     shortcuts: {
       templates: "Templates",
@@ -413,6 +418,9 @@ export const appFr: AppContent = {
       compliant: "Conforme",
       thresholdCritical: "Critique",
       thresholdWarning: "Alerte",
+      loading: "Chargement de l'historique…",
+      noData: "Aucune mesure sur cette période.",
+      loadError: "Impossible de charger l'historique des mesures.",
       periods: {
         "1h": "1 h",
         "24h": "24 h",
@@ -1017,6 +1025,9 @@ export const appFr: AppContent = {
       includeAlerts: "Alertes",
       generate: "Générer le rapport",
       exportJson: "Exporter en JSON",
+      errors: {
+        generateFailed: "Impossible de générer le rapport. Réessayez.",
+      },
     },
     preview: {
       generatedOn: (date) => `Généré le ${date}`,
@@ -1051,6 +1062,10 @@ export const appFr: AppContent = {
       recipientEmail: "Email destinataire",
       cancel: "Annuler",
       create: "Créer",
+      errors: {
+        loadFailed: "Impossible de charger les rapports planifiés.",
+        createFailed: "Impossible de créer le rapport planifié.",
+      },
     },
   },
   onboarding: {

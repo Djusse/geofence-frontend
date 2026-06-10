@@ -205,6 +205,7 @@ export function HeroSection() {
       <div className="absolute inset-0 bg-white" aria-hidden>
         <div className="gf-hero-orange-tint absolute inset-0" aria-hidden />
         <PlanisphereBackground />
+        <div className="gf-hero-planisphere-veil absolute inset-0" aria-hidden />
         <div className="gf-hero-orange-accent absolute inset-0" aria-hidden />
       </div>
 
@@ -319,7 +320,7 @@ export function HeroSection() {
 
           <p
             className={cn(
-              "mt-6 text-lg sm:text-xl text-[#061939]/80 text-balance max-w-2xl mx-auto leading-relaxed transition-all duration-700 ease-out",
+              "gf-hero-subtitle-shadow mt-6 text-lg sm:text-xl text-[#061939]/80 text-balance max-w-2xl mx-auto leading-relaxed transition-all duration-700 ease-out",
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
             )}
             style={{ transitionDelay: "200ms" }}
@@ -418,6 +419,12 @@ export function HeroSection() {
           pointer-events: none;
         }
 
+        /* Voile blanc — atténue le planisphère de 20 % (hero uniquement) */
+        .gf-hero-planisphere-veil {
+          background: rgba(255, 255, 255, 0.2);
+          pointer-events: none;
+        }
+
         /* Légère chaleur sur les bords de la carte */
         .gf-hero-orange-accent {
           background:
@@ -434,6 +441,34 @@ export function HeroSection() {
             0 0 28px rgba(243, 87, 4, 0.55),
             0 0 48px rgba(243, 87, 4, 0.35),
             0 2px 4px rgba(243, 87, 4, 0.4);
+        }
+
+        .gf-hero-subtitle-shadow {
+          -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.85);
+          paint-order: stroke fill;
+          text-shadow:
+            /* contour blanc épais — 8 directions */
+            -4px -4px 0 rgba(255, 255, 255, 1),
+            4px -4px 0 rgba(255, 255, 255, 1),
+            -4px 4px 0 rgba(255, 255, 255, 1),
+            4px 4px 0 rgba(255, 255, 255, 1),
+            0 -4px 0 rgba(255, 255, 255, 1),
+            0 4px 0 rgba(255, 255, 255, 1),
+            -4px 0 0 rgba(255, 255, 255, 1),
+            4px 0 0 rgba(255, 255, 255, 1),
+            -3px -3px 0 rgba(255, 255, 255, 1),
+            3px -3px 0 rgba(255, 255, 255, 1),
+            -3px 3px 0 rgba(255, 255, 255, 1),
+            3px 3px 0 rgba(255, 255, 255, 1),
+            -2px 0 0 rgba(255, 255, 255, 1),
+            2px 0 0 rgba(255, 255, 255, 1),
+            0 -2px 0 rgba(255, 255, 255, 1),
+            0 2px 0 rgba(255, 255, 255, 1),
+            /* halo diffus large */
+            0 0 24px rgba(255, 255, 255, 1),
+            0 0 48px rgba(255, 255, 255, 0.95),
+            0 0 80px rgba(255, 255, 255, 0.9),
+            0 0 120px rgba(255, 255, 255, 0.75);
         }
 
         .gf-hero-word-gradient {

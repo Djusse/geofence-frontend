@@ -17,8 +17,8 @@ function porteesPourRole(
 ): { portees: PorteeRapport[]; defaut: PorteeRapport } {
   if (isSuperAdmin) {
     return {
-      portees: ["utilisateur", "plateforme", "plateforme"],
-      defaut: "plateforme",
+      portees: ["global", "plateforme"],
+      defaut: "global",
     };
   }
   if (isOrgAdmin) {

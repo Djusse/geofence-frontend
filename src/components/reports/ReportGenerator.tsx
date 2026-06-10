@@ -49,6 +49,7 @@ export function ReportGenerator({
   const [inclureSeries, setInclureSeries] = useState(true);
   const [inclureAlertes, setInclureAlertes] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [rapport, setRapport] = useState<RapportGenere | null>(null);
 
   const plageDate = (() => {
@@ -60,6 +61,7 @@ export function ReportGenerator({
 
   async function handleGenerate() {
     setIsLoading(true);
+    setError(null);
     try {
       const result = await reportsService.genererRapport({
         portee,
@@ -70,6 +72,9 @@ export function ReportGenerator({
         inclureAlertes,
       });
       setRapport(result);
+    } catch {
+      setError(g.errors.generateFailed);
+      setRapport(null);
     } finally {
       setIsLoading(false);
     }
@@ -164,6 +169,12 @@ export function ReportGenerator({
             )}
             {g.generate}
           </Button>
+
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
         </CardContent>
       </Card>
 

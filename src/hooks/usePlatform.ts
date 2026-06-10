@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import platformService from "@/lib/platform-service";
+import { normalizeError } from "@/lib/error-handler";
 import type {
   ComptePlateforme,
   CompteParticulier,
   AlerteSysteme,
+  InscriptionRecente,
   StatistiquesGlobales,
 } from "@/types/admin";
 import type { PlanAbonnement } from "@/types/subscriptions";
@@ -16,23 +18,39 @@ export function usePlatform() {
   const [alertes, setAlertes] = useState<AlerteSysteme[]>([]);
   const [statistiques, setStatistiques] = useState<StatistiquesGlobales | null>(null);
   const [plans, setPlans] = useState<PlanAbonnement[]>([]);
+  const [inscriptionsRecentes, setInscriptionsRecentes] = useState<InscriptionRecente[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const charger = useCallback(async () => {
     setIsLoading(true);
-    const [orgs, users, sys, stats, planList] = await Promise.all([
-      platformService.listerPlateformes(),
-      platformService.listerParticuliers(),
-      platformService.listerAlertesSysteme(),
-      platformService.obtenirStatistiquesPlateforme(),
-      platformService.listerPlansAdmin(),
-    ]);
-    setPlateformes(orgs);
-    setParticuliers(users);
-    setAlertes(sys);
-    setStatistiques(stats);
-    setPlans(planList);
-    setIsLoading(false);
+    setError(null);
+    try {
+      const [orgs, users, sys, stats, planList, inscriptions] = await Promise.all([
+        platformService.listerPlateformes(),
+        platformService.listerParticuliers(),
+        platformService.listerAlertesSysteme(),
+        platformService.obtenirStatistiquesPlateforme(),
+        platformService.listerPlansAdmin(),
+        platformService.listerInscriptionsRecentes(),
+      ]);
+      setPlateformes(orgs);
+      setParticuliers(users);
+      setAlertes(sys);
+      setStatistiques(stats);
+      setPlans(planList);
+      setInscriptionsRecentes(inscriptions);
+    } catch (err) {
+      setPlateformes([]);
+      setParticuliers([]);
+      setAlertes([]);
+      setStatistiques(null);
+      setPlans([]);
+      setInscriptionsRecentes([]);
+      setError(normalizeError(err).message);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -45,7 +63,9 @@ export function usePlatform() {
     alertes,
     statistiques,
     plans,
+    inscriptionsRecentes,
     isLoading,
+    error,
     recharger: charger,
     setPlateformes,
     setParticuliers,

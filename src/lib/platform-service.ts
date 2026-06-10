@@ -1,13 +1,15 @@
 /**
- * SuperAdmin platform API service with mock fallback.
+ * SuperAdmin platform API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Requirements: 11.1–11.7, 22.1–22.11
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   ComptePlateforme,
   CompteParticulier,
   AlerteSysteme,
+  InscriptionRecente,
   StatistiquesGlobales,
   RequeteSuspensionCompte,
 } from "@/types/admin";
@@ -15,7 +17,7 @@ import { PLANS_MOCK } from "./subscriptions-service";
 import type { PlanAbonnement } from "@/types/subscriptions";
 
 // ---------------------------------------------------------------------------
-// Mock data
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 export const PLATEFORMES_MOCK: ComptePlateforme[] = [
@@ -92,6 +94,29 @@ export const PARTICULIERS_MOCK: CompteParticulier[] = [
   },
 ];
 
+export const INSCRIPTIONS_RECENTES_MOCK: InscriptionRecente[] = [
+  ...PLATEFORMES_MOCK.map((p) => ({
+    id: p.id,
+    type: "plateforme" as const,
+    nom: p.nom,
+    email: p.emailContact,
+    plan: p.planNom,
+    date: p.createdAt,
+    statut: (p.estSuspendue ? "suspendu" : "actif") as "actif" | "suspendu",
+  })),
+  ...PARTICULIERS_MOCK.map((u) => ({
+    id: u.id,
+    type: "particulier" as const,
+    nom: `${u.prenom} ${u.nom}`,
+    email: u.email,
+    plan: u.planNom,
+    date: u.createdAt,
+    statut: (u.estSuspendue ? "suspendu" : "actif") as "actif" | "suspendu",
+  })),
+]
+  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  .slice(0, 20);
+
 export const ALERTES_SYSTEME_MOCK: AlerteSysteme[] = [
   {
     id: "sys-1",
@@ -152,34 +177,22 @@ let plansStore = [...PLANS_MOCK];
 
 const platformService = {
   async listerPlateformes(): Promise<ComptePlateforme[]> {
-    try {
-      const { data } = await apiClient.get<ComptePlateforme[]>("/admin/plateformes");
-      return data;
-    } catch {
-      return [...orgsStore];
-    }
+    if (USE_MOCKS) return [...orgsStore];
+    const { data } = await apiClient.get<ComptePlateforme[]>("/admin/plateformes");
+    return data;
   },
 
   async listerParticuliers(): Promise<CompteParticulier[]> {
-    try {
-      const { data } = await apiClient.get<CompteParticulier[]>("/admin/particuliers");
-      return data;
-    } catch {
-      return [...usersStore];
-    }
+    if (USE_MOCKS) return [...usersStore];
+    const { data } = await apiClient.get<CompteParticulier[]>("/admin/particuliers");
+    return data;
   },
 
   async suspendrePlateforme(
     id: string,
     requete: RequeteSuspensionCompte
   ): Promise<ComptePlateforme> {
-    try {
-      const { data } = await apiClient.post<ComptePlateforme>(
-        `/admin/plateformes/${id}/suspendre`,
-        requete
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       orgsStore = orgsStore.map((o) =>
         o.id === id
           ? {
@@ -194,15 +207,15 @@ const platformService = {
       if (!updated) throw new Error("Plateforme introuvable");
       return updated;
     }
+    const { data } = await apiClient.post<ComptePlateforme>(
+      `/admin/plateformes/${id}/suspendre`,
+      requete
+    );
+    return data;
   },
 
   async reactiverPlateforme(id: string): Promise<ComptePlateforme> {
-    try {
-      const { data } = await apiClient.post<ComptePlateforme>(
-        `/admin/plateformes/${id}/reactiver`
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       orgsStore = orgsStore.map((o) =>
         o.id === id
           ? { ...o, estSuspendue: false, estActive: true, raisonSuspension: undefined }
@@ -212,19 +225,17 @@ const platformService = {
       if (!updated) throw new Error("Plateforme introuvable");
       return updated;
     }
+    const { data } = await apiClient.post<ComptePlateforme>(
+      `/admin/plateformes/${id}/reactiver`
+    );
+    return data;
   },
 
   async suspendreParticulier(
     id: string,
     requete: RequeteSuspensionCompte
   ): Promise<CompteParticulier> {
-    try {
-      const { data } = await apiClient.post<CompteParticulier>(
-        `/admin/particuliers/${id}/suspendre`,
-        requete
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       usersStore = usersStore.map((u) =>
         u.id === id
           ? {
@@ -239,15 +250,15 @@ const platformService = {
       if (!updated) throw new Error("Utilisateur introuvable");
       return updated;
     }
+    const { data } = await apiClient.post<CompteParticulier>(
+      `/admin/particuliers/${id}/suspendre`,
+      requete
+    );
+    return data;
   },
 
   async reactiverParticulier(id: string): Promise<CompteParticulier> {
-    try {
-      const { data } = await apiClient.post<CompteParticulier>(
-        `/admin/particuliers/${id}/reactiver`
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       usersStore = usersStore.map((u) =>
         u.id === id
           ? { ...u, estSuspendue: false, estActive: true, raisonSuspension: undefined }
@@ -257,42 +268,43 @@ const platformService = {
       if (!updated) throw new Error("Utilisateur introuvable");
       return updated;
     }
+    const { data } = await apiClient.post<CompteParticulier>(
+      `/admin/particuliers/${id}/reactiver`
+    );
+    return data;
   },
 
   async listerAlertesSysteme(): Promise<AlerteSysteme[]> {
-    try {
-      const { data } = await apiClient.get<AlerteSysteme[]>("/admin/alertes-systeme");
-      return data;
-    } catch {
-      return [...ALERTES_SYSTEME_MOCK];
-    }
+    if (USE_MOCKS) return [...ALERTES_SYSTEME_MOCK];
+    const { data } = await apiClient.get<AlerteSysteme[]>("/admin/alertes-systeme");
+    return data;
   },
 
   async obtenirStatistiquesPlateforme(): Promise<StatistiquesGlobales> {
-    try {
-      const { data } = await apiClient.get<StatistiquesGlobales>(
-        "/admin/statistiques"
-      );
-      return data;
-    } catch {
-      return { ...STATS_PLATEFORME_MOCK };
-    }
+    if (USE_MOCKS) return { ...STATS_PLATEFORME_MOCK };
+    const { data } = await apiClient.get<StatistiquesGlobales>("/admin/statistiques");
+    return data;
+  },
+
+  async listerInscriptionsRecentes(limite = 20): Promise<InscriptionRecente[]> {
+    if (USE_MOCKS) return [...INSCRIPTIONS_RECENTES_MOCK];
+    const { data } = await apiClient.get<InscriptionRecente[]>(
+      "/admin/inscriptions-recentes",
+      { params: { limite } }
+    );
+    return data;
   },
 
   async listerPlansAdmin(): Promise<PlanAbonnement[]> {
-    try {
-      const { data } = await apiClient.get<PlanAbonnement[]>("/admin/plans");
-      return data;
-    } catch {
-      return [...plansStore];
-    }
+    if (USE_MOCKS) return [...plansStore];
+    const { data } = await apiClient.get<PlanAbonnement[]>("/admin/plans");
+    return data;
   },
 
-  async creerPlan(payload: Omit<PlanAbonnement, "id" | "createdAt" | "updatedAt">): Promise<PlanAbonnement> {
-    try {
-      const { data } = await apiClient.post<PlanAbonnement>("/admin/plans", payload);
-      return data;
-    } catch {
+  async creerPlan(
+    payload: Omit<PlanAbonnement, "id" | "createdAt" | "updatedAt">
+  ): Promise<PlanAbonnement> {
+    if (USE_MOCKS) {
       const now = new Date().toISOString();
       const nouveau: PlanAbonnement = {
         ...payload,
@@ -303,13 +315,15 @@ const platformService = {
       plansStore = [...plansStore, nouveau];
       return nouveau;
     }
+    const { data } = await apiClient.post<PlanAbonnement>("/admin/plans", payload);
+    return data;
   },
 
-  async modifierPlan(id: string, payload: Partial<Omit<PlanAbonnement, "id" | "createdAt" | "updatedAt">>): Promise<PlanAbonnement> {
-    try {
-      const { data } = await apiClient.put<PlanAbonnement>(`/admin/plans/${id}`, payload);
-      return data;
-    } catch {
+  async modifierPlan(
+    id: string,
+    payload: Partial<Omit<PlanAbonnement, "id" | "createdAt" | "updatedAt">>
+  ): Promise<PlanAbonnement> {
+    if (USE_MOCKS) {
       const now = new Date().toISOString();
       plansStore = plansStore.map((p) =>
         p.id === id ? { ...p, ...payload, updatedAt: now } : p
@@ -318,15 +332,16 @@ const platformService = {
       if (!updated) throw new Error("Plan introuvable");
       return updated;
     }
+    const { data } = await apiClient.put<PlanAbonnement>(`/admin/plans/${id}`, payload);
+    return data;
   },
 
   async supprimerPlan(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`/admin/plans/${id}`);
-    } catch {
-      // best-effort: remove locally
+    if (USE_MOCKS) {
+      plansStore = plansStore.filter((p) => p.id !== id);
+      return;
     }
-    plansStore = plansStore.filter((p) => p.id !== id);
+    await apiClient.delete(`/admin/plans/${id}`);
   },
 };
 

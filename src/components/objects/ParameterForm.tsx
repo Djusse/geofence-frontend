@@ -1461,7 +1461,7 @@ function buildNumFormFromParametre(p: ParametreNumerique): NumericalForm {
     };
   }
 
-  return {
+  const result = {
     nom: p.nom,
     unite: p.unite ?? "",
     regleType,
@@ -1469,10 +1469,29 @@ function buildNumFormFromParametre(p: ParametreNumerique): NumericalForm {
     seuilDynamique,
     tendance,
   };
+  return result;
 }
 
 function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialForm {
+  // Defensive check: if configuration is missing, return default empty form
   const cfg = p.configuration;
+  if (!cfg) {
+    console.warn('[buildGeoFormFromParametre] configuration manquante, utilisation de valeurs par défaut');
+    return {
+      nom: p.nom,
+      zoneActive: false,
+      zoneType: "cercle",
+      centre: undefined,
+      rayonMetres: 5000,
+      polygonePoints: [],
+      zoneRestriction: "sortie",
+      trajetActive: false,
+      trajetPoints: [],
+      toleranceMetres: 100,
+      trajetNom: "",
+    };
+  }
+
   const premierCercle = cfg.zonesCercle?.[0];
   const premierPolygone = cfg.zonesPolygone?.[0];
   const trajet = cfg.trajetPredefini;
@@ -1513,7 +1532,7 @@ function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialFor
     trajetNom = trajet.nom;
   }
 
-  return {
+  const result = {
     nom: p.nom,
     zoneActive,
     zoneType,
@@ -1526,10 +1545,16 @@ function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialFor
     toleranceMetres,
     trajetNom,
   };
+  return result;
 }
 
 function buildStrFormFromParametre(p: ParametreChaine): StringForm {
+  // Defensive check: if configuration is missing, return default empty form
   const cfg = p.configuration;
+  if (!cfg) {
+    return { nom: p.nom, valeurs: [], nouvelleValeur: "" };
+  }
+  
   const valeurs: StringValueRow[] = (cfg.valeursAutorisees ?? []).map((v) => ({
     valeur: v,
     declencheAlerte: (cfg.valeursDeclenchantes ?? []).includes(v),
@@ -1592,7 +1617,7 @@ export function ParameterForm({
     if (!open) {
       setBrouillonDisponible(false);
       setParametreSauvegarde(null);
-      setTimeout(() => {
+      const resetTimer = setTimeout(() => {
         setEtape(1);
         setSelectedType(null);
         setErrors({});
@@ -1607,6 +1632,7 @@ export function ParameterForm({
         setGeoForm({ nom: "", ...DEFAULT_GEO });
         setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
       }, 200);
+      return () => clearTimeout(resetTimer);
     } else if (initialData) {
       // Edit mode: pre-populate from existing parameter, skip to step 2
       setSelectedType(initialData.type);

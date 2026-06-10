@@ -61,6 +61,26 @@ export interface StatistiquesOrganisation {
   tendanceAlertes7j: { date: string; volume: number }[];
 }
 
+export interface AppareilInactif {
+  id: string;
+  nom: string;
+  objetId: string;
+  objetNom: string;
+  utilisateurId?: string;
+  derniereMesureAt?: string;
+  inactifDepuis?: string;
+}
+
+export interface InscriptionRecente {
+  id: string;
+  type: "plateforme" | "particulier";
+  nom: string;
+  email: string;
+  plan: string;
+  date: string;
+  statut: "actif" | "suspendu";
+}
+
 // ---------------------------------------------------------------------------
 // Platform accounts (SuperAdmin)
 // ---------------------------------------------------------------------------
@@ -93,7 +113,12 @@ export interface CompteParticulier {
 
 export interface AlerteSysteme {
   id: string;
-  type: "webhook_echec" | "appareil_inactif" | "erreur_api";
+  type:
+    | "webhook_echec"
+    | "appareil_inactif"
+    | "erreur_api"
+    | "seuil_mesures_minute"
+    | "seuil_alertes_jour";
   message: string;
   cible: string;
   statut: "ouvert" | "resolu";
@@ -115,6 +140,49 @@ export interface StatistiquesGlobales {
 export interface RequeteSuspensionCompte {
   raison: string;
   dureeJours?: number;
+}
+
+// ---------------------------------------------------------------------------
+// System settings (SuperAdmin)
+// ---------------------------------------------------------------------------
+
+export interface ParametresSysteme {
+  seuilAlertesParJourGlobal: number;
+  seuilMesuresParMinuteGlobal: number;
+  modeMaintenance: boolean;
+  messageMaintenanceFr: string;
+  messageMaintenanceEn: string;
+  emailAlerteSysteme: string;
+  emailRapportJournalier: string;
+  envoyerRapportJournalier: boolean;
+  retentionDonneesDefautJours: number;
+  retentionLogsJours: number;
+}
+
+export type RequeteModifierParametresSysteme = Partial<ParametresSysteme>;
+
+// ---------------------------------------------------------------------------
+// Revenue (SuperAdmin)
+// ---------------------------------------------------------------------------
+
+export interface PointRevenuMensuel {
+  periode: string;
+  ca: number;
+}
+
+export interface RepartitionRevenuPlan {
+  plan: string;
+  abonnementsActifs: number;
+  montantMensuel: number;
+}
+
+export interface ChiffreAffaires {
+  mrr: number;
+  arr: number;
+  variationMensuellePct: number;
+  devise: string;
+  evolution12Mois: PointRevenuMensuel[];
+  repartitionParPlan: RepartitionRevenuPlan[];
 }
 
 // Re-export for convenience

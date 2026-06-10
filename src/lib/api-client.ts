@@ -154,10 +154,16 @@ apiClient.interceptors.response.use(
     }
 
     // ---- 401 → attempt token refresh, then retry --------------------------
+    // Skip token refresh for auth routes (login, register, etc.) where 401
+    // is expected for invalid credentials
+    const authRoutes = ['/auth/login', '/auth/register', '/auth/verify-email', '/auth/mot-de-passe-oublie', '/auth/reinitialiser-mot-de-passe'];
+    const isAuthRoute = config?.url && authRoutes.some(route => config.url?.includes(route));
+
     if (
       error.response?.status === 401 &&
       config &&
-      !config._isRefreshRetry
+      !config._isRefreshRetry &&
+      !isAuthRoute
     ) {
       if (!isRefreshing) {
         isRefreshing = true;

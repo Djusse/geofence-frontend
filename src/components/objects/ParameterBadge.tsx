@@ -33,6 +33,18 @@ interface ParameterBadgeProps {
 export function ParameterBadge({ type }: ParameterBadgeProps) {
   const types = useAppContent().objects.parameters.types;
   const cfg = TYPE_STYLE[type];
+  
+  // Defensive check: if type is not recognized, show a generic badge
+  if (!cfg) {
+    console.warn(`Unknown parameter type: ${type}`);
+    return (
+      <Badge variant="outline" className="text-[11px] px-2 py-0.5 gap-1 font-medium">
+        <Hash className="size-3" />
+        {String(type)}
+      </Badge>
+    );
+  }
+  
   const Icon = cfg.icon;
   const label =
     type === TypeParametre.NUMERIQUE

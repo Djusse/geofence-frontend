@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import reportsService from "@/lib/reports-service";
 import type { RapportPlanifie, PorteeRapport, FrequenceRapport } from "@/types/reports";
 import type { FormatExport } from "@/types/api";
@@ -41,6 +42,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
 
   const [items, setItems] = useState<RapportPlanifie[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [titre, setTitre] = useState("");
   const [portee, setPortee] = useState<PorteeRapport>(porteesDisponibles[0]);
@@ -51,9 +53,16 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
 
   async function charger() {
     setIsLoading(true);
-    const data = await reportsService.listerRapportsPlanifies();
-    setItems(data);
-    setIsLoading(false);
+    setLoadError(null);
+    try {
+      const data = await reportsService.listerRapportsPlanifies();
+      setItems(data);
+    } catch {
+      setLoadError(s.errors.loadFailed);
+      setItems([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -107,6 +116,10 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
         <div className="flex justify-center py-8 text-muted-foreground">
           <Loader2 className="size-5 animate-spin" aria-hidden />
         </div>
+      ) : loadError ? (
+        <ApiLoadState isLoading={false} error={loadError} onRetry={() => void charger()}>
+          {null}
+        </ApiLoadState>
       ) : items.length === 0 ? (
         <Card className="py-8 text-center text-sm text-muted-foreground">
           {s.empty}

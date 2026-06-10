@@ -36,12 +36,12 @@ export function FinalCTASection() {
 
               <div className="mt-8 mx-auto w-[75%] max-w-[36rem]">
                 <Image
-                  src="/dashboard.png"
+                  src="/dashboard2.png"
                   alt={m.finalCta.dashboardAlt}
                   width={1292}
                   height={896}
                   sizes="(max-width: 768px) 75vw, 36rem"
-                  className="w-full h-auto rounded-2xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10"
+                  className="w-full h-auto rounded-2xl border-[6px] border-white shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
                 />
               </div>
 

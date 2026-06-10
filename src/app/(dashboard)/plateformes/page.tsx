@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,7 +12,7 @@ import { useAppContent } from "@/hooks/useAppContent";
 export default function PlateformesPage() {
   const p = useAppContent().pages.platforms;
   const common = useAppContent().common;
-  const { plateformes, isLoading, setPlateformes } = usePlatform();
+  const { plateformes, isLoading, error, recharger, setPlateformes } = usePlatform();
 
   return (
     <RoleGuard
@@ -27,16 +27,12 @@ export default function PlateformesPage() {
     >
       <Container>
         <PageHeader titre={p.title} description={p.description} className="mb-6" />
-        {isLoading ? (
-          <div className="flex justify-center py-16 text-muted-foreground">
-            <Loader2 className="size-6 animate-spin" aria-hidden />
-          </div>
-        ) : (
+        <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
           <PlateformeAccountTable
             plateformes={plateformes}
             onChange={setPlateformes}
           />
-        )}
+        </ApiLoadState>
       </Container>
     </RoleGuard>
   );

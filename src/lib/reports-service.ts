@@ -1,9 +1,10 @@
 /**
- * Report generation API service with mock fallback.
+ * Report generation API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Requirements: 12.2–12.6, 19.2, 19.3
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   RapportGenere,
   RequeteRapport,
@@ -15,7 +16,7 @@ import { STATS_ORG_MOCK } from "./plateforme-service";
 import { STATS_PLATEFORME_MOCK } from "./platform-service";
 
 // ---------------------------------------------------------------------------
-// Mock scheduled reports
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 let rapportsPlanifiesStore: RapportPlanifie[] = [
@@ -98,33 +99,25 @@ function buildRapportMock(requete: RequeteRapport): RapportGenere {
 
 const reportsService = {
   async genererRapport(requete: RequeteRapport): Promise<RapportGenere> {
-    try {
-      const { data } = await apiClient.post<RapportGenere>("/rapports/generer", requete);
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       return buildRapportMock(requete);
     }
+    const { data } = await apiClient.post<RapportGenere>("/rapports/generer", requete);
+    return data;
   },
 
   async listerRapportsPlanifies(): Promise<RapportPlanifie[]> {
-    try {
-      const { data } = await apiClient.get<RapportPlanifie[]>("/rapports/planifies");
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       return [...rapportsPlanifiesStore];
     }
+    const { data } = await apiClient.get<RapportPlanifie[]>("/rapports/planifies");
+    return data;
   },
 
   async creerRapportPlanifie(
     requete: RequeteCreerRapportPlanifie
   ): Promise<RapportPlanifie> {
-    try {
-      const { data } = await apiClient.post<RapportPlanifie>(
-        "/rapports/planifies",
-        requete
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       const entry: RapportPlanifie = {
         id: `sched-${Date.now()}`,
         ...requete,
@@ -135,24 +128,29 @@ const reportsService = {
       rapportsPlanifiesStore = [...rapportsPlanifiesStore, entry];
       return entry;
     }
+    const { data } = await apiClient.post<RapportPlanifie>(
+      "/rapports/planifies",
+      requete
+    );
+    return data;
   },
 
   async supprimerRapportPlanifie(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`/rapports/planifies/${id}`);
-    } catch {
+    if (USE_MOCKS) {
       rapportsPlanifiesStore = rapportsPlanifiesStore.filter((r) => r.id !== id);
+      return;
     }
+    await apiClient.delete(`/rapports/planifies/${id}`);
   },
 
   async basculerRapportPlanifie(id: string, actif: boolean): Promise<void> {
-    try {
-      await apiClient.patch(`/rapports/planifies/${id}`, { estActif: actif });
-    } catch {
+    if (USE_MOCKS) {
       rapportsPlanifiesStore = rapportsPlanifiesStore.map((r) =>
         r.id === id ? { ...r, estActif: actif } : r
       );
+      return;
     }
+    await apiClient.patch(`/rapports/planifies/${id}`, { estActif: actif });
   },
 };
 

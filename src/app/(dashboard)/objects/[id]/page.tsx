@@ -41,6 +41,7 @@ import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import { getObjectStatusLabel } from "@/lib/object-status-ui";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
+import { useAlertsLoader } from "@/hooks/useAlertsLoader";
 
 // ---------------------------------------------------------------------------
 // Status display helpers
@@ -85,6 +86,9 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const { getPhotos, uploadPhotos, deletePhoto, refreshPhotos, isLoading: photosLoading } =
     useObjectPhotos();
 
+  // Load alerts for this object into Redux store
+  useAlertsLoader(true, id);
+
   const tabParam = searchParams.get("tab");
   const defaultTab =
     tabParam === "parameters" ||
@@ -113,11 +117,13 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
     return () => {
       cancelled = true;
     };
-  }, [id, loadObjectById]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // Only depend on id, not loadObjectById to avoid infinite loop
 
   useEffect(() => {
     void refreshPhotos(id);
-  }, [id, refreshPhotos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // Only depend on id, not refreshPhotos to avoid infinite loop
 
   useEffect(() => {
     if (searchParams.get("setup") === "done") {

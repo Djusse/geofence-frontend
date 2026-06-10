@@ -23,6 +23,13 @@ export enum TypePlan {
   PLATEFORME = "plateforme",
 }
 
+/** Devises configurables par le SuperAdmin pour les plans. */
+export enum DeviseAbonnement {
+  EUR = "EUR",
+  USD = "USD",
+  FCFA = "FCFA",
+}
+
 // ---------------------------------------------------------------------------
 // Limits and usage
 // ---------------------------------------------------------------------------

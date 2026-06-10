@@ -39,7 +39,10 @@ import {
 } from "@/components/ui/dialog";
 import { PlanAbonnementForm } from "./PlanAbonnementForm";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 import platformService from "@/lib/platform-service";
+import { formaterPrixPlan } from "@/lib/plan-currency";
 import type { PlanAbonnement } from "@/types/subscriptions";
 import { TypePlan } from "@/types/subscriptions";
 
@@ -58,6 +61,8 @@ export function SubscriptionPlansAdmin({
 }: SubscriptionPlansAdminProps) {
   const sp = useAppContent().platform.subscriptionPlans;
   const a = sp.admin;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<PlanAbonnement | undefined>(undefined);
@@ -75,8 +80,11 @@ export function SubscriptionPlansAdmin({
   }
 
   function formatPrix(prix: number, devise: string): string {
-    if (prix === 0) return sp.free;
-    return `${prix.toFixed(2)} ${devise}${a.perMonthSuffix}`;
+    return formaterPrixPlan(prix, devise, {
+      freeLabel: sp.free,
+      perMonthSuffix: a.perMonthSuffix,
+      locale: intl,
+    });
   }
 
   function formatRetention(jours: number): string {
