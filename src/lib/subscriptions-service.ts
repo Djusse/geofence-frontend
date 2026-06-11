@@ -247,6 +247,16 @@ export const HISTORIQUE_MOCK: EntreeHistoriqueAbonnement[] = [
 ];
 
 // ---------------------------------------------------------------------------
+// Mutable Store for Mocks
+// ---------------------------------------------------------------------------
+
+export let activePlansStore = [...PLANS_MOCK];
+
+export function updatePlansStore(newStore: PlanAbonnement[]) {
+  activePlansStore = newStore;
+}
+
+// ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
 
@@ -260,8 +270,8 @@ const subscriptionsService = {
   async listerPlans(typePlan?: TypePlan): Promise<PlanAbonnement[]> {
     if (USE_MOCKS) {
       return typePlan
-        ? PLANS_MOCK.filter((p) => p.typePlan === typePlan)
-        : [...PLANS_MOCK];
+        ? activePlansStore.filter((p) => p.typePlan === typePlan)
+        : [...activePlansStore];
     }
     const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
       params: typePlan ? { typePlan } : undefined,
@@ -271,7 +281,7 @@ const subscriptionsService = {
 
   async changerPlan(requete: RequeteChangementPlan): Promise<Abonnement> {
     if (USE_MOCKS) {
-      const nouveauPlan = PLANS_MOCK.find((p) => p.id === requete.nouveauPlanId);
+      const nouveauPlan = activePlansStore.find((p) => p.id === requete.nouveauPlanId);
       return {
         ...ABONNEMENT_MOCK,
         planId: requete.nouveauPlanId,

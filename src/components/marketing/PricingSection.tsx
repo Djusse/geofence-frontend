@@ -7,6 +7,7 @@ import subscriptionsService from "@/lib/subscriptions-service";
 import type { PlanAbonnement } from "@/types/subscriptions";
 import { TypePlan } from "@/types/subscriptions";
 import { cn } from "@/lib/utils";
+import { formaterSeulPrixPlan } from "@/lib/plan-currency";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import {
@@ -104,7 +105,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
                     <span>{p.free}</span>
                   ) : (
                     <>
-                      {plan.prix.toFixed(2)} €
+                      {formaterSeulPrixPlan(plan.prix, plan.devise)}
                       <span className="text-sm font-normal text-[#061939]/50">{p.perMonth}</span>
                     </>
                   )}

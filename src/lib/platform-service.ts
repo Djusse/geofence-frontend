@@ -13,7 +13,7 @@ import type {
   StatistiquesGlobales,
   RequeteSuspensionCompte,
 } from "@/types/admin";
-import { PLANS_MOCK } from "./subscriptions-service";
+import { PLANS_MOCK, activePlansStore, updatePlansStore } from "./subscriptions-service";
 import type { PlanAbonnement } from "@/types/subscriptions";
 
 // ---------------------------------------------------------------------------
@@ -169,7 +169,6 @@ export const STATS_PLATEFORME_MOCK: StatistiquesGlobales = {
 
 let orgsStore = [...PLATEFORMES_MOCK];
 let usersStore = [...PARTICULIERS_MOCK];
-let plansStore = [...PLANS_MOCK];
 
 // ---------------------------------------------------------------------------
 // Service
@@ -296,7 +295,7 @@ const platformService = {
   },
 
   async listerPlansAdmin(): Promise<PlanAbonnement[]> {
-    if (USE_MOCKS) return [...plansStore];
+    if (USE_MOCKS) return [...activePlansStore];
     const { data } = await apiClient.get<PlanAbonnement[]>("/admin/plans");
     return data;
   },
@@ -312,7 +311,7 @@ const platformService = {
         createdAt: now,
         updatedAt: now,
       };
-      plansStore = [...plansStore, nouveau];
+      updatePlansStore([...activePlansStore, nouveau]);
       return nouveau;
     }
     const { data } = await apiClient.post<PlanAbonnement>("/admin/plans", payload);
@@ -325,10 +324,12 @@ const platformService = {
   ): Promise<PlanAbonnement> {
     if (USE_MOCKS) {
       const now = new Date().toISOString();
-      plansStore = plansStore.map((p) =>
-        p.id === id ? { ...p, ...payload, updatedAt: now } : p
+      updatePlansStore(
+        activePlansStore.map((p) =>
+          p.id === id ? { ...p, ...payload, updatedAt: now } : p
+        )
       );
-      const updated = plansStore.find((p) => p.id === id);
+      const updated = activePlansStore.find((p) => p.id === id);
       if (!updated) throw new Error("Plan introuvable");
       return updated;
     }
@@ -338,7 +339,7 @@ const platformService = {
 
   async supprimerPlan(id: string): Promise<void> {
     if (USE_MOCKS) {
-      plansStore = plansStore.filter((p) => p.id !== id);
+      updatePlansStore(activePlansStore.filter((p) => p.id !== id));
       return;
     }
     await apiClient.delete(`/admin/plans/${id}`);

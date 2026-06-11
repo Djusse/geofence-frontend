@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Building2, Eye, EyeOff, Loader2, Shield, User } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
-import { COMPTES_TEST } from "@/lib/test-accounts";
 import {
   AUTH_ACCENT_BG,
   AUTH_ACCENT_BORDER,
@@ -39,7 +38,6 @@ export function LoginForm() {
   const [motDePasse, setMotDePasse] = useState("");
   const [afficherMotDePasse, setAfficherMotDePasse] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [testLoadingId, setTestLoadingId] = useState<string | null>(null);
 
   async function connecter(credentials: IdentifiantsConnexion) {
     clearError();
@@ -57,18 +55,6 @@ export function LoginForm() {
 
     router.push("/dashboard");
     return true;
-  }
-
-  async function handleTestLogin(compteId: string) {
-    const compte = COMPTES_TEST.find((c) => c.id === compteId);
-    if (!compte) return;
-
-    setTestLoadingId(compteId);
-    setEmail(compte.credentials.email);
-    setMotDePasse(compte.credentials.motDePasse);
-
-    await connecter(compte.credentials);
-    setTestLoadingId(null);
   }
 
   function valider(): boolean {
@@ -124,7 +110,7 @@ export function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? "email-error" : undefined}
-            disabled={isLoading || !!testLoadingId}
+            disabled={isLoading}
           />
           {errors.email && (
             <p id="email-error" className="text-xs text-destructive">
@@ -154,7 +140,7 @@ export function LoginForm() {
               onChange={(e) => setMotDePasse(e.target.value)}
               aria-invalid={!!errors.motDePasse}
               aria-describedby={errors.motDePasse ? "motDePasse-error" : undefined}
-              disabled={isLoading || !!testLoadingId}
+              disabled={isLoading}
               className="pr-9"
             />
             <button
@@ -183,7 +169,7 @@ export function LoginForm() {
 
         <button
           type="submit"
-          disabled={isLoading || !!testLoadingId}
+          disabled={isLoading}
           className={cn(AUTH_CTA, "mt-1")}
         >
           {isLoading ? (
@@ -197,75 +183,7 @@ export function LoginForm() {
         </button>
       </form>
 
-      <div className="mt-8 space-y-4 border-t border-[#eaeaec] pt-6">
-        <div className={cn("space-y-3 rounded-2xl border p-4", AUTH_ACCENT_BORDER, AUTH_ACCENT_BG)}>
-          <div>
-            <p className={cn("text-xs font-semibold", AUTH_ACCENT_TEXT)}>
-              {a.testAccountsTitle}
-            </p>
-            <p className="mt-1 text-xs text-slate-600">{a.testAccountsDescription}</p>
-          </div>
-
-          <div className="space-y-2">
-            {COMPTES_TEST.map((compte) => {
-              const Icon =
-                compte.id === "plateforme"
-                  ? Building2
-                  : compte.id === "superadmin"
-                    ? Shield
-                    : User;
-              const enChargement = testLoadingId === compte.id;
-              const testMeta = a.testAccounts[compte.id as keyof typeof a.testAccounts];
-
-              return (
-                <div
-                  key={compte.id}
-                  className="rounded-xl border border-slate-200 bg-white p-3"
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                        AUTH_ACCENT_BG,
-                        AUTH_ACCENT_TEXT
-                      )}
-                    >
-                      <Icon className="size-4" aria-hidden />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-neutral-900">{testMeta.label}</p>
-                      <p className="text-xs text-slate-500">{testMeta.description}</p>
-                      <p className="mt-1.5 break-all font-mono text-[11px] text-slate-500">
-                        {compte.credentials.email}
-                      </p>
-                      <p className="font-mono text-[11px] text-slate-500">
-                        {compte.credentials.motDePasse}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={cn("mt-3 w-full border-[#d4d4d8]", AUTH_HOVER_BORDER)}
-                    onClick={() => void handleTestLogin(compte.id)}
-                    disabled={isLoading || !!testLoadingId}
-                  >
-                    {enChargement ? (
-                      <>
-                        <Loader2 className="size-3.5 animate-spin" />
-                        {a.testLoginLoading}
-                      </>
-                    ) : (
-                      a.testLoginAs(testMeta.label)
-                    )}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
+      <div className="mt-6 border-t border-[#eaeaec] pt-6">
         <p className="text-center text-sm text-slate-600">
           {a.noAccount}{" "}
           <Link

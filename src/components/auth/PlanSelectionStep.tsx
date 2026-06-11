@@ -14,6 +14,7 @@ import {
   AUTH_PLAN_RECOMMENDED,
   AUTH_SELECTED,
 } from "@/lib/auth-ui";
+import { formaterSeulPrixPlan } from "@/lib/plan-currency";
 
 interface PlanSelectionStepProps {
   typeCompte: "particulier" | "plateforme";
@@ -131,7 +132,7 @@ export function PlanSelectionStep({
                   </div>
                   <div className="mt-2 flex items-baseline gap-1">
                     <span className="text-2xl font-bold tracking-tight text-[#061939]">
-                      {plan.prix === 0 ? "Gratuit" : `${plan.prix.toFixed(2)} €`}
+                      {plan.prix === 0 ? "Gratuit" : formaterSeulPrixPlan(plan.prix, plan.devise)}
                     </span>
                     {plan.prix > 0 && (
                       <span className="text-xs text-[#061939]/50">/mois</span>

@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import type { PlanAbonnement } from "@/types/subscriptions";
 import { useAppContent } from "@/hooks/useAppContent";
 import { cn } from "@/lib/utils";
+import { formaterSeulPrixPlan } from "@/lib/plan-currency";
 
 export interface PlanComparisonProps {
   plans: PlanAbonnement[];
@@ -124,7 +125,7 @@ export function PlanComparison({
                     <span>{sub.limits.free}</span>
                   ) : (
                     <>
-                      {plan.prix.toFixed(2)} €
+                      {formaterSeulPrixPlan(plan.prix, plan.devise)}
                       <span className="text-sm font-normal text-muted-foreground">
                         {sub.limits.perMonth}
                       </span>

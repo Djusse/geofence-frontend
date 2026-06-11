@@ -34,6 +34,21 @@ export function formaterPrixPlan(
   return `${prix.toFixed(2)} €${options.perMonthSuffix}`;
 }
 
+export function formaterSeulPrixPlan(
+  prix: number,
+  devise: string,
+  locale = "fr-FR"
+): string {
+  const d = normaliserDevisePlan(devise);
+  if (d === DeviseAbonnement.FCFA) {
+    return `${Math.round(prix).toLocaleString(locale)} FCFA`;
+  }
+  if (d === DeviseAbonnement.USD) {
+    return `$${prix.toFixed(2)}`;
+  }
+  return `${prix.toFixed(2)} €`;
+}
+
 export function suffixePrixMensuel(
   devise: DeviseAbonnement,
   labels: { eur: string; usd: string; fcfa: string }
