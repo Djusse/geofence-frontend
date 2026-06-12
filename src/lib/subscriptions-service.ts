@@ -126,7 +126,6 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxAppareils: 3,
       retentionDonneeJours: 30,
       maxAlertesParJour: 50,
-      maxUtilisateurs: 5,
       limiteTauxApiParMinute: 60,
     },
     fonctionnalites: [
@@ -155,7 +154,6 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxAppareils: 20,
       retentionDonneeJours: 180,
       maxAlertesParJour: 2000,
-      maxUtilisateurs: 50,
       limiteTauxApiParMinute: 600,
     },
     fonctionnalites: [
@@ -187,7 +185,6 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxAppareils: -1,
       retentionDonneeJours: -1,
       maxAlertesParJour: -1,
-      maxUtilisateurs: -1,
       limiteTauxApiParMinute: -1,
     },
     fonctionnalites: [

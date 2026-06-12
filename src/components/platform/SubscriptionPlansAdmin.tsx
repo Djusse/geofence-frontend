@@ -208,9 +208,6 @@ export function SubscriptionPlansAdmin({
                     <TableHead>{a.columns.price}</TableHead>
                     <TableHead>{a.columns.objects}</TableHead>
                     <TableHead>{a.columns.parameters}</TableHead>
-                    {typePlan === TypePlan.PLATEFORME && (
-                      <TableHead>{a.columns.users}</TableHead>
-                    )}
                     <TableHead>{a.columns.retention}</TableHead>
                     <TableHead>{a.columns.status}</TableHead>
                     <TableHead className="text-right">{a.columns.actions}</TableHead>
@@ -248,11 +245,6 @@ export function SubscriptionPlansAdmin({
                         <TableCell className="text-sm">
                           {formatLimite(plan.limites.maxParametresParObjet)}
                         </TableCell>
-                        {typePlan === TypePlan.PLATEFORME && (
-                          <TableCell className="text-sm">
-                            {formatLimite(plan.limites.maxUtilisateurs ?? -1)}
-                          </TableCell>
-                        )}
                         <TableCell className="text-sm">
                           {formatRetention(plan.limites.retentionDonneeJours)}
                         </TableCell>

@@ -49,7 +49,6 @@ type FormData = {
   maxAppareils: string;
   retentionDonneeJours: string;
   maxAlertesParJour: string;
-  maxUtilisateurs: string;
   limiteTauxApiParMinute: string;
 };
 
@@ -75,7 +74,6 @@ function toFormData(plan?: PlanAbonnement): FormData {
       maxAppareils: "10",
       retentionDonneeJours: "90",
       maxAlertesParJour: "200",
-      maxUtilisateurs: "0",
       limiteTauxApiParMinute: "120",
     };
   }
@@ -96,7 +94,6 @@ function toFormData(plan?: PlanAbonnement): FormData {
     maxAppareils: String(l.maxAppareils),
     retentionDonneeJours: String(l.retentionDonneeJours),
     maxAlertesParJour: String(l.maxAlertesParJour),
-    maxUtilisateurs: String(l.maxUtilisateurs ?? 0),
     limiteTauxApiParMinute: String(l.limiteTauxApiParMinute),
   };
 }
@@ -110,9 +107,6 @@ function toPayload(form: FormData): Omit<PlanAbonnement, "id" | "createdAt" | "u
     maxAlertesParJour: parseInt(form.maxAlertesParJour) || -1,
     limiteTauxApiParMinute: parseInt(form.limiteTauxApiParMinute) || -1,
   };
-  if (form.typePlan === TypePlan.PLATEFORME) {
-    limites.maxUtilisateurs = parseInt(form.maxUtilisateurs) || -1;
-  }
   return {
     nom: form.nom.trim(),
     description: form.description.trim(),
@@ -428,9 +422,6 @@ export function PlanAbonnementForm({
               />
               <LimiteField id="lim-alertes" label={f.limits.alerts} field="maxAlertesParJour" />
               <LimiteField id="lim-api" label={f.limits.api} field="limiteTauxApiParMinute" />
-              {form.typePlan === TypePlan.PLATEFORME && (
-                <LimiteField id="lim-users" label={f.limits.users} field="maxUtilisateurs" />
-              )}
             </div>
           </section>
 

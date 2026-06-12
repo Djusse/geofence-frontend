@@ -362,6 +362,9 @@ function TabParameters({
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-medium text-sm">{param.nom}</h4>
                       <ParameterBadge type={param.type} />
+                      <Badge variant="secondary" className="font-mono text-[10px] select-all cursor-text text-muted-foreground" title="ID requis dans l'application mobile">
+                        {param.id}
+                      </Badge>
                       {!param.estActif && (
                         <Badge variant="outline" className="text-[11px] text-muted-foreground">
                           {dp.disabled}

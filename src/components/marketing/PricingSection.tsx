@@ -132,13 +132,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
                       ? p.unlimitedParams
                       : p.maxParams(plan.limites.maxParametresParObjet)}
                   </p>
-                  {plan.limites.maxUtilisateurs !== undefined && (
-                    <p>
-                      {plan.limites.maxUtilisateurs === -1
-                        ? p.unlimitedUsers
-                        : p.maxUsers(plan.limites.maxUtilisateurs)}
-                    </p>
-                  )}
+
                   <p>
                     {plan.limites.retentionDonneeJours === -1
                       ? p.unlimitedHistory

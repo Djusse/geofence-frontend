@@ -40,8 +40,6 @@ export interface LimitesAbonnement {
   maxAppareils: number;
   retentionDonneeJours: number;
   maxAlertesParJour: number;
-  /** Only applicable to plateforme plans. */
-  maxUtilisateurs?: number;
   limiteTauxApiParMinute: number;
 }
 

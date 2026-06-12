@@ -54,13 +54,26 @@ function severiteVersApi(severity?: AlertSeverity): string | undefined {
   }
 }
 
+function typeParametreVersAlertType(typeParam?: string): import("@/store/slices/alertsSlice").AlertType {
+  switch (typeParam?.toUpperCase()) {
+    case "NUMERIC":
+      return "threshold";
+    case "GEOSPATIAL":
+      return "zone";
+    case "STRING":
+      return "value";
+    default:
+      return "device";
+  }
+}
+
 export function alerteApiVersAlert(alerte: AlerteApi): Alert {
   return {
     id: alerte.id,
     parameterId: alerte.parametreId,
     objectId: alerte.objetId,
     userId: alerte.plateformeId,
-    type: "threshold",
+    type: typeParametreVersAlertType(alerte.typeParametre),
     severity: mapSeverite(alerte.severite),
     message: alerte.message,
     data: {

@@ -144,13 +144,27 @@ export function MeasurementHistoryPanel({
         try {
           const parsed =
             typeof m.valeur === "string" ? JSON.parse(m.valeur) : m.valeur;
-          if (parsed?.position?.coordinates) {
-            const [lng, lat] = parsed.position.coordinates;
+            
+          // The backend stores the raw JSON as a map: { [parameterName]: { lat, lng } }
+          // We extract the actual data from the first value of the map if needed
+          let data = parsed;
+          if (
+            parsed && 
+            typeof parsed === "object" && 
+            !parsed.lat && 
+            !parsed.position && 
+            Object.values(parsed).length === 1
+          ) {
+             data = Object.values(parsed)[0];
+          }
+
+          if (data?.position?.coordinates) {
+            const [lng, lat] = data.position.coordinates;
             return { lat, lng };
           }
           // Try direct lat/lng format
-          if (parsed?.lat != null && parsed?.lng != null) {
-            return { lat: parsed.lat, lng: parsed.lng };
+          if (data?.lat != null && data?.lng != null) {
+            return { lat: data.lat, lng: data.lng };
           }
         } catch {
           // ignore parse errors

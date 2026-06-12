@@ -42,13 +42,7 @@ function LimitesPlan({ plan }: { plan: PlanAbonnement }) {
           ? pc.unlimitedParams
           : pc.maxParams(plan.limites.maxParametresParObjet)}
       </p>
-      {plan.limites.maxUtilisateurs !== undefined && (
-        <p>
-          {plan.limites.maxUtilisateurs === -1
-            ? pc.unlimitedUsers
-            : pc.maxUsers(plan.limites.maxUtilisateurs)}
-        </p>
-      )}
+
       <p>
         {plan.limites.retentionDonneeJours === -1
           ? pc.unlimitedHistory
