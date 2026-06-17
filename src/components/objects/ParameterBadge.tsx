@@ -11,18 +11,15 @@ const TYPE_STYLE: Record<
 > = {
   [TypeParametre.NUMERIQUE]: {
     icon: Hash,
-    className:
-      "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
+    className: "bg-muted text-muted-foreground border-border",
   },
   [TypeParametre.GEOSPATIAL]: {
     icon: MapPin,
-    className:
-      "bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/20",
+    className: "bg-muted text-muted-foreground border-border",
   },
   [TypeParametre.CHAINE]: {
     icon: Type,
-    className:
-      "bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] border-[#f35704]/20",
+    className: "bg-muted text-muted-foreground border-border",
   },
 };
 

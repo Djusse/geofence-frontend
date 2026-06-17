@@ -2,6 +2,10 @@
 
 /**
  * RevenueSection — chiffre d'affaires SuperAdmin depuis GET /v1/admin/chiffre-affaires.
+ *
+ * Affiche un bloc KPI + graphique + répartition par plan pour chaque devise trouvée.
+ * Quand tous les abonnements partagent la même devise, un seul bloc est affiché.
+ * Quand plusieurs devises coexistent, chaque devise a son propre bloc indépendant.
  */
 
 import { useMemo } from "react";
@@ -18,29 +22,22 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlateformeChartTooltip } from "@/components/charts/PlateformeChartTooltip";
 import { PLATEFORME_CHART } from "@/lib/plateforme-ui";
-import type { ChiffreAffaires } from "@/types/admin";
+import type { ChiffreAffaires, TrancheDevise } from "@/types/admin";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 
-function createEurFormat(locale: string, compact = false) {
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function createCurrencyFormat(locale: string, currency: string, compact = false) {
   return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-    ...(compact
-      ? { notation: "compact" as const, maximumFractionDigits: 1 }
-      : {}),
+    currency,
+    maximumFractionDigits: compact ? 1 : 0,
+    ...(compact ? { notation: "compact" as const } : {}),
   });
-}
-
-interface RevenueSectionProps {
-  chiffreAffaires: ChiffreAffaires;
-}
-
-interface RevenuePoint {
-  mois: string;
-  ca: number;
 }
 
 function periodeVersLabel(periode: string, locale: string): string {
@@ -48,6 +45,10 @@ function periodeVersLabel(periode: string, locale: string): string {
   if (!year || !month) return periode;
   return new Date(year, month - 1, 1).toLocaleDateString(locale, { month: "short" });
 }
+
+// ---------------------------------------------------------------------------
+// KPI card
+// ---------------------------------------------------------------------------
 
 interface RevenueKpiProps {
   titre: string;
@@ -84,40 +85,76 @@ function RevenueKpi({ titre, valeur, icone: Icone, tendance }: RevenueKpiProps) 
   );
 }
 
-export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
-  const rev = useAppContent().dashboard.revenue;
-  const { locale } = useI18n();
-  const intl = toIntlLocale(locale);
-  const formatEur = useMemo(() => createEurFormat(intl), [intl]);
-  const formatEurCompact = useMemo(() => createEurFormat(intl, true), [intl]);
+// ---------------------------------------------------------------------------
+// Single-currency block
+// ---------------------------------------------------------------------------
 
-  const evolution: RevenuePoint[] = useMemo(
-    () =>
-      chiffreAffaires.evolution12Mois.map((point) => ({
-        mois: periodeVersLabel(point.periode, intl),
-        ca: point.ca,
-      })),
-    [chiffreAffaires.evolution12Mois, intl]
+interface TrancheSectionProps {
+  tranche: TrancheDevise;
+  locale: string;
+  showCurrencyLabel: boolean;
+}
+
+function TrancheSection({ tranche, locale, showCurrencyLabel }: TrancheSectionProps) {
+  const rev = useAppContent().dashboard.revenue;
+
+  const fmt = useMemo(
+    () => createCurrencyFormat(locale, tranche.devise),
+    [locale, tranche.devise]
+  );
+  const fmtCompact = useMemo(
+    () => createCurrencyFormat(locale, tranche.devise, true),
+    [locale, tranche.devise]
   );
 
-  const variationMensuelle = Math.round(chiffreAffaires.variationMensuellePct);
+  const evolution = useMemo(
+    () =>
+      tranche.evolution12Mois.map((point) => ({
+        mois: periodeVersLabel(point.periode, locale),
+        ca: point.ca,
+      })),
+    [tranche.evolution12Mois, locale]
+  );
+
+  const variation = Math.round(tranche.variationMensuellePct);
+
+  // Currency symbol for tooltip (e.g. "€", "$", "Fr.")
+  const currencySymbol = useMemo(() => {
+    try {
+      const parts = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: tranche.devise,
+      }).formatToParts(0);
+      return parts.find((p) => p.type === "currency")?.value ?? tranche.devise;
+    } catch {
+      return tranche.devise;
+    }
+  }, [locale, tranche.devise]);
 
   return (
-    <section className="space-y-4">
+    <div className="space-y-4">
+      {showCurrencyLabel && (
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-0.5">
+            {tranche.devise}
+          </span>
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <RevenueKpi
           titre={rev.monthly}
-          valeur={formatEur.format(chiffreAffaires.mrr)}
+          valeur={fmt.format(tranche.mrr)}
           icone={Banknote}
           tendance={
-            variationMensuelle !== 0
-              ? { valeur: variationMensuelle, label: rev.vsPreviousMonth }
+            variation !== 0
+              ? { valeur: variation, label: rev.vsPreviousMonth }
               : undefined
           }
         />
         <RevenueKpi
           titre={rev.annualEstimated}
-          valeur={formatEur.format(chiffreAffaires.arr)}
+          valeur={fmt.format(tranche.arr)}
           icone={TrendingUp}
         />
       </div>
@@ -150,13 +187,16 @@ export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 11, fill: PLATEFORME_CHART.axis }}
-                  tickFormatter={(v: number) => formatEurCompact.format(v)}
+                  tickFormatter={(v: number) => fmtCompact.format(v)}
                   width={56}
                 />
                 <Tooltip
                   cursor={{ stroke: PLATEFORME_CHART.grid, strokeWidth: 1 }}
                   content={
-                    <PlateformeChartTooltip valueLabel={rev.revenueLabel} unit=" €" />
+                    <PlateformeChartTooltip
+                      valueLabel={rev.revenueLabel}
+                      unit={` ${currencySymbol}`}
+                    />
                   }
                 />
                 <Line
@@ -184,7 +224,7 @@ export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
         </CardContent>
       </Card>
 
-      {chiffreAffaires.repartitionParPlan.length > 0 && (
+      {tranche.repartitionParPlan.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -193,10 +233,10 @@ export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-6">
-              {chiffreAffaires.repartitionParPlan.map((plan) => (
+              {tranche.repartitionParPlan.map((plan) => (
                 <div key={plan.plan} className="min-w-[120px]">
                   <p className="text-2xl font-bold tabular-nums">
-                    {formatEur.format(plan.montantMensuel)}
+                    {fmt.format(plan.montantMensuel)}
                   </p>
                   <p className="text-sm font-medium">{plan.plan}</p>
                   <p className="text-xs text-muted-foreground">
@@ -209,6 +249,52 @@ export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
           </CardContent>
         </Card>
       )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
+
+interface RevenueSectionProps {
+  chiffreAffaires: ChiffreAffaires;
+}
+
+export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
+  // Use parDevise if available (new multi-currency API), fall back to legacy flat fields
+  const tranches: TrancheDevise[] = useMemo(() => {
+    if (chiffreAffaires.parDevise && chiffreAffaires.parDevise.length > 0) {
+      return chiffreAffaires.parDevise;
+    }
+    // Backwards compat: build a single tranche from flat fields
+    return [
+      {
+        devise: chiffreAffaires.devise ?? "EUR",
+        mrr: chiffreAffaires.mrr,
+        arr: chiffreAffaires.arr,
+        variationMensuellePct: chiffreAffaires.variationMensuellePct,
+        evolution12Mois: chiffreAffaires.evolution12Mois,
+        repartitionParPlan: chiffreAffaires.repartitionParPlan,
+      },
+    ];
+  }, [chiffreAffaires]);
+
+  const multiDevise = tranches.length > 1;
+
+  return (
+    <section className="space-y-8">
+      {tranches.map((tranche) => (
+        <TrancheSection
+          key={tranche.devise}
+          tranche={tranche}
+          locale={intl}
+          showCurrencyLabel={multiDevise}
+        />
+      ))}
     </section>
   );
 }

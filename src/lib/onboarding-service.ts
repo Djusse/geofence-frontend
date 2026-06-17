@@ -16,24 +16,33 @@ export interface EtapeOnboarding extends EtapeOnboardingDef {
 }
 
 export const ETAPES_ONBOARDING_PARTICULIER: EtapeOnboardingDef[] = [
-  { id: "dashboard", cible: "[data-onboarding='dashboard']" },
-  { id: "objects", cible: "[data-onboarding='nav-objects']" },
-  { id: "alerts", cible: "[data-onboarding='nav-alerts']" },
+  { id: "dashboard",    cible: "[data-onboarding='nav-dashboard']" },
+  { id: "objects",      cible: "[data-onboarding='nav-objects']" },
+  { id: "alerts",       cible: "[data-onboarding='nav-alerts']" },
+  { id: "rapports",     cible: "[data-onboarding='nav-rapports']" },
   { id: "subscription", cible: "[data-onboarding='nav-subscription']" },
+  { id: "profil",       cible: "[data-onboarding='nav-profil']" },
 ];
 
 export const ETAPES_ONBOARDING_PLATEFORME: EtapeOnboardingDef[] = [
-  { id: "dashboard", cible: "[data-onboarding='dashboard']" },
-  { id: "templates", cible: "[data-onboarding='nav-templates']" },
-  { id: "api-keys", cible: "[data-onboarding='nav-api-keys']" },
-  { id: "stats", cible: "[data-onboarding='nav-stats']" },
+  { id: "dashboard",    cible: "[data-onboarding='nav-dashboard']" },
+  { id: "templates",    cible: "[data-onboarding='nav-templates']" },
+  { id: "api-keys",     cible: "[data-onboarding='nav-api-keys']" },
+  { id: "webhook",      cible: "[data-onboarding='nav-webhook']" },
+  { id: "stats",        cible: "[data-onboarding='nav-stats']" },
+  { id: "rapports",     cible: "[data-onboarding='nav-rapports']" },
+  { id: "subscription", cible: "[data-onboarding='nav-subscription']" },
 ];
 
 export const ETAPES_ONBOARDING_SUPERADMIN: EtapeOnboardingDef[] = [
-  { id: "dashboard", cible: "[data-onboarding='dashboard']" },
-  { id: "plateformes", cible: "[data-onboarding='nav-plateformes']" },
-  { id: "particuliers", cible: "[data-onboarding='nav-particuliers']" },
-  { id: "stats", cible: "[data-onboarding='nav-stats']" },
+  { id: "dashboard",       cible: "[data-onboarding='nav-dashboard']" },
+  { id: "plateformes",     cible: "[data-onboarding='nav-plateformes']" },
+  { id: "particuliers",    cible: "[data-onboarding='nav-particuliers']" },
+  { id: "abonnements",     cible: "[data-onboarding='nav-abonnements']" },
+  { id: "chiffre-affaires",cible: "[data-onboarding='nav-chiffre-affaires']" },
+  { id: "stats",           cible: "[data-onboarding='nav-stats']" },
+  { id: "rapports",        cible: "[data-onboarding='nav-rapports']" },
+  { id: "parametres",      cible: "[data-onboarding='nav-parametres']" },
 ];
 
 export interface ProgressionOnboarding {

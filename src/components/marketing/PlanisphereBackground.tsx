@@ -25,7 +25,7 @@ export function PlanisphereBackground({
       <style jsx global>{`
         .gf-planisphere-edges,
         .gf-planisphere-center {
-          background-color: #061939;
+          background-color: #064c87;
           -webkit-mask-image: url(/planisphere.svg);
           mask-image: url(/planisphere.svg);
           -webkit-mask-size: contain;

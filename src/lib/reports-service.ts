@@ -22,8 +22,8 @@ import { STATS_PLATEFORME_MOCK } from "./platform-service";
 let rapportsPlanifiesStore: RapportPlanifie[] = [
   {
     id: "sched-1",
-    titre: "Résumé hebdomadaire",
-    portee: "utilisateur",
+    titre: "Résumé hebdomadaire plateforme",
+    portee: "plateforme",
     frequence: "hebdomadaire",
     format: "csv",
     emailDestinataire: "admin@example.fr",

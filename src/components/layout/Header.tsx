@@ -104,9 +104,9 @@ export function Header() {
           </div>
         )}
 
-        <ContextualHelp pathname={pathname} />
+        {isParticulier && <ContextualHelp pathname={pathname} />}
 
-        <NotificationBell />
+        {isParticulier && <NotificationBell />}
 
         <Separator orientation="vertical" className="h-6 hidden sm:block" />
 

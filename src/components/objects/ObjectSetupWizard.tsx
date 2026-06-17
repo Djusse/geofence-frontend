@@ -57,7 +57,7 @@ export function ObjectSetupWizard() {
   const { t } = useI18n();
   const router = useRouter();
   const { addNewObject, updateExistingObject } = useObjects();
-  const { abonnement } = useSubscription();
+  const { abonnement, recharger: rechargerAbonnement } = useSubscription();
   const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
     useObjectPhotos();
 
@@ -105,6 +105,8 @@ export function ObjectSetupWizard() {
       });
       const monitored = objetSurveilleVersMonitoredObject(created);
       addNewObject(monitored);
+      // Resync le compteur d'utilisation dans l'abonnement après création d'objet
+      rechargerAbonnement();
       setObjet(monitored);
       setEtape(2);
     } catch {

@@ -198,13 +198,15 @@ export const appFr: AppContent = {
     reports: {
       title: "Export & rapports",
       descriptionParticulier: "Exportez vos mesures et générez des rapports personnels.",
-      descriptionPlateforme: "Exportez les mesures et produisez des rapports pour votre plateforme.",
+      descriptionPlateforme: "Produisez des rapports d'activité agrégés pour votre plateforme.",
       descriptionSuperadmin: "Exportez les données et générez des rapports à l'échelle de la plateforme.",
       tabExport: "Export de données",
       tabReports: "Rapports",
       tabScheduled: "Rapports planifiés",
       superadminExportHint:
         "En tant que SuperAdmin, utilisez l'onglet Rapports avec la portée « Plateforme » pour des exports agrégés. L'export brut par objet est disponible aux utilisateurs et plateformes.",
+      orgAdminExportHint:
+        "L'export de mesures brutes par objet n'est pas disponible pour les administrateurs de plateforme. Les objets et mesures sont gérés par votre système via la clé API. Utilisez l'onglet Rapports pour générer des synthèses d'activité agrégées sur votre plateforme.",
     },
     statistics: {
       titleGlobal: "Statistiques globales",
@@ -1099,10 +1101,20 @@ export const appFr: AppContent = {
           description:
             "Visualisez et filtrez les alertes déclenchées par vos règles de surveillance.",
         },
+        rapports: {
+          title: "Export & rapports",
+          description:
+            "Exportez vos mesures en CSV/JSON et générez des rapports d'activité personnalisés.",
+        },
         subscription: {
           title: "Abonnement",
           description:
             "Suivez votre utilisation par rapport aux limites de votre plan et changez de formule si besoin.",
+        },
+        profil: {
+          title: "Mon profil",
+          description:
+            "Gérez vos informations personnelles, vos préférences de notification et la langue de l'interface.",
         },
       },
       plateforme: {
@@ -1121,10 +1133,25 @@ export const appFr: AppContent = {
           description:
             "Générez et gérez vos clés API pour intégrer Geofence à vos systèmes et applications.",
         },
+        webhook: {
+          title: "Webhook",
+          description:
+            "Configurez un endpoint pour recevoir les alertes en temps réel dans votre système.",
+        },
         stats: {
           title: "Statistiques",
           description:
             "Suivez l'utilisation multi-utilisateurs et analysez les performances de votre plateforme.",
+        },
+        rapports: {
+          title: "Export & rapports",
+          description:
+            "Produisez des rapports d'activité agrégés et planifiez des envois automatiques.",
+        },
+        subscription: {
+          title: "Abonnement",
+          description:
+            "Consultez votre plan actuel, suivez votre utilisation et changez de formule si nécessaire.",
         },
       },
       superadmin: {
@@ -1143,10 +1170,30 @@ export const appFr: AppContent = {
           description:
             "Gérez les comptes particuliers et suivez leur activité sur l'ensemble du service.",
         },
+        abonnements: {
+          title: "Plans d'abonnement",
+          description:
+            "Créez, modifiez et activez les formules proposées aux utilisateurs de la plateforme.",
+        },
+        "chiffre-affaires": {
+          title: "Chiffre d'affaires",
+          description:
+            "Suivez le MRR, l'ARR et l'évolution des revenus récurrents par plan et par devise.",
+        },
         stats: {
           title: "Statistiques",
           description:
             "Analysez les indicateurs globaux de la plateforme et l'évolution de l'usage.",
+        },
+        rapports: {
+          title: "Export & rapports",
+          description:
+            "Exportez les données et générez des rapports à l'échelle de toute la plateforme.",
+        },
+        parametres: {
+          title: "Paramètres",
+          description:
+            "Configurez les seuils système, le mode maintenance et la politique de rétention des données.",
         },
       },
     },

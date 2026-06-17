@@ -110,6 +110,8 @@ export function AlertList() {
   const dispatch = useAppDispatch();
   const alerts = useAppSelector((s) => s.alerts.items);
   const unreadCount = useAppSelector((s) => s.alerts.unreadCount);
+  const alertsError = useAppSelector((s) => s.alerts.error);
+  const alertsLoading = useAppSelector((s) => s.alerts.isLoading);
   const objects = useAppSelector((s) => s.objects.items);
 
   const [search, setSearch] = useState("");
@@ -404,7 +406,21 @@ export function AlertList() {
 
       {/* Alert list */}
       <div className="space-y-2">
-        {paginated.length === 0 ? (
+        {alertsLoading ? (
+          <div className="rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center text-muted-foreground">
+            <Bell className={cn("size-10 opacity-30 animate-pulse", neutral && "text-[#f35704]")} />
+            <p className="text-sm font-medium">{a.loading ?? "Chargement des alertes…"}</p>
+          </div>
+        ) : alertsError ? (
+          <div className={cn(
+            "rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center",
+            neutral ? "gf-empty-state text-muted-foreground" : "text-destructive"
+          )}>
+            <Bell className={cn("size-10 opacity-30", neutral ? "text-[#f35704]" : "text-destructive")} />
+            <p className="text-sm font-medium">{a.loadError ?? "Impossible de charger les alertes."}</p>
+            <p className="text-xs text-muted-foreground">{alertsError}</p>
+          </div>
+        ) : paginated.length === 0 ? (
           <div
             className={cn(
               "rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center text-muted-foreground",

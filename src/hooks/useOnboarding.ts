@@ -64,7 +64,10 @@ export function useOnboarding() {
     if (!userId) return;
     const p = lireProgression(userId);
     setProgression(p);
-    if (doitAfficherOnboarding(userId)) {
+    // Démarre le tutoriel si la progression indique qu'il est en cours
+    // (non terminé et non ignoré) — ce cas couvre aussi le relancement
+    // depuis une autre page suivi d'une navigation vers /dashboard.
+    if (!p.termine && !p.ignore) {
       const premiereIncomplete = etapes.findIndex(
         (e) => !p.etapesCompletees.includes(e.id)
       );

@@ -274,6 +274,31 @@ function TabOverview({ object }: { object: MonitoredObject }) {
 }
 
 // ---------------------------------------------------------------------------
+// Helpers de couleur par type de paramètre (thème particulier)
+// ---------------------------------------------------------------------------
+
+const PARAM_TYPE_CONFIG = {
+  [TypeParametre.NUMERIQUE]: {
+    icon: Activity,
+    barClass: "bg-border",
+    iconBg: "bg-muted",
+    iconColor: "text-muted-foreground",
+  },
+  [TypeParametre.GEOSPATIAL]: {
+    icon: MapPin,
+    barClass: "bg-border",
+    iconBg: "bg-muted",
+    iconColor: "text-muted-foreground",
+  },
+  [TypeParametre.CHAINE]: {
+    icon: Type,
+    barClass: "bg-border",
+    iconBg: "bg-muted",
+    iconColor: "text-muted-foreground",
+  },
+} as const;
+
+// ---------------------------------------------------------------------------
 // Tab: Paramètres
 // ---------------------------------------------------------------------------
 
@@ -302,6 +327,7 @@ function TabParameters({
 
   return (
     <div className="space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {dp.configured(parametres.length)}
@@ -309,7 +335,7 @@ function TabParameters({
         <Button
           size="sm"
           onClick={onAddParameter}
-          className="gap-1.5 shrink-0"
+          className="gap-1.5 shrink-0 rounded-full"
           disabled={!canAddParameter}
           title={limitMessage}
         >
@@ -318,138 +344,157 @@ function TabParameters({
         </Button>
       </div>
 
+      {/* État vide */}
       {parametres.length === 0 ? (
-        <Card className="py-12">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
-              <Layers className="size-6 text-muted-foreground" />
-            </div>
-            <div>
-              <p className="font-medium">{dp.emptyTitle}</p>
-              <p className="text-sm text-muted-foreground mt-1 max-w-md">{dp.emptyDesc}</p>
-            </div>
-            <Button
-              size="sm"
-              onClick={onAddParameter}
-              className="gap-1.5 mt-1"
-              disabled={!canAddParameter}
-              title={limitMessage}
-            >
-              <Plus className="size-4" />
-              {dp.addParameter}
-            </Button>
-            {!canAddParameter && limitMessage && (
-              <p className="text-xs text-destructive max-w-sm">{limitMessage}</p>
-            )}
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-muted/30 py-14 text-center px-6">
+          <div className="flex size-14 items-center justify-center rounded-full bg-muted ring-8 ring-muted/40">
+            <Layers className="size-6 text-muted-foreground" />
           </div>
-        </Card>
+          <div className="space-y-1">
+            <p className="font-semibold text-sm">{dp.emptyTitle}</p>
+            <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">{dp.emptyDesc}</p>
+          </div>
+          <Button
+            size="sm"
+            onClick={onAddParameter}
+            className="gap-1.5 rounded-full"
+            disabled={!canAddParameter}
+            title={limitMessage}
+          >
+            <Plus className="size-4" />
+            {dp.addParameter}
+          </Button>
+          {!canAddParameter && limitMessage && (
+            <p className="text-xs text-destructive max-w-sm">{limitMessage}</p>
+          )}
+        </div>
       ) : (
-        <div className="space-y-3">
-          {parametres.map((param: Parametre) => (
-            <Card key={param.id} className="overflow-hidden">
-              <div
-                className={`h-1 ${
-                  param.type === TypeParametre.NUMERIQUE
-                    ? "bg-blue-500"
-                    : param.type === TypeParametre.GEOSPATIAL
-                    ? "bg-violet-500"
-                    : "bg-[#f35704]"
-                }`}
-              />
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-medium text-sm">{param.nom}</h4>
-                      <ParameterBadge type={param.type} />
-                      <Badge variant="secondary" className="font-mono text-[10px] select-all cursor-text text-muted-foreground" title="ID requis dans l'application mobile">
-                        {param.id}
-                      </Badge>
-                      {!param.estActif && (
-                        <Badge variant="outline" className="text-[11px] text-muted-foreground">
-                          {dp.disabled}
-                        </Badge>
-                      )}
-                    </div>
-                    {param.description && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                        {param.description}
-                      </p>
-                    )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {parametres.map((param: Parametre) => {
+            const cfg = PARAM_TYPE_CONFIG[param.type] ?? PARAM_TYPE_CONFIG[TypeParametre.NUMERIQUE];
+            const TypeIcon = cfg.icon;
+            const isDeleting = deletingParamId === param.id;
 
-                    {/* Type-specific summary */}
+            return (
+              <div
+                key={param.id}
+                className="group relative flex flex-col rounded-2xl border border-border bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+              >
+                {/* Séparateur haut discret */}
+                <div className="h-px w-full bg-border" />
+
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  {/* Ligne titre */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${cfg.iconBg}`}>
+                        <TypeIcon className={`size-4 ${cfg.iconColor}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#061939] leading-tight truncate">
+                          {param.nom}
+                        </p>
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <ParameterBadge type={param.type} />
+                          {!param.estActif && (
+                            <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                              {dp.disabled}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={() => onEditParameter(param)}
+                        disabled={isLoadingParam || deletingParamId !== null}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:text-[#061939] hover:bg-[#f7f7f9] transition-colors disabled:opacity-50"
+                        aria-label={p.editObject(param.nom)}
+                      >
+                        {isLoadingParam ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Edit2 className="size-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteParameter(param.id)}
+                        disabled={isDeleting}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+                        aria-label={`${p.delete} ${param.nom}`}
+                      >
+                        {isDeleting ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="size-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  {param.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                      {param.description}
+                    </p>
+                  )}
+
+                  {/* Métadonnées type-specific */}
+                  <div className="flex flex-wrap items-center gap-2 mt-auto pt-2 border-t border-[#f0f0f2]">
+                    {/* Numérique */}
                     {param.type === TypeParametre.NUMERIQUE && (
-                      <div className="flex items-center gap-2 mt-2">
+                      <>
                         {"unite" in param && param.unite && (
-                          <span className="text-xs bg-muted px-2 py-0.5 rounded font-mono">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-mono font-medium text-muted-foreground">
                             {param.unite}
                           </span>
                         )}
                         {"regles" in param && param.regles.length > 0 && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             {dp.thresholds(param.regles.length)}
                           </span>
                         )}
-                      </div>
+                      </>
                     )}
-                    {param.type === TypeParametre.GEOSPATIAL &&
-                      "configuration" in param && (
-                        <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                          <MapPin className="size-3" />
-                          <span>
-                            {dp.zones(
-                              (param.configuration.zonesCercle?.length ?? 0) +
-                                (param.configuration.zonesPolygone?.length ?? 0),
-                              !!param.configuration.trajetPredefini
-                            )}
-                          </span>
-                        </div>
-                      )}
-                    {param.type === TypeParametre.CHAINE &&
-                      "configuration" in param && (
-                        <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                          <Type className="size-3" />
-                          <span>
-                            {param.configuration.valeursAutorisees.length === 0
-                              ? dp.allValuesAccepted
-                              : dp.valuesAllowed(param.configuration.valeursAutorisees.length)}
-                          </span>
-                        </div>
-                      )}
-                  </div>
-                  {/* Actions */}
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onEditParameter(param)}
-                      disabled={isLoadingParam || deletingParamId !== null}
-                      className="text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded hover:bg-muted disabled:opacity-50"
-                      aria-label={p.editObject(param.nom)}
+
+                    {/* Géospatial */}
+                    {param.type === TypeParametre.GEOSPATIAL && "configuration" in param && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <MapPin className="size-3" />
+                        {dp.zones(
+                          (param.configuration.zonesCercle?.length ?? 0) +
+                            (param.configuration.zonesPolygone?.length ?? 0),
+                          !!param.configuration.trajetPredefini
+                        )}
+                      </span>
+                    )}
+
+                    {/* Chaîne */}
+                    {param.type === TypeParametre.CHAINE && "configuration" in param && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Type className="size-3" />
+                        {param.configuration.valeursAutorisees.length === 0
+                          ? dp.allValuesAccepted
+                          : dp.valuesAllowed(param.configuration.valeursAutorisees.length)}
+                      </span>
+                    )}
+
+                    {/* ID complet */}
+                    <span
+                      className="ml-auto font-mono text-[10px] text-muted-foreground/50 select-all cursor-text"
+                      title="ID du paramètre"
                     >
-                      {isLoadingParam ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Edit2 className="size-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteParameter(param.id)}
-                      disabled={deletingParamId === param.id}
-                      className="text-muted-foreground hover:text-destructive transition-colors p-1.5 rounded hover:bg-muted disabled:opacity-50"
-                      aria-label={`${p.delete} ${param.nom}`}
-                    >
-                      {deletingParamId === param.id ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-3.5" />
-                      )}
-                    </button>
+                      {param.id}
+                    </span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

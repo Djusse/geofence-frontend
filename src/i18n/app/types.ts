@@ -174,6 +174,7 @@ export interface AppContent {
       tabReports: string;
       tabScheduled: string;
       superadminExportHint: string;
+      orgAdminExportHint: string;
     };
     statistics: {
       titleGlobal: string;
@@ -921,15 +922,15 @@ export interface AppContent {
     };
     steps: {
       particulier: Record<
-        "dashboard" | "objects" | "alerts" | "subscription",
+        "dashboard" | "objects" | "alerts" | "rapports" | "subscription" | "profil",
         { title: string; description: string }
       >;
       plateforme: Record<
-        "dashboard" | "templates" | "api-keys" | "stats",
+        "dashboard" | "templates" | "api-keys" | "webhook" | "stats" | "rapports" | "subscription",
         { title: string; description: string }
       >;
       superadmin: Record<
-        "dashboard" | "plateformes" | "particuliers" | "stats",
+        "dashboard" | "plateformes" | "particuliers" | "abonnements" | "chiffre-affaires" | "stats" | "rapports" | "parametres",
         { title: string; description: string }
       >;
     };

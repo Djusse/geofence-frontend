@@ -11,10 +11,10 @@ export type ParticulierNavItem = {
 };
 
 export const PARTICULIER_NAV: ParticulierNavItem[] = [
-  { href: "/dashboard", onboarding: "nav-dashboard" },
-  { href: "/objects", onboarding: "nav-objects" },
-  { href: "/alerts", onboarding: "nav-alerts" },
-  { href: "/rapports" },
+  { href: "/dashboard",  onboarding: "nav-dashboard" },
+  { href: "/objects",    onboarding: "nav-objects" },
+  { href: "/alerts",     onboarding: "nav-alerts" },
+  { href: "/rapports",   onboarding: "nav-rapports" },
   { href: "/abonnement", onboarding: "nav-subscription" },
-  { href: "/profil" },
+  { href: "/profil",     onboarding: "nav-profil" },
 ];

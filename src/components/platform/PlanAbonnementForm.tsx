@@ -115,7 +115,7 @@ function toPayload(form: FormData): Omit<PlanAbonnement, "id" | "createdAt" | "u
     periodeFacturation: form.periodeFacturation,
     typePlan: form.typePlan,
     estActif: form.estActif,
-    estRecommande: form.estRecommande || undefined,
+    estRecommande: form.estRecommande,
     fonctionnalites: form.fonctionnalites,
     limites,
   };

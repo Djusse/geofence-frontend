@@ -113,9 +113,18 @@ export function OnboardingTour() {
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [actif, etape]);
 
+  // Au montage et à chaque changement d'étape, on attend que le DOM soit
+  // stable (sidebar animée, layout hydraté) avant de calculer la position.
   useEffect(() => {
     updateLayout();
-  }, [updateLayout, etapeCourante]);
+  }, [updateLayout]);
+
+  // Second essai après 300 ms pour les cas où la sidebar anime son entrée
+  useEffect(() => {
+    if (!actif || !etape) return;
+    const timer = setTimeout(updateLayout, 300);
+    return () => clearTimeout(timer);
+  }, [actif, etape, etapeCourante, updateLayout]);
 
   useEffect(() => {
     if (!actif || !etape) return;

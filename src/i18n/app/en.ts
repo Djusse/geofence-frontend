@@ -202,13 +202,15 @@ export const appEn: AppContent = {
       descriptionParticulier:
         "Export your measurements and generate personal reports.",
       descriptionPlateforme:
-        "Export measurements and produce reports for your platform.",
+        "Generate aggregated activity reports for your platform.",
       descriptionSuperadmin: "Export data and generate platform-wide reports.",
       tabExport: "Data export",
       tabReports: "Reports",
       tabScheduled: "Scheduled reports",
       superadminExportHint:
         "As SuperAdmin, use the Reports tab with Platform scope for aggregated exports. Raw per-object export is available to users and platforms.",
+      orgAdminExportHint:
+        "Raw per-object measurement export is not available for platform administrators. Objects and measurements are managed by your system via API key. Use the Reports tab to generate aggregated activity summaries for your platform.",
     },
     statistics: {
       titleGlobal: "Global statistics",
@@ -1126,10 +1128,20 @@ export const appEn: AppContent = {
           description:
             "View and filter alerts triggered by your monitoring rules.",
         },
+        rapports: {
+          title: "Export & reports",
+          description:
+            "Export your measurements as CSV/JSON and generate custom activity reports.",
+        },
         subscription: {
           title: "Subscription",
           description:
             "Track usage against your plan limits and upgrade when needed.",
+        },
+        profil: {
+          title: "My profile",
+          description:
+            "Manage your personal information, notification preferences, and interface language.",
         },
       },
       plateforme: {
@@ -1148,10 +1160,25 @@ export const appEn: AppContent = {
           description:
             "Generate and manage API keys to integrate Geofence with your systems.",
         },
+        webhook: {
+          title: "Webhook",
+          description:
+            "Configure an endpoint to receive alerts in real time in your system.",
+        },
         stats: {
           title: "Statistics",
           description:
             "Track multi-user usage and analyze your platform performance.",
+        },
+        rapports: {
+          title: "Export & reports",
+          description:
+            "Produce aggregated activity reports and schedule automatic sends.",
+        },
+        subscription: {
+          title: "Subscription",
+          description:
+            "View your current plan, track usage, and switch plans if needed.",
         },
       },
       superadmin: {
@@ -1170,9 +1197,29 @@ export const appEn: AppContent = {
           description:
             "Manage individual accounts and track their activity across the service.",
         },
+        abonnements: {
+          title: "Subscription plans",
+          description:
+            "Create, edit, and activate the plans offered to platform users.",
+        },
+        "chiffre-affaires": {
+          title: "Revenue",
+          description:
+            "Track MRR, ARR, and recurring revenue trends by plan and currency.",
+        },
         stats: {
           title: "Statistics",
           description: "Analyze global platform metrics and usage trends.",
+        },
+        rapports: {
+          title: "Export & reports",
+          description:
+            "Export data and generate reports across the entire platform.",
+        },
+        parametres: {
+          title: "Settings",
+          description:
+            "Configure system thresholds, maintenance mode, and data retention policy.",
         },
       },
     },

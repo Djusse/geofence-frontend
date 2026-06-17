@@ -304,8 +304,11 @@ const objectsSlice = createSlice({
       state.error = null;
     },
     addObject: (state, action: PayloadAction<MonitoredObject>) => {
-      state.items.unshift(action.payload);
-      state.pagination.total = state.items.length;
+      const exists = state.items.some((o) => o.id === action.payload.id);
+      if (!exists) {
+        state.items.unshift(action.payload);
+        state.pagination.total = state.items.length;
+      }
     },
     updateObject: (state, action: PayloadAction<MonitoredObject>) => {
       const index = state.items.findIndex((obj) => obj.id === action.payload.id);

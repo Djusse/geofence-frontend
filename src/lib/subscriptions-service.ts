@@ -115,7 +115,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-gratuit",
     nom: "Gratuit",
-    description: "Démarrez gratuitement avec 5 utilisateurs et 3 objets par utilisateur.",
+    description: "Démarrez gratuitement avec 3 objets par plateforme et 2 paramètres par objet.",
     prix: 0,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -129,8 +129,8 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       limiteTauxApiParMinute: 60,
     },
     fonctionnalites: [
-      "5 utilisateurs maximum",
-      "3 objets par utilisateur",
+      "1 plateforme",
+      "3 objets par plateforme",
       "2 paramètres par objet",
       "Webhook configuré",
       "Templates personnalisés",
@@ -143,7 +143,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-business",
     nom: "Business",
-    description: "Pour les plateformes en croissance avec jusqu'à 50 utilisateurs.",
+    description: "Pour les plateformes en croissance avec jusqu'à 20 objets et 10 paramètres par objet.",
     prix: 49.99,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -152,18 +152,18 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxObjets: 20,
       maxParametresParObjet: 10,
       maxAppareils: 20,
-      retentionDonneeJours: 180,
-      maxAlertesParJour: 2000,
-      limiteTauxApiParMinute: 600,
+      retentionDonneeJours: 365,
+      maxAlertesParJour: 1000,
+      limiteTauxApiParMinute: 300,
     },
     fonctionnalites: [
-      "50 utilisateurs maximum",
-      "20 objets par utilisateur",
+      "1 plateforme",
+      "20 objets par plateforme",
       "10 paramètres par objet",
       "Webhook configuré",
       "Templates personnalisés",
       "Clés API plateforme",
-      "Historique 180 jours",
+      "Historique 365 jours",
       "Support par email",
     ],
     estActif: true,
@@ -174,7 +174,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-enterprise",
     nom: "Enterprise",
-    description: "Utilisateurs, objets et paramètres illimités pour les grandes plateformes.",
+    description: "Objets et paramètres illimités pour les grandes plateformes.",
     prix: 199.99,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -188,7 +188,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       limiteTauxApiParMinute: -1,
     },
     fonctionnalites: [
-      "Utilisateurs illimités",
+      "1 plateforme",
       "Objets illimités",
       "Paramètres illimités",
       "Webhook configuré",
@@ -266,9 +266,10 @@ const subscriptionsService = {
 
   async listerPlans(typePlan?: TypePlan): Promise<PlanAbonnement[]> {
     if (USE_MOCKS) {
+      const actifs = activePlansStore.filter((p) => p.estActif);
       return typePlan
-        ? activePlansStore.filter((p) => p.typePlan === typePlan)
-        : [...activePlansStore];
+        ? actifs.filter((p) => p.typePlan === typePlan)
+        : actifs;
     }
     const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
       params: typePlan ? { typePlan } : undefined,

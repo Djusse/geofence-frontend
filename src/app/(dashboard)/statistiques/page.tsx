@@ -23,7 +23,7 @@ export default function StatistiquesPage() {
 
   return (
     <RoleGuard
-      roles={[RoleUtilisateur.PLATEFORME_ADMIN]}
+      roles={[RoleUtilisateur.PLATEFORME_ADMIN, RoleUtilisateur.SUPERADMIN]}
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">

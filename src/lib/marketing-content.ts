@@ -68,122 +68,323 @@ print(f"Token: {token}")`,
 HttpResponse<String> response = client.send(request, 
     HttpResponse.BodyHandlers.ofString());`,
   },
-  // Authentification - Register
-  register: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/auth/register" \\
+  // Instanciation d'un template
+  instanciation: {
+    curl: `curl -X POST "${API_BASE_URL}/v1/instances" \\
+  -H "Authorization: Bearer gf_org_VOTRE_CLE_API_PLATEFORME" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "prenom": "Jean",
-    "nom": "Dupont",
-    "email": "jean.dupont@example.com",
-    "motDePasse": "MotDePasseSecurise123!",
-    "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": false,
-    "acceptationCGU": true
-  }'`,
-    javascript: `const response = await fetch("${API_BASE_URL}/v1/auth/register", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    prenom: "Jean",
-    nom: "Dupont",
-    email: "jean.dupont@example.com",
-    motDePasse: "MotDePasseSecurise123!",
-    confirmationMotDePasse: "MotDePasseSecurise123!",
-    isPlateforme: false,
-    acceptationCGU: true,
-  }),
-});
-const data = await response.json();`,
-    python: `import requests
-
-response = requests.post(
-    "${API_BASE_URL}/v1/auth/register",
-    json={
-        "prenom": "Jean",
-        "nom": "Dupont",
-        "email": "jean.dupont@example.com",
-        "motDePasse": "MotDePasseSecurise123!",
-        "confirmationMotDePasse": "MotDePasseSecurise123!",
-        "isPlateforme": False,
-        "acceptationCGU": True,
-    },
-)
-print(response.json())`,
-    java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/auth/register"))
-    .header("Content-Type", "application/json")
-    .POST(HttpRequest.BodyPublishers.ofString("""
-        {
-          "prenom": "Jean",
-          "nom": "Dupont",
-          "email": "jean.dupont@example.com",
-          "motDePasse": "MotDePasseSecurise123!",
-          "confirmationMotDePasse": "MotDePasseSecurise123!",
-          "isPlateforme": false,
-          "acceptationCGU": true
+    "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+    "nom": "Camion de Livraison 102",
+    "identifiantUtilisateur": "usr_client_9821",
+    "parametres": [
+      {
+        "nom": "Niveau carburant",
+        "type": "NUMERIC",
+        "unite": "%",
+        "regles": [
+          {
+            "type": "SEUIL_SIMPLE",
+            "direction": "min",
+            "valeur": 20.0
+          }
+        ]
+      },
+      {
+        "nom": "Statut moteur",
+        "type": "STRING",
+        "configuration": {
+          "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+          "valeursDeclenchantes": ["EN_PANNE"]
         }
-    """))
-    .build();`,
-  },
-  // Envoyer une mesure simple
-  mesure: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/mesures/{objetId}" \\
-  -H "X-Api-Key: VOTRE_CLE_API_DISPOSITIF" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "parametreId": "uuid-du-parametre",
-    "valeur": 24.5,
-    "horodatage": "2026-06-09T10:30:00Z"
+      },
+      {
+        "nom": "Position GPS",
+        "type": "GEOSPATIAL",
+        "configuration": {
+          "zonesCercle": [
+            {
+              "nom": "Dépôt Principal",
+              "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+              "rayonMetres": 1000,
+              "regles": [{ "type": "SORTIE" }]
+            }
+          ]
+        }
+      }
+    ]
   }'`,
-    javascript: `const objetId = "uuid-de-votre-objet";
-const response = await fetch(\`${API_BASE_URL}/v1/mesures/\${objetId}\`, {
+    javascript: `const response = await fetch("${API_BASE_URL}/v1/instances", {
   method: "POST",
   headers: {
-    "X-Api-Key": "VOTRE_CLE_API_DISPOSITIF",
+    "Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME",
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    parametreId: "uuid-du-parametre",
-    valeur: 24.5,
-    horodatage: new Date().toISOString(),
+    typeObjetId: "81148ec2-f563-4646-b838-d0c05a66fb75",
+    nom: "Camion de Livraison 102",
+    identifiantUtilisateur: "usr_client_9821",
+    parametres: [
+      {
+        nom: "Niveau carburant",
+        type: "NUMERIC",
+        unite: "%",
+        regles: [
+          { type: "SEUIL_SIMPLE", direction: "min", valeur: 20.0 }
+        ],
+      },
+      {
+        nom: "Statut moteur",
+        type: "STRING",
+        configuration: {
+          valeursAutorisees: ["EN_MARCHE", "ARRET", "EN_PANNE"],
+          valeursDeclenchantes: ["EN_PANNE"],
+        },
+      },
+      {
+        nom: "Position GPS",
+        type: "GEOSPATIAL",
+        configuration: {
+          zonesCercle: [
+            {
+              nom: "Dépôt Principal",
+              centre: { type: "Point", coordinates: [11.518, 3.864] },
+              rayonMetres: 1000,
+              regles: [{ type: "SORTIE" }],
+            },
+          ],
+        },
+      },
+    ],
   }),
 });
-const data = await response.json();
-// data contient: { accepte, mesureId, alertesDeclenchees }
-console.log(\`Alertes déclenchées: \${data.alertesDeclenchees}\`);`,
-    python: `import requests
-from datetime import datetime
 
-objet_id = "uuid-de-votre-objet"
+const data = await response.json();
+// Réponse : { objetId, dispositif: { cleAPI, lienEnvoi } }
+console.log("Objet créé :", data.objetId);
+console.log("Clé dispositif :", data.dispositif.cleAPI);
+// Conservez cette clé — elle est nécessaire pour envoyer des mesures`,
+    python: `import requests
+
 response = requests.post(
-    f"${API_BASE_URL}/v1/mesures/{objet_id}",
-    headers={"X-Api-Key": "VOTRE_CLE_API_DISPOSITIF"},
+    "${API_BASE_URL}/v1/instances",
+    headers={"Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME"},
     json={
-        "parametreId": "uuid-du-parametre",
-        "valeur": 24.5,
-        "horodatage": datetime.utcnow().isoformat() + "Z",
+        "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+        "nom": "Camion de Livraison 102",
+        "identifiantUtilisateur": "usr_client_9821",
+        "parametres": [
+            {
+                "nom": "Niveau carburant",
+                "type": "NUMERIC",
+                "unite": "%",
+                "regles": [
+                    {"type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0}
+                ],
+            },
+            {
+                "nom": "Statut moteur",
+                "type": "STRING",
+                "configuration": {
+                    "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+                    "valeursDeclenchantes": ["EN_PANNE"],
+                },
+            },
+            {
+                "nom": "Position GPS",
+                "type": "GEOSPATIAL",
+                "configuration": {
+                    "zonesCercle": [
+                        {
+                            "nom": "Dépôt Principal",
+                            "centre": {"type": "Point", "coordinates": [11.518, 3.864]},
+                            "rayonMetres": 1000,
+                            "regles": [{"type": "SORTIE"}],
+                        }
+                    ]
+                },
+            },
+        ],
     },
 )
 data = response.json()
-print(f"Accepté: {data['accepte']}, Alertes: {data['alertesDeclenchees']}")`,
-    java: `String objetId = "uuid-de-votre-objet";
-HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId))
-    .header("X-Api-Key", "VOTRE_CLE_API_DISPOSITIF")
+print(f"Objet créé : {data['objetId']}")
+print(f"Clé dispositif : {data['dispositif']['cleAPI']}")`,
+    java: `HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("${API_BASE_URL}/v1/instances"))
+    .header("Authorization", "Bearer gf_org_VOTRE_CLE_API_PLATEFORME")
     .header("Content-Type", "application/json")
     .POST(HttpRequest.BodyPublishers.ofString("""
         {
-          "parametreId": "uuid-du-parametre",
-          "valeur": 24.5,
+          "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+          "nom": "Camion de Livraison 102",
+          "identifiantUtilisateur": "usr_client_9821",
+          "parametres": [
+            {
+              "nom": "Niveau carburant",
+              "type": "NUMERIC",
+              "unite": "%",
+              "regles": [
+                { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0 }
+              ]
+            },
+            {
+              "nom": "Statut moteur",
+              "type": "STRING",
+              "configuration": {
+                "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+                "valeursDeclenchantes": ["EN_PANNE"]
+              }
+            },
+            {
+              "nom": "Position GPS",
+              "type": "GEOSPATIAL",
+              "configuration": {
+                "zonesCercle": [{
+                  "nom": "Dépôt Principal",
+                  "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+                  "rayonMetres": 1000,
+                  "regles": [{ "type": "SORTIE" }]
+                }]
+              }
+            }
+          ]
+        }
+    """))
+    .build();
+HttpResponse<String> resp = client.send(request,
+    HttpResponse.BodyHandlers.ofString());
+// Extraire la clé dispositif de la réponse JSON`,
+  },
+  // Envoyer une mesure simple
+  mesure: {
+    curl: `# Exemple 1 — Paramètre numérique (température)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-temperature",
+    "valeur": 24.5,
+    "horodatage": "2026-06-09T10:30:00Z"
+  }'
+
+# Exemple 2 — Paramètre STRING (statut machine)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-statut",
+    "valeur": "EN_PANNE",
+    "horodatage": "2026-06-09T10:30:05Z"
+  }'
+
+# Exemple 3 — Paramètre GEOSPATIAL (position GPS)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-gps",
+    "valeur": { "lat": 3.864, "lng": 11.518 },
+    "horodatage": "2026-06-09T10:30:10Z"
+  }'`,
+    javascript: `const objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
+const apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
+const baseUrl = "${API_BASE_URL}/v1/mesures";
+
+async function envoyerMesure(parametreId, valeur) {
+  const response = await fetch(\`\${baseUrl}/\${objetId}\`, {
+    method: "POST",
+    headers: {
+      "X-Api-Key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      parametreId,
+      valeur,
+      horodatage: new Date().toISOString(),
+    }),
+  });
+  return response.json();
+  // Réponse : { accepte, mesureId, alertesDeclenchees }
+}
+
+// --- Paramètre NUMERIC ---
+await envoyerMesure("param-uuid-temperature", 24.5);
+
+// --- Paramètre STRING ---
+await envoyerMesure("param-uuid-statut", "EN_PANNE");
+// Valeur = l'une des valeursAutorisees configurées lors de l'instanciation
+
+// --- Paramètre GEOSPATIAL — 3 formats acceptés ---
+await envoyerMesure("param-uuid-gps", { lat: 3.864, lng: 11.518 }); // objet
+await envoyerMesure("param-uuid-gps", "3.864,11.518");               // "lat,lng"
+await envoyerMesure("param-uuid-gps", '{"lat":3.864,"lng":11.518}'); // JSON string`,
+    python: `import requests
+from datetime import datetime
+
+objet_id = "39adce46-86f4-4520-819c-d82ea7dfecae"
+api_key  = "dev_0wt6p5i1z26lrwwdlqv9"
+base_url = f"${API_BASE_URL}/v1/mesures/{objet_id}"
+
+def envoyer_mesure(parametre_id: str, valeur):
+    resp = requests.post(
+        base_url,
+        headers={"X-Api-Key": api_key},
+        json={
+            "parametreId": parametre_id,
+            "valeur": valeur,
+            "horodatage": datetime.utcnow().isoformat() + "Z",
+        },
+    )
+    data = resp.json()
+    print(f"Accepté: {data['accepte']} | Alertes: {data['alertesDeclenchees']}")
+    return data
+
+# --- Paramètre NUMERIC ---
+envoyer_mesure("param-uuid-temperature", 24.5)
+
+# --- Paramètre STRING ---
+# valeur = l'une des valeursAutorisees configurées à l'instanciation
+envoyer_mesure("param-uuid-statut", "EN_PANNE")
+
+# --- Paramètre GEOSPATIAL ---
+envoyer_mesure("param-uuid-gps", {"lat": 3.864, "lng": 11.518})  # objet
+envoyer_mesure("param-uuid-gps", "3.864,11.518")                 # "lat,lng"`,
+    java: `String objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
+String apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
+
+// --- Envoi générique ---
+private static HttpResponse<String> envoyerMesure(
+    HttpClient client, String objetId, String apiKey,
+    String parametreId, String valeurJson
+) throws Exception {
+    String body = """
+        {
+          "parametreId": "%s",
+          "valeur": %s,
           "horodatage": "%s"
         }
-    """.formatted(Instant.now().toString())))
-    .build();
-HttpResponse<String> response = client.send(request, 
-    HttpResponse.BodyHandlers.ofString());`,
+    """.formatted(parametreId, valeurJson, Instant.now().toString());
+
+    HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId))
+        .header("X-Api-Key", apiKey)
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(body))
+        .build();
+
+    return client.send(request, HttpResponse.BodyHandlers.ofString());
+}
+
+// --- Paramètre NUMERIC ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-temperature", "24.5");
+
+// --- Paramètre STRING ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-statut", "\\"EN_PANNE\\"");
+
+// --- Paramètre GEOSPATIAL ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-gps",
+    "{\\"lat\\": 3.864, \\"lng\\": 11.518}");`,
   },
   // Envoyer un lot de mesures
   mesureBatch: {
@@ -278,88 +479,7 @@ HttpRequest request = HttpRequest.newBuilder()
     )))
     .build();`,
   },
-  // Lister les objets
-  listObjets: {
-    curl: `curl -X GET "${API_BASE_URL}/v1/objets?page=1&limite=10" \\
-  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
-    javascript: `const response = await fetch("${API_BASE_URL}/v1/objets?page=1&limite=10", {
-  method: "GET",
-  headers: {
-    Authorization: "Bearer VOTRE_TOKEN_JWT",
-  },
-});
-const data = await response.json();
-// data contient: { contenu: [...], total, page, taillePage }
-console.log(\`Total objets: \${data.total}\`);`,
-    python: `import requests
 
-response = requests.get(
-    "${API_BASE_URL}/v1/objets",
-    headers={"Authorization": "Bearer VOTRE_TOKEN_JWT"},
-    params={"page": 1, "limite": 10},
-)
-data = response.json()
-print(f"Total: {data['total']}")
-for objet in data["contenu"]:
-    print(f"- {objet['nom']}: {objet['statut']}")`,
-    java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/objets?page=1&limite=10"))
-    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
-    .GET()
-    .build();
-HttpResponse<String> response = client.send(request, 
-    HttpResponse.BodyHandlers.ofString());`,
-  },
-  // Créer un objet
-  createObjet: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/objets" \\
-  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "nom": "Camion Livraison 42",
-    "description": "Camion frigorifique zone Nord",
-    "identifiantExterne": "TRUCK-042"
-  }'`,
-    javascript: `const response = await fetch("${API_BASE_URL}/v1/objets", {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer VOTRE_TOKEN_JWT",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    nom: "Camion Livraison 42",
-    description: "Camion frigorifique zone Nord",
-    identifiantExterne: "TRUCK-042",
-  }),
-});
-const objet = await response.json();
-console.log(\`Objet créé avec ID: \${objet.id}\`);`,
-    python: `import requests
-
-response = requests.post(
-    "${API_BASE_URL}/v1/objets",
-    headers={"Authorization": "Bearer VOTRE_TOKEN_JWT"},
-    json={
-        "nom": "Camion Livraison 42",
-        "description": "Camion frigorifique zone Nord",
-        "identifiantExterne": "TRUCK-042",
-    },
-)
-objet = response.json()
-print(f"Objet créé: {objet['id']}")`,
-    java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/objets"))
-    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
-    .header("Content-Type", "application/json")
-    .POST(HttpRequest.BodyPublishers.ofString("""
-        {
-          "nom": "Camion Livraison 42",
-          "description": "Camion frigorifique zone Nord",
-          "identifiantExterne": "TRUCK-042"
-        }
-    """))
-    .build();`,
-  },
   // Webhook - Vérification de signature
   webhookVerify: {
     curl: `# Exemple de payload webhook reçu

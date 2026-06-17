@@ -58,7 +58,7 @@ export function ReportPreview({ rapport }: { rapport: RapportGenere }) {
         <Stat label={p.stats.measurements} value={s.nombreMesures.toLocaleString(intl)} />
         <Stat label={p.stats.alerts} value={String(s.nombreAlertes)} />
         <Stat label={p.stats.objects} value={String(s.objetsConcernes)} />
-        {s.moyenne !== undefined && (
+        {s.moyenne != null && (
           <Stat label={p.stats.average} value={`${s.moyenne.toFixed(1)}`} />
         )}
       </div>

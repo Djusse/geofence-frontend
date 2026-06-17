@@ -429,10 +429,9 @@ export const marketingFr: MarketingContent = {
       sections: [
         { id: "introduction", titre: "Introduction" },
         { id: "authentification", titre: "Authentification" },
-        { id: "inscription", titre: "Inscription" },
+        { id: "instanciation", titre: "Instanciation (B2B)" },
         { id: "mesures", titre: "Mesures" },
         { id: "mesures-batch", titre: "Mesures par lot" },
-        { id: "objets", titre: "Objets" },
         { id: "webhooks", titre: "Webhooks" },
         { id: "erreurs", titre: "Codes d'erreur" },
       ],
@@ -456,29 +455,25 @@ export const marketingFr: MarketingContent = {
       },
       auth: {
         title: "Authentification",
-        intro: "L'API Geofence supporte deux types d'authentification selon le cas d'usage :",
+        intro: "L'API Geofence B2B supporte deux types d'authentification selon l'action :",
         jwt: {
-          title: "JWT (Utilisateurs)",
-          description: "Pour les opérations utilisateur : création d'objets, consultation des alertes, gestion du profil.",
-          endpoint: "POST /v1/auth/login",
+          title: "Clé API Plateforme (Instanciation)",
+          description: "Pour la création dynamique d'objets à partir de vos templates.",
+          endpoint: "POST /v1/instances",
           requestBody: `{
-  "email": "utilisateur@example.com",
-  "motDePasse": "votreMotDePasse",
-  "seRappelerDeMoi": true
+  "typeObjetId": "uuid-du-template",
+  "nom": "Camion Test",
+  "identifiantUtilisateur": "user_123"
 }`,
           responseBody: `{
-  "token": "eyJhbGciOiJIUzI1NiIs...",
-  "utilisateur": {
-    "id": "uuid",
-    "prenom": "Jean",
-    "nom": "Dupont",
-    "email": "utilisateur@example.com",
-    "role": "PARTICULIER"
-  },
-  "plateformeId": "uuid"
+  "objetId": "uuid",
+  "dispositif": {
+    "cleAPI": "dev_xyz...",
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_xyz..."
+  }
 }`,
-          usage: "Utilisez le token dans l'en-tête Authorization de vos requêtes :",
-          usageExample: "Authorization: Bearer eyJhbGciOiJIUzI1NiIs...",
+          usage: "Utilisez la clé API Plateforme (gf_org_...) générée depuis votre tableau de bord :",
+          usageExample: "Authorization: Bearer gf_org_...",
         },
         deviceKey: {
           title: "Clé API Dispositif",
@@ -491,67 +486,105 @@ export const marketingFr: MarketingContent = {
           method2Example: "?apiKey=VOTRE_CLE_API_DISPOSITIF",
         },
       },
-      register: {
-        title: "Inscription",
-        description: "Créez un nouveau compte utilisateur (particulier ou plateforme).",
-        endpoint: "POST /v1/auth/register",
+      instanciation: {
+        title: "Instanciation B2B",
+        description: "Créez dynamiquement un nouvel objet basé sur un template existant. L'API vous retourne immédiatement l'identifiant de l'objet et la clé API du dispositif généré.",
+        endpoint: "POST /v1/instances",
+        auth: "Clé API Plateforme (Authorization: Bearer gf_org_...)",
         requestBody: `{
-  "prenom": "Jean",
-  "nom": "Dupont",
-  "email": "jean.dupont@example.com",
-  "motDePasse": "MotDePasseSecurise123!",
-  "confirmationMotDePasse": "MotDePasseSecurise123!",
-  "isPlateforme": false,
-  "acceptationCGU": true
+  "typeObjetId": "uuid-du-template",
+  "nom": "Camion 42",
+  "identifiantUtilisateur": "ext_user_123",
+  "parametres": [
+    {
+      "nom": "Position",
+      "type": "GEOSPATIAL",
+      "configuration": {
+        "zonesPolygone": [{
+          "polygone": {
+            "type": "Polygon",
+            "coordinates": [[[11.5, 3.8], [11.6, 3.8], [11.6, 3.9], [11.5, 3.9], [11.5, 3.8]]]
+          },
+          "regles": [{"type": "SORTIE"}]
+        }]
+      }
+    }
+  ]
 }`,
         responseBody: `{
-  "utilisateur": {
-    "id": "uuid",
-    "prenom": "Jean",
-    "nom": "Dupont",
-    "email": "jean.dupont@example.com",
-    "role": "PARTICULIER"
-  },
-  "plateformeId": "uuid",
-  "message": "Un email de vérification a été envoyé."
+  "objetId": "uuid",
+  "dispositif": {
+    "cleAPI": "dev_abc123def456",
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456"
+  }
 }`,
         notes: [
-          "Le champ isPlateforme: false crée un compte particulier, true crée un compte développeur plateforme",
-          "L'acceptation des CGU (acceptationCGU: true) est obligatoire",
-          "Les deux mots de passe doivent être identiques",
-          "Un email de vérification est envoyé automatiquement",
+          "typeObjetId doit être l'UUID d'un template valide créé depuis votre tableau de bord.",
+          "identifiantUtilisateur vous permet d'associer cet objet à un de vos propres utilisateurs.",
+          "Les configurations de paramètres surchargent les règles de base du template.",
         ],
       },
       measurements: {
         title: "Envoyer une mesure",
-        description: "Envoyez une mesure unique pour un paramètre d'un objet.",
+        description: "Envoyez une mesure unique pour un paramètre d'un objet. Le format du champ `valeur` dépend du type de paramètre configuré lors de l'instanciation.",
         endpoint: "POST /v1/mesures/{objetId}",
-        auth: "Clé API Dispositif (X-Api-Key)",
-        requestBody: `{
-  "parametreId": "uuid-du-parametre",
+        auth: "Clé API Dispositif (X-Api-Key: dev_...)",
+        requestBody: `// Paramètre NUMERIC — valeur décimale
+{
+  "parametreId": "param-uuid-temperature",
   "valeur": 24.5,
   "horodatage": "2026-06-09T10:30:00Z"
+}
+
+// Paramètre STRING — valeur texte discrète
+{
+  "parametreId": "param-uuid-statut",
+  "valeur": "EN_PANNE",
+  "horodatage": "2026-06-09T10:30:05Z"
+}
+
+// Paramètre GEOSPATIAL — coordonnées GPS
+{
+  "parametreId": "param-uuid-gps",
+  "valeur": { "lat": 3.864, "lng": 11.518 },
+  "horodatage": "2026-06-09T10:30:10Z"
 }`,
         requestFields: [
-          { field: "parametreId", type: "UUID", required: true, description: "Identifiant du paramètre cible" },
-          { field: "valeur", type: "number | string", required: true, description: "Valeur de la mesure (numérique, texte ou coordonnées GPS)" },
-          { field: "horodatage", type: "ISO 8601", required: false, description: "Date/heure de la mesure (défaut: maintenant)" },
+          {
+            field: "parametreId",
+            type: "UUID",
+            required: true,
+            description: "UUID du paramètre cible (retourné à l'instanciation dans dispositif.parametresIds).",
+          },
+          {
+            field: "valeur",
+            type: "number | string | object",
+            required: true,
+            description: "Valeur de la mesure. Type selon le paramètre : number pour NUMERIC, string pour STRING, objet { lat, lng } ou chaîne \"lat,lng\" pour GEOSPATIAL.",
+          },
+          {
+            field: "horodatage",
+            type: "ISO 8601",
+            required: false,
+            default: "now()",
+            description: "Date/heure UTC de la mesure. Si absent, le serveur utilise l'heure de réception.",
+          },
         ],
         responseBody: `{
   "accepte": true,
-  "mesureId": "uuid",
+  "mesureId": "7f3a1c2e-9d4b-4e5f-a6b7-c8d9e0f1a2b3",
   "alertesDeclenchees": 2
 }`,
         responseFields: [
-          { field: "accepte", description: "Indique si la mesure a été acceptée" },
-          { field: "mesureId", description: "Identifiant unique de la mesure" },
-          { field: "alertesDeclenchees", description: "Nombre d'alertes déclenchées par cette mesure" },
+          { field: "accepte", description: "true si la mesure a été enregistrée" },
+          { field: "mesureId", description: "UUID unique de la mesure enregistrée" },
+          { field: "alertesDeclenchees", description: "Nombre d'alertes déclenchées par le moteur de règles" },
         ],
         ping: {
           title: "Tester la connexion",
           endpoint: "GET /v1/mesures/{objetId}/ping",
-          description: "Vérifiez que votre clé API est valide sans enregistrer de mesure.",
-          response: '{"actif": true}',
+          description: "Vérifiez que votre clé API est valide et que l'objet existe, sans enregistrer de mesure.",
+          response: '{"actif": true, "objetId": "39adce46-...", "objetNom": "Camion 102"}',
         },
       },
       measurementsBatch: {
@@ -600,41 +633,7 @@ export const marketingFr: MarketingContent = {
           "Transaction atomique : toutes les mesures valides sont acceptées",
         ],
       },
-      objects: {
-        title: "Gestion des objets",
-        description: "Les objets représentent les entités que vous surveillez (véhicules, capteurs, équipements).",
-        endpoints: [
-          { method: "GET", path: "/v1/objets", description: "Liste paginée de vos objets", auth: "JWT" },
-          { method: "POST", path: "/v1/objets", description: "Créer un nouvel objet", auth: "JWT" },
-          { method: "GET", path: "/v1/objets/{objetId}", description: "Détails d'un objet spécifique", auth: "JWT" },
-          { method: "PUT", path: "/v1/objets/{objetId}", description: "Mettre à jour un objet", auth: "JWT" },
-          { method: "DELETE", path: "/v1/objets/{objetId}", description: "Supprimer un objet", auth: "JWT" },
-        ],
-        queryParams: [
-          { field: "page", type: "number", default: "1", description: "Numéro de page" },
-          { field: "limite", type: "number", default: "10", description: "Objets par page (max 100)" },
-          { field: "recherche", type: "string", optional: true, description: "Filtrer par nom ou identifiant" },
-          { field: "statut", type: "string", optional: true, description: "Filtrer par statut (ACTIF, INACTIF)" },
-          { field: "triPar", type: "string", optional: true, description: "Champ de tri (nom, dateCreation)" },
-          { field: "ordreTri", type: "string", default: "desc", description: "Ordre (asc, desc)" },
-        ],
-        objectStructure: `{
-  "id": "uuid",
-  "nom": "Camion Livraison 42",
-  "description": "Camion frigorifique zone Nord",
-  "identifiantExterne": "TRUCK-042",
-  "statut": "ACTIF",
-  "dateCreation": "2026-06-01T10:00:00Z",
-  "derniereMesure": "2026-06-09T10:30:00Z",
-  "nombreParametres": 5,
-  "nombreAlertes": 12
-}`,
-        createBody: `{
-  "nom": "Camion Livraison 42",
-  "description": "Camion frigorifique zone Nord",
-  "identifiantExterne": "TRUCK-042"
-}`,
-      },
+
       webhooks: {
         title: "Webhooks",
         description: "Les webhooks permettent aux comptes plateforme de recevoir des notifications en temps réel lors d'événements (alertes déclenchées, mesures reçues).",

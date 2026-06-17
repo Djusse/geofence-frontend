@@ -176,13 +176,26 @@ export interface RepartitionRevenuPlan {
   montantMensuel: number;
 }
 
+/** Revenue slice for a single currency. */
+export interface TrancheDevise {
+  devise: string;
+  mrr: number;
+  arr: number;
+  variationMensuellePct: number;
+  evolution12Mois: PointRevenuMensuel[];
+  repartitionParPlan: RepartitionRevenuPlan[];
+}
+
 export interface ChiffreAffaires {
+  // Legacy flat fields (first currency slice — backwards compat)
   mrr: number;
   arr: number;
   variationMensuellePct: number;
   devise: string;
   evolution12Mois: PointRevenuMensuel[];
   repartitionParPlan: RepartitionRevenuPlan[];
+  // Multi-currency breakdown — one entry per currency found
+  parDevise: TrancheDevise[];
 }
 
 // Re-export for convenience

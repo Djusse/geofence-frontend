@@ -20,9 +20,11 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import profileService from "@/lib/profile-service";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useAuth } from "@/hooks/useAuth";
 
 export function PasswordChangeForm() {
   const pw = useAppContent().profile.password;
+  const { isSuperAdmin } = useAuth();
   const [actuel, setActuel] = useState("");
   const [nouveau, setNouveau] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -61,6 +63,8 @@ export function PasswordChangeForm() {
       setIsSaving(false);
     }
   }
+
+  if (isSuperAdmin) return null;
 
   return (
     <Card className="overflow-visible lg:sticky lg:top-6">

@@ -27,7 +27,7 @@ import { useAppContent } from "@/hooks/useAppContent";
 
 export function ProfileEditor() {
   const pe = useAppContent().profile.editor;
-  const { utilisateur } = useAuth();
+  const { utilisateur, isSuperAdmin } = useAuth();
   const dispatch = useAppDispatch();
 
   const [prenom, setPrenom] = useState(utilisateur?.prenom ?? "");
@@ -146,6 +146,7 @@ export function ProfileEditor() {
 
         <Separator />
 
+        {!isSuperAdmin && (
         <div className="space-y-4">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -180,6 +181,7 @@ export function ProfileEditor() {
             </Button>
           </form>
         </div>
+        )}
       </CardContent>
     </Card>
   );

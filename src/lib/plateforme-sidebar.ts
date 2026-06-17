@@ -27,23 +27,23 @@ export type PlateformeNavItem = {
 };
 
 export const PLATEFORME_ADMIN_NAV: PlateformeNavItem[] = [
-  { href: "/dashboard", icon: LayoutDashboard, onboarding: "nav-dashboard" },
-  { href: "/templates", icon: Globe, onboarding: "nav-templates" },
-  { href: "/cles-api", icon: Key, onboarding: "nav-api-keys" },
-  { href: "/webhook", icon: Webhook },
-  { href: "/statistiques", icon: BarChart3, onboarding: "nav-stats" },
-  { href: "/rapports", icon: FileBarChart },
-  { href: "/abonnement", icon: CreditCard, onboarding: "nav-subscription" },
-  { href: "/profil", icon: User },
+  { href: "/dashboard",  icon: LayoutDashboard, onboarding: "nav-dashboard" },
+  { href: "/templates",  icon: Globe,            onboarding: "nav-templates" },
+  { href: "/cles-api",   icon: Key,              onboarding: "nav-api-keys" },
+  { href: "/webhook",    icon: Webhook,          onboarding: "nav-webhook" },
+  { href: "/statistiques", icon: BarChart3,      onboarding: "nav-stats" },
+  { href: "/rapports",   icon: FileBarChart,     onboarding: "nav-rapports" },
+  { href: "/abonnement", icon: CreditCard,       onboarding: "nav-subscription" },
+  { href: "/profil",     icon: User },
 ];
 
 export const SUPERADMIN_NAV: PlateformeNavItem[] = [
-  { href: "/dashboard", icon: LayoutDashboard, onboarding: "nav-dashboard" },
-  { href: "/plateformes", icon: Building2, onboarding: "nav-plateformes" },
-  { href: "/particuliers", icon: Users, onboarding: "nav-particuliers" },
-  { href: "/abonnements", icon: CreditCard },
-  { href: "/chiffre-affaires", icon: Banknote },
-  { href: "/statistiques", icon: BarChart3, onboarding: "nav-stats" },
-  { href: "/rapports", icon: FileBarChart },
-  { href: "/parametres", icon: Settings },
+  { href: "/dashboard",       icon: LayoutDashboard, onboarding: "nav-dashboard" },
+  { href: "/plateformes",     icon: Building2,       onboarding: "nav-plateformes" },
+  { href: "/particuliers",    icon: Users,           onboarding: "nav-particuliers" },
+  { href: "/abonnements",     icon: CreditCard,      onboarding: "nav-abonnements" },
+  { href: "/chiffre-affaires",icon: Banknote,        onboarding: "nav-chiffre-affaires" },
+  { href: "/statistiques",    icon: BarChart3,       onboarding: "nav-stats" },
+  { href: "/rapports",        icon: FileBarChart,    onboarding: "nav-rapports" },
+  { href: "/parametres",      icon: Settings,        onboarding: "nav-parametres" },
 ];

@@ -17,6 +17,7 @@ import { NotificationPreferences } from "@/components/profile/NotificationPrefer
 import { AccountDeletionDialog } from "@/components/profile/AccountDeletionDialog";
 import { HelpCenterPanel } from "@/components/education/HelpCenterPanel";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SuperAdminAccessInfo } from "@/components/profile/SuperAdminAccessInfo";
 import {
   Card,
   CardContent,
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/card";
 import { useI18n } from "@/contexts/I18nProvider";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useAuth } from "@/hooks/useAuth";
 
 function PreferencesLocaleCard() {
   const { t } = useI18n();
@@ -44,6 +46,7 @@ function PreferencesLocaleCard() {
 
 export default function ProfilPage() {
   const p = useAppContent().pages.profile;
+  const { isSuperAdmin } = useAuth();
 
   return (
     <Container>
@@ -73,14 +76,23 @@ export default function ProfilPage() {
           </TabsList>
 
           <TabsContent value="profil" className="mt-0 space-y-6">
-            <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-              <ProfileEditor />
-              <PasswordChangeForm />
-            </div>
+            {isSuperAdmin ? (
+              /* SuperAdmin : formulaire d'identité seul, sans changement de mdp */
+              <div className="max-w-xl">
+                <ProfileEditor />
+              </div>
+            ) : (
+              <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+                <ProfileEditor />
+                <PasswordChangeForm />
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="securite" className="mt-0 space-y-6">
+            {isSuperAdmin && <SuperAdminAccessInfo />}
             <SecuritySettings />
+            {/* AccountDeletionDialog se masque lui-même pour le SuperAdmin */}
             <AccountDeletionDialog />
           </TabsContent>
 

@@ -42,9 +42,8 @@ function buildFrequencyData(alerts: Alert[], locale: string) {
 export function UserDashboard() {
   const app = useAppContent();
   const { locale } = useI18n();
-  const { loadObjects } = useObjects();
+  const { loadObjects, items: objects } = useObjects();
   useAlertsLoader();
-  const objects = useAppSelector((s) => s.objects.items);
   const alerts = useAppSelector((s) => s.alerts.items);
   const unreadCount = useAppSelector((s) => s.alerts.unreadCount);
 

@@ -83,7 +83,7 @@ export function alerteApiVersAlert(alerte: AlerteApi): Alert {
     },
     isRead: alerte.estLue,
     triggeredAt: alerte.declencheeAt,
-    resolvedAt: alerte.lueAt ?? undefined,
+    resolvedAt: undefined,
   };
 }
 

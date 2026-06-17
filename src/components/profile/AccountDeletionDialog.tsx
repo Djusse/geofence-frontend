@@ -33,8 +33,12 @@ import { useAppContent } from "@/hooks/useAppContent";
 
 export function AccountDeletionDialog() {
   const del = useAppContent().profile.deletion;
-  const { logout } = useAuth();
+  const { logout, isSuperAdmin } = useAuth();
   const router = useRouter();
+
+  // Le SuperAdmin se connecte par magic link et n'a pas de mot de passe —
+  // la suppression de compte depuis l'UI n'a pas de sens pour ce rôle.
+  if (isSuperAdmin) return null;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [confirme, setConfirme] = useState(false);
