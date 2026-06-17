@@ -1,32 +1,16 @@
 "use client";
 
-/**
- * DeviceStatus — connectivity indicator for a device.
- * Requirements: 7.1, 7.2, 13.1
- */
-
 import { Cpu, Wifi, WifiOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatutAppareil, type Appareil } from "@/types/objects";
 import { cn } from "@/lib/utils";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface DeviceStatusProps {
   appareil: Appareil;
-  /** Minutes without measurement before considered inactive (default: 60). */
   seuilInactiviteMinutes?: number;
   className?: string;
-}
-
-function formatRelative(iso?: string): string {
-  if (!iso) return "Jamais";
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "À l'instant";
-  if (m < 60) return `Il y a ${m} min`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `Il y a ${h} h`;
-  return `Il y a ${Math.floor(h / 24)} j`;
 }
 
 function estInactif(appareil: Appareil, seuilMinutes: number): boolean {
@@ -41,6 +25,20 @@ export function DeviceStatus({
   seuilInactiviteMinutes = 60,
   className,
 }: DeviceStatusProps) {
+  const d = useAppContent().devices;
+  const rel = d.relative;
+
+  function formatRelative(iso?: string): string {
+    if (!iso) return rel.never;
+    const diff = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(diff / 60000);
+    if (m < 1) return rel.justNow;
+    if (m < 60) return rel.minutesAgo(m);
+    const h = Math.floor(m / 60);
+    if (h < 24) return rel.hoursAgo(h);
+    return rel.daysAgo(Math.floor(h / 24));
+  }
+
   const inactif = estInactif(appareil, seuilInactiviteMinutes);
   const enLigne = !inactif && appareil.statut === StatutAppareil.ACTIF;
 
@@ -51,7 +49,7 @@ export function DeviceStatus({
           className={cn(
             "h-12 w-12 rounded-full flex items-center justify-center flex-shrink-0",
             enLigne
-              ? "bg-emerald-500/15 text-emerald-600"
+              ? "bg-[#f35704]/15 text-[#f35704]"
               : "bg-slate-500/15 text-slate-500"
           )}
         >
@@ -66,7 +64,7 @@ export function DeviceStatus({
               className={cn(
                 "text-xs gap-1",
                 enLigne
-                  ? "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                  ? "text-[#e04e03] dark:text-[#f35704] bg-[#f35704]/10 border-[#f35704]/20"
                   : "text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20"
               )}
             >
@@ -75,10 +73,10 @@ export function DeviceStatus({
               ) : (
                 <WifiOff className="size-3" aria-hidden />
               )}
-              {enLigne ? "En ligne" : "Hors ligne"}
+              {enLigne ? d.status.online : d.status.offline}
             </Badge>
             <span className="text-xs text-muted-foreground">
-              Vu {formatRelative(appareil.derniereMesureAt)}
+              {d.status.seen} {formatRelative(appareil.derniereMesureAt)}
             </span>
           </div>
         </div>

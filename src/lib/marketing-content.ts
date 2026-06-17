@@ -1,377 +1,601 @@
 /**
- * Contenu statique du site marketing — Phase 10
+ * Contenu marketing non traduit (exemples de code) et icônes partagées.
  */
 
 import type { LucideIcon } from "lucide-react";
-import {
-  Bell,
-  Box,
-  Gauge,
-  MapPin,
-  Shield,
-  Webhook,
-} from "lucide-react";
+import { Bell, Box, Gauge, MapPin, Shield, Webhook } from "lucide-react";
 
-// ---------------------------------------------------------------------------
-// Hero & étapes
-// ---------------------------------------------------------------------------
-
-export const ETAPES_FONCTIONNEMENT = [
-  {
-    numero: 1,
-    titre: "Créez vos objets",
-    description:
-      "Définissez ce que vous souhaitez surveiller : véhicules, capteurs, équipements ou actifs mobiles.",
-  },
-  {
-    numero: 2,
-    titre: "Configurez les paramètres",
-    description:
-      "Ajoutez des paramètres numériques, géospatiaux ou texte avec des règles d'alerte personnalisées.",
-  },
-  {
-    numero: 3,
-    titre: "Connectez vos dispositifs",
-    description:
-      "Envoyez les mesures via l'API REST avec votre clé dispositif — intégration en quelques minutes.",
-  },
-  {
-    numero: 4,
-    titre: "Surveillez en temps réel",
-    description:
-      "Visualisez les données, recevez des alertes et analysez l'historique depuis votre tableau de bord.",
-  },
-] as const;
-
-// ---------------------------------------------------------------------------
-// Fonctionnalités (6 cartes)
-// ---------------------------------------------------------------------------
-
-export interface FonctionnaliteMarketing {
-  icon: LucideIcon;
-  titre: string;
-  description: string;
-}
-
-export const FONCTIONNALITES: FonctionnaliteMarketing[] = [
-  {
-    icon: Gauge,
-    titre: "Monitoring temps réel",
-    description:
-      "Graphiques interactifs et cartes mises à jour automatiquement pour suivre l'état de vos objets.",
-  },
-  {
-    icon: Bell,
-    titre: "Alertes intelligentes",
-    description:
-      "Seuils, zones géographiques et détection de tendances — notifications e-mail ou webhook.",
-  },
-  {
-    icon: MapPin,
-    titre: "Géolocalisation avancée",
-    description:
-      "Zones circulaires ou polygonales, trajets prédéfinis et calcul d'ETA sur carte interactive.",
-  },
-  {
-    icon: Box,
-    titre: "Gestion multi-objets",
-    description:
-      "Créez et organisez autant d'objets que votre plan le permet, avec historique complet.",
-  },
-  {
-    icon: Webhook,
-    titre: "Intégration API",
-    description:
-      "API REST documentée, clés dispositif et webhooks plateforme pour vos systèmes existants.",
-  },
-  {
-    icon: Shield,
-    titre: "Sécurité & conformité",
-    description:
-      "Authentification JWT, chiffrement HTTPS et contrôle d'accès par rôle (particulier, org., admin).",
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Types de paramètres
-// ---------------------------------------------------------------------------
-
-export const TYPES_PARAMETRES = [
-  {
-    id: "numerique",
-    label: "Numérique",
-    titre: "Température, niveau, vitesse…",
-    description:
-      "Surveillez des valeurs continues avec seuils simples, plages dynamiques ou détection de tendance.",
-    exemples: ["Température moteur (°C)", "Niveau de carburant (%)", "Pression (bar)"],
-    capacites: [
-      "Seuils min / max avec sévérité",
-      "Plages horaires dynamiques",
-      "Détection de variation en %",
-      "Graphiques avec zones colorées",
-    ],
-  },
-  {
-    id: "geospatial",
-    label: "Géospatial",
-    titre: "Position, zones, trajets",
-    description:
-      "Suivez la position GPS de vos actifs et définissez des règles d'entrée/sortie de zone ou d'écart de trajet.",
-    exemples: ["Position véhicule", "Géofencing entrepôt", "Itinéraire de livraison"],
-    capacites: [
-      "Zones cercle et polygone (PostGIS)",
-      "Trajets prédéfinis avec tolérance",
-      "Historique de positions sur carte",
-      "Calcul d'ETA à la demande",
-    ],
-  },
-  {
-    id: "string",
-    label: "Chaîne",
-    titre: "Statuts et états discrets",
-    description:
-      "Définissez les valeurs autorisées et déclenchez des alertes sur des changements d'état spécifiques.",
-    exemples: ["État machine (marche/arrêt)", "Mode opératoire", "Code défaut"],
-    capacites: [
-      "Liste de valeurs autorisées",
-      "Alertes sur valeurs ciblées",
-      "Timeline et fréquence",
-      "Corrélation multi-paramètres",
-    ],
-  },
-] as const;
-
-// ---------------------------------------------------------------------------
-// Cas d'usage
-// ---------------------------------------------------------------------------
-
-export const CAS_USAGE = [
-  {
-    image: "/transport.png",
-    imageWidth: 960,
-    imageHeight: 640,
-    imageVariant: "dark" as const,
-    titre: "Transport & logistique",
-    description:
-      "Suivez votre flotte en temps réel, recevez des alertes de déviation de trajet et optimisez les livraisons.",
-    parametres: "Position GPS, vitesse, température cargo",
-    imageSide: "left" as const,
-  },
-  {
-    image: "/plante1.png",
-    imageWidth: 645,
-    imageHeight: 645,
-    imageVariant: "dark" as const,
-    titre: "Agriculture",
-    description:
-      "Surveillez l'humidité des sols, la température des serres et l'état de vos équipements agricoles.",
-    parametres: "Humidité, température, niveau réservoir",
-    imageSide: "right" as const,
-  },
-  {
-    image: "/industrie1.png",
-    imageWidth: 640,
-    imageHeight: 430,
-    imageVariant: "dark" as const,
-    titre: "Industrie",
-    description:
-      "Anticipez les pannes machines grâce aux seuils de vibration, température et pression en continu.",
-    parametres: "Vibration, pression, statut machine",
-    imageSide: "left" as const,
-  },
-  {
-    image: "/securite.png",
-    imageWidth: 417,
-    imageHeight: 285,
-    imageVariant: "photo" as const,
-    titre: "Sécurité",
-    description:
-      "Définissez des zones interdites et soyez alerté immédiatement en cas d'intrusion ou de sortie non autorisée.",
-    parametres: "Position, état porte, détection mouvement",
-    imageSide: "right" as const,
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Comparaison audiences
-// ---------------------------------------------------------------------------
-
-export const COMPARAISON_AUDIENCES = {
-  particulier: {
-    titre: "Particuliers & indépendants",
-    sousTitre: "Démarrez rapidement, sans complexité",
-    points: [
-      "Création libre d'objets sans template",
-      "Alertes par e-mail",
-      "Tableau de bord personnel",
-      "Plans accessibles dès 9,99 €/mois",
-      "Idéal pour flottes légères ou projets IoT",
-    ],
-    cta: { label: "Créer un compte particulier", href: "/register" },
-  },
-  entreprise: {
-    titre: "Entreprises & développeurs",
-    sousTitre: "Standardisez et intégrez à grande échelle",
-    points: [
-      "Templates d'objets pour vos équipes",
-      "Webhooks et clés API plateforme",
-      "Statistiques multi-utilisateurs",
-      "Plans entreprise avec limites étendues",
-      "Idéal pour intégrateurs et DSI",
-    ],
-    cta: { label: "Créer un compte plateforme", href: "/register" },
-  },
+export const FEATURE_ICONS: Record<string, LucideIcon> = {
+  monitoring: Gauge,
+  alerts: Bell,
+  geolocation: MapPin,
+  "multi-objects": Box,
+  api: Webhook,
+  security: Shield,
 };
 
-// ---------------------------------------------------------------------------
-// Témoignages
-// ---------------------------------------------------------------------------
-
-export const TEMOIGNAGES = [
-  {
-    id: "1",
-    nom: "Marie Dupont",
-    role: "Responsable logistique",
-    entreprise: "TransEuro",
-    note: 5,
-    texte:
-      "Geofence nous a permis de réduire de 30 % les alertes tardives sur notre flotte. L'interface est claire et l'intégration API rapide.",
-  },
-  {
-    id: "2",
-    nom: "Karim Benali",
-    role: "CTO",
-    entreprise: "AgriSense",
-    note: 5,
-    texte:
-      "Les zones géographiques et les webhooks plateforme ont transformé notre supervision des serres connectées.",
-  },
-  {
-    id: "3",
-    nom: "Sophie Martin",
-    role: "Indépendante",
-    entreprise: "Projet perso IoT",
-    note: 4,
-    texte:
-      "En tant que particulière, j'ai configuré mes capteurs en une après-midi. Les graphiques temps réel sont excellents.",
-  },
-  {
-    id: "4",
-    nom: "Thomas Leroy",
-    role: "Directeur technique",
-    entreprise: "InduTrack",
-    note: 5,
-    texte:
-      "La documentation API est complète. Nous avons intégré 200 capteurs industriels en moins d'une semaine.",
-  },
-];
-
-// ---------------------------------------------------------------------------
-// FAQ
-// ---------------------------------------------------------------------------
-
-export const FAQ_ITEMS = [
-  {
-    question: "Qu'est-ce que Geofence ?",
-    reponse:
-      "Geofence est une plateforme de monitoring intelligent qui permet de suivre des objets physiques (véhicules, machines, capteurs) en temps réel, de configurer des règles d'alerte et de recevoir des notifications.",
-  },
-  {
-    question: "Ai-je besoin de matériel spécifique ?",
-    reponse:
-      "Non. Tout dispositif capable d'envoyer des mesures via HTTP (capteur IoT, gateway, script) peut être connecté à Geofence grâce à notre API REST.",
-  },
-  {
-    question: "Quelle est la différence entre compte particulier et plateforme ?",
-    reponse:
-      "Les particuliers créent des objets librement. Les plateformes disposent de templates standardisés, de webhooks, de clés API dédiées et de statistiques agrégées pour leurs équipes.",
-  },
-  {
-    question: "Comment fonctionnent les alertes ?",
-    reponse:
-      "Vous définissez des règles par paramètre (seuils numériques, zones géographiques, valeurs texte). Lorsqu'une mesure déclenche une règle, une alerte est créée et notifiée par e-mail (particulier) ou webhook (plateforme).",
-  },
-  {
-    question: "Puis-je exporter mes données ?",
-    reponse:
-      "Oui. L'historique des mesures peut être exporté en CSV ou JSON depuis l'interface. Les rapports planifiés sont disponibles sur les plans Pro et Entreprise.",
-  },
-  {
-    question: "Quels navigateurs sont supportés ?",
-    reponse:
-      "Geofence supporte les dernières versions de Chrome, Firefox, Safari et Edge. L'interface est responsive et optimisée pour mobile.",
-  },
-  {
-    question: "Comment contacter le support ?",
-    reponse:
-      "Les utilisateurs Pro et Entreprise bénéficient d'un support prioritaire par e-mail. La documentation API et la FAQ couvrent la majorité des cas d'usage courants.",
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Documentation API (extraits)
-// ---------------------------------------------------------------------------
-
-export const API_SECTIONS = [
-  { id: "introduction", titre: "Introduction" },
-  { id: "authentification", titre: "Authentification" },
-  { id: "mesures", titre: "Envoyer une mesure" },
-  { id: "objets", titre: "Objets" },
-  { id: "webhooks", titre: "Webhooks" },
-  { id: "erreurs", titre: "Codes d'erreur" },
-] as const;
+// URL de base de l'API - à configurer selon l'environnement
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export const API_CODE_EXAMPLES = {
-  mesure: {
-    curl: `curl -X POST "https://api.geofence.io/v1/measurements" \\
-  -H "Authorization: Bearer VOTRE_CLE_API" \\
+  // Authentification - Login
+  login: {
+    curl: `curl -X POST "${API_BASE_URL}/v1/auth/login" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "parameterId": "param-123",
-    "value": 24.5,
-    "timestamp": "2026-05-26T10:30:00Z"
+    "email": "utilisateur@example.com",
+    "motDePasse": "votreMotDePasse",
+    "seRappelerDeMoi": true
   }'`,
-    javascript: `const response = await fetch("https://api.geofence.io/v1/measurements", {
+    javascript: `const response = await fetch("${API_BASE_URL}/v1/auth/login", {
   method: "POST",
   headers: {
-    Authorization: "Bearer VOTRE_CLE_API",
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    parameterId: "param-123",
-    value: 24.5,
-    timestamp: new Date().toISOString(),
+    email: "utilisateur@example.com",
+    motDePasse: "votreMotDePasse",
+    seRappelerDeMoi: true,
+  }),
+});
+const data = await response.json();
+// data contient: { token, utilisateur, plateformeId }
+const token = data.token;`,
+    python: `import requests
+
+response = requests.post(
+    "${API_BASE_URL}/v1/auth/login",
+    json={
+        "email": "utilisateur@example.com",
+        "motDePasse": "votreMotDePasse",
+        "seRappelerDeMoi": True,
+    },
+)
+data = response.json()
+token = data["token"]
+print(f"Token: {token}")`,
+    java: `HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("${API_BASE_URL}/v1/auth/login"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {
+          "email": "utilisateur@example.com",
+          "motDePasse": "votreMotDePasse",
+          "seRappelerDeMoi": true
+        }
+    """))
+    .build();
+HttpResponse<String> response = client.send(request, 
+    HttpResponse.BodyHandlers.ofString());`,
+  },
+  // Instanciation d'un template
+  instanciation: {
+    curl: `curl -X POST "${API_BASE_URL}/v1/instances" \\
+  -H "Authorization: Bearer gf_org_VOTRE_CLE_API_PLATEFORME" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+    "nom": "Camion de Livraison 102",
+    "identifiantUtilisateur": "usr_client_9821",
+    "parametres": [
+      {
+        "nom": "Niveau carburant",
+        "type": "NUMERIC",
+        "unite": "%",
+        "regles": [
+          {
+            "type": "SEUIL_SIMPLE",
+            "direction": "min",
+            "valeur": 20.0
+          }
+        ]
+      },
+      {
+        "nom": "Statut moteur",
+        "type": "STRING",
+        "configuration": {
+          "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+          "valeursDeclenchantes": ["EN_PANNE"]
+        }
+      },
+      {
+        "nom": "Position GPS",
+        "type": "GEOSPATIAL",
+        "configuration": {
+          "zonesCercle": [
+            {
+              "nom": "Dépôt Principal",
+              "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+              "rayonMetres": 1000,
+              "regles": [{ "type": "SORTIE" }]
+            }
+          ]
+        }
+      }
+    ]
+  }'`,
+    javascript: `const response = await fetch("${API_BASE_URL}/v1/instances", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    typeObjetId: "81148ec2-f563-4646-b838-d0c05a66fb75",
+    nom: "Camion de Livraison 102",
+    identifiantUtilisateur: "usr_client_9821",
+    parametres: [
+      {
+        nom: "Niveau carburant",
+        type: "NUMERIC",
+        unite: "%",
+        regles: [
+          { type: "SEUIL_SIMPLE", direction: "min", valeur: 20.0 }
+        ],
+      },
+      {
+        nom: "Statut moteur",
+        type: "STRING",
+        configuration: {
+          valeursAutorisees: ["EN_MARCHE", "ARRET", "EN_PANNE"],
+          valeursDeclenchantes: ["EN_PANNE"],
+        },
+      },
+      {
+        nom: "Position GPS",
+        type: "GEOSPATIAL",
+        configuration: {
+          zonesCercle: [
+            {
+              nom: "Dépôt Principal",
+              centre: { type: "Point", coordinates: [11.518, 3.864] },
+              rayonMetres: 1000,
+              regles: [{ type: "SORTIE" }],
+            },
+          ],
+        },
+      },
+    ],
+  }),
+});
+
+const data = await response.json();
+// Réponse : { objetId, dispositif: { cleAPI, lienEnvoi } }
+console.log("Objet créé :", data.objetId);
+console.log("Clé dispositif :", data.dispositif.cleAPI);
+// Conservez cette clé — elle est nécessaire pour envoyer des mesures`,
+    python: `import requests
+
+response = requests.post(
+    "${API_BASE_URL}/v1/instances",
+    headers={"Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME"},
+    json={
+        "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+        "nom": "Camion de Livraison 102",
+        "identifiantUtilisateur": "usr_client_9821",
+        "parametres": [
+            {
+                "nom": "Niveau carburant",
+                "type": "NUMERIC",
+                "unite": "%",
+                "regles": [
+                    {"type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0}
+                ],
+            },
+            {
+                "nom": "Statut moteur",
+                "type": "STRING",
+                "configuration": {
+                    "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+                    "valeursDeclenchantes": ["EN_PANNE"],
+                },
+            },
+            {
+                "nom": "Position GPS",
+                "type": "GEOSPATIAL",
+                "configuration": {
+                    "zonesCercle": [
+                        {
+                            "nom": "Dépôt Principal",
+                            "centre": {"type": "Point", "coordinates": [11.518, 3.864]},
+                            "rayonMetres": 1000,
+                            "regles": [{"type": "SORTIE"}],
+                        }
+                    ]
+                },
+            },
+        ],
+    },
+)
+data = response.json()
+print(f"Objet créé : {data['objetId']}")
+print(f"Clé dispositif : {data['dispositif']['cleAPI']}")`,
+    java: `HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("${API_BASE_URL}/v1/instances"))
+    .header("Authorization", "Bearer gf_org_VOTRE_CLE_API_PLATEFORME")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {
+          "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
+          "nom": "Camion de Livraison 102",
+          "identifiantUtilisateur": "usr_client_9821",
+          "parametres": [
+            {
+              "nom": "Niveau carburant",
+              "type": "NUMERIC",
+              "unite": "%",
+              "regles": [
+                { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0 }
+              ]
+            },
+            {
+              "nom": "Statut moteur",
+              "type": "STRING",
+              "configuration": {
+                "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE"],
+                "valeursDeclenchantes": ["EN_PANNE"]
+              }
+            },
+            {
+              "nom": "Position GPS",
+              "type": "GEOSPATIAL",
+              "configuration": {
+                "zonesCercle": [{
+                  "nom": "Dépôt Principal",
+                  "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+                  "rayonMetres": 1000,
+                  "regles": [{ "type": "SORTIE" }]
+                }]
+              }
+            }
+          ]
+        }
+    """))
+    .build();
+HttpResponse<String> resp = client.send(request,
+    HttpResponse.BodyHandlers.ofString());
+// Extraire la clé dispositif de la réponse JSON`,
+  },
+  // Envoyer une mesure simple
+  mesure: {
+    curl: `# Exemple 1 — Paramètre numérique (température)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-temperature",
+    "valeur": 24.5,
+    "horodatage": "2026-06-09T10:30:00Z"
+  }'
+
+# Exemple 2 — Paramètre STRING (statut machine)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-statut",
+    "valeur": "EN_PANNE",
+    "horodatage": "2026-06-09T10:30:05Z"
+  }'
+
+# Exemple 3 — Paramètre GEOSPATIAL (position GPS)
+curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+  -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-gps",
+    "valeur": { "lat": 3.864, "lng": 11.518 },
+    "horodatage": "2026-06-09T10:30:10Z"
+  }'`,
+    javascript: `const objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
+const apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
+const baseUrl = "${API_BASE_URL}/v1/mesures";
+
+async function envoyerMesure(parametreId, valeur) {
+  const response = await fetch(\`\${baseUrl}/\${objetId}\`, {
+    method: "POST",
+    headers: {
+      "X-Api-Key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      parametreId,
+      valeur,
+      horodatage: new Date().toISOString(),
+    }),
+  });
+  return response.json();
+  // Réponse : { accepte, mesureId, alertesDeclenchees }
+}
+
+// --- Paramètre NUMERIC ---
+await envoyerMesure("param-uuid-temperature", 24.5);
+
+// --- Paramètre STRING ---
+await envoyerMesure("param-uuid-statut", "EN_PANNE");
+// Valeur = l'une des valeursAutorisees configurées lors de l'instanciation
+
+// --- Paramètre GEOSPATIAL — 3 formats acceptés ---
+await envoyerMesure("param-uuid-gps", { lat: 3.864, lng: 11.518 }); // objet
+await envoyerMesure("param-uuid-gps", "3.864,11.518");               // "lat,lng"
+await envoyerMesure("param-uuid-gps", '{"lat":3.864,"lng":11.518}'); // JSON string`,
+    python: `import requests
+from datetime import datetime
+
+objet_id = "39adce46-86f4-4520-819c-d82ea7dfecae"
+api_key  = "dev_0wt6p5i1z26lrwwdlqv9"
+base_url = f"${API_BASE_URL}/v1/mesures/{objet_id}"
+
+def envoyer_mesure(parametre_id: str, valeur):
+    resp = requests.post(
+        base_url,
+        headers={"X-Api-Key": api_key},
+        json={
+            "parametreId": parametre_id,
+            "valeur": valeur,
+            "horodatage": datetime.utcnow().isoformat() + "Z",
+        },
+    )
+    data = resp.json()
+    print(f"Accepté: {data['accepte']} | Alertes: {data['alertesDeclenchees']}")
+    return data
+
+# --- Paramètre NUMERIC ---
+envoyer_mesure("param-uuid-temperature", 24.5)
+
+# --- Paramètre STRING ---
+# valeur = l'une des valeursAutorisees configurées à l'instanciation
+envoyer_mesure("param-uuid-statut", "EN_PANNE")
+
+# --- Paramètre GEOSPATIAL ---
+envoyer_mesure("param-uuid-gps", {"lat": 3.864, "lng": 11.518})  # objet
+envoyer_mesure("param-uuid-gps", "3.864,11.518")                 # "lat,lng"`,
+    java: `String objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
+String apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
+
+// --- Envoi générique ---
+private static HttpResponse<String> envoyerMesure(
+    HttpClient client, String objetId, String apiKey,
+    String parametreId, String valeurJson
+) throws Exception {
+    String body = """
+        {
+          "parametreId": "%s",
+          "valeur": %s,
+          "horodatage": "%s"
+        }
+    """.formatted(parametreId, valeurJson, Instant.now().toString());
+
+    HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId))
+        .header("X-Api-Key", apiKey)
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(body))
+        .build();
+
+    return client.send(request, HttpResponse.BodyHandlers.ofString());
+}
+
+// --- Paramètre NUMERIC ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-temperature", "24.5");
+
+// --- Paramètre STRING ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-statut", "\\"EN_PANNE\\"");
+
+// --- Paramètre GEOSPATIAL ---
+envoyerMesure(client, objetId, apiKey, "param-uuid-gps",
+    "{\\"lat\\": 3.864, \\"lng\\": 11.518}");`,
+  },
+  // Envoyer un lot de mesures
+  mesureBatch: {
+    curl: `curl -X POST "${API_BASE_URL}/v1/mesures/{objetId}/lot" \\
+  -H "X-Api-Key: VOTRE_CLE_API_DISPOSITIF" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "mesures": [
+      {
+        "parametreId": "uuid-parametre-1",
+        "valeur": 24.5,
+        "horodatage": "2026-06-09T10:30:00Z"
+      },
+      {
+        "parametreId": "uuid-parametre-2",
+        "valeur": 42.0,
+        "horodatage": "2026-06-09T10:31:00Z"
+      }
+    ]
+  }'`,
+    javascript: `const objetId = "uuid-de-votre-objet";
+const response = await fetch(\`${API_BASE_URL}/v1/mesures/\${objetId}/lot\`, {
+  method: "POST",
+  headers: {
+    "X-Api-Key": "VOTRE_CLE_API_DISPOSITIF",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    mesures: [
+      {
+        parametreId: "uuid-parametre-1",
+        valeur: 24.5,
+        horodatage: new Date().toISOString(),
+      },
+      {
+        parametreId: "uuid-parametre-2",
+        valeur: 42.0,
+        horodatage: new Date(Date.now() + 60000).toISOString(),
+      },
+    ],
   }),
 });
 const data = await response.json();`,
     python: `import requests
+from datetime import datetime, timedelta
+
+objet_id = "uuid-de-votre-objet"
+now = datetime.utcnow()
 
 response = requests.post(
-    "https://api.geofence.io/v1/measurements",
-    headers={"Authorization": "Bearer VOTRE_CLE_API"},
+    f"${API_BASE_URL}/v1/mesures/{objet_id}/lot",
+    headers={"X-Api-Key": "VOTRE_CLE_API_DISPOSITIF"},
     json={
-        "parameterId": "param-123",
-        "value": 24.5,
-        "timestamp": "2026-05-26T10:30:00Z",
+        "mesures": [
+            {
+                "parametreId": "uuid-parametre-1",
+                "valeur": 24.5,
+                "horodatage": now.isoformat() + "Z",
+            },
+            {
+                "parametreId": "uuid-parametre-2",
+                "valeur": 42.0,
+                "horodatage": (now + timedelta(minutes=1)).isoformat() + "Z",
+            },
+        ]
     },
 )
 print(response.json())`,
-    java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("https://api.geofence.io/v1/measurements"))
-    .header("Authorization", "Bearer VOTRE_CLE_API")
+    java: `String objetId = "uuid-de-votre-objet";
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId + "/lot"))
+    .header("X-Api-Key", "VOTRE_CLE_API_DISPOSITIF")
     .header("Content-Type", "application/json")
-  .POST(HttpRequest.BodyPublishers.ofString("""
-    {"parameterId":"param-123","value":24.5}
-  """))
-    .build();
-HttpResponse<String> response = client.send(request, BodyHandlers.ofString());`,
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {
+          "mesures": [
+            {
+              "parametreId": "uuid-parametre-1",
+              "valeur": 24.5,
+              "horodatage": "%s"
+            },
+            {
+              "parametreId": "uuid-parametre-2",
+              "valeur": 42.0,
+              "horodatage": "%s"
+            }
+          ]
+        }
+    """.formatted(
+        Instant.now().toString(),
+        Instant.now().plusSeconds(60).toString()
+    )))
+    .build();`,
+  },
+
+  // Webhook - Vérification de signature
+  webhookVerify: {
+    curl: `# Exemple de payload webhook reçu
+# En-tête: X-Geofence-Signature: sha256=abc123...
+# Corps:
+{
+  "alerteId": "uuid",
+  "type": "SEUIL_DEPASSE",
+  "severite": "CRITIQUE",
+  "objet": {
+    "id": "uuid",
+    "nom": "Camion 42"
+  },
+  "parametre": {
+    "id": "uuid",
+    "nom": "Température"
+  },
+  "valeur": 28.5,
+  "horodatage": "2026-06-09T10:30:00Z"
+}`,
+    javascript: `// Vérification de la signature HMAC dans votre endpoint webhook
+const crypto = require("crypto");
+
+function verifyWebhookSignature(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac("sha256", secret)
+    .update(payload)
+    .digest("hex");
+  
+  const receivedSignature = signature.replace("sha256=", "");
+  
+  return crypto.timingSafeEqual(
+    Buffer.from(expectedSignature),
+    Buffer.from(receivedSignature)
+  );
+}
+
+// Dans votre route Express/Next.js
+app.post("/webhook", (req, res) => {
+  const signature = req.headers["x-geofence-signature"];
+  const payload = JSON.stringify(req.body);
+  const secret = process.env.WEBHOOK_SECRET;
+  
+  if (!verifyWebhookSignature(payload, signature, secret)) {
+    return res.status(401).send("Signature invalide");
+  }
+  
+  const alerte = req.body;
+  console.log(\`Alerte reçue: \${alerte.type}\`);
+  res.status(200).send("OK");
+});`,
+    python: `import hmac
+import hashlib
+from flask import Flask, request
+
+app = Flask(__name__)
+
+def verify_webhook_signature(payload: bytes, signature: str, secret: str) -> bool:
+    """Vérifie la signature HMAC du webhook"""
+    expected_signature = hmac.new(
+        secret.encode(),
+        payload,
+        hashlib.sha256
+    ).hexdigest()
+    
+    received_signature = signature.replace("sha256=", "")
+    
+    return hmac.compare_digest(expected_signature, received_signature)
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    signature = request.headers.get("X-Geofence-Signature")
+    payload = request.get_data()
+    secret = "VOTRE_SECRET_WEBHOOK"
+    
+    if not verify_webhook_signature(payload, signature, secret):
+        return "Signature invalide", 401
+    
+    alerte = request.json
+    print(f"Alerte reçue: {alerte['type']}")
+    return "OK", 200`,
+    java: `import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.MessageDigest;
+
+public class WebhookVerifier {
+    
+    public static boolean verifySignature(
+        String payload, 
+        String signature, 
+        String secret
+    ) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        SecretKeySpec secretKey = new SecretKeySpec(
+            secret.getBytes(), 
+            "HmacSHA256"
+        );
+        mac.init(secretKey);
+        
+        byte[] hash = mac.doFinal(payload.getBytes());
+        String expectedSignature = bytesToHex(hash);
+        String receivedSignature = signature.replace("sha256=", "");
+        
+        return MessageDigest.isEqual(
+            expectedSignature.getBytes(),
+            receivedSignature.getBytes()
+        );
+    }
+    
+    private static String bytesToHex(byte[] bytes) {
+        StringBuilder result = new StringBuilder();
+        for (byte b : bytes) {
+            result.append(String.format("%02x", b));
+        }
+        return result.toString();
+    }
+}`,
   },
 };
-
-export const LOGOS_PARTENAIRES = [
-  "TransEuro",
-  "AgriSense",
-  "InduTrack",
-  "LogiFresh",
-  "SecureIoT",
-];

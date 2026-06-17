@@ -14,22 +14,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-const DEFAULT_ENDPOINT =
-  process.env.NEXT_PUBLIC_MEASUREMENT_URL ??
-  `${process.env.NEXT_PUBLIC_API_URL ?? "https://api.geofence.local/v1"}/mesures`;
+import { useAppContent } from "@/hooks/useAppContent";
+import { buildMeasurementIngestUrl } from "@/lib/measurement-endpoint";
 
 export interface EndpointUrlDisplayProps {
   objetId?: string;
+  cleApi?: string;
   url?: string;
 }
 
 export function EndpointUrlDisplay({
   objetId,
-  url = DEFAULT_ENDPOINT,
+  cleApi,
+  url,
 }: EndpointUrlDisplayProps) {
+  const e = useAppContent().devices.endpoint;
   const [copied, setCopied] = useState(false);
-  const fullUrl = objetId ? `${url}?objetId=${objetId}` : url;
+  const fullUrl =
+    url ??
+    (objetId ? buildMeasurementIngestUrl(objetId, cleApi) : buildMeasurementIngestUrl("OBJET_ID", "CLE_API"));
 
   function copyUrl() {
     void navigator.clipboard.writeText(fullUrl).then(() => {
@@ -41,10 +44,8 @@ export function EndpointUrlDisplay({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">URL de mesure</CardTitle>
-        <CardDescription className="text-xs">
-          Envoyez vos mesures en HTTP POST vers cette URL.
-        </CardDescription>
+        <CardTitle className="text-sm">{e.title}</CardTitle>
+        <CardDescription className="text-xs">{e.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/50 font-mono text-xs">
@@ -53,10 +54,10 @@ export function EndpointUrlDisplay({
             type="button"
             onClick={copyUrl}
             className="text-muted-foreground hover:text-foreground p-1 shrink-0"
-            aria-label="Copier l'URL"
+            aria-label={e.copyUrl}
           >
             {copied ? (
-              <CheckCircle2 className="size-4 text-emerald-500" />
+              <CheckCircle2 className="size-4 text-[#f35704]" />
             ) : (
               <Copy className="size-4" />
             )}

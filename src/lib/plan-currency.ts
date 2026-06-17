@@ -1,0 +1,64 @@
+import { DeviseAbonnement } from "@/types/subscriptions";
+
+export const DEVISES_PLAN_DISPONIBLES: DeviseAbonnement[] = [
+  DeviseAbonnement.EUR,
+  DeviseAbonnement.USD,
+  DeviseAbonnement.FCFA,
+];
+
+export function normaliserDevisePlan(devise: string): DeviseAbonnement {
+  const upper = devise.trim().toUpperCase();
+  if (upper === DeviseAbonnement.USD) return DeviseAbonnement.USD;
+  if (upper === DeviseAbonnement.FCFA || upper === "XAF" || upper === "XOF") {
+    return DeviseAbonnement.FCFA;
+  }
+  return DeviseAbonnement.EUR;
+}
+
+export function formaterPrixPlan(
+  prix: number,
+  devise: string,
+  options: { freeLabel: string; perMonthSuffix: string; locale?: string }
+): string {
+  if (prix === 0) return options.freeLabel;
+
+  const d = normaliserDevisePlan(devise);
+  const locale = options.locale ?? "fr-FR";
+
+  if (d === DeviseAbonnement.FCFA) {
+    return `${Math.round(prix).toLocaleString(locale)} FCFA${options.perMonthSuffix}`;
+  }
+  if (d === DeviseAbonnement.USD) {
+    return `$${prix.toFixed(2)}${options.perMonthSuffix}`;
+  }
+  return `${prix.toFixed(2)} €${options.perMonthSuffix}`;
+}
+
+export function formaterSeulPrixPlan(
+  prix: number,
+  devise: string,
+  locale = "fr-FR"
+): string {
+  const d = normaliserDevisePlan(devise);
+  if (d === DeviseAbonnement.FCFA) {
+    return `${Math.round(prix).toLocaleString(locale)} FCFA`;
+  }
+  if (d === DeviseAbonnement.USD) {
+    return `$${prix.toFixed(2)}`;
+  }
+  return `${prix.toFixed(2)} €`;
+}
+
+export function suffixePrixMensuel(
+  devise: DeviseAbonnement,
+  labels: { eur: string; usd: string; fcfa: string }
+): string {
+  switch (devise) {
+    case DeviseAbonnement.USD:
+      return labels.usd;
+    case DeviseAbonnement.FCFA:
+      return labels.fcfa;
+    default:
+      return labels.eur;
+  }
+}

@@ -91,7 +91,7 @@ export function ObjectCard({
                   neutral
                     ? OBJECT_STATUS_DOT[object.status]
                     : object.status === "active"
-                      ? "bg-emerald-500"
+                      ? "bg-[#f35704]"
                       : object.status === "warning"
                         ? "bg-amber-500"
                         : "bg-slate-400"

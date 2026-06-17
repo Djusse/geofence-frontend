@@ -50,7 +50,7 @@ export interface ConfigurationWebhookEtendue extends ConfigurationWebhook {
 // Plateforme statistics
 // ---------------------------------------------------------------------------
 
-export interface StatistiquesPlateforme {
+export interface StatistiquesOrganisation {
   utilisateursActifs: number;
   objetsSurveilles: number;
   mesuresAujourdhui: number;
@@ -59,6 +59,26 @@ export interface StatistiquesPlateforme {
   appareilsInactifs: number;
   tendanceMesures7j: { date: string; volume: number }[];
   tendanceAlertes7j: { date: string; volume: number }[];
+}
+
+export interface AppareilInactif {
+  id: string;
+  nom: string;
+  objetId: string;
+  objetNom: string;
+  utilisateurId?: string;
+  derniereMesureAt?: string;
+  inactifDepuis?: string;
+}
+
+export interface InscriptionRecente {
+  id: string;
+  type: "plateforme" | "particulier";
+  nom: string;
+  email: string;
+  plan: string;
+  date: string;
+  statut: "actif" | "suspendu";
 }
 
 // ---------------------------------------------------------------------------
@@ -93,14 +113,19 @@ export interface CompteParticulier {
 
 export interface AlerteSysteme {
   id: string;
-  type: "webhook_echec" | "appareil_inactif" | "erreur_api";
+  type:
+    | "webhook_echec"
+    | "appareil_inactif"
+    | "erreur_api"
+    | "seuil_mesures_minute"
+    | "seuil_alertes_jour";
   message: string;
   cible: string;
   statut: "ouvert" | "resolu";
   createdAt: string;
 }
 
-export interface StatistiquesPlateforme {
+export interface StatistiquesGlobales {
   plateformesActives: number;
   particuliersActifs: number;
   objetsSurveilles: number;
@@ -115,6 +140,62 @@ export interface StatistiquesPlateforme {
 export interface RequeteSuspensionCompte {
   raison: string;
   dureeJours?: number;
+}
+
+// ---------------------------------------------------------------------------
+// System settings (SuperAdmin)
+// ---------------------------------------------------------------------------
+
+export interface ParametresSysteme {
+  seuilAlertesParJourGlobal: number;
+  seuilMesuresParMinuteGlobal: number;
+  modeMaintenance: boolean;
+  messageMaintenanceFr: string;
+  messageMaintenanceEn: string;
+  emailAlerteSysteme: string;
+  emailRapportJournalier: string;
+  envoyerRapportJournalier: boolean;
+  retentionDonneesDefautJours: number;
+  retentionLogsJours: number;
+}
+
+export type RequeteModifierParametresSysteme = Partial<ParametresSysteme>;
+
+// ---------------------------------------------------------------------------
+// Revenue (SuperAdmin)
+// ---------------------------------------------------------------------------
+
+export interface PointRevenuMensuel {
+  periode: string;
+  ca: number;
+}
+
+export interface RepartitionRevenuPlan {
+  plan: string;
+  abonnementsActifs: number;
+  montantMensuel: number;
+}
+
+/** Revenue slice for a single currency. */
+export interface TrancheDevise {
+  devise: string;
+  mrr: number;
+  arr: number;
+  variationMensuellePct: number;
+  evolution12Mois: PointRevenuMensuel[];
+  repartitionParPlan: RepartitionRevenuPlan[];
+}
+
+export interface ChiffreAffaires {
+  // Legacy flat fields (first currency slice — backwards compat)
+  mrr: number;
+  arr: number;
+  variationMensuellePct: number;
+  devise: string;
+  evolution12Mois: PointRevenuMensuel[];
+  repartitionParPlan: RepartitionRevenuPlan[];
+  // Multi-currency breakdown — one entry per currency found
+  parDevise: TrancheDevise[];
 }
 
 // Re-export for convenience

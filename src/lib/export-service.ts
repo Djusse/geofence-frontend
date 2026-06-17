@@ -1,9 +1,10 @@
 /**
- * Data export API service with mock fallback.
+ * Data export API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Requirements: 12.1, 12.7, 19.1
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type { OptionsExport, ResultatExport } from "@/types/reports";
 import type { Mesure } from "@/types/measurements";
 import {
@@ -38,33 +39,34 @@ function genererMesuresMock(options: OptionsExport): Mesure[] {
   );
 }
 
+function buildExportMock(options: OptionsExport): ResultatExport {
+  const limite = options.limite ?? obtenirLimiteExport();
+  let mesures = genererMesuresMock(options);
+  const total = mesures.length;
+  const { items, tronque } = appliquerLimiteExport(
+    mesures,
+    limite,
+    options.echantillonnage ?? false
+  );
+  mesures = items;
+
+  return {
+    mesures: mesures.map((m) => mesureVersLigne(m)),
+    total,
+    tronque,
+    limiteAppliquee: limite,
+  };
+}
+
 const exportService = {
   obtenirLimiteExport,
 
   async exporterMesures(options: OptionsExport): Promise<ResultatExport> {
-    const limite = options.limite ?? obtenirLimiteExport();
-
-    try {
-      const { data } = await apiClient.post<ResultatExport>("/export/mesures", options);
-      return data;
-    } catch {
-      let mesures = genererMesuresMock(options);
-      const total = mesures.length;
-      const { items, tronque } = appliquerLimiteExport(
-        mesures,
-        limite,
-        options.echantillonnage ?? false
-      );
-      mesures = items;
-
-      const lignes = mesures.map((m) => mesureVersLigne(m));
-      return {
-        mesures: lignes,
-        total,
-        tronque,
-        limiteAppliquee: limite,
-      };
+    if (USE_MOCKS) {
+      return buildExportMock(options);
     }
+    const { data } = await apiClient.post<ResultatExport>("/export/mesures", options);
+    return data;
   },
 };
 

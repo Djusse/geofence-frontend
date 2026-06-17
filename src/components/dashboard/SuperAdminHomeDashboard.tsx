@@ -9,10 +9,13 @@ import {
   Bell,
   ShieldAlert,
   ChevronRight,
-  Loader2,
 } from "lucide-react";
 import { useAppSelector } from "@/store";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { usePlatform } from "@/hooks/usePlatform";
+import { useAppContent } from "@/hooks/useAppContent";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { RecentRegistrationsTable } from "@/components/dashboard/RecentRegistrationsTable";
@@ -22,42 +25,63 @@ import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/components/dashboard/ActivityTimeline";
 
 export function SuperAdminHomeDashboard() {
+  const app = useAppContent();
+  const { locale } = useI18n();
   const alerts = useAppSelector((s) => s.alerts.items);
-  const { statistiques, plateformes, particuliers, isLoading } = usePlatform();
+  const {
+    statistiques,
+    plateformes,
+    particuliers,
+    inscriptionsRecentes,
+    isLoading,
+    error,
+    recharger,
+  } = usePlatform();
+  const s = app.dashboard.stats;
+  const sc = app.dashboard.shortcuts;
+  const sa = app.dashboard.superadminActivity;
+  const intl = toIntlLocale(locale);
 
-  // Activité dérivée des données réelles
   const activitePlateforme: ActivityItem[] = [
     {
       id: "p1",
       type: "objet_cree",
-      message: `${plateformes.filter((p) => p.estActive && !p.estSuspendue).length} plateforme(s) active(s) sur la plateforme`,
+      message: sa.activePlatforms(
+        plateformes.filter((p) => p.estActive && !p.estSuspendue).length
+      ),
       date: new Date(Date.now() - 2 * 3600_000).toISOString(),
     },
     {
       id: "p2",
       type: "alerte",
-      message: `${plateformes.filter((p) => p.estSuspendue).length} compte(s) plateforme suspendu(s)`,
+      message: sa.suspendedPlatforms(
+        plateformes.filter((p) => p.estSuspendue).length
+      ),
       date: new Date(Date.now() - 6 * 3600_000).toISOString(),
     },
     {
       id: "p3",
       type: "mesure",
-      message: `${particuliers.filter((u) => u.estActive && !u.estSuspendue).length} particulier(s) actif(s)`,
+      message: sa.activeIndividuals(
+        particuliers.filter((u) => u.estActive && !u.estSuspendue).length
+      ),
       date: new Date(Date.now() - 12 * 3600_000).toISOString(),
     },
     {
       id: "p4",
       type: "dispositif_inactif",
-      message: `${particuliers.filter((u) => u.estSuspendue).length} particulier(s) suspendu(s) en attente de revue`,
+      message: sa.suspendedIndividuals(
+        particuliers.filter((u) => u.estSuspendue).length
+      ),
       date: new Date(Date.now() - 24 * 3600_000).toISOString(),
     },
   ];
 
-  if (isLoading) {
+  if (isLoading || error) {
     return (
-      <div className="flex justify-center py-16 text-muted-foreground">
-        <Loader2 className="size-6 animate-spin" aria-hidden />
-      </div>
+      <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+        {null}
+      </ApiLoadState>
     );
   }
 
@@ -67,39 +91,39 @@ export function SuperAdminHomeDashboard() {
     <div className="space-y-6">
       <DashboardGrid colonnes={3}>
         <StatsCard
-          titre="Plateformes actives"
+          titre={s.activePlatforms}
           valeur={stats?.plateformesActives ?? plateformes.filter((p) => p.estActive).length}
           icone={Building2}
-          tendance={{ valeur: 12, label: "ce mois" }}
+          tendance={{ valeur: 12, label: s.thisMonth }}
           variante="default"
         />
         <StatsCard
-          titre="Particuliers actifs"
+          titre={s.activeIndividuals}
           valeur={stats?.particuliersActifs ?? particuliers.filter((u) => u.estActive).length}
           icone={UserCheck}
-          tendance={{ valeur: 7, label: "ce mois" }}
+          tendance={{ valeur: 7, label: s.thisMonth }}
           variante="default"
         />
         <StatsCard
-          titre="Objets surveillés"
-          valeur={stats?.objetsSurveilles?.toLocaleString("fr-FR") ?? "—"}
+          titre={s.monitoredObjects}
+          valeur={stats?.objetsSurveilles?.toLocaleString(intl) ?? "—"}
           icone={Box}
           variante="default"
         />
         <StatsCard
-          titre="Mesures aujourd'hui"
-          valeur={stats?.mesuresAujourdhui?.toLocaleString("fr-FR") ?? "—"}
+          titre={s.measurementsToday}
+          valeur={stats?.mesuresAujourdhui?.toLocaleString(intl) ?? "—"}
           icone={Activity}
           variante="default"
         />
         <StatsCard
-          titre="Alertes plateforme"
+          titre={s.platformAlerts}
           valeur={stats?.alertesAujourdhui ?? alerts.length}
           icone={Bell}
           variante="danger"
         />
         <StatsCard
-          titre="Comptes suspendus"
+          titre={s.suspendedAccounts}
           valeur={
             stats?.comptesSuspendus ??
             plateformes.filter((p) => p.estSuspendue).length +
@@ -112,22 +136,25 @@ export function SuperAdminHomeDashboard() {
 
       <div className="flex flex-wrap gap-2">
         <Link href="/plateformes" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Plateformes <ChevronRight className="size-3 ml-1" />
+          {sc.platforms} <ChevronRight className="size-3 ml-1" />
         </Link>
         <Link href="/particuliers" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Particuliers <ChevronRight className="size-3 ml-1" />
+          {sc.individuals} <ChevronRight className="size-3 ml-1" />
         </Link>
         <Link href="/abonnements" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Plans <ChevronRight className="size-3 ml-1" />
+          {sc.subscriptions} <ChevronRight className="size-3 ml-1" />
         </Link>
         <Link href="/parametres" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Paramètres <ChevronRight className="size-3 ml-1" />
+          {sc.settings} <ChevronRight className="size-3 ml-1" />
         </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <RecentRegistrationsTable />
-        <ActivityTimeline activites={activitePlateforme} titre="Activité plateforme" />
+        <RecentRegistrationsTable inscriptions={inscriptionsRecentes} />
+        <ActivityTimeline
+          activites={activitePlateforme}
+          titre={app.dashboard.activity.platformTitle}
+        />
       </div>
     </div>
   );

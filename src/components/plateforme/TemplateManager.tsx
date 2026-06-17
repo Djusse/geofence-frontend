@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Globe, Pencil, Plus, Trash2 } from "lucide-react";
+import { Globe, Pencil, Plus, Trash2, Copy, CheckCircle2, Webhook, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ParameterBadge } from "@/components/objects/ParameterBadge";
+import { useAppContent } from "@/hooks/useAppContent";
 import { TemplateForm } from "./TemplateForm";
 import plateformeService from "@/lib/plateforme-service";
 import type { ModeleObjet } from "@/types/objects";
@@ -16,9 +17,17 @@ export interface TemplateManagerProps {
 }
 
 export function TemplateManager({ templates, onTemplatesChange }: TemplateManagerProps) {
+  const t = useAppContent().plateforme.templates;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ModeleObjet | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyId = (id: string) => {
+    navigator.clipboard.writeText(id);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   async function handleSubmit(data: {
     nom: string;
@@ -29,7 +38,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
     try {
       if (editing) {
         const updated = await plateformeService.modifierTemplate(editing.id, data);
-        onTemplatesChange(templates.map((t) => (t.id === updated.id ? updated : t)));
+        onTemplatesChange(templates.map((tpl) => (tpl.id === updated.id ? updated : tpl)));
       } else {
         const created = await plateformeService.creerTemplate(data);
         onTemplatesChange([...templates, created]);
@@ -42,20 +51,17 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Supprimer ce template ? Les objets existants ne seront pas affectés.")) {
+    if (!confirm(t.deleteConfirm)) {
       return;
     }
     await plateformeService.supprimerTemplate(id);
-    onTemplatesChange(templates.filter((t) => t.id !== id));
+    onTemplatesChange(templates.filter((tpl) => tpl.id !== id));
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {templates.length} template{templates.length !== 1 ? "s" : ""} — types d&apos;objets
-          standardisés pour vos utilisateurs.
-        </p>
+        <p className="text-sm text-muted-foreground">{t.summary(templates.length)}</p>
         <Button
           size="sm"
           className="gap-1.5"
@@ -65,15 +71,30 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
           }}
         >
           <Plus className="size-4" aria-hidden />
-          Nouveau template
+          {t.create}
         </Button>
+      </div>
+
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex gap-4 items-start">
+        <div className="mt-1 shrink-0 p-2 rounded-full bg-primary/10">
+          <Code2 className="size-5 text-primary" />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="font-semibold text-sm">Intégration B2B</h3>
+          <p className="text-sm text-muted-foreground">
+            Pour créer des objets à partir de vos templates, utilisez le endpoint <code className="font-mono text-xs px-1 py-0.5 bg-muted rounded">POST /v1/instances</code>. 
+            Il vous faudra fournir l&apos;<strong>UUID du template</strong> et vous authentifier avec votre <strong>Clé API Plateforme</strong>.
+          </p>
+          <a href="/documentation-api" target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline mt-2">
+            Voir la documentation API <Webhook className="size-3" />
+          </a>
+        </div>
       </div>
 
       {templates.length === 0 ? (
         <Card className="py-12 text-center text-muted-foreground">
           <Globe className="size-10 mx-auto mb-3 opacity-40" aria-hidden />
-          <p className="font-medium text-foreground">Aucun template</p>
-          <p className="text-sm mt-1">Créez un template pour standardiser les objets de votre plateforme.</p>
+          <p className="text-sm">{t.empty}</p>
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -94,7 +115,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                       setEditing(tpl);
                       setFormOpen(true);
                     }}
-                    aria-label="Modifier"
+                    aria-label={t.edit}
                   >
                     <Pencil className="size-4" />
                   </Button>
@@ -102,15 +123,33 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => void handleDelete(tpl.id)}
-                    aria-label="Supprimer"
+                    aria-label={t.delete}
                   >
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </div>
               </CardHeader>
               <CardContent>
+                <div className="mb-4 flex items-center gap-2 bg-muted/30 p-2 rounded-md border border-border/50">
+                  <span className="text-xs font-mono text-muted-foreground truncate" title="UUID du template">
+                    ID: {tpl.id}
+                  </span>
+                  <Button 
+                    variant="ghost" 
+                    size="icon-sm" 
+                    className="ml-auto shrink-0 h-6 w-6" 
+                    onClick={() => handleCopyId(tpl.id)}
+                    title="Copier l'ID"
+                  >
+                    {copiedId === tpl.id ? (
+                      <CheckCircle2 className="size-3 text-green-500" />
+                    ) : (
+                      <Copy className="size-3" />
+                    )}
+                  </Button>
+                </div>
                 <p className="text-xs text-muted-foreground mb-2">
-                  {tpl.typesParametres.length} type(s) de paramètre
+                  {t.parameters(tpl.typesParametres.length)}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {tpl.typesParametres.map((p) => (
@@ -119,7 +158,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                       <span className="text-xs">{p.nom}</span>
                       {p.obligatoire && (
                         <Badge variant="outline" className="text-[10px] px-1">
-                          req.
+                          {t.requiredShort}
                         </Badge>
                       )}
                     </div>

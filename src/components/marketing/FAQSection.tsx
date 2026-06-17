@@ -1,6 +1,5 @@
 "use client";
 
-import { FAQ_ITEMS } from "@/lib/marketing-content";
 import {
   Accordion,
   AccordionContent,
@@ -9,22 +8,25 @@ import {
 } from "@/components/ui/accordion";
 import { RevealSection } from "@/components/marketing/RevealSection";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
+import { useMarketingContent } from "@/hooks/useMarketingContent";
 
 export function FAQSection() {
+  const m = useMarketingContent();
+
   return (
-    <section id="faq" className="py-16 sm:py-24 bg-white">
+    <section id="faq" className="py-16 sm:py-24 gf-marketing-section-alt">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <SectionHeader
-          badge="FAQ"
-          title="Questions fréquentes"
-          description="Tout ce que vous devez savoir avant de démarrer avec Geofence."
+          badge={m.faq.badge}
+          title={m.faq.title}
+          description={m.faq.description}
         />
 
         <RevealSection delay={150}>
           <Accordion className="w-full rounded-xl border bg-card px-4">
-            {FAQ_ITEMS.map((item, i) => (
+            {m.faq.items.map((item, i) => (
               <AccordionItem key={item.question} value={`faq-${i}`}>
-                <AccordionTrigger className="text-left hover:no-underline py-4 hover:text-[#157a62] dark:hover:text-[#1fa882]">
+                <AccordionTrigger className="text-left hover:no-underline py-4 hover:text-[#f35704]">
                   {item.question}
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground pb-4">

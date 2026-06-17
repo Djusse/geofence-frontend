@@ -16,16 +16,14 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleUtilisateur } from "@/types/auth";
 import { useAppSelector } from "@/store";
+import type { Abonnement } from "@/types/subscriptions";
 
 export function usePermissions() {
   const router = useRouter();
   const { utilisateur, isAuthenticated } = useAuth();
 
-  // Subscription state — used for limit checks
-  const abonnement = useAppSelector((state) =>
-    // The subscription slice may not exist yet; fall back gracefully
-    (state as Record<string, unknown>).abonnement ?? null
-  );
+  // Subscription state — correctly reading from state.subscriptions.abonnement
+  const abonnement = useAppSelector((state) => state.subscriptions.abonnement) as Abonnement | null;
 
   // ---------------------------------------------------------------------------
   // canAccess
@@ -61,19 +59,15 @@ export function usePermissions() {
   const canCreateObject = useCallback((): boolean => {
     if (!isAuthenticated || !utilisateur) return false;
 
-    if (abonnement && typeof abonnement === "object") {
-      const sub = abonnement as Record<string, unknown>;
-      const currentCount =
-        typeof sub.nombreObjets === "number" ? sub.nombreObjets : null;
-      const maxCount =
-        typeof sub.limiteObjets === "number" ? sub.limiteObjets : null;
-
-      if (currentCount !== null && maxCount !== null) {
-        return currentCount < maxCount;
+    if (abonnement) {
+      const max = abonnement.limites.maxObjets;
+      const used = abonnement.utilisation.objets;
+      if (max !== -1) {
+        return used < max;
       }
     }
 
-    // No subscription data available — optimistic allow
+    // No subscription data available — optimistic allow (API enforces server-side)
     return true;
   }, [isAuthenticated, utilisateur, abonnement]);
 
@@ -89,15 +83,11 @@ export function usePermissions() {
   const canCreateParameter = useCallback((): boolean => {
     if (!isAuthenticated || !utilisateur) return false;
 
-    if (abonnement && typeof abonnement === "object") {
-      const sub = abonnement as Record<string, unknown>;
-      const currentCount =
-        typeof sub.nombreParametres === "number" ? sub.nombreParametres : null;
-      const maxCount =
-        typeof sub.limiteParametres === "number" ? sub.limiteParametres : null;
-
-      if (currentCount !== null && maxCount !== null) {
-        return currentCount < maxCount;
+    if (abonnement) {
+      const max = abonnement.limites.maxParametresParObjet;
+      const used = abonnement.utilisation.parametres;
+      if (max !== -1) {
+        return used < max;
       }
     }
 

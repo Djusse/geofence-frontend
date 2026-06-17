@@ -1,87 +1,104 @@
 "use client";
 
 import Link from "next/link";
-import { Box, Bell, Wifi, WifiOff, Users, Activity, ChevronRight } from "lucide-react";
+import { Box, Bell, Wifi, WifiOff, Users, Activity, ChevronRight, Loader2 } from "lucide-react";
 import { useAppSelector } from "@/store";
+import { useAppContent } from "@/hooks/useAppContent";
+import { usePlateforme } from "@/hooks/usePlateforme";
+import { useInactiveDevices } from "@/hooks/useInactiveDevices";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
-import { RecentAlertsTable } from "@/components/dashboard/RecentAlertsTable";
 import { InactiveDevicesTable } from "@/components/dashboard/InactiveDevicesTable";
-import { LazyAlertFrequencyChart } from "@/components/charts/LazyAlertFrequencyChart";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { Alert } from "@/store/slices/alertsSlice";
-
-function buildFrequencyData(alerts: Alert[]) {
-  const days: { date: string; critique: number; avertissement: number; info: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const key = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
-    const dayAlerts = alerts.filter((a) => {
-      const ad = new Date(a.triggeredAt);
-      return (
-        ad.getDate() === d.getDate() &&
-        ad.getMonth() === d.getMonth() &&
-        ad.getFullYear() === d.getFullYear()
-      );
-    });
-    days.push({
-      date: key,
-      critique: dayAlerts.filter((a) => a.severity === "critical").length,
-      avertissement: dayAlerts.filter((a) => a.severity === "warning").length,
-      info: dayAlerts.filter((a) => a.severity === "info").length,
-    });
-  }
-  return days;
-}
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export function PlateformeAdminDashboard() {
+  const app = useAppContent();
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
   const objects = useAppSelector((s) => s.objects.items);
-  const alerts = useAppSelector((s) => s.alerts.items);
-  const frequencyData = buildFrequencyData(alerts);
+  const { statistiques, isLoading, error, recharger } = usePlateforme();
+  const {
+    appareils: appareilsInactifs,
+    isLoading: inactifsLoading,
+    error: inactifsError,
+    recharger: rechargerInactifs,
+  } = useInactiveDevices();
+  const s = app.dashboard.stats;
+  const sc = app.dashboard.shortcuts;
+
+  const formatNumber = (value: number) => value.toLocaleString(intl);
 
   return (
-    <div className="space-y-6">
-      <DashboardGrid colonnes={3}>
-        <StatsCard titre="Utilisateurs" valeur={24} icone={Users} tendance={{ valeur: 8, label: "ce mois" }} variante="default" />
-        <StatsCard titre="Objets surveillés" valeur={objects.length || 142} icone={Box} variante="default" />
-        <StatsCard titre="Mesures aujourd'hui" valeur="12 847" icone={Activity} variante="default" />
-        <StatsCard titre="Alertes aujourd'hui" valeur={18} icone={Bell} variante="danger" />
-        <StatsCard titre="Dispositifs actifs" valeur={118} icone={Wifi} variante="success" />
-        <StatsCard titre="Dispositifs inactifs" valeur={7} icone={WifiOff} variante="warning" />
-      </DashboardGrid>
+    <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+      {statistiques && (
+        <div className="space-y-6">
+          <DashboardGrid colonnes={3}>
+            <StatsCard
+              titre={s.monitoredObjects}
+              valeur={statistiques.objetsSurveilles}
+              icone={Box}
+              variante="default"
+            />
+            <StatsCard
+              titre={s.measurementsToday}
+              valeur={formatNumber(statistiques.mesuresAujourdhui)}
+              icone={Activity}
+              variante="default"
+            />
+            <StatsCard
+              titre={s.alertsToday}
+              valeur={statistiques.alertesAujourdhui}
+              icone={Bell}
+              variante="danger"
+            />
+            <StatsCard
+              titre={s.activeDevices}
+              valeur={statistiques.appareilsActifs}
+              icone={Wifi}
+              variante="success"
+            />
+            <StatsCard
+              titre={s.inactiveDevices}
+              valeur={statistiques.appareilsInactifs}
+              icone={WifiOff}
+              variante="warning"
+            />
+          </DashboardGrid>
 
-      <div className="flex flex-wrap gap-2">
-        <Link href="/templates" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Templates <ChevronRight className="size-3 ml-1" />
-        </Link>
-        <Link href="/cles-api" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Clés API <ChevronRight className="size-3 ml-1" />
-        </Link>
-        <Link href="/webhook" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Webhook <ChevronRight className="size-3 ml-1" />
-        </Link>
-        <Link href="/statistiques" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          Statistiques <ChevronRight className="size-3 ml-1" />
-        </Link>
-      </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/templates" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              {sc.templates} <ChevronRight className="size-3 ml-1" />
+            </Link>
+            <Link href="/cles-api" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              {sc.apiKeys} <ChevronRight className="size-3 ml-1" />
+            </Link>
+            <Link href="/webhook" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              {sc.webhook} <ChevronRight className="size-3 ml-1" />
+            </Link>
+            <Link href="/statistiques" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              {sc.statistics} <ChevronRight className="size-3 ml-1" />
+            </Link>
+          </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Alertes plateforme — 7 jours</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <LazyAlertFrequencyChart data={frequencyData} hauteur={220} />
-          </CardContent>
-        </Card>
-        <RecentAlertsTable alerts={alerts} objects={objects} titre="Alertes récentes (org)" />
-      </div>
-
-      <InactiveDevicesTable />
-    </div>
+          <ApiLoadState
+            isLoading={inactifsLoading}
+            error={inactifsError}
+            onRetry={rechargerInactifs}
+          >
+            <InactiveDevicesTable appareils={appareilsInactifs} />
+          </ApiLoadState>
+        </div>
+      )}
+      {!statistiques && !isLoading && !error && (
+        <div className="flex justify-center py-16 text-muted-foreground">
+          <Loader2 className="size-6 animate-spin" aria-hidden />
+        </div>
+      )}
+    </ApiLoadState>
   );
 }
 

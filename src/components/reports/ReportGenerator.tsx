@@ -23,6 +23,7 @@ import {
 import { ReportPreview } from "./ReportPreview";
 import reportsService from "@/lib/reports-service";
 import type { PorteeRapport, RapportGenere } from "@/types/reports";
+import { useAppContent } from "@/hooks/useAppContent";
 
 const PERIODES = [
   { id: "7d", heures: 24 * 7 },
@@ -39,6 +40,8 @@ export function ReportGenerator({
   porteesDisponibles,
   porteeParDefaut,
 }: ReportGeneratorProps) {
+  const g = useAppContent().reports.generator;
+
   const [portee, setPortee] = useState<PorteeRapport>(porteeParDefaut);
   const [periode, setPeriode] = useState("30d");
   const [titre, setTitre] = useState("");
@@ -46,6 +49,7 @@ export function ReportGenerator({
   const [inclureSeries, setInclureSeries] = useState(true);
   const [inclureAlertes, setInclureAlertes] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [rapport, setRapport] = useState<RapportGenere | null>(null);
 
   const plageDate = (() => {
@@ -57,6 +61,7 @@ export function ReportGenerator({
 
   async function handleGenerate() {
     setIsLoading(true);
+    setError(null);
     try {
       const result = await reportsService.genererRapport({
         portee,
@@ -67,6 +72,9 @@ export function ReportGenerator({
         inclureAlertes,
       });
       setRapport(result);
+    } catch {
+      setError(g.errors.generateFailed);
+      setRapport(null);
     } finally {
       setIsLoading(false);
     }
@@ -84,29 +92,20 @@ export function ReportGenerator({
     URL.revokeObjectURL(url);
   }
 
-  const PORTEE_LABEL: Record<PorteeRapport, string> = {
-    objet: "Mon objet",
-    utilisateur: "Mon compte",
-    plateforme: "Plateforme entière",
-    plateforme: "Plateforme globale",
-  };
-
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
             <FileText className="size-4" aria-hidden />
-            Générer un rapport
+            {g.title}
           </CardTitle>
-          <CardDescription className="text-xs">
-            Synthèse avec statistiques et graphiques pour la période choisie.
-          </CardDescription>
+          <CardDescription className="text-xs">{g.description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Portée</Label>
+              <Label>{g.scope}</Label>
               <Select value={portee} onValueChange={(v) => v && setPortee(v as PorteeRapport)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -114,49 +113,51 @@ export function ReportGenerator({
                 <SelectContent>
                   {porteesDisponibles.map((p) => (
                     <SelectItem key={p} value={p}>
-                      {PORTEE_LABEL[p]}
+                      {g.scopes[p]}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Période</Label>
+              <Label>{g.period}</Label>
               <Select value={periode} onValueChange={(v) => v && setPeriode(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="7d">7 jours</SelectItem>
-                  <SelectItem value="30d">30 jours</SelectItem>
-                  <SelectItem value="90d">90 jours</SelectItem>
+                  {PERIODES.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {g.periods[p.id]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="rapport-titre">Titre (optionnel)</Label>
+            <Label htmlFor="rapport-titre">{g.titleOptional}</Label>
             <Input
               id="rapport-titre"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              placeholder="Ex. Rapport mensuel — Serres"
+              placeholder={g.titlePlaceholder}
             />
           </div>
 
           <div className="flex flex-wrap gap-4">
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={inclureStats} onCheckedChange={(v) => setInclureStats(v === true)} />
-              Statistiques
+              {g.includeStats}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={inclureSeries} onCheckedChange={(v) => setInclureSeries(v === true)} />
-              Graphiques
+              {g.includeCharts}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={inclureAlertes} onCheckedChange={(v) => setInclureAlertes(v === true)} />
-              Alertes
+              {g.includeAlerts}
             </label>
           </div>
 
@@ -166,8 +167,14 @@ export function ReportGenerator({
             ) : (
               <FileText className="size-4" aria-hidden />
             )}
-            Générer le rapport
+            {g.generate}
           </Button>
+
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -175,7 +182,7 @@ export function ReportGenerator({
         <>
           <div className="flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={exportRapportJson}>
-              Exporter en JSON
+              {g.exportJson}
             </Button>
           </div>
           <ReportPreview rapport={rapport} />

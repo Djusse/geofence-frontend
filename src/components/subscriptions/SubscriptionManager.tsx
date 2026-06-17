@@ -6,6 +6,7 @@
  */
 
 import { CreditCard, Loader2 } from "lucide-react";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { UsageWidget } from "@/components/dashboard/UsageWidget";
@@ -14,18 +15,32 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/hooks/useAuth";
 import { StatutAbonnement, TypePlan } from "@/types/subscriptions";
 import { pourcentageUtilisation } from "@/lib/subscription-limits";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
+import type { AppContent } from "@/i18n/app";
 
-const STATUT_LABEL: Record<StatutAbonnement, string> = {
-  [StatutAbonnement.ACTIF]: "Actif",
-  [StatutAbonnement.SUSPENDU]: "Suspendu",
-  [StatutAbonnement.ANNULE]: "Annulé",
+const STATUT_KEY: Record<
+  StatutAbonnement,
+  keyof AppContent["status"]["subscription"]
+> = {
+  [StatutAbonnement.ACTIF]: "actif",
+  [StatutAbonnement.SUSPENDU]: "suspendu",
+  [StatutAbonnement.ANNULE]: "annule",
 };
 
 export function SubscriptionManager() {
+  const app = useAppContent();
+  const sub = app.subscription;
+  const pc = sub.planComparison;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
   const {
     abonnement,
     plans,
     isLoading,
+    error,
+    recharger,
     changerPlanAbonnement,
   } = useSubscription();
   const { isOrgAdmin } = useAuth();
@@ -40,8 +55,16 @@ export function SubscriptionManager() {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
         <Loader2 className="size-6 animate-spin mr-2" aria-hidden />
-        Chargement de l&apos;abonnement…
+        {sub.loading}
       </div>
+    );
+  }
+
+  if (error && !abonnement) {
+    return (
+      <ApiLoadState isLoading={false} error={error} onRetry={recharger}>
+        {null}
+      </ApiLoadState>
     );
   }
 
@@ -53,25 +76,34 @@ export function SubscriptionManager() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <Card className="border-destructive/50 bg-destructive/5">
+          <CardContent className="pt-4">
+            <p className="text-sm text-destructive">{error}</p>
+          </CardContent>
+        </Card>
+      )}
+
       {depasseObjets && (
         <Card className="border-destructive/50 bg-destructive/5">
           <CardContent className="pt-4">
             <p className="text-sm text-destructive font-medium">
-              Vous avez dépassé la limite de votre plan ({abonnement.utilisation.objets}/
-              {abonnement.limites.maxObjets} objets). Certaines actions sont bloquées
-              jusqu&apos;à mise à niveau.
+              {sub.limitExceeded(
+                abonnement.utilisation.objets,
+                abonnement.limites.maxObjets
+              )}
             </p>
           </CardContent>
         </Card>
       )}
 
-      <Card className="overflow-visible">
+      <Card className="gf-plan-actif overflow-visible">
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               <CardTitle className="flex items-center gap-2">
-                <CreditCard className="size-5 shrink-0 text-primary" aria-hidden />
-                {plan?.nom ?? "Plan actuel"}
+                <CreditCard className="size-5 shrink-0 text-[#f35704]" aria-hidden />
+                {plan?.nom ?? sub.currentPlan}
               </CardTitle>
               <CardDescription className="mt-1">
                 {plan?.description}
@@ -85,44 +117,45 @@ export function SubscriptionManager() {
                   : "secondary"
               }
             >
-              {STATUT_LABEL[abonnement.statut]}
+              {app.status.subscription[STATUT_KEY[abonnement.statut]]}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           <p>
-            Période en cours :{" "}
-            {new Date(abonnement.debutPeriodeActuelle).toLocaleDateString("fr-FR")}{" "}
-            → {new Date(abonnement.finPeriodeActuelle).toLocaleDateString("fr-FR")}
+            {sub.currentPeriod(
+              new Date(abonnement.debutPeriodeActuelle).toLocaleDateString(intl),
+              new Date(abonnement.finPeriodeActuelle).toLocaleDateString(intl)
+            )}
           </p>
           {plan && (
             <p className="text-lg font-semibold text-foreground">
               {plan.prix === 0
-                ? "Gratuit"
-                : `${plan.prix.toFixed(2)} ${plan.devise}/mois`}
+                ? sub.limits.free
+                : `${plan.prix.toFixed(2)} ${plan.devise}${sub.limits.perMonth}`}
             </p>
           )}
           {plan && (
             <div className="grid gap-1 border-t pt-3 text-xs sm:grid-cols-2">
               <p>
                 {plan.limites.maxObjets === -1
-                  ? "Objets illimités"
-                  : `${plan.limites.maxObjets} objets max`}
+                  ? pc.unlimitedObjects
+                  : pc.maxObjects(plan.limites.maxObjets)}
               </p>
               <p>
                 {plan.limites.maxParametresParObjet === -1
-                  ? "Paramètres illimités"
-                  : `${plan.limites.maxParametresParObjet} paramètres / objet`}
+                  ? pc.unlimitedParams
+                  : pc.maxParams(plan.limites.maxParametresParObjet)}
               </p>
               <p>
                 {plan.limites.retentionDonneeJours === -1
-                  ? "Historique illimité"
-                  : `Historique ${plan.limites.retentionDonneeJours} jours`}
+                  ? pc.unlimitedHistory
+                  : pc.historyDays(plan.limites.retentionDonneeJours)}
               </p>
               <p>
                 {plan.limites.maxAlertesParJour === -1
-                  ? "Alertes illimitées"
-                  : `${plan.limites.maxAlertesParJour} alertes / jour`}
+                  ? sub.unlimitedAlerts
+                  : sub.maxAlertsPerDay(plan.limites.maxAlertesParJour)}
               </p>
             </div>
           )}
@@ -130,33 +163,33 @@ export function SubscriptionManager() {
       </Card>
 
       <div>
-        <h2 className="text-sm font-semibold mb-3">Utilisation</h2>
+        <h2 className="text-sm font-semibold mb-3">{sub.usage}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <UsageWidget
-            titre="Objets"
+            titre={sub.usageWidgets.objects}
             utilise={abonnement.utilisation.objets}
             maximum={abonnement.limites.maxObjets}
             unite="objets"
           />
           <UsageWidget
-            titre="Paramètres"
+            titre={sub.usageWidgets.parameters}
             utilise={abonnement.utilisation.parametres}
             maximum={abonnement.limites.maxParametresParObjet}
             unite="total"
           />
           <UsageWidget
-            titre="Appareils"
+            titre={sub.usageWidgets.devices}
             utilise={abonnement.utilisation.appareils}
             maximum={abonnement.limites.maxAppareils}
             unite="appareils"
           />
           <UsageWidget
-            titre="Alertes aujourd'hui"
+            titre={sub.usageWidgets.alertsToday}
             utilise={abonnement.utilisation.alertesAujourdhui}
             maximum={abonnement.limites.maxAlertesParJour}
           />
           <UsageWidget
-            titre="Appels API"
+            titre={sub.usageWidgets.apiCalls}
             utilise={abonnement.utilisation.appelsApiAujourdhui}
             maximum={abonnement.limites.limiteTauxApiParMinute}
             unite="/min"

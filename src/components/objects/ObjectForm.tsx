@@ -27,24 +27,13 @@ import {
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import type { ObjectPhoto } from "@/types/object-photo";
 import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
-
-// ---------------------------------------------------------------------------
-// Predefined object types for free-form creation
-// ---------------------------------------------------------------------------
-
-const TYPES_OBJETS = [
-  "Agriculture",
-  "BTP / Construction",
-  "Énergie",
-  "Environnement",
-  "Industrie",
-  "Logistique & Transport",
-  "Santé",
-  "Sécurité",
-  "Smart City",
-  "Technologie",
-  "Autre",
-];
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import {
+  INDUSTRY_TYPE_KEYS,
+  resolveIndustryTypeKey,
+  type IndustryTypeKey,
+} from "@/lib/object-industry-types";
 
 // ---------------------------------------------------------------------------
 // Form state
@@ -53,7 +42,7 @@ const TYPES_OBJETS = [
 interface FormData {
   nom: string;
   description: string;
-  type: string;
+  type: IndustryTypeKey;
   typePersonnalise: string;
 }
 
@@ -89,12 +78,14 @@ export function ObjectForm({
   onUploadPhotos,
   onDeletePhoto,
 }: ObjectFormProps) {
+  const f = useAppContent().objects.form;
+  const { t } = useI18n();
   const isEditing = !!object;
 
   const [form, setForm] = useState<FormData>({
     nom: "",
     description: "",
-    type: TYPES_OBJETS[0],
+    type: INDUSTRY_TYPE_KEYS[0],
     typePersonnalise: "",
   });
   const [errors, setErrors] = useState<ErreurFormulaire>({});
@@ -103,16 +94,16 @@ export function ObjectForm({
   // Pre-fill when editing
   useEffect(() => {
     if (object) {
-      const typeKnown = TYPES_OBJETS.includes(object.type);
+      const resolved = resolveIndustryTypeKey(object.type);
       setForm({
         nom: object.name,
         description: object.description ?? "",
-        type: typeKnown ? object.type : "Autre",
-        typePersonnalise: typeKnown ? "" : object.type,
+        type: resolved ?? "other",
+        typePersonnalise: resolved ? "" : object.type,
       });
-      setShowCustomType(!typeKnown);
+      setShowCustomType(!resolved);
     } else {
-      setForm({ nom: "", description: "", type: TYPES_OBJETS[0], typePersonnalise: "" });
+      setForm({ nom: "", description: "", type: INDUSTRY_TYPE_KEYS[0], typePersonnalise: "" });
       setShowCustomType(false);
     }
     setErrors({});
@@ -124,11 +115,11 @@ export function ObjectForm({
 
   function validate(): boolean {
     const e: ErreurFormulaire = {};
-    if (!form.nom.trim()) e.nom = "Le nom de l\u0027objet est requis.";
-    else if (form.nom.trim().length > 100) e.nom = "Le nom ne peut pas dépasser 100 caractères.";
+    if (!form.nom.trim()) e.nom = f.errors.nameRequired;
+    else if (form.nom.trim().length > 100) e.nom = f.errors.nameMax;
 
     if (showCustomType && !form.typePersonnalise.trim()) {
-      e.type = "Veuillez saisir un type personnalisé.";
+      e.type = f.errors.typeCustomRequired;
     }
 
     setErrors(e);
@@ -143,7 +134,9 @@ export function ObjectForm({
     e.preventDefault();
     if (!validate()) return;
 
-    const type = showCustomType ? form.typePersonnalise.trim() : form.type;
+    const type = showCustomType
+      ? form.typePersonnalise.trim()
+      : f.industryTypes[form.type];
 
     await onSubmit({
       nom: form.nom.trim(),
@@ -161,12 +154,10 @@ export function ObjectForm({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg">
-            {isEditing ? "Modifier l\u0027objet" : "Créer un nouvel objet"}
+            {isEditing ? f.editTitle : f.createTitle}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? "Mettez à jour les informations de base de cet objet."
-              : "Définissez le nom, le type et la description de l\u0027objet à surveiller."}
+            {isEditing ? f.editDesc : f.createDesc}
           </DialogDescription>
         </DialogHeader>
 
@@ -174,11 +165,11 @@ export function ObjectForm({
           {/* Nom */}
           <div className="space-y-1.5">
             <Label htmlFor="obj-nom">
-              Nom <span className="text-destructive">*</span>
+              {f.nameLabel} <span className="text-destructive">*</span>
             </Label>
             <Input
               id="obj-nom"
-              placeholder="Ex. Camion de livraison B-480"
+              placeholder={f.namePlaceholder}
               value={form.nom}
               onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
               aria-invalid={!!errors.nom}
@@ -202,21 +193,21 @@ export function ObjectForm({
 
           {/* Type */}
           <div className="space-y-1.5">
-            <Label htmlFor="obj-type">Type</Label>
+            <Label htmlFor="obj-type">{f.typeLabel}</Label>
             <select
               id="obj-type"
               value={form.type}
               onChange={(e) => {
-                const val = e.target.value;
+                const val = e.target.value as IndustryTypeKey;
                 setForm((prev) => ({ ...prev, type: val }));
-                setShowCustomType(val === "Autre");
+                setShowCustomType(val === "other");
               }}
               disabled={isLoading}
               className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
             >
-              {TYPES_OBJETS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {INDUSTRY_TYPE_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {f.industryTypes[key]}
                 </option>
               ))}
             </select>
@@ -224,7 +215,7 @@ export function ObjectForm({
             {showCustomType && (
               <Input
                 id="obj-type-custom"
-                placeholder="Saisir un type personnalisé…"
+                placeholder={f.typeCustomPlaceholder}
                 value={form.typePersonnalise}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, typePersonnalise: e.target.value }))
@@ -244,10 +235,10 @@ export function ObjectForm({
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="obj-desc">Description</Label>
+            <Label htmlFor="obj-desc">{f.descriptionLabel}</Label>
             <Textarea
               id="obj-desc"
-              placeholder="Décrivez brièvement l\u0027objet à surveiller…"
+              placeholder={f.descriptionPlaceholder}
               value={form.description}
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, description: e.target.value }))
@@ -280,23 +271,23 @@ export function ObjectForm({
               disabled={isLoading}
             >
               <X className="size-4 mr-1.5" />
-              Annuler
+              {t.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="size-4 mr-1.5 animate-spin" />
-                  {isEditing ? "Enregistrement…" : "Création…"}
+                  {isEditing ? f.saving : f.creating}
                 </>
               ) : isEditing ? (
                 <>
                   <Save className="size-4 mr-1.5" />
-                  Enregistrer
+                  {f.save}
                 </>
               ) : (
                 <>
                   <PlusCircle className="size-4 mr-1.5" />
-                  Créer l&apos;objet
+                  {f.create}
                 </>
               )}
             </Button>

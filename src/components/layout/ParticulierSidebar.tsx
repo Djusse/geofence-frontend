@@ -22,6 +22,7 @@ import {
   PARTICULIER_SIDEBAR_COLLAPSED,
   PARTICULIER_SIDEBAR_EXPANDED,
 } from "@/lib/particulier-sidebar";
+import { useAppContent } from "@/hooks/useAppContent";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/store";
@@ -76,7 +77,7 @@ function ParticulierNavItem({
             "flex size-11 items-center justify-center rounded-full transition-all duration-200",
             isActive
               ? "bg-white text-slate-900 shadow-lg shadow-black/20"
-              : "text-white/75 hover:bg-white/10 hover:text-white"
+              : "text-white/75 hover:bg-[#f35704]/20 hover:text-[#f35704] hover:shadow-md hover:shadow-[#f35704]/30"
           )}
         >
           <Icon className="size-5" aria-hidden />
@@ -96,7 +97,7 @@ function ParticulierNavItem({
           "group relative flex min-h-[48px] w-full items-center gap-3 text-sm font-semibold transition-colors duration-200",
           isActive
             ? "relative z-30 pl-3 pr-0 text-slate-900"
-            : "mx-2 rounded-2xl px-2 text-white/75 hover:bg-white/10 hover:text-white"
+            : "mx-2 rounded-2xl px-2 text-white/75 hover:bg-[#f35704]/15 hover:text-white hover:shadow-sm hover:shadow-[#f35704]/20"
         )}
       >
         {isActive && (
@@ -119,7 +120,9 @@ function ParticulierNavItem({
         <span
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors",
-            isActive ? "text-slate-900" : "bg-white/10 text-white group-hover:bg-white/15"
+            isActive
+              ? "text-slate-900"
+              : "bg-white/10 text-white group-hover:bg-[#f35704]/30 group-hover:text-[#f35704]"
           )}
         >
           <Icon className="size-[1.15rem]" aria-hidden />
@@ -145,6 +148,7 @@ function ParticulierSidebarPanel({
   onToggleCollapse,
   className,
 }: ParticulierSidebarPanelProps) {
+  const app = useAppContent();
   const { utilisateur } = useAuth();
 
   const initials = utilisateur
@@ -153,7 +157,7 @@ function ParticulierSidebarPanel({
 
   const fullName = utilisateur
     ? `${utilisateur.prenom} ${utilisateur.nom}`
-    : "Utilisateur";
+    : app.chrome.userPlaceholder;
 
   return (
     <div className={cn("gf-particulier-sidebar flex h-full flex-col", className)}>
@@ -171,14 +175,16 @@ function ParticulierSidebarPanel({
             "relative flex items-center",
             collapsed ? "size-12 justify-center" : "min-w-0 flex-1 gap-2.5"
           )}
-          aria-label="Geofence — Accueil"
+          aria-label={app.chrome.logoHome}
         >
           <span className="relative flex size-11 shrink-0 items-center justify-center">
             <span
               className="absolute inset-0 rounded-full bg-white/20 blur-md"
               aria-hidden
             />
-            <GeofenceLogoIcon className="relative size-11 rounded-full ring-2 ring-white/30 shadow-lg shadow-black/25" />
+            <span className="relative flex size-11 items-center justify-center rounded-full bg-white ring-2 ring-[#f35704]/60 shadow-lg shadow-[#f35704]/30">
+              <GeofenceLogoIcon tint="night" className="size-7" />
+            </span>
           </span>
           {!collapsed && (
             <span className="truncate text-lg font-bold tracking-tight text-white">
@@ -192,7 +198,7 @@ function ParticulierSidebarPanel({
             type="button"
             onClick={onToggleCollapse}
             className="flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/90 transition-colors hover:bg-white/20"
-            aria-label="Réduire le menu"
+            aria-label={app.chrome.collapseMenu}
           >
             <ChevronLeft className="size-4" aria-hidden />
           </button>
@@ -205,7 +211,7 @@ function ParticulierSidebarPanel({
             type="button"
             onClick={onToggleCollapse}
             className="flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/90 transition-colors hover:bg-white/20"
-            aria-label="Développer le menu"
+            aria-label={app.chrome.expandMenu}
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>
@@ -215,14 +221,14 @@ function ParticulierSidebarPanel({
       {/* Navigation */}
       <nav
         className="flex-1 overflow-y-auto overflow-x-visible py-2"
-        aria-label="Navigation principale"
+        aria-label={app.chrome.mainNav}
       >
         <ul className="flex flex-col gap-1.5" role="list">
           {PARTICULIER_NAV.map((item) => (
             <ParticulierNavItem
               key={item.href}
               href={item.href}
-              label={item.label}
+              label={app.routes[item.href]}
               onboarding={item.onboarding}
               collapsed={collapsed}
               onNavigate={onNavigate}
@@ -260,6 +266,7 @@ function ParticulierSidebarPanel({
  * Sidebar verticale particulier — dégradé vert, onglet actif fusionné au contenu.
  */
 export function ParticulierSidebar() {
+  const app = useAppContent();
   const dispatch = useAppDispatch();
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const collapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
@@ -286,7 +293,7 @@ export function ParticulierSidebar() {
       <aside
         className="gf-particulier-sidebar-shell relative z-20 hidden h-full shrink-0 transition-[width] duration-300 ease-in-out lg:flex lg:flex-col"
         style={{ width: desktopWidth }}
-        aria-label="Barre latérale"
+        aria-label={app.chrome.sidebar}
       >
         <ParticulierSidebarPanel
           collapsed={collapsed}
@@ -304,7 +311,7 @@ export function ParticulierSidebar() {
           />
           <aside
             className="gf-particulier-sidebar-shell fixed inset-y-0 left-0 z-50 flex w-[min(17rem,88vw)] flex-col shadow-2xl lg:hidden animate-in slide-in-from-left duration-200"
-            aria-label="Barre latérale"
+            aria-label={app.chrome.sidebar}
             role="dialog"
             aria-modal="true"
           >
@@ -314,7 +321,7 @@ export function ParticulierSidebar() {
                 size="icon-sm"
                 onClick={closeSidebar}
                 className="text-white hover:bg-white/10 hover:text-white"
-                aria-label="Fermer le menu"
+                aria-label={app.chrome.closeMenu}
               >
                 <X className="size-4" />
               </Button>

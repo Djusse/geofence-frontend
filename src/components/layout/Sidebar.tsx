@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Banknote,
   BarChart3,
   Bell,
   Box,
@@ -29,6 +30,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { ParticulierSidebar } from "./ParticulierSidebar";
+import { PlateformeSidebar } from "./PlateformeSidebar";
 
 // ---------------------------------------------------------------------------
 // Nav item types
@@ -69,6 +71,7 @@ const NAV_SUPERADMIN: NavItem[] = [
   { label: "Plateformes", href: "/plateformes", icon: Building2 },
   { label: "Particuliers", href: "/particuliers", icon: Users },
   { label: "Abonnements", href: "/abonnements", icon: CreditCard },
+  { label: "Chiffre d'affaires", href: "/chiffre-affaires", icon: Banknote },
   { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
   { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
   { label: "Paramètres", href: "/parametres", icon: Settings },
@@ -123,14 +126,14 @@ function NavLink({
           ? cn(
               "rounded-full px-4 py-2.5",
               isActive
-                ? "bg-[#157a62] text-white shadow-sm shadow-[#157a62]/20"
-                : "text-slate-600 hover:bg-[#e5f4f0] hover:text-[#157a62]"
+                ? "bg-[#061939] text-white shadow-sm shadow-[#061939]/20"
+                : "text-slate-600 hover:bg-[#fff5ee] hover:text-[#f35704]"
             )
           : cn(
               "rounded-lg px-3 py-2.5",
               isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-[#061939] text-white"
+                : "text-muted-foreground hover:bg-[#fff5ee] hover:text-[#f35704]"
             )
       )}
       aria-current={isActive ? "page" : undefined}
@@ -163,13 +166,8 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
     <div className="flex h-full flex-col">
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 px-4">
-        <GeofenceLogoIcon className="size-[1.8rem]" />
-        <span
-          className={cn(
-            "text-lg font-bold tracking-tight",
-            isParticulier && "text-[#157a62]"
-          )}
-        >
+        <GeofenceLogoIcon tint="night" className="size-[1.8rem]" />
+        <span className="text-lg font-bold tracking-tight text-[#061939]">
           Geofence
         </span>
       </div>
@@ -194,7 +192,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
         <Avatar size="sm">
           <AvatarFallback
             className={cn(
-              isParticulier && "bg-[#157a62] text-white font-semibold"
+              isParticulier && "bg-[#f35704] text-white font-semibold"
             )}
           >
             {initials}
@@ -222,10 +220,14 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 export function Sidebar() {
   const dispatch = useAppDispatch();
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
-  const { isParticulier } = useAuth();
+  const { isParticulier, isOrgAdmin, isSuperAdmin } = useAuth();
 
   if (isParticulier) {
     return <ParticulierSidebar />;
+  }
+
+  if (isOrgAdmin || isSuperAdmin) {
+    return <PlateformeSidebar />;
   }
 
   const closeSidebar = () => dispatch(setSidebarOpen(false));

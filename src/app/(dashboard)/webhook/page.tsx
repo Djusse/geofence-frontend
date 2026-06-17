@@ -1,45 +1,46 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { RoleGuard } from "@/components/auth/RoleGuard";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WebhookConfig } from "@/components/plateforme/WebhookConfig";
 import { usePlateforme } from "@/hooks/usePlateforme";
 import { RoleUtilisateur } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export default function WebhookPage() {
-  const { webhook, livraisons, isLoading, setWebhook, setLivraisons } = usePlateforme();
+  const p = useAppContent().pages.webhook;
+  const common = useAppContent().common;
+  const { webhook, livraisons, isLoading, error, recharger, setWebhook } =
+    usePlateforme();
 
   return (
     <RoleGuard
-      roles={[RoleUtilisateur.PLATEFORME_ADMIN, RoleUtilisateur.SUPERADMIN]}
+      roles={[RoleUtilisateur.PLATEFORME_ADMIN]}
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">
-            Accès réservé aux administrateurs d&apos;plateforme.
+            {common.accessDeniedPlatformAdmin}
           </p>
         </Container>
       }
     >
       <Container>
         <PageHeader
-          titre="Webhook"
-          description="Configurez la réception des alertes par webhook avec retry et notifications d'échec."
+          titre={p.title}
+          description={p.description}
           className="mb-6"
         />
-        {isLoading || !webhook ? (
-          <div className="flex justify-center py-16 text-muted-foreground">
-            <Loader2 className="size-6 animate-spin" aria-hidden />
-          </div>
-        ) : (
-          <WebhookConfig
-            webhook={webhook}
-            livraisons={livraisons}
-            onWebhookChange={setWebhook}
-            onLivraisonsChange={setLivraisons}
-          />
-        )}
+        <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+          {webhook && (
+            <WebhookConfig
+              webhook={webhook}
+              livraisons={livraisons}
+              onWebhookChange={setWebhook}
+            />
+          )}
+        </ApiLoadState>
       </Container>
     </RoleGuard>
   );

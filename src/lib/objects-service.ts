@@ -8,12 +8,9 @@
  * Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1–4.8
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type { ReponsePaginee, ParamsPagination } from "@/types/api";
-import {
-  StatutAppareil,
-  StatutObjet,
-} from "@/types/objects";
+import { StatutAppareil, StatutObjet, TypeParametre } from "@/types/objects";
 import type {
   ObjetSurveille,
   Parametre,
@@ -22,6 +19,71 @@ import type {
   ParametreChaine,
   Appareil,
 } from "@/types/objects";
+
+// ---------------------------------------------------------------------------
+// Backend to Frontend type mapping
+// ---------------------------------------------------------------------------
+
+/**
+ * Maps backend parameter type names to frontend enum values.
+ * Backend uses: NUMERIC, STRING, GEOSPATIAL
+ * Frontend uses: NUMERIQUE, CHAINE, GEOSPATIAL
+ */
+function mapBackendTypeToFrontend(backendType: string): TypeParametre {
+  switch (backendType) {
+    case "NUMERIC":
+      return TypeParametre.NUMERIQUE;
+    case "STRING":
+      return TypeParametre.CHAINE;
+    case "GEOSPATIAL":
+      return TypeParametre.GEOSPATIAL;
+    default:
+      console.warn(
+        `Unknown backend parameter type: ${backendType}, defaulting to NUMERIQUE`,
+      );
+      return TypeParametre.NUMERIQUE;
+  }
+}
+
+/**
+ * Maps frontend parameter type enum to backend string values.
+ * Frontend uses: NUMERIQUE, CHAINE, GEOSPATIAL
+ * Backend uses: NUMERIC, STRING, GEOSPATIAL
+ */
+function mapFrontendTypeToBackend(frontendType: TypeParametre): string {
+  switch (frontendType) {
+    case TypeParametre.NUMERIQUE:
+      return "NUMERIC";
+    case TypeParametre.CHAINE:
+      return "STRING";
+    case TypeParametre.GEOSPATIAL:
+      return "GEOSPATIAL";
+  }
+}
+
+/**
+ * Maps a parameter response from the backend, converting the type field.
+ */
+function mapParameterFromBackend(param: any): Parametre {
+  return {
+    ...param,
+    type: mapBackendTypeToFrontend(param.type),
+  };
+}
+
+/**
+ * Maps a parameter payload to send to the backend, converting the type field.
+ */
+function mapParameterToBackend(param: any): any {
+  // Don't map if type is not present (Partial update)
+  if (!param.type) {
+    return param;
+  }
+  return {
+    ...param,
+    type: mapFrontendTypeToBackend(param.type),
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Request payload types
@@ -101,7 +163,7 @@ const objectsService = {
    */
   async listerObjets(
     filtres: FiltresObjets = {},
-    pagination: ParamsPagination = { page: 1, limite: 10 }
+    pagination: ParamsPagination = { page: 1, limite: 10 },
   ): Promise<ReponsePaginee<ObjetSurveille>> {
     const { data } = await apiClient.get<ReponsePaginee<ObjetSurveille>>(
       "/objets",
@@ -115,8 +177,17 @@ const objectsService = {
           type: filtres.type,
           statut: filtres.statut,
         },
-      }
+      },
     );
+    // Map parameter types from backend to frontend for all objects
+    if (data.elements) {
+      data.elements = data.elements.map((obj: ObjetSurveille) => {
+        if (obj.parametres) {
+          obj.parametres = obj.parametres.map(mapParameterFromBackend);
+        }
+        return obj;
+      });
+    }
     return data;
   },
 
@@ -126,6 +197,10 @@ const objectsService = {
    */
   async obtenirObjet(id: string): Promise<ObjetSurveille> {
     const { data } = await apiClient.get<ObjetSurveille>(`/objets/${id}`);
+    // Map parameter types from backend to frontend
+    if (data.parametres) {
+      data.parametres = data.parametres.map(mapParameterFromBackend);
+    }
     return data;
   },
 
@@ -137,8 +212,11 @@ const objectsService = {
     try {
       const { data } = await apiClient.post<ObjetSurveille>("/objets", payload);
       return data;
-    } catch {
-      return creerObjetMock(payload);
+    } catch (err) {
+      if (USE_MOCKS) {
+        return creerObjetMock(payload);
+      }
+      throw err;
     }
   },
 
@@ -148,11 +226,11 @@ const objectsService = {
    */
   async modifierObjet(
     id: string,
-    payload: RequeteModifierObjet
+    payload: RequeteModifierObjet,
   ): Promise<ObjetSurveille> {
     const { data } = await apiClient.put<ObjetSurveille>(
       `/objets/${id}`,
-      payload
+      payload,
     );
     return data;
   },
@@ -173,20 +251,23 @@ const objectsService = {
    */
   async listerParametres(objetId: string): Promise<Parametre[]> {
     const { data } = await apiClient.get<Parametre[]>(
-      `/objets/${objetId}/parametres`
+      `/objets/${objetId}/parametres`,
     );
-    return data;
+    return data.map(mapParameterFromBackend);
   },
 
   /**
    * Retrieve a single parameter.
    * Requirements: 4.1
    */
-  async obtenirParametre(objetId: string, parametreId: string): Promise<Parametre> {
+  async obtenirParametre(
+    objetId: string,
+    parametreId: string,
+  ): Promise<Parametre> {
     const { data } = await apiClient.get<Parametre>(
-      `/objets/${objetId}/parametres/${parametreId}`
+      `/objets/${objetId}/parametres/${parametreId}`,
     );
-    return data;
+    return mapParameterFromBackend(data);
   },
 
   /**
@@ -195,22 +276,25 @@ const objectsService = {
    */
   async creerParametre(
     objetId: string,
-    payload: RequeteCreerParametre
+    payload: RequeteCreerParametre,
   ): Promise<Parametre> {
     try {
       const { data } = await apiClient.post<Parametre>(
         `/objets/${objetId}/parametres`,
-        payload
+        mapParameterToBackend(payload),
       );
-      return data;
-    } catch {
-      const now = new Date().toISOString();
-      return {
-        ...payload,
-        id: `param-${Date.now()}`,
-        createdAt: now,
-        updatedAt: now,
-      } as Parametre;
+      return mapParameterFromBackend(data);
+    } catch (err) {
+      if (USE_MOCKS) {
+        const now = new Date().toISOString();
+        return {
+          ...payload,
+          id: `param-${Date.now()}`,
+          createdAt: now,
+          updatedAt: now,
+        } as Parametre;
+      }
+      throw err;
     }
   },
 
@@ -221,20 +305,23 @@ const objectsService = {
   async modifierParametre(
     objetId: string,
     parametreId: string,
-    payload: Partial<RequeteCreerParametre>
+    payload: Partial<RequeteCreerParametre>,
   ): Promise<Parametre> {
     const { data } = await apiClient.put<Parametre>(
       `/objets/${objetId}/parametres/${parametreId}`,
-      payload
+      mapParameterToBackend(payload),
     );
-    return data;
+    return mapParameterFromBackend(data);
   },
 
   /**
    * Delete a parameter.
    * Requirements: 4.1
    */
-  async supprimerParametre(objetId: string, parametreId: string): Promise<void> {
+  async supprimerParametre(
+    objetId: string,
+    parametreId: string,
+  ): Promise<void> {
     await apiClient.delete(`/objets/${objetId}/parametres/${parametreId}`);
   },
 
@@ -247,7 +334,7 @@ const objectsService = {
   async obtenirAppareil(objetId: string): Promise<Appareil | null> {
     try {
       const { data } = await apiClient.get<Appareil>(
-        `/objets/${objetId}/appareil`
+        `/objets/${objetId}/appareil`,
       );
       return data;
     } catch {
@@ -262,21 +349,24 @@ const objectsService = {
   async regenererCleApi(objetId: string): Promise<Appareil> {
     try {
       const { data } = await apiClient.post<Appareil>(
-        `/objets/${objetId}/appareil/regenerer-cle`
+        `/objets/${objetId}/appareil/regenerer-cle`,
       );
       return data;
-    } catch {
-      const now = new Date().toISOString();
-      return {
-        id: `dev-${Date.now()}`,
-        objetId,
-        nom: "Dispositif",
-        typeAppareil: "GENERIC",
-        cleApi: genererCleApi(),
-        statut: StatutAppareil.INACTIF,
-        createdAt: now,
-        updatedAt: now,
-      };
+    } catch (err) {
+      if (USE_MOCKS) {
+        const now = new Date().toISOString();
+        return {
+          id: `dev-${Date.now()}`,
+          objetId,
+          nom: "Dispositif",
+          typeAppareil: "GENERIC",
+          cleApi: genererCleApi(),
+          statut: StatutAppareil.INACTIF,
+          createdAt: now,
+          updatedAt: now,
+        };
+      }
+      throw err;
     }
   },
 };

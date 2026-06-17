@@ -5,13 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAppSelector } from "@/store";
 import { useRouter } from "next/navigation";
+import { useAppContent } from "@/hooks/useAppContent";
 
-/**
- * Notification bell icon with unread-count badge.
- * Wired directly to Redux alerts store for real-time updates.
- * Requirements: 2.2, 13.1
- */
 export function NotificationBell() {
+  const app = useAppContent();
   const router = useRouter();
   const unreadCount = useAppSelector((state) => state.alerts.unreadCount);
 
@@ -21,8 +18,8 @@ export function NotificationBell() {
       size="icon"
       aria-label={
         unreadCount > 0
-          ? `${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}`
-          : "Notifications"
+          ? app.chrome.notifications(unreadCount)
+          : app.chrome.notificationsEmpty
       }
       className="relative"
       onClick={() => router.push("/alerts")}

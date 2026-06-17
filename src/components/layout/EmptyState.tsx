@@ -52,7 +52,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-2 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="mt-2 inline-flex items-center rounded-full border border-[#f35704] bg-[#061939] px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#0a2854] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f35704]/40 focus-visible:ring-offset-2"
         >
           {action.label}
         </button>

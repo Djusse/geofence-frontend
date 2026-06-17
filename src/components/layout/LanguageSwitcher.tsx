@@ -10,15 +10,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function LanguageSwitcher() {
-  const { locale, setLocale } = useI18n();
+interface LanguageSwitcherProps {
+  variant?: "default" | "marketing";
+}
+
+export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps) {
+  const { locale, setLocale, t } = useI18n();
+  const isMarketing = variant === "marketing";
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="sm" className="gap-2" aria-label="Changer de langue">
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "gap-2",
+              isMarketing &&
+                "text-[#061939]/75 hover:text-[#f35704] hover:bg-[#f35704]/10 rounded-full"
+            )}
+            aria-label={t.locale.language}
+          >
             <Languages className="size-4" aria-hidden />
             <span className="hidden sm:inline">{LOCALE_LABELS[locale]}</span>
           </Button>

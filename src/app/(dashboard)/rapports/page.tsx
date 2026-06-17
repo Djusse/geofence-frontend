@@ -9,6 +9,7 @@ import { DataExporter } from "@/components/reports/DataExporter";
 import { ReportGenerator } from "@/components/reports/ReportGenerator";
 import { ScheduledReportsList } from "@/components/reports/ScheduledReportsList";
 import type { PorteeRapport } from "@/types/reports";
+import { useAppContent } from "@/hooks/useAppContent";
 
 function porteesPourRole(
   isSuperAdmin: boolean,
@@ -16,13 +17,15 @@ function porteesPourRole(
 ): { portees: PorteeRapport[]; defaut: PorteeRapport } {
   if (isSuperAdmin) {
     return {
-      portees: ["utilisateur", "plateforme", "plateforme"],
-      defaut: "plateforme",
+      portees: ["global", "plateforme"],
+      defaut: "global",
     };
   }
   if (isOrgAdmin) {
+    // Un AdminPlateforme ne supervise pas d'objets individuels —
+    // seule la portée "plateforme" est autorisée (validée côté backend).
     return {
-      portees: ["utilisateur", "plateforme"],
+      portees: ["plateforme"],
       defaut: "plateforme",
     };
   }
@@ -33,38 +36,45 @@ function porteesPourRole(
 }
 
 export default function RapportsPage() {
+  const app = useAppContent();
+  const p = app.pages.reports;
   const { isSuperAdmin, isOrgAdmin } = useAuth();
   const { items: objects } = useObjects();
   const { portees, defaut } = porteesPourRole(isSuperAdmin, isOrgAdmin);
 
   const description = isSuperAdmin
-    ? "Exportez les données et générez des rapports à l'échelle de la plateforme."
+    ? p.descriptionSuperadmin
     : isOrgAdmin
-      ? "Exportez les mesures et produisez des rapports pour votre plateforme."
-      : "Exportez vos mesures et générez des rapports personnels.";
+      ? p.descriptionPlateforme
+      : p.descriptionParticulier;
 
   return (
     <Container>
-      <PageHeader titre="Export & rapports" description={description} className="mb-6" />
+      <PageHeader titre={p.title} description={description} className="mb-6" />
 
-      <Tabs defaultValue="export" className="space-y-6">
+      <Tabs defaultValue={isOrgAdmin ? "rapports" : "export"} className="space-y-6">
         <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="export">Export de données</TabsTrigger>
-          <TabsTrigger value="rapports">Rapports</TabsTrigger>
-          <TabsTrigger value="planifies">Rapports planifiés</TabsTrigger>
+          {/* L'onglet Export n'est visible que pour Particulier et SuperAdmin.
+              L'AdminPlateforme n'a pas accès à l'export de mesures brutes par objet
+              — ses objets sont gérés par son système via clé API. */}
+          {!isOrgAdmin && (
+            <TabsTrigger value="export">{p.tabExport}</TabsTrigger>
+          )}
+          <TabsTrigger value="rapports">{p.tabReports}</TabsTrigger>
+          <TabsTrigger value="planifies">{p.tabScheduled}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="export">
-          {isSuperAdmin ? (
-            <p className="text-sm text-muted-foreground p-4 border rounded-lg bg-muted/30">
-              En tant que SuperAdmin, utilisez l&apos;onglet Rapports avec la portée
-              « Plateforme » pour des exports agrégés. L&apos;export brut par objet est
-              disponible aux utilisateurs et plateformes.
-            </p>
-          ) : (
-            <DataExporter objects={objects} />
-          )}
-        </TabsContent>
+        {!isOrgAdmin && (
+          <TabsContent value="export">
+            {isSuperAdmin ? (
+              <p className="text-sm text-muted-foreground p-4 border rounded-lg bg-muted/30">
+                {p.superadminExportHint}
+              </p>
+            ) : (
+              <DataExporter objects={objects} />
+            )}
+          </TabsContent>
+        )}
 
         <TabsContent value="rapports">
           <ReportGenerator porteesDisponibles={portees} porteeParDefaut={defaut} />

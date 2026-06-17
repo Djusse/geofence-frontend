@@ -1,20 +1,22 @@
 /**
- * Plateforme admin API service with mock fallback.
+ * Plateforme admin API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Requirements: 10.1–10.7, 23.1–23.9
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type { ModeleObjet, Plateforme } from "@/types/objects";
 import { TypeParametre } from "@/types/objects";
 import type {
+  AppareilInactif,
   CleApiPlateforme,
   LivraisonWebhook,
   ConfigurationWebhookEtendue,
-  StatistiquesPlateforme,
+  StatistiquesOrganisation,
 } from "@/types/admin";
 
 // ---------------------------------------------------------------------------
-// Mock data
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 export const PLATEFORME_MOCK: Plateforme = {
@@ -128,7 +130,36 @@ export const CLES_API_ORG_MOCK: CleApiPlateforme[] = [
 
 let clesApiStore = [...CLES_API_ORG_MOCK];
 
-export const STATS_ORG_MOCK: StatistiquesPlateforme = {
+export const APPAREILS_INACTIFS_MOCK: AppareilInactif[] = [
+  {
+    id: "dev-inact-1",
+    nom: "Sonde B2",
+    objetId: "obj-3",
+    objetNom: "Serre Sud",
+    utilisateurId: "user-12",
+    derniereMesureAt: new Date(Date.now() - 72 * 3600_000).toISOString(),
+    inactifDepuis: new Date(Date.now() - 72 * 3600_000).toISOString(),
+  },
+  {
+    id: "dev-inact-2",
+    nom: "GPS Flotte #7",
+    objetId: "obj-7",
+    objetNom: "Camion Nord",
+    utilisateurId: "user-8",
+    derniereMesureAt: new Date(Date.now() - 26 * 3600_000).toISOString(),
+    inactifDepuis: new Date(Date.now() - 26 * 3600_000).toISOString(),
+  },
+  {
+    id: "dev-inact-3",
+    nom: "Capteur temp.",
+    objetId: "obj-12",
+    objetNom: "Entrepôt Est",
+    utilisateurId: "user-3",
+    inactifDepuis: new Date(Date.now() - 120 * 3600_000).toISOString(),
+  },
+];
+
+export const STATS_ORG_MOCK: StatistiquesOrganisation = {
   utilisateursActifs: 24,
   objetsSurveilles: 142,
   mesuresAujourdhui: 12847,
@@ -151,33 +182,21 @@ export const STATS_ORG_MOCK: StatistiquesPlateforme = {
 
 const plateformeService = {
   async obtenirPlateforme(): Promise<Plateforme> {
-    try {
-      const { data } = await apiClient.get<Plateforme>("/plateforme");
-      return data;
-    } catch {
-      return { ...PLATEFORME_MOCK };
-    }
+    if (USE_MOCKS) return { ...PLATEFORME_MOCK };
+    const { data } = await apiClient.get<Plateforme>("/plateforme");
+    return data;
   },
 
   async listerTemplates(): Promise<ModeleObjet[]> {
-    try {
-      const { data } = await apiClient.get<ModeleObjet[]>("/plateforme/templates");
-      return data;
-    } catch {
-      return [...templatesStore];
-    }
+    if (USE_MOCKS) return [...templatesStore];
+    const { data } = await apiClient.get<ModeleObjet[]>("/plateforme/templates");
+    return data;
   },
 
   async creerTemplate(
     payload: Omit<ModeleObjet, "id" | "plateformeId" | "createdAt" | "updatedAt">
   ): Promise<ModeleObjet> {
-    try {
-      const { data } = await apiClient.post<ModeleObjet>(
-        "/plateforme/templates",
-        payload
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       const tpl: ModeleObjet = {
         ...payload,
         id: `tpl-${Date.now()}`,
@@ -188,19 +207,18 @@ const plateformeService = {
       templatesStore = [...templatesStore, tpl];
       return tpl;
     }
+    const { data } = await apiClient.post<ModeleObjet>(
+      "/plateforme/templates",
+      payload
+    );
+    return data;
   },
 
   async modifierTemplate(
     id: string,
     payload: Partial<ModeleObjet>
   ): Promise<ModeleObjet> {
-    try {
-      const { data } = await apiClient.patch<ModeleObjet>(
-        `/plateforme/templates/${id}`,
-        payload
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       templatesStore = templatesStore.map((t) =>
         t.id === id ? { ...t, ...payload, updatedAt: new Date().toISOString() } : t
       );
@@ -208,84 +226,72 @@ const plateformeService = {
       if (!updated) throw new Error("Template introuvable");
       return updated;
     }
+    const { data } = await apiClient.patch<ModeleObjet>(
+      `/plateforme/templates/${id}`,
+      payload
+    );
+    return data;
   },
 
   async supprimerTemplate(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`/plateforme/templates/${id}`);
-    } catch {
+    if (USE_MOCKS) {
       templatesStore = templatesStore.filter((t) => t.id !== id);
+      return;
     }
+    await apiClient.delete(`/plateforme/templates/${id}`);
   },
 
   async obtenirWebhook(): Promise<ConfigurationWebhookEtendue> {
-    try {
-      const { data } = await apiClient.get<ConfigurationWebhookEtendue>(
-        "/plateforme/webhook"
-      );
-      return data;
-    } catch {
-      return { ...WEBHOOK_MOCK };
-    }
+    if (USE_MOCKS) return { ...WEBHOOK_MOCK };
+    const { data } = await apiClient.get<ConfigurationWebhookEtendue>(
+      "/plateforme/webhook"
+    );
+    return data;
   },
 
   async mettreAJourWebhook(
     updates: Partial<ConfigurationWebhookEtendue>
   ): Promise<ConfigurationWebhookEtendue> {
-    try {
-      const { data } = await apiClient.patch<ConfigurationWebhookEtendue>(
-        "/plateforme/webhook",
-        updates
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       return { ...WEBHOOK_MOCK, ...updates, updatedAt: new Date().toISOString() };
     }
+    const { data } = await apiClient.patch<ConfigurationWebhookEtendue>(
+      "/plateforme/webhook",
+      updates
+    );
+    return data;
   },
 
   async testerWebhook(): Promise<{ succes: boolean; codeHttp?: number; message?: string }> {
-    try {
-      const { data } = await apiClient.post<{
-        succes: boolean;
-        codeHttp?: number;
-        message?: string;
-      }>("/plateforme/webhook/test");
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       return { succes: true, codeHttp: 200, message: "Payload de test livré avec succès." };
     }
+    const { data } = await apiClient.post<{
+      succes: boolean;
+      codeHttp?: number;
+      message?: string;
+    }>("/plateforme/webhook/test");
+    return data;
   },
 
   async listerLivraisonsWebhook(): Promise<LivraisonWebhook[]> {
-    try {
-      const { data } = await apiClient.get<LivraisonWebhook[]>(
-        "/plateforme/webhook/livraisons"
-      );
-      return data;
-    } catch {
-      return [...LIVRAISONS_WEBHOOK_MOCK];
-    }
+    if (USE_MOCKS) return [...LIVRAISONS_WEBHOOK_MOCK];
+    const { data } = await apiClient.get<LivraisonWebhook[]>(
+      "/plateforme/webhook/livraisons"
+    );
+    return data;
   },
 
   async listerClesApi(): Promise<CleApiPlateforme[]> {
-    try {
-      const { data } = await apiClient.get<CleApiPlateforme[]>(
-        "/plateforme/cles-api"
-      );
-      return data;
-    } catch {
-      return [...clesApiStore];
-    }
+    if (USE_MOCKS) return [...clesApiStore];
+    const { data } = await apiClient.get<CleApiPlateforme[]>(
+      "/plateforme/cles-api"
+    );
+    return data;
   },
 
   async genererCleApi(nom: string, expireAt?: string): Promise<CleApiPlateforme> {
-    try {
-      const { data } = await apiClient.post<CleApiPlateforme>(
-        "/plateforme/cles-api",
-        { nom, expireAt }
-      );
-      return data;
-    } catch {
+    if (USE_MOCKS) {
       const cle = `gf_org_${Math.random().toString(36).slice(2, 20)}`;
       const entry: CleApiPlateforme = {
         id: `key-org-${Date.now()}`,
@@ -300,29 +306,40 @@ const plateformeService = {
       clesApiStore = [entry, ...clesApiStore];
       return entry;
     }
+    const { data } = await apiClient.post<CleApiPlateforme>(
+      "/plateforme/cles-api",
+      { nom, expireAt }
+    );
+    return data;
   },
 
   async revoquerCleApi(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`/plateforme/cles-api/${id}`);
-    } catch {
+    if (USE_MOCKS) {
       clesApiStore = clesApiStore.map((k) =>
         k.id === id
           ? { ...k, estActive: false, revokedAt: new Date().toISOString() }
           : k
       );
+      return;
     }
+    await apiClient.delete(`/plateforme/cles-api/${id}`);
   },
 
-  async obtenirStatistiques(): Promise<StatistiquesPlateforme> {
-    try {
-      const { data } = await apiClient.get<StatistiquesPlateforme>(
-        "/plateforme/statistiques"
-      );
-      return data;
-    } catch {
-      return { ...STATS_ORG_MOCK };
-    }
+  async obtenirStatistiques(): Promise<StatistiquesOrganisation> {
+    if (USE_MOCKS) return { ...STATS_ORG_MOCK };
+    const { data } = await apiClient.get<StatistiquesOrganisation>(
+      "/plateforme/statistiques"
+    );
+    return data;
+  },
+
+  async listerAppareilsInactifs(limite = 20): Promise<AppareilInactif[]> {
+    if (USE_MOCKS) return [...APPAREILS_INACTIFS_MOCK];
+    const { data } = await apiClient.get<AppareilInactif[]>(
+      "/plateforme/appareils-inactifs",
+      { params: { limite } }
+    );
+    return data;
   },
 };
 

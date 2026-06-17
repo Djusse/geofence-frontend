@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useAppContent } from "@/hooks/useAppContent";
 import type { ModeleObjet, DefinitionTypeParametre } from "@/types/objects";
 import { TypeParametre } from "@/types/objects";
 
@@ -49,6 +50,7 @@ export function TemplateForm({
   onSubmit,
   isLoading = false,
 }: TemplateFormProps) {
+  const f = useAppContent().plateforme.templates.form;
   const [nom, setNom] = useState(template?.nom ?? "");
   const [description, setDescription] = useState(template?.description ?? "");
   const [params, setParams] = useState<DefinitionTypeParametre[]>(
@@ -84,13 +86,11 @@ export function TemplateForm({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {template ? "Modifier le template" : "Nouveau template d'objet"}
-          </DialogTitle>
+          <DialogTitle>{template ? f.editTitle : f.createTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="tpl-nom">Nom du type d&apos;objet</Label>
+            <Label htmlFor="tpl-nom">{f.name}</Label>
             <Input
               id="tpl-nom"
               value={nom}
@@ -99,7 +99,7 @@ export function TemplateForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tpl-desc">Description</Label>
+            <Label htmlFor="tpl-desc">{f.description}</Label>
             <Textarea
               id="tpl-desc"
               value={description}
@@ -110,10 +110,10 @@ export function TemplateForm({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label>Types de paramètres</Label>
+              <Label>{f.parameters}</Label>
               <Button type="button" variant="outline" size="sm" onClick={addParam}>
                 <Plus className="size-4 mr-1" aria-hidden />
-                Ajouter
+                {f.addParameter}
               </Button>
             </div>
             {params.map((param, index) => (
@@ -122,7 +122,7 @@ export function TemplateForm({
                 className="grid gap-2 p-3 rounded-lg border bg-muted/30 sm:grid-cols-[1fr_auto_auto_auto]"
               >
                 <Input
-                  placeholder="Nom du paramètre"
+                  placeholder={f.paramName}
                   value={param.nom}
                   onChange={(e) => updateParam(index, "nom", e.target.value)}
                 />
@@ -134,9 +134,9 @@ export function TemplateForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={TypeParametre.NUMERIQUE}>Numérique</SelectItem>
-                    <SelectItem value={TypeParametre.GEOSPATIAL}>Géospatial</SelectItem>
-                    <SelectItem value={TypeParametre.CHAINE}>Chaîne</SelectItem>
+                    <SelectItem value={TypeParametre.NUMERIQUE}>{f.types.numeric}</SelectItem>
+                    <SelectItem value={TypeParametre.GEOSPATIAL}>{f.types.geospatial}</SelectItem>
+                    <SelectItem value={TypeParametre.CHAINE}>{f.types.string}</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function TemplateForm({
                     onCheckedChange={(v) => updateParam(index, "obligatoire", v === true)}
                   />
                   <Label htmlFor={`oblig-${index}`} className="text-xs">
-                    Obligatoire
+                    {f.required}
                   </Label>
                 </div>
                 <Button
@@ -155,7 +155,7 @@ export function TemplateForm({
                   size="icon-sm"
                   onClick={() => removeParam(index)}
                   disabled={params.length <= 1}
-                  aria-label="Supprimer le paramètre"
+                  aria-label={f.removeParameter}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -165,11 +165,11 @@ export function TemplateForm({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {f.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="size-4 animate-spin mr-2" aria-hidden />}
-              {template ? "Enregistrer" : "Créer"}
+              {template ? f.save : f.create}
             </Button>
           </DialogFooter>
         </form>

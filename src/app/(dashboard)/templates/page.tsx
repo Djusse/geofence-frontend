@@ -1,44 +1,39 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { RoleGuard } from "@/components/auth/RoleGuard";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlateformeOverview } from "@/components/plateforme/PlateformeOverview";
 import { TemplateManager } from "@/components/plateforme/TemplateManager";
 import { usePlateforme } from "@/hooks/usePlateforme";
 import { RoleUtilisateur } from "@/types/auth";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export default function TemplatesPage() {
-  const { plateforme, templates, isLoading, setTemplates } = usePlateforme();
+  const p = useAppContent().pages.templates;
+  const common = useAppContent().common;
+  const { plateforme, templates, isLoading, error, recharger, setTemplates } = usePlateforme();
 
   return (
     <RoleGuard
-      roles={[RoleUtilisateur.PLATEFORME_ADMIN, RoleUtilisateur.SUPERADMIN]}
+      roles={[RoleUtilisateur.PLATEFORME_ADMIN]}
       fallback={
         <Container>
           <p className="text-sm text-muted-foreground py-12 text-center">
-            Accès réservé aux administrateurs d&apos;plateforme.
+            {common.accessDeniedPlatformAdmin}
           </p>
         </Container>
       }
     >
       <Container>
-        <PageHeader
-          titre="Templates d'objets"
-          description="Définissez les types d'objets standardisés pour les utilisateurs de votre plateforme."
-          className="mb-6"
-        />
-        {isLoading ? (
-          <div className="flex justify-center py-16 text-muted-foreground">
-            <Loader2 className="size-6 animate-spin" aria-hidden />
-          </div>
-        ) : (
+        <PageHeader titre={p.title} description={p.description} className="mb-6" />
+        <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
           <div className="space-y-6">
             {plateforme && <PlateformeOverview plateforme={plateforme} />}
             <TemplateManager templates={templates} onTemplatesChange={setTemplates} />
           </div>
-        )}
+        </ApiLoadState>
       </Container>
     </RoleGuard>
   );

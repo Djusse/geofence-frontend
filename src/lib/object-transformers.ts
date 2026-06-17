@@ -33,6 +33,7 @@ export function objetSurveilleVersMonitoredObject(
     lastMeasurementAt: obj.derniereMesureAt,
     parametres: obj.parametres,
     appareils: obj.appareils,
+    photos: obj.photos,
   };
 }
 
@@ -46,4 +47,31 @@ export function monitoredObjectVersRequeteCreer(obj: {
     description: obj.description || undefined,
     type: obj.type ?? "Particulier",
   };
+}
+
+export function monitoredObjectVersRequeteModifier(obj: {
+  name: string;
+  description?: string;
+  type?: string;
+}): { nom: string; description?: string; type?: string } {
+  return {
+    nom: obj.name,
+    description: obj.description || undefined,
+    type: obj.type,
+  };
+}
+
+export function uiStatutVersApi(
+  status?: MonitoredObject["status"]
+): string | undefined {
+  switch (status) {
+    case "active":
+      return "actif";
+    case "warning":
+      return "avertissement";
+    case "inactive":
+      return "inactif";
+    default:
+      return undefined;
+  }
 }

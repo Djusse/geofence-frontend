@@ -40,5 +40,27 @@
       "order": 1,
       "objectId": "obj-1780602673035"
     }
+  ],
+  "obj-1780671007680": [
+    {
+      "id": "photo-obj-1780671007680-e116584d",
+      "url": "/object-photos/obj-1780671007680/e116584d.png",
+      "filename": "e116584d.png",
+      "alt": "Screenshot From 2026-03-05 07-35-49",
+      "uploadedAt": "2026-06-05T14:50:18.221Z",
+      "order": 0,
+      "objectId": "obj-1780671007680"
+    }
+  ],
+  "obj-1780760193940": [
+    {
+      "id": "photo-obj-1780760193940-756a5d43",
+      "url": "/object-photos/obj-1780760193940/756a5d43.png",
+      "filename": "756a5d43.png",
+      "alt": "Screenshot From 2026-03-11 10-13-15",
+      "uploadedAt": "2026-06-06T15:36:46.030Z",
+      "order": 0,
+      "objectId": "obj-1780760193940"
+    }
   ]
 }

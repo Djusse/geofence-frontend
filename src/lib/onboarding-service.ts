@@ -5,43 +5,44 @@
 
 const STORAGE_PREFIX = "geofence_onboarding_";
 
-export interface EtapeOnboarding {
+export interface EtapeOnboardingDef {
   id: string;
-  titre: string;
-  description: string;
-  /** CSS selector or data-onboarding attribute value */
   cible: string;
 }
 
-export const ETAPES_ONBOARDING_PARTICULIER: EtapeOnboarding[] = [
-  {
-    id: "dashboard",
-    titre: "Tableau de bord",
-    description:
-      "Consultez vos KPIs, l'activité récente et un aperçu rapide de vos objets surveillés.",
-    cible: "[data-onboarding='dashboard']",
-  },
-  {
-    id: "objects",
-    titre: "Vos objets",
-    description:
-      "Créez et gérez vos objets connectés, configurez leurs paramètres et consultez l'historique.",
-    cible: "[data-onboarding='nav-objects']",
-  },
-  {
-    id: "alerts",
-    titre: "Centre d'alertes",
-    description:
-      "Visualisez et filtrez les alertes déclenchées par vos règles de surveillance.",
-    cible: "[data-onboarding='nav-alerts']",
-  },
-  {
-    id: "subscription",
-    titre: "Abonnement",
-    description:
-      "Suivez votre utilisation par rapport aux limites de votre plan et changez de formule si besoin.",
-    cible: "[data-onboarding='nav-subscription']",
-  },
+export interface EtapeOnboarding extends EtapeOnboardingDef {
+  titre: string;
+  description: string;
+}
+
+export const ETAPES_ONBOARDING_PARTICULIER: EtapeOnboardingDef[] = [
+  { id: "dashboard",    cible: "[data-onboarding='nav-dashboard']" },
+  { id: "objects",      cible: "[data-onboarding='nav-objects']" },
+  { id: "alerts",       cible: "[data-onboarding='nav-alerts']" },
+  { id: "rapports",     cible: "[data-onboarding='nav-rapports']" },
+  { id: "subscription", cible: "[data-onboarding='nav-subscription']" },
+  { id: "profil",       cible: "[data-onboarding='nav-profil']" },
+];
+
+export const ETAPES_ONBOARDING_PLATEFORME: EtapeOnboardingDef[] = [
+  { id: "dashboard",    cible: "[data-onboarding='nav-dashboard']" },
+  { id: "templates",    cible: "[data-onboarding='nav-templates']" },
+  { id: "api-keys",     cible: "[data-onboarding='nav-api-keys']" },
+  { id: "webhook",      cible: "[data-onboarding='nav-webhook']" },
+  { id: "stats",        cible: "[data-onboarding='nav-stats']" },
+  { id: "rapports",     cible: "[data-onboarding='nav-rapports']" },
+  { id: "subscription", cible: "[data-onboarding='nav-subscription']" },
+];
+
+export const ETAPES_ONBOARDING_SUPERADMIN: EtapeOnboardingDef[] = [
+  { id: "dashboard",       cible: "[data-onboarding='nav-dashboard']" },
+  { id: "plateformes",     cible: "[data-onboarding='nav-plateformes']" },
+  { id: "particuliers",    cible: "[data-onboarding='nav-particuliers']" },
+  { id: "abonnements",     cible: "[data-onboarding='nav-abonnements']" },
+  { id: "chiffre-affaires",cible: "[data-onboarding='nav-chiffre-affaires']" },
+  { id: "stats",           cible: "[data-onboarding='nav-stats']" },
+  { id: "rapports",        cible: "[data-onboarding='nav-rapports']" },
+  { id: "parametres",      cible: "[data-onboarding='nav-parametres']" },
 ];
 
 export interface ProgressionOnboarding {

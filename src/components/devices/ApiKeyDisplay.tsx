@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ApiKeyRegenerateDialog } from "./ApiKeyRegenerateDialog";
+import { useAppContent } from "@/hooks/useAppContent";
 
 export interface ApiKeyDisplayProps {
   cleApi: string;
@@ -28,6 +29,7 @@ export function ApiKeyDisplay({
   onRegenerate,
   isRegenerating = false,
 }: ApiKeyDisplayProps) {
+  const k = useAppContent().devices.apiKey;
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -50,11 +52,8 @@ export function ApiKeyDisplay({
     <>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Clé API</CardTitle>
-          <CardDescription className="text-xs">
-            Utilisez cette clé pour authentifier les envois de mesures depuis votre
-            capteur. Ne la partagez jamais publiquement.
-          </CardDescription>
+          <CardTitle className="text-sm">{k.title}</CardTitle>
+          <CardDescription className="text-xs">{k.description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/50 font-mono text-xs">
@@ -65,7 +64,7 @@ export function ApiKeyDisplay({
               type="button"
               onClick={() => setVisible((v) => !v)}
               className="text-muted-foreground hover:text-foreground p-1"
-              aria-label={visible ? "Masquer la clé" : "Afficher la clé"}
+              aria-label={visible ? k.hide : k.show}
             >
               {visible ? (
                 <EyeOff className="size-4" />
@@ -77,10 +76,10 @@ export function ApiKeyDisplay({
               type="button"
               onClick={copyKey}
               className="text-muted-foreground hover:text-foreground p-1"
-              aria-label="Copier la clé"
+              aria-label={k.copy}
             >
               {copied ? (
-                <CheckCircle2 className="size-4 text-emerald-500" />
+                <CheckCircle2 className="size-4 text-[#f35704]" />
               ) : (
                 <Copy className="size-4" />
               )}
@@ -99,7 +98,7 @@ export function ApiKeyDisplay({
                 className={cnIcon(isRegenerating)}
                 aria-hidden
               />
-              Régénérer la clé
+              {k.regenerate}
             </Button>
           )}
         </CardContent>

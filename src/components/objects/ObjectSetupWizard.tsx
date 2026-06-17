@@ -43,16 +43,21 @@ import { objetSurveilleVersMonitoredObject } from "@/lib/object-transformers";
 import { useObjects } from "@/hooks/useObjects";
 import { useSubscription } from "@/hooks/useSubscription";
 import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
-import { validateNomObjet } from "@/lib/validators";
 import { useObjectPhotos } from "@/hooks/useObjectPhotos";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
 import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import type { Parametre } from "@/types/objects";
 
 export function ObjectSetupWizard() {
+  const app = useAppContent();
+  const o = app.objects;
+  const w = o.wizard;
+  const { t } = useI18n();
   const router = useRouter();
   const { addNewObject, updateExistingObject } = useObjects();
-  const { abonnement } = useSubscription();
+  const { abonnement, recharger: rechargerAbonnement } = useSubscription();
   const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
     useObjectPhotos();
 
@@ -74,11 +79,15 @@ export function ObjectSetupWizard() {
       : null;
 
   function validerNom(): boolean {
+    const trimmed = nom.trim();
     const msg =
-      validateNomObjet(nom) ??
-      (nom.trim().length < 3
-        ? "Le nom doit contenir au moins 3 caractères."
-        : undefined);
+      trimmed.length === 0
+        ? app.validation.objectNameRequired
+        : trimmed.length > 100
+          ? app.validation.objectNameMax
+          : trimmed.length < 3
+            ? app.validation.objectNameMin(3)
+            : undefined;
     setErreurNom(msg ?? null);
     return !msg;
   }
@@ -96,12 +105,12 @@ export function ObjectSetupWizard() {
       });
       const monitored = objetSurveilleVersMonitoredObject(created);
       addNewObject(monitored);
+      // Resync le compteur d'utilisation dans l'abonnement après création d'objet
+      rechargerAbonnement();
       setObjet(monitored);
       setEtape(2);
     } catch {
-      setErreurGlobale(
-        "Impossible de créer l'objet. Vérifiez votre connexion et réessayez."
-      );
+      setErreurGlobale(w.errors.createFailed);
     } finally {
       setIsCreating(false);
     }
@@ -125,9 +134,7 @@ export function ObjectSetupWizard() {
       updateExistingObject(updated);
       setParamFormOpen(false);
     } catch {
-      setErreurGlobale(
-        "Impossible d'enregistrer le paramètre. Vérifiez votre connexion et réessayez."
-      );
+      setErreurGlobale(w.errors.saveParamFailed);
     } finally {
       setIsAddingParam(false);
     }
@@ -147,9 +154,7 @@ export function ObjectSetupWizard() {
       setObjet(updated);
       updateExistingObject(updated);
     } catch {
-      setErreurGlobale(
-        "Impossible de supprimer le paramètre. Vérifiez votre connexion et réessayez."
-      );
+      setErreurGlobale(w.errors.deleteParamFailed);
     } finally {
       setDeletingParamId(null);
     }
@@ -175,15 +180,13 @@ export function ObjectSetupWizard() {
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" />
-          Mes objets
+          {o.title}
         </Link>
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Créer un objet</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Configurez votre objet en suivant les étapes ci-dessous.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{w.subtitle}</p>
       </div>
 
       <ObjectSetupWizardProgress etapeCourante={etape} />
@@ -203,7 +206,7 @@ export function ObjectSetupWizard() {
               }}
             >
               <RefreshCw className="size-3.5" aria-hidden />
-              Réessayer
+              {t.common.retry}
             </Button>
           </AlertDescription>
         </Alert>
@@ -215,21 +218,18 @@ export function ObjectSetupWizard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Box className="size-5 text-primary" aria-hidden />
-              Informations de l&apos;objet
+              {w.step1.title}
             </CardTitle>
-            <CardDescription>
-              Donnez un nom à l&apos;objet que vous souhaitez surveiller. Vous pourrez
-              ajouter des photos à l&apos;étape suivante.
-            </CardDescription>
+            <CardDescription>{w.step1.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="setup-nom">
-                Nom de l&apos;objet <span className="text-destructive">*</span>
+                {w.step1.nameLabel} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="setup-nom"
-                placeholder="Ex : Ma Plante Bureau, Mon Scooter, Capteur Garage..."
+                placeholder={w.step1.namePlaceholder}
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
                 aria-invalid={!!erreurNom}
@@ -240,17 +240,17 @@ export function ObjectSetupWizard() {
                 {erreurNom ? (
                   <span className="text-destructive">{erreurNom}</span>
                 ) : (
-                  <span className="text-muted-foreground">3 à 100 caractères</span>
+                  <span className="text-muted-foreground">{w.step1.nameHint}</span>
                 )}
                 <span className="text-muted-foreground">{nom.length}/100</span>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="setup-desc">Description</Label>
+              <Label htmlFor="setup-desc">{w.step1.descriptionLabel}</Label>
               <Textarea
                 id="setup-desc"
-                placeholder="Décrivez brièvement l'objet que vous souhaitez surveiller..."
+                placeholder={w.step1.descriptionPlaceholder}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isCreating}
@@ -271,11 +271,11 @@ export function ObjectSetupWizard() {
               {isCreating ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden />
-                  Création en cours…
+                  {w.step1.creating}
                 </>
               ) : (
                 <>
-                  Créer l&apos;objet
+                  {w.step1.createButton}
                   <ArrowRight className="size-4" aria-hidden />
                 </>
               )}
@@ -290,12 +290,9 @@ export function ObjectSetupWizard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Layers className="size-5 text-primary" aria-hidden />
-              Paramètres de surveillance
+              {w.step2.title}
             </CardTitle>
-            <CardDescription>
-              Cet objet n&apos;a pas encore de paramètres. Ajoutez un paramètre pour
-              commencer la surveillance.
-            </CardDescription>
+            <CardDescription>{w.step2.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <ObjectPhotosUpload
@@ -309,7 +306,7 @@ export function ObjectSetupWizard() {
             {parametres.length === 0 ? (
               <div className="rounded-lg border border-dashed bg-muted/20 py-10 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Aucun paramètre configuré pour le moment.
+                  {w.step2.emptyParams}
                 </p>
               </div>
             ) : (
@@ -334,7 +331,7 @@ export function ObjectSetupWizard() {
                         onClick={() => void handleDeleteParameter(param.id)}
                         disabled={deletingParamId === param.id}
                         className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded disabled:opacity-50"
-                        aria-label={`Supprimer le paramètre ${param.nom}`}
+                        aria-label={w.step2.deleteParameter(param.nom)}
                       >
                         {deletingParamId === param.id ? (
                           <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -357,7 +354,7 @@ export function ObjectSetupWizard() {
               onClick={() => setParamFormOpen(true)}
             >
               <Plus className="size-4" aria-hidden />
-              Ajouter un paramètre
+              {w.step2.addParameter}
             </Button>
 
             {limiteParams && !limiteParams.autorise && (
@@ -370,13 +367,13 @@ export function ObjectSetupWizard() {
                 variant="ghost"
                 disabled
                 className="opacity-50"
-                title="L'objet est déjà créé"
+                title={w.step2.prevDisabled}
               >
                 <ArrowLeft className="size-4" aria-hidden />
-                Étape précédente
+                {w.step2.previousStep}
               </Button>
               <Button type="button" onClick={() => setEtape(3)} className="gap-1.5">
-                Continuer vers le dispositif
+                {w.step2.continueToDevice}
                 <ArrowRight className="size-4" aria-hidden />
               </Button>
             </div>
@@ -397,11 +394,8 @@ export function ObjectSetupWizard() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Association du dispositif</CardTitle>
-              <CardDescription>
-                Votre dispositif a été créé automatiquement. Utilisez la clé API
-                ci-dessous pour envoyer des mesures.
-              </CardDescription>
+              <CardTitle className="text-lg">{w.step3.title}</CardTitle>
+              <CardDescription>{w.step3.description}</CardDescription>
             </CardHeader>
           </Card>
 
@@ -414,10 +408,10 @@ export function ObjectSetupWizard() {
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <Button type="button" variant="outline" onClick={() => setEtape(2)}>
               <ArrowLeft className="size-4" aria-hidden />
-              Retour aux paramètres
+              {w.step3.backToParams}
             </Button>
             <Button type="button" onClick={terminerConfiguration} className="gap-1.5">
-              Terminer la configuration
+              {w.step3.finish}
               <ArrowRight className="size-4" aria-hidden />
             </Button>
           </div>

@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { USE_MOCKS } from "@/lib/api-client";
 
 export type AlertSeverity = "info" | "warning" | "critical";
 export type AlertType = "threshold" | "zone" | "value" | "device";
@@ -168,8 +169,8 @@ const mockAlerts: Alert[] = [
 
 
 const initialState: AlertsState = {
-  items: mockAlerts,
-  unreadCount: mockAlerts.filter((a) => !a.isRead).length,
+  items: USE_MOCKS ? mockAlerts : [],
+  unreadCount: USE_MOCKS ? mockAlerts.filter((a) => !a.isRead).length : 0,
   isLoading: false,
   error: null,
   filters: {},

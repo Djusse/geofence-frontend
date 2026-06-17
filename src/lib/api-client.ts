@@ -37,6 +37,26 @@ interface RetryConfig extends InternalAxiosRequestConfig {
 }
 
 // ---------------------------------------------------------------------------
+// Mock mode
+// ---------------------------------------------------------------------------
+
+/**
+ * When NEXT_PUBLIC_USE_MOCKS=true, requests are short-circuited before they
+ * reach the network. Each service catches the resulting error and returns its
+ * local mock data instantly — no CORS errors, no latency, no retries.
+ * Set to false (or remove the env var) once the backend is available.
+ */
+export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+
+/** Thrown to abort a request in mock mode; services fall back to mock data. */
+export class MockModeError extends Error {
+  constructor() {
+    super("Mode mock actif — données fictives utilisées (aucun appel réseau).");
+    this.name = "MockModeError";
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
@@ -77,6 +97,11 @@ const apiClient: AxiosInstance = axios.create({
 
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // Mock mode: abort before any network call so the service's catch block
+    // returns its local mock data immediately.
+    if (USE_MOCKS) {
+      return Promise.reject(new MockModeError());
+    }
     const token = getToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -129,10 +154,16 @@ apiClient.interceptors.response.use(
     }
 
     // ---- 401 → attempt token refresh, then retry --------------------------
+    // Skip token refresh for auth routes (login, register, etc.) where 401
+    // is expected for invalid credentials
+    const authRoutes = ['/auth/login', '/auth/register', '/auth/verify-email', '/auth/mot-de-passe-oublie', '/auth/reinitialiser-mot-de-passe'];
+    const isAuthRoute = config?.url && authRoutes.some(route => config.url?.includes(route));
+
     if (
       error.response?.status === 401 &&
       config &&
-      !config._isRefreshRetry
+      !config._isRefreshRetry &&
+      !isAuthRoute
     ) {
       if (!isRefreshing) {
         isRefreshing = true;
@@ -175,11 +206,14 @@ apiClient.interceptors.response.use(
       });
     }
 
-    // ---- 5xx / network errors → exponential backoff retry -----------------
+    // ---- Server 5xx → exponential backoff retry ---------------------------
+    // Network errors (no response, e.g. backend unavailable / CORS) are NOT
+    // retried: retrying only delayed the mock fallback by ~14s (2+4+8s).
     const maxRetries = 3;
     const isRetryable =
-      !error.response ||
-      (error.response.status >= 500 && error.response.status <= 599);
+      !!error.response &&
+      error.response.status >= 500 &&
+      error.response.status <= 599;
 
     if (config && isRetryable) {
       config._retryCount = config._retryCount ?? 0;

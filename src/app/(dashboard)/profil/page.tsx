@@ -17,6 +17,7 @@ import { NotificationPreferences } from "@/components/profile/NotificationPrefer
 import { AccountDeletionDialog } from "@/components/profile/AccountDeletionDialog";
 import { HelpCenterPanel } from "@/components/education/HelpCenterPanel";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { SuperAdminAccessInfo } from "@/components/profile/SuperAdminAccessInfo";
 import {
   Card,
   CardContent,
@@ -25,6 +26,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useI18n } from "@/contexts/I18nProvider";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useAuth } from "@/hooks/useAuth";
 
 function PreferencesLocaleCard() {
   const { t } = useI18n();
@@ -32,9 +35,7 @@ function PreferencesLocaleCard() {
     <Card className="overflow-visible">
       <CardHeader>
         <CardTitle>{t.locale.language}</CardTitle>
-        <CardDescription>
-          Interface et formatage des dates/nombres selon votre langue.
-        </CardDescription>
+        <CardDescription>{t.locale.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <LanguageSwitcher />
@@ -44,13 +45,12 @@ function PreferencesLocaleCard() {
 }
 
 export default function ProfilPage() {
+  const p = useAppContent().pages.profile;
+  const { isSuperAdmin } = useAuth();
+
   return (
     <Container>
-      <PageHeader
-        titre="Mon profil"
-        description="Gérez vos informations personnelles, votre sécurité et vos préférences."
-        className="mb-6"
-      />
+      <PageHeader titre={p.title} description={p.description} className="mb-6" />
 
       <div className="space-y-6">
         <ProfileSummary />
@@ -59,31 +59,40 @@ export default function ProfilPage() {
           <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:flex sm:w-fit sm:gap-0">
             <TabsTrigger value="profil" className="gap-1.5 px-3 py-2">
               <User className="size-4 shrink-0" aria-hidden />
-              <span>Profil</span>
+              <span>{p.tabs.profile}</span>
             </TabsTrigger>
             <TabsTrigger value="securite" className="gap-1.5 px-3 py-2">
               <Shield className="size-4 shrink-0" aria-hidden />
-              <span>Sécurité</span>
+              <span>{p.tabs.security}</span>
             </TabsTrigger>
             <TabsTrigger value="notifications" className="gap-1.5 px-3 py-2">
               <Bell className="size-4 shrink-0" aria-hidden />
-              <span>Notifications</span>
+              <span>{p.tabs.notifications}</span>
             </TabsTrigger>
             <TabsTrigger value="aide" className="gap-1.5 px-3 py-2">
               <HelpCircle className="size-4 shrink-0" aria-hidden />
-              <span>Aide</span>
+              <span>{p.tabs.help}</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profil" className="mt-0 space-y-6">
-            <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-              <ProfileEditor />
-              <PasswordChangeForm />
-            </div>
+            {isSuperAdmin ? (
+              /* SuperAdmin : formulaire d'identité seul, sans changement de mdp */
+              <div className="max-w-xl">
+                <ProfileEditor />
+              </div>
+            ) : (
+              <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+                <ProfileEditor />
+                <PasswordChangeForm />
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="securite" className="mt-0 space-y-6">
+            {isSuperAdmin && <SuperAdminAccessInfo />}
             <SecuritySettings />
+            {/* AccountDeletionDialog se masque lui-même pour le SuperAdmin */}
             <AccountDeletionDialog />
           </TabsContent>
 

@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ObjectPhoto } from "@/types/object-photo";
+import { useAppContent } from "@/hooks/useAppContent";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 
@@ -28,6 +29,7 @@ export function ObjectPhotosUpload({
   className,
   compact = false,
 }: ObjectPhotosUploadProps) {
+  const p = useAppContent().objects.photos;
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function ObjectPhotosUpload({
     try {
       await onUpload(files);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Échec de l'upload");
+      setError(e instanceof Error ? e.message : p.uploadFailed);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -54,7 +56,7 @@ export function ObjectPhotosUpload({
     try {
       await onDelete(photoId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Échec de la suppression");
+      setError(e instanceof Error ? e.message : p.deleteFailed);
     } finally {
       setDeletingId(null);
     }
@@ -72,11 +74,9 @@ export function ObjectPhotosUpload({
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-900">Photos</p>
+          <p className="text-sm font-semibold text-slate-900">{p.title}</p>
           <p className="text-xs text-muted-foreground">
-            {photos.length === 0
-              ? "Ajoutez une ou plusieurs images depuis votre appareil."
-              : `${photos.length} photo${photos.length > 1 ? "s" : ""}`}
+            {photos.length === 0 ? p.emptyHint : p.count(photos.length)}
           </p>
         </div>
         <div>
@@ -103,7 +103,7 @@ export function ObjectPhotosUpload({
             ) : (
               <Upload className="size-3.5" aria-hidden />
             )}
-            Ajouter des photos
+            {p.add}
           </Button>
         </div>
       </div>
@@ -123,9 +123,9 @@ export function ObjectPhotosUpload({
             >
               <Image
                 src={photo.url}
-                alt={photo.alt ?? "Photo de l'objet"}
+                alt={photo.alt ?? p.alt}
                 fill
-                className="object-cover"
+                className="object-cover pointer-events-none"
                 sizes="(max-width: 640px) 50vw, 200px"
                 unoptimized
               />
@@ -134,7 +134,7 @@ export function ObjectPhotosUpload({
                 onClick={() => void handleDelete(photo.id)}
                 disabled={deletingId === photo.id || busy}
                 className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-md bg-black/55 text-white opacity-0 transition-opacity group-hover/photo:opacity-100 focus-visible:opacity-100 disabled:opacity-50"
-                aria-label="Supprimer cette photo"
+                aria-label={p.deleteAria}
               >
                 {deletingId === photo.id ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -154,7 +154,7 @@ export function ObjectPhotosUpload({
         >
           <ImagePlus className="size-8 text-slate-300" aria-hidden />
           <span className="text-xs text-muted-foreground px-4">
-            Cliquez pour choisir des images (JPG, PNG, WebP, GIF — max 5 Mo)
+            {p.dropHint}
           </span>
         </button>
       )}

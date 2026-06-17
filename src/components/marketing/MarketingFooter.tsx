@@ -1,53 +1,55 @@
+"use client";
+
 import Link from "next/link";
 import { GeofenceLogo } from "@/components/branding/GeofenceLogo";
-
-const LIENS_PRODUIT = [
-  { href: "/fonctionnalites", label: "Fonctionnalités" },
-  { href: "/tarifs", label: "Tarifs" },
-  { href: "/documentation-api", label: "Documentation API" },
-];
-
-const LIENS_COMPTE = [
-  { href: "/register", label: "Inscription" },
-  { href: "/login", label: "Connexion" },
-  { href: "/dashboard", label: "Tableau de bord" },
-];
-
-const LIENS_LEGAUX = [
-  { href: "/cgu", label: "CGU" },
-  { href: "/confidentialite", label: "Confidentialité" },
-];
+import { useMarketingContent } from "@/hooks/useMarketingContent";
 
 export function MarketingFooter() {
+  const m = useMarketingContent();
   const annee = new Date().getFullYear();
 
+  const liensProduit = [
+    { href: "/fonctionnalites", label: m.nav.features },
+    { href: "/tarifs", label: m.nav.pricing },
+    { href: "/documentation-api", label: m.nav.apiDocs },
+  ];
+
+  const liensCompte = [
+    { href: "/register", label: m.footer.register },
+    { href: "/login", label: m.footer.login },
+    { href: "/dashboard", label: m.footer.dashboard },
+  ];
+
+  const liensLegaux = [
+    { href: "/cgu", label: m.footer.terms },
+    { href: "/confidentialite", label: m.footer.privacy },
+  ];
+
   return (
-    <footer
-      className="mt-auto border-t border-white/[0.06]"
-      style={{ background: "#080c14" }}
-    >
+    <footer className="mt-auto border-t border-[#f35704]/20 bg-[#061939]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand */}
           <div>
-            <GeofenceLogo textClassName="text-white" />
-            <p className="mt-3 text-sm text-slate-500 max-w-xs leading-relaxed">
-              Monitoring intelligent pour objets connectés — alertes, cartes et API
-              en temps réel.
+            <GeofenceLogo
+              textClassName="text-white"
+              iconTint="orange"
+              iconClassName="size-[2.1rem]"
+            />
+            <p className="mt-3 text-sm text-[#eaeaec]/70 max-w-xs leading-relaxed">
+              {m.footer.tagline}
             </p>
           </div>
 
-          {/* Produit */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
-              Produit
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+              {m.footer.product}
             </p>
             <ul className="space-y-2.5">
-              {LIENS_PRODUIT.map((l) => (
+              {liensProduit.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-slate-400 hover:text-white transition-colors duration-150"
+                    className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
                   >
                     {l.label}
                   </Link>
@@ -56,17 +58,16 @@ export function MarketingFooter() {
             </ul>
           </div>
 
-          {/* Compte */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
-              Compte
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+              {m.footer.account}
             </p>
             <ul className="space-y-2.5">
-              {LIENS_COMPTE.map((l) => (
+              {liensCompte.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-slate-400 hover:text-white transition-colors duration-150"
+                    className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
                   >
                     {l.label}
                   </Link>
@@ -75,16 +76,15 @@ export function MarketingFooter() {
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
-              Contact
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+              {m.footer.contact}
             </p>
             <ul className="space-y-2.5">
               <li>
                 <a
                   href="mailto:contact@geofence.io"
-                  className="text-sm text-slate-400 hover:text-white transition-colors duration-150"
+                  className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
                 >
                   contact@geofence.io
                 </a>
@@ -92,7 +92,7 @@ export function MarketingFooter() {
               <li>
                 <a
                   href="mailto:support@geofence.io"
-                  className="text-sm text-slate-400 hover:text-white transition-colors duration-150"
+                  className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
                 >
                   support@geofence.io
                 </a>
@@ -101,19 +101,18 @@ export function MarketingFooter() {
           </div>
         </div>
 
-        {/* Séparateur */}
-        <div className="my-8 h-px bg-white/[0.06]" />
+        <div className="my-8 h-px bg-[#eaeaec]/10" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-600">
-            &copy; {annee} Geofence. Tous droits réservés.
+          <p className="text-xs text-[#eaeaec]/45">
+            &copy; {annee} Geofence. {m.footer.copyright}
           </p>
           <div className="flex gap-5">
-            {LIENS_LEGAUX.map((l) => (
+            {liensLegaux.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                className="text-xs text-slate-600 hover:text-slate-400 transition-colors duration-150"
+                className="text-xs text-[#eaeaec]/45 hover:text-[#f35704] transition-colors duration-150"
               >
                 {l.label}
               </Link>

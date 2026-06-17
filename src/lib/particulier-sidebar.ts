@@ -1,19 +1,20 @@
 /** Largeurs de la sidebar particulier (px) — synchronisées layout + nav */
 
+import type { AppRouteKey } from "@/i18n/app";
+
 export const PARTICULIER_SIDEBAR_EXPANDED = 240;
 export const PARTICULIER_SIDEBAR_COLLAPSED = 72;
 
 export type ParticulierNavItem = {
-  label: string;
-  href: string;
+  href: AppRouteKey;
   onboarding?: string;
 };
 
 export const PARTICULIER_NAV: ParticulierNavItem[] = [
-  { label: "Accueil", href: "/dashboard", onboarding: "nav-dashboard" },
-  { label: "Objets", href: "/objects", onboarding: "nav-objects" },
-  { label: "Alertes", href: "/alerts", onboarding: "nav-alerts" },
-  { label: "Rapports", href: "/rapports" },
-  { label: "Abonnement", href: "/abonnement", onboarding: "nav-subscription" },
-  { label: "Profil", href: "/profil" },
+  { href: "/dashboard",  onboarding: "nav-dashboard" },
+  { href: "/objects",    onboarding: "nav-objects" },
+  { href: "/alerts",     onboarding: "nav-alerts" },
+  { href: "/rapports",   onboarding: "nav-rapports" },
+  { href: "/abonnement", onboarding: "nav-subscription" },
+  { href: "/profil",     onboarding: "nav-profil" },
 ];

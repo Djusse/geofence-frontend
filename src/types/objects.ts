@@ -4,6 +4,7 @@
  */
 
 import type { ParametreGeospatial } from "./geospatial";
+import type { ObjectPhoto } from "./object-photo";
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -195,6 +196,7 @@ export interface ObjetSurveille {
   // Optional populated relationships
   parametres?: Parametre[];
   appareils?: Appareil[];
+  photos?: ObjectPhoto[];
 }
 
 // ---------------------------------------------------------------------------

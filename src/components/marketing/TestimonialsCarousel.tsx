@@ -2,23 +2,31 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { TEMOIGNAGES } from "@/lib/marketing-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { RevealSection } from "@/components/marketing/RevealSection";
+import { useMarketingContent } from "@/hooks/useMarketingContent";
+import { useI18n } from "@/contexts/I18nProvider";
 
 export function TestimonialsCarousel() {
+  const m = useMarketingContent();
+  const { locale } = useI18n();
+  const testimonials = m.testimonials.items;
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    setIndex(0);
+  }, [locale]);
+
+  useEffect(() => {
     const timer = setInterval(() => {
-      setIndex((i) => (i + 1) % TEMOIGNAGES.length);
+      setIndex((i) => (i + 1) % testimonials.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [testimonials.length]);
 
-  const t = TEMOIGNAGES[index];
+  const t = testimonials[index];
   const initiales = t.nom
     .split(" ")
     .map((n) => n[0])
@@ -26,24 +34,27 @@ export function TestimonialsCarousel() {
     .slice(0, 2);
 
   return (
-    <section className="py-16 sm:py-24">
+    <section className="py-16 sm:py-24 gf-marketing-section-white">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <RevealSection className="text-center mb-10">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Ce que disent nos utilisateurs
+            {m.testimonials.title}
           </h2>
         </RevealSection>
 
         <RevealSection variant="scale" delay={150}>
-          <Card className="relative overflow-hidden">
+          <Card className="relative overflow-hidden border-[#d4d4d8] hover:border-[#f35704]/25 transition-colors duration-300">
             <CardContent className="p-8 sm:p-10 text-center">
-              <div className="flex justify-center gap-0.5 mb-4" aria-label={`Note : ${t.note} sur 5`}>
+              <div
+                className="flex justify-center gap-0.5 mb-4"
+                aria-label={m.testimonials.ratingLabel(t.note)}
+              >
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
                     className={[
                       "size-4",
-                      i < t.note ? "fill-amber-400 text-amber-400" : "text-muted",
+                      i < t.note ? "fill-[#f35704] text-[#f35704]" : "text-muted",
                     ].join(" ")}
                     aria-hidden
                   />
@@ -71,14 +82,14 @@ export function TestimonialsCarousel() {
               variant="outline"
               size="icon"
               onClick={() =>
-                setIndex((i) => (i - 1 + TEMOIGNAGES.length) % TEMOIGNAGES.length)
+                setIndex((i) => (i - 1 + testimonials.length) % testimonials.length)
               }
-              aria-label="Témoignage précédent"
+              aria-label={m.testimonials.prev}
             >
               <ChevronLeft className="size-4" />
             </Button>
-            <div className="flex gap-2" role="tablist" aria-label="Témoignages">
-              {TEMOIGNAGES.map((_, i) => (
+            <div className="flex gap-2" role="tablist" aria-label={m.testimonials.title}>
+              {testimonials.map((_, i) => (
                 <button
                   key={i}
                   type="button"
@@ -89,15 +100,15 @@ export function TestimonialsCarousel() {
                     "h-2 rounded-full transition-all",
                     i === index ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30",
                   ].join(" ")}
-                  aria-label={`Témoignage ${i + 1}`}
+                  aria-label={m.testimonials.tabLabel(i)}
                 />
               ))}
             </div>
             <Button
               variant="outline"
               size="icon"
-              onClick={() => setIndex((i) => (i + 1) % TEMOIGNAGES.length)}
-              aria-label="Témoignage suivant"
+              onClick={() => setIndex((i) => (i + 1) % testimonials.length)}
+              aria-label={m.testimonials.next}
             >
               <ChevronRight className="size-4" />
             </Button>

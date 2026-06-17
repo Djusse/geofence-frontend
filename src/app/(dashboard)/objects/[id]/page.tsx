@@ -37,7 +37,11 @@ import { useObjectPhotos } from "@/hooks/useObjectPhotos";
 import { ObjectDeleteDialog } from "@/components/objects/ObjectDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useObjects } from "@/hooks/useObjects";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { getObjectStatusLabel } from "@/lib/object-status-ui";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
+import { useAlertsLoader } from "@/hooks/useAlertsLoader";
 
 // ---------------------------------------------------------------------------
 // Status display helpers
@@ -45,22 +49,19 @@ import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 const STATUS_MAP: Record<
   MonitoredObject["status"],
-  { label: string; icon: React.ElementType; className: string }
+  { icon: React.ElementType; className: string }
 > = {
   active: {
-    label: "Actif",
     icon: Activity,
     className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+      "bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] border-[#f35704]/20",
   },
   warning: {
-    label: "Avertissement",
     icon: AlertTriangle,
     className:
       "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
   },
   inactive: {
-    label: "Inactif",
     icon: WifiOff,
     className: "bg-slate-500/10 text-slate-500 border-slate-500/20",
   },
@@ -75,12 +76,18 @@ interface ObjectDetailPageProps {
 }
 
 export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
+  const o = useAppContent().objects;
+  const { locale } = useI18n();
   const { id } = use(params);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { items, updateExistingObject, deleteObject } = useObjects();
-  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
+  const { items, loadObjectById, persistObject, removeObjectFromApi, isLoading, updateExistingObject } =
+    useObjects();
+  const { getPhotos, uploadPhotos, deletePhoto, refreshPhotos, isLoading: photosLoading } =
     useObjectPhotos();
+
+  // Load alerts for this object into Redux store
+  useAlertsLoader(true, id);
 
   const tabParam = searchParams.get("tab");
   const defaultTab =
@@ -94,6 +101,29 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const [setupSuccess, setSetupSuccess] = useState(
     searchParams.get("setup") === "done"
   );
+  const [loaded, setLoaded] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadObjectById(id).finally(() => {
+      if (!cancelled) {
+        setLoaded(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // Only depend on id, not loadObjectById to avoid infinite loop
+
+  useEffect(() => {
+    void refreshPhotos(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]); // Only depend on id, not refreshPhotos to avoid infinite loop
 
   useEffect(() => {
     if (searchParams.get("setup") === "done") {
@@ -103,23 +133,55 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
 
   const object: MonitoredObject | null = items.find((o) => o.id === id) ?? null;
 
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  async function handleEdit(data: {
+    nom: string;
+    description: string;
+    type: string;
+  }) {
+    if (!object) return;
+    setIsSubmitting(true);
+    try {
+      await persistObject({
+        ...object,
+        name: data.nom,
+        description: data.description,
+        type: data.type,
+      });
+      setEditOpen(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!object) return;
+    setIsDeleting(true);
+    try {
+      await removeObjectFromApi(object.id);
+      router.push("/objects");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  if (!loaded || (isLoading && !object)) {
+    return (
+      <div className="flex items-center justify-center py-20 text-muted-foreground">
+        Chargement…
+      </div>
+    );
+  }
 
   // ---- Not found ----
   if (!object) {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-center">
-        <p className="font-semibold text-lg">Objet introuvable</p>
-        <p className="text-sm text-muted-foreground">
-          Cet objet n&apos;existe pas ou a été supprimé.
-        </p>
+        <p className="font-semibold text-lg">{o.notFound}</p>
+        <p className="text-sm text-muted-foreground">{o.notFoundDetail}</p>
         <Link href="/objects">
           <Button variant="outline" size="sm">
             <ChevronLeft className="size-4 mr-1.5" />
-            Retour aux objets
+            {o.backToList}
           </Button>
         </Link>
       </div>
@@ -129,42 +191,6 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const statusCfg = STATUS_MAP[object.status];
   const StatusIcon = statusCfg.icon;
 
-  // ---- Handlers (only called when object is non-null, guaranteed by early return) ----
-  const obj = object as MonitoredObject;
-
-  async function handleEdit(data: {
-    nom: string;
-    description: string;
-    type: string;
-  }) {
-    setIsSubmitting(true);
-    try {
-      await new Promise<void>((r) => setTimeout(r, 600));
-      const updated: MonitoredObject = {
-        ...obj,
-        name: data.nom,
-        description: data.description,
-        type: data.type,
-        updatedAt: new Date().toISOString(),
-      };
-      updateExistingObject(updated);
-      setEditOpen(false);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleDelete() {
-    setIsDeleting(true);
-    try {
-      await new Promise<void>((r) => setTimeout(r, 600));
-      deleteObject(obj.id);
-      router.push("/objects");
-    } finally {
-      setIsDeleting(false);
-    }
-  }
-
   // ---- Render ----
   return (
     <div className="space-y-6">
@@ -172,7 +198,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
         <Alert className="border-gf-success/30 bg-gf-success-muted text-gf-success">
           <CheckCircle2 aria-hidden />
           <AlertDescription>
-            Votre objet est configuré et prêt à recevoir des données !
+            {o.setupSuccess}
           </AlertDescription>
         </Alert>
       )}
@@ -184,7 +210,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronLeft className="size-4" />
-          Mes objets
+          {o.title}
         </Link>
 
         <div className="flex items-start justify-between gap-3">
@@ -198,7 +224,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                 className={`text-xs gap-1 ${statusCfg.className}`}
               >
                 <StatusIcon className="size-3" />
-                {statusCfg.label}
+                {getObjectStatusLabel(locale, object.status)}
               </Badge>
               <span className="text-xs text-muted-foreground">{object.type}</span>
             </div>
@@ -212,7 +238,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                   variant="outline"
                   size="icon"
                   className="flex-shrink-0"
-                  aria-label="Actions"
+                  aria-label={o.actions}
                 >
                   <MoreVertical className="size-4" />
                 </Button>
@@ -221,7 +247,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setEditOpen(true)}>
                 <Edit2 className="size-4 mr-2" />
-                Modifier
+                {o.edit}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -229,7 +255,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                 className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="size-4 mr-2" />
-                Supprimer
+                {o.delete}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

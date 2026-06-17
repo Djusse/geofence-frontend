@@ -38,6 +38,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
 import type {
   Parametre,
   ParametreNumerique,
@@ -54,16 +56,11 @@ import type {
   ZonePolygoneAvecRegles,
   TrajetPredefiniAvecRegles,
 } from "@/types/geospatial";
-import {
-  validateNomParametre,
-  validerFormatValeurChaine,
-  validerParametreNumerique,
-  validerParametreChaine,
-  validerParametreGeospatial,
-  validerSeuilNumerique,
-  validerPlagesHoraires,
-  validerTendance,
-} from "@/lib/validators";
+import { validerFormatValeurChaine, validerPlagesHoraires } from "@/lib/validators";
+import type { AppContent } from "@/i18n/app/types";
+
+type ParameterContent = AppContent["objects"]["parameters"];
+type ParameterErrors = ParameterContent["errors"];
 
 type Etape = 1 | 2;
 
@@ -163,21 +160,32 @@ const DEFAULT_GEO: GeospatialFormState = {
   trajetNom: "",
 };
 
+function validateParamName(nom: string, er: ParameterErrors): string | undefined {
+  const n = nom.trim();
+  if (!n) return er.nameRequired;
+  if (n.length < 2) return er.nameMin;
+  if (n.length > 100) return er.nameMax;
+  return undefined;
+}
+
 function buildSeuilPreview(
   nom: string,
   unite: string,
-  seuil: SeuilSimpleForm
+  seuil: SeuilSimpleForm,
+  num: ParameterContent["numerical"],
+  defaultValue: string
 ): string {
   const u = unite.trim() || "";
+  const name = nom.trim() || defaultValue;
   const parts: string[] = [];
   if (seuil.minActif && seuil.minValeur !== "") {
-    parts.push(`${nom.trim() || "valeur"} < ${seuil.minValeur}${u}`);
+    parts.push(num.previewBelow(name, seuil.minValeur, u));
   }
   if (seuil.maxActif && seuil.maxValeur !== "") {
-    parts.push(`${nom.trim() || "valeur"} > ${seuil.maxValeur}${u}`);
+    parts.push(num.previewAbove(name, seuil.maxValeur, u));
   }
   if (parts.length === 0) return "";
-  return `Alerte si ${parts.join(" ou ")}`;
+  return num.previewAlertIf(parts.join(num.previewOr));
 }
 
 function buildZoneRegles(restriction: GeospatialFormState["zoneRestriction"]) {
@@ -191,7 +199,10 @@ function buildZoneRegles(restriction: GeospatialFormState["zoneRestriction"]) {
   ];
 }
 
-function buildGeospatialConfiguration(form: GeospatialForm) {
+function buildGeospatialConfiguration(
+  form: GeospatialForm,
+  defaults: ParameterContent["defaults"]
+) {
   const now = new Date().toISOString();
   const zonesCercle: ZoneCercleAvecRegles[] = [];
   const zonesPolygone: ZonePolygoneAvecRegles[] = [];
@@ -200,7 +211,7 @@ function buildGeospatialConfiguration(form: GeospatialForm) {
   if (form.zoneActive && form.zoneType === "cercle" && form.centre) {
     zonesCercle.push({
       id: uid(),
-      nom: "Zone principale",
+      nom: defaults.mainZone,
       centre: {
         type: "Point",
         coordinates: [form.centre.lng, form.centre.lat],
@@ -226,7 +237,7 @@ function buildGeospatialConfiguration(form: GeospatialForm) {
     }
     zonesPolygone.push({
       id: uid(),
-      nom: "Zone principale",
+      nom: defaults.mainZone,
       polygone: { type: "Polygon", coordinates: [ring] },
       regles: buildZoneRegles(form.zoneRestriction),
       estActive: true,
@@ -238,7 +249,7 @@ function buildGeospatialConfiguration(form: GeospatialForm) {
   if (form.trajetActive && form.trajetPoints.length >= 2) {
     trajetPredefini = {
       id: uid(),
-      nom: form.trajetNom.trim() || "Trajet principal",
+      nom: form.trajetNom.trim() || defaults.mainRoute,
       ligne: {
         type: "LineString",
         coordinates: form.trajetPoints.map((p) => [p.lng, p.lat]),
@@ -273,9 +284,17 @@ function FormNumerique({
   errors: ErreurFormulaire;
   disabled: boolean;
 }) {
+  const p = useAppContent().objects.parameters;
   const preview = useMemo(
-    () => buildSeuilPreview(form.nom, form.unite, form.seuilSimple),
-    [form.nom, form.unite, form.seuilSimple]
+    () =>
+      buildSeuilPreview(
+        form.nom,
+        form.unite,
+        form.seuilSimple,
+        p.numerical,
+        p.defaults.value
+      ),
+    [form.nom, form.unite, form.seuilSimple, p.numerical, p.defaults.value]
   );
 
   const REGLE_CARDS: {
@@ -283,28 +302,24 @@ function FormNumerique({
     icon: React.ElementType;
     titre: string;
     description: string;
-    disponible: boolean;
   }[] = [
     {
       type: "SEUIL_SIMPLE",
       icon: Activity,
-      titre: "Seuil simple",
-      description: "Intervalle fixe valable en permanence",
-      disponible: true,
+      titre: p.rules.simple.title,
+      description: p.rules.simple.description,
     },
     {
       type: "SEUIL_DYNAMIQUE",
       icon: Clock,
-      titre: "Seuil dynamique",
-      description: "Intervalles différents selon l'heure",
-      disponible: true,
+      titre: p.rules.dynamic.title,
+      description: p.rules.dynamic.description,
     },
     {
       type: "TENDANCE",
       icon: TrendingUp,
-      titre: "Tendance",
-      description: "Variation anormale sur une durée",
-      disponible: true,
+      titre: p.rules.trend.title,
+      description: p.rules.trend.description,
     },
   ];
 
@@ -312,11 +327,11 @@ function FormNumerique({
     <div className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="p-nom">
-          Nom <span className="text-destructive">*</span>
+          {p.labels.name} <span className="text-destructive">*</span>
         </Label>
         <Input
           id="p-nom"
-          placeholder="Ex : Température, Niveau carburant..."
+          placeholder={p.placeholders.nameNumeric}
           value={form.nom}
           onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
           aria-invalid={!!errors.nom}
@@ -328,11 +343,11 @@ function FormNumerique({
 
       <div className="space-y-1.5">
         <Label htmlFor="p-unite">
-          Unité de mesure <span className="text-destructive">*</span>
+          {p.labels.unit} <span className="text-destructive">*</span>
         </Label>
         <Input
           id="p-unite"
-          placeholder="Ex : °C, %, km/h, bar..."
+          placeholder={p.placeholders.unit}
           value={form.unite}
           onChange={(e) => setForm((prev) => ({ ...prev, unite: e.target.value }))}
           disabled={disabled}
@@ -342,7 +357,7 @@ function FormNumerique({
       </div>
 
       <div className="space-y-2">
-        <Label>Type de règle d&apos;alerte</Label>
+        <Label>{p.labels.ruleType}</Label>
         <div className="grid gap-2 sm:grid-cols-3">
           {REGLE_CARDS.map(({ type, icon: Icon, titre, description }) => (
             <button
@@ -369,16 +384,16 @@ function FormNumerique({
 
       {form.regleType === "SEUIL_SIMPLE" && (
         <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
-          <p className="text-sm font-medium">Seuil simple</p>
+          <p className="text-sm font-medium">{p.numerical.simpleTitle}</p>
 
           <div className="space-y-2">
-            <Label htmlFor="seuil-min">Seuil minimum</Label>
+            <Label htmlFor="seuil-min">{p.numerical.minThreshold}</Label>
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 id="seuil-min"
                 type="number"
                 step="any"
-                placeholder="Ex : 15"
+                placeholder={p.placeholders.threshold}
                 value={form.seuilSimple.minValeur}
                 onChange={(e) =>
                   setForm((prev) => ({
@@ -405,20 +420,20 @@ function FormNumerique({
                   disabled={disabled}
                 />
                 <Label htmlFor="toggle-min" className="text-xs font-normal">
-                  Alerte si valeur inférieure
+                  {p.numerical.alertBelow}
                 </Label>
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="seuil-max">Seuil maximum</Label>
+            <Label htmlFor="seuil-max">{p.numerical.maxThreshold}</Label>
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 id="seuil-max"
                 type="number"
                 step="any"
-                placeholder="Ex : 25"
+                placeholder={p.placeholders.thresholdHigh}
                 value={form.seuilSimple.maxValeur}
                 onChange={(e) =>
                   setForm((prev) => ({
@@ -445,7 +460,7 @@ function FormNumerique({
                   disabled={disabled}
                 />
                 <Label htmlFor="toggle-max" className="text-xs font-normal">
-                  Alerte si valeur supérieure
+                  {p.numerical.alertAbove}
                 </Label>
               </div>
             </div>
@@ -457,7 +472,9 @@ function FormNumerique({
 
           {preview && (
             <p className="text-xs rounded-lg bg-background border px-3 py-2 text-muted-foreground">
-              <span className="font-medium text-foreground">Aperçu : </span>
+              <span className="font-medium text-foreground">
+                {p.numerical.previewPrefix}{" "}
+              </span>
               {preview}
             </p>
           )}
@@ -514,6 +531,9 @@ function FormChaine({
   errors: ErreurFormulaire;
   disabled: boolean;
 }) {
+  const p = useAppContent().objects.parameters;
+  const sp = p.stringParam;
+  const pe = p.errors;
   const valeursNormales = form.valeurs.filter((v) => !v.declencheAlerte);
   const valeursAlerte = form.valeurs.filter((v) => v.declencheAlerte);
 
@@ -544,11 +564,11 @@ function FormChaine({
     <div className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="pc-nom">
-          Nom <span className="text-destructive">*</span>
+          {p.labels.name} <span className="text-destructive">*</span>
         </Label>
         <Input
           id="pc-nom"
-          placeholder="Ex : État moteur, Statut porte..."
+          placeholder={p.placeholders.nameString}
           value={form.nom}
           onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
           aria-invalid={!!errors.nom}
@@ -559,11 +579,11 @@ function FormChaine({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="pc-valeur">Ajouter une valeur possible</Label>
+        <Label htmlFor="pc-valeur">{p.labels.addValue}</Label>
         <div className="flex gap-2">
           <Input
             id="pc-valeur"
-            placeholder="Ex : EN_MARCHE, EN_PANNE, SURCHAUFFE..."
+            placeholder={p.placeholders.stringValue}
             value={form.nouvelleValeur}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, nouvelleValeur: e.target.value }))
@@ -591,22 +611,22 @@ function FormChaine({
             className="shrink-0 gap-1"
           >
             <Plus className="size-3.5" />
-            Ajouter
+            {sp.add}
           </Button>
         </div>
         {formatErr && form.nouvelleValeur.trim() && (
-          <p className="text-xs text-destructive">{formatErr}</p>
+          <p className="text-xs text-destructive">{pe.valueFormat}</p>
         )}
         {isDuplicate && form.nouvelleValeur.trim() && (
-          <p className="text-xs text-destructive">Cette valeur existe déjà.</p>
+          <p className="text-xs text-destructive">{sp.duplicate}</p>
         )}
       </div>
 
       {form.valeurs.length > 0 ? (
         <div className="rounded-xl border overflow-hidden">
           <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground">
-            <span>Valeur</span>
-            <span>Déclenche une alerte</span>
+            <span>{p.labels.value}</span>
+            <span>{p.labels.triggersAlert}</span>
             <span />
           </div>
           <div className="max-h-44 overflow-y-auto divide-y">
@@ -648,9 +668,7 @@ function FormChaine({
           </div>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground italic">
-          Ajoutez au moins une valeur pour ce paramètre.
-        </p>
+        <p className="text-xs text-muted-foreground italic">{sp.emptyHint}</p>
       )}
 
       {errors.valeurs && (
@@ -659,22 +677,19 @@ function FormChaine({
 
       {form.valeurs.length > 0 && (
         <div className="rounded-lg border bg-muted/20 px-3 py-2 text-xs space-y-1">
-          <p className="font-medium">Aperçu</p>
+          <p className="font-medium">{p.labels.preview}</p>
           {valeursNormales.length > 0 && (
             <p>
-              ✓ Valeurs normales : {valeursNormales.map((v) => v.valeur).join(", ")}
+              {sp.previewNormal(valeursNormales.map((v) => v.valeur).join(", "))}
             </p>
           )}
           {valeursAlerte.length > 0 && (
             <p className="text-destructive">
-              ✗ Valeurs déclenchant une alerte :{" "}
-              {valeursAlerte.map((v) => v.valeur).join(", ")}
+              {sp.previewAlert(valeursAlerte.map((v) => v.valeur).join(", "))}
             </p>
           )}
           {valeursAlerte.length === 0 && (
-            <p className="text-muted-foreground">
-              Aucune valeur ne déclenche d&apos;alerte (surveillance passive).
-            </p>
+            <p className="text-muted-foreground">{sp.previewPassive}</p>
           )}
         </div>
       )}
@@ -693,15 +708,16 @@ function FormGeospatial({
   errors: ErreurFormulaire;
   disabled: boolean;
 }) {
+  const p = useAppContent().objects.parameters;
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="pg-nom">
-          Nom <span className="text-destructive">*</span>
+          {p.labels.name} <span className="text-destructive">*</span>
         </Label>
         <Input
           id="pg-nom"
-          placeholder="Ex : Position GPS, Zone entrepôt..."
+          placeholder={p.placeholders.nameGeospatial}
           value={form.nom}
           onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
           aria-invalid={!!errors.nom}
@@ -728,7 +744,7 @@ function FormGeospatial({
 /** Palette de 8 couleurs cycliques pour distinguer les plages sur la frise */
 const PLAGE_COLORS = [
   "bg-blue-500",
-  "bg-emerald-500",
+  "bg-[#f35704]",
   "bg-amber-500",
   "bg-rose-500",
   "bg-violet-500",
@@ -744,28 +760,34 @@ function heureVersMinutes(heure: string): number | null {
   return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
 }
 
-/** Formate les seuils d'une plage pour le tooltip */
-function formatSeuilsTooltip(plage: PlageHoraireForm, unite: string): string {
+function formatSeuilsTooltip(
+  plage: PlageHoraireForm,
+  unite: string,
+  dyn: ParameterContent["dynamic"]
+): string {
   const u = unite.trim() ? ` ${unite.trim()}` : "";
   const parts: string[] = [];
   if (plage.minActif && plage.minValeur !== "") {
-    parts.push(`Min : ${plage.minValeur}${u}`);
+    parts.push(dyn.tooltipMin(plage.minValeur, u));
   }
   if (plage.maxActif && plage.maxValeur !== "") {
-    parts.push(`Max : ${plage.maxValeur}${u}`);
+    parts.push(dyn.tooltipMax(plage.maxValeur, u));
   }
-  return parts.length > 0 ? parts.join(" | ") : "Aucun seuil";
+  return parts.length > 0 ? parts.join(" | ") : dyn.noThreshold;
 }
 
-/** Résumé court des seuils pour la liste */
-function formatSeuilsSummary(plage: PlageHoraireForm, unite: string): string {
+function formatSeuilsSummary(
+  plage: PlageHoraireForm,
+  unite: string,
+  dyn: ParameterContent["dynamic"]
+): string {
   const u = unite.trim() ? ` ${unite.trim()}` : "";
   const parts: string[] = [];
   if (plage.minActif && plage.minValeur !== "") {
-    parts.push(`≥ ${plage.minValeur}${u}`);
+    parts.push(dyn.summaryMin(plage.minValeur, u));
   }
   if (plage.maxActif && plage.maxValeur !== "") {
-    parts.push(`≤ ${plage.maxValeur}${u}`);
+    parts.push(dyn.summaryMax(plage.maxValeur, u));
   }
   return parts.length > 0 ? parts.join(", ") : "—";
 }
@@ -793,34 +815,38 @@ function FormSeuilDynamique({
   disabled: boolean;
   unite: string;
 }) {
+  const p = useAppContent().objects.parameters;
+  const dyn = p.dynamic;
+  const num = p.numerical;
+  const pe = p.errors;
+  const { t } = useI18n();
   const [editionErrors, setEditionErrors] = useState<ErreurFormulaire>({});
 
-  /** Valide le formulaire d'édition en cours et retourne true si valide */
   function validerEdition(plage: PlageHoraireForm): boolean {
     const e: ErreurFormulaire = {};
 
     const pattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
     if (!plage.heureDebut || !pattern.test(plage.heureDebut)) {
-      e.heureDebut = "Format HH:mm requis (ex : 08:30).";
+      e.heureDebut = pe.timeFormatStart;
     }
     if (!plage.heureFin || !pattern.test(plage.heureFin)) {
-      e.heureFin = "Format HH:mm requis (ex : 17:00).";
+      e.heureFin = pe.timeFormatEnd;
     }
     if (!e.heureDebut && !e.heureFin) {
       const debut = heureVersMinutes(plage.heureDebut)!;
       const fin = heureVersMinutes(plage.heureFin)!;
       if (debut === fin) {
-        e.heureFin = "L'heure de fin ne peut pas être identique à l'heure de début.";
+        e.heureFin = pe.endSameAsStart;
       }
     }
     if (!plage.minActif && !plage.maxActif) {
-      e.seuils = "Au moins un seuil (minimum ou maximum) doit être activé.";
+      e.seuils = pe.thresholdRequired;
     }
     if (plage.minActif && plage.minValeur !== "" && isNaN(parseFloat(plage.minValeur))) {
-      e.minValeur = "Le seuil minimum doit être un nombre valide.";
+      e.minValeur = pe.minThresholdInvalid;
     }
     if (plage.maxActif && plage.maxValeur !== "" && isNaN(parseFloat(plage.maxValeur))) {
-      e.maxValeur = "Le seuil maximum doit être un nombre valide.";
+      e.maxValeur = pe.maxThresholdInvalid;
     }
     if (
       plage.minActif && plage.maxActif &&
@@ -829,7 +855,7 @@ function FormSeuilDynamique({
       const min = parseFloat(plage.minValeur);
       const max = parseFloat(plage.maxValeur);
       if (!isNaN(min) && !isNaN(max) && min >= max) {
-        e.seuils = "Le seuil minimum doit être strictement inférieur au seuil maximum.";
+        e.seuils = pe.minLessThanMax;
       }
     }
 
@@ -874,7 +900,7 @@ function FormSeuilDynamique({
     const toutesPlages = [...autresPlages, plage];
     const erreurChevauchement = validerPlagesHoraires(toutesPlages);
     if (erreurChevauchement) {
-      setEditionErrors({ chevauchement: erreurChevauchement });
+      setEditionErrors({ chevauchement: pe.rangeOverlap });
       return;
     }
 
@@ -928,7 +954,7 @@ function FormSeuilDynamique({
     if (debut === null || fin === null) return;
 
     const color = PLAGE_COLORS[idx % PLAGE_COLORS.length];
-    const tooltip = `${plage.heureDebut} → ${plage.heureFin}\n${formatSeuilsTooltip(plage, unite)}`;
+    const tooltip = `${plage.heureDebut} → ${plage.heureFin}\n${formatSeuilsTooltip(plage, unite, dyn)}`;
 
     if (debut < fin) {
       // Plage normale
@@ -969,7 +995,7 @@ function FormSeuilDynamique({
     <div className="space-y-4">
       {/* Frise horaire 24h */}
       <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Frise horaire 24h</Label>
+        <Label className="text-xs text-muted-foreground">{dyn.timeline24h}</Label>
         <div className="relative h-8 rounded-md bg-muted overflow-hidden border">
           {friseSegments.map((seg, i) => (
             <button
@@ -986,7 +1012,7 @@ function FormSeuilDynamique({
                 seg.color,
               ].join(" ")}
               style={{ left: seg.left, width: seg.width }}
-              aria-label={`Plage ${seg.plageIndex + 1} : ${seg.tooltip}`}
+              aria-label={dyn.rangeAria(seg.plageIndex + 1, seg.tooltip)}
             />
           ))}
           {/* Marqueurs d'heures */}
@@ -996,7 +1022,7 @@ function FormSeuilDynamique({
               className="absolute top-0 h-full flex items-end pb-0.5 text-[9px] text-muted-foreground/70 pointer-events-none select-none"
               style={{ left: `${(h / 24) * 100}%`, transform: h === 24 ? "translateX(-100%)" : h > 0 ? "translateX(-50%)" : undefined }}
             >
-              {h}h
+              {dyn.hourMarker(h)}
             </span>
           ))}
         </div>
@@ -1011,9 +1037,9 @@ function FormSeuilDynamique({
       {form.plages.length > 0 && (
         <div className="rounded-xl border overflow-hidden">
           <div className="grid grid-cols-[auto_1fr_auto_auto] gap-2 px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground">
-            <span>#</span>
-            <span>Plage horaire</span>
-            <span>Seuils</span>
+            <span>{dyn.rangeNumber}</span>
+            <span>{dyn.timeRange}</span>
+            <span>{dyn.thresholds}</span>
             <span />
           </div>
           <div className="divide-y max-h-48 overflow-y-auto">
@@ -1030,7 +1056,7 @@ function FormSeuilDynamique({
                   {plage.heureDebut} → {plage.heureFin}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {formatSeuilsSummary(plage, unite)}
+                  {formatSeuilsSummary(plage, unite, dyn)}
                 </span>
                 <div className="flex gap-1">
                   <Button
@@ -1041,14 +1067,14 @@ function FormSeuilDynamique({
                     disabled={disabled}
                     onClick={() => ouvrirModification(plage)}
                   >
-                    Modifier
+                    {dyn.modify}
                   </Button>
                   <button
                     type="button"
                     disabled={disabled}
                     onClick={() => supprimerPlage(plage.id)}
                     className="text-muted-foreground hover:text-destructive p-1 transition-colors"
-                    aria-label={`Supprimer la plage ${idx + 1}`}
+                    aria-label={dyn.deleteRangeAria(idx + 1)}
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -1060,22 +1086,19 @@ function FormSeuilDynamique({
       )}
 
       {form.plages.length === 0 && !form.plageEnEdition && (
-        <p className="text-xs text-muted-foreground italic">
-          Aucune plage horaire configurée. Ajoutez au moins une plage.
-        </p>
+        <p className="text-xs text-muted-foreground italic">{dyn.noRanges}</p>
       )}
 
-      {/* Formulaire inline d'ajout / modification */}
       {form.plageEnEdition && (
         <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
           <p className="text-sm font-medium">
-            {form.modeEdition === "ajout" ? "Nouvelle plage horaire" : "Modifier la plage"}
+            {form.modeEdition === "ajout" ? dyn.newRange : dyn.editRange}
           </p>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="plage-debut" className="text-xs">
-                Heure de début <span className="text-destructive">*</span>
+                {dyn.startTime} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="plage-debut"
@@ -1093,7 +1116,7 @@ function FormSeuilDynamique({
 
             <div className="space-y-1.5">
               <Label htmlFor="plage-fin" className="text-xs">
-                Heure de fin <span className="text-destructive">*</span>
+                {dyn.endTime} <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="plage-fin"
@@ -1111,13 +1134,13 @@ function FormSeuilDynamique({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs">Seuil minimum</Label>
+            <Label className="text-xs">{num.minThreshold}</Label>
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 id="plage-min"
                 type="number"
                 step="any"
-                placeholder="Ex : 15"
+                placeholder={p.placeholders.threshold}
                 value={form.plageEnEdition.minValeur}
                 onChange={(e) => mettreAJourEdition("minValeur", e.target.value)}
                 disabled={disabled || !form.plageEnEdition.minActif}
@@ -1134,7 +1157,7 @@ function FormSeuilDynamique({
                   disabled={disabled}
                 />
                 <Label htmlFor="plage-toggle-min" className="text-xs font-normal">
-                  Alerte si valeur inférieure
+                  {num.alertBelow}
                 </Label>
               </div>
             </div>
@@ -1144,13 +1167,13 @@ function FormSeuilDynamique({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs">Seuil maximum</Label>
+            <Label className="text-xs">{num.maxThreshold}</Label>
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 id="plage-max"
                 type="number"
                 step="any"
-                placeholder="Ex : 35"
+                placeholder={p.placeholders.thresholdHigh}
                 value={form.plageEnEdition.maxValeur}
                 onChange={(e) => mettreAJourEdition("maxValeur", e.target.value)}
                 disabled={disabled || !form.plageEnEdition.maxActif}
@@ -1167,7 +1190,7 @@ function FormSeuilDynamique({
                   disabled={disabled}
                 />
                 <Label htmlFor="plage-toggle-max" className="text-xs font-normal">
-                  Alerte si valeur supérieure
+                  {num.alertAbove}
                 </Label>
               </div>
             </div>
@@ -1189,7 +1212,7 @@ function FormSeuilDynamique({
               onClick={enregistrerPlage}
               disabled={disabled}
             >
-              Enregistrer la plage
+              {dyn.saveRange}
             </Button>
             <Button
               type="button"
@@ -1198,13 +1221,12 @@ function FormSeuilDynamique({
               onClick={annulerEdition}
               disabled={disabled}
             >
-              Annuler
+              {t.common.cancel}
             </Button>
           </div>
         </div>
       )}
 
-      {/* Bouton d'ajout */}
       {!form.plageEnEdition && (
         <Button
           type="button"
@@ -1215,7 +1237,7 @@ function FormSeuilDynamique({
           className="gap-1.5"
         >
           <Plus className="size-3.5" />
-          Ajouter une plage horaire
+          {dyn.addRange}
         </Button>
       )}
     </div>
@@ -1234,32 +1256,11 @@ interface FormTendanceProps {
   unite: string;
 }
 
-const TENDANCE_OPTIONS: {
-  type: TypeTendance;
-  label: string;
-  description: string;
-}[] = [
-  {
-    type: "BAISSE",
-    label: "Baisse",
-    description: "Alerte si la valeur descend trop vite",
-  },
-  {
-    type: "HAUSSE",
-    label: "Hausse",
-    description: "Alerte si la valeur monte trop vite",
-  },
-  {
-    type: "VARIATION",
-    label: "Variation",
-    description: "Alerte si la valeur change trop vite (hausse ou baisse)",
-  },
-];
-
 function buildTendancePreview(
   typeTendance: TypeTendance | null,
   pourcentage: string,
-  dureeMinutes: string
+  dureeMinutes: string,
+  trend: ParameterContent["trend"]
 ): string {
   if (!typeTendance || pourcentage.trim() === "" || dureeMinutes.trim() === "") {
     return "";
@@ -1269,14 +1270,13 @@ function buildTendancePreview(
   if (isNaN(pct) || pct < 0.1 || pct > 100) return "";
   if (isNaN(duree) || !Number.isInteger(duree) || duree < 1) return "";
 
-  const verbe =
-    typeTendance === "BAISSE"
-      ? "baisse"
-      : typeTendance === "HAUSSE"
-        ? "monte"
-        : "varie";
-
-  return `Alerte si la valeur ${verbe} de plus de ${pct}% en moins de ${duree} minute${duree > 1 ? "s" : ""}`;
+  if (typeTendance === "BAISSE") {
+    return trend.previewDrop(pct, duree, duree > 1);
+  }
+  if (typeTendance === "HAUSSE") {
+    return trend.previewRise(pct, duree, duree > 1);
+  }
+  return trend.previewChange(pct, duree, duree > 1);
 }
 
 function FormTendance({
@@ -1285,17 +1285,38 @@ function FormTendance({
   errors,
   disabled,
 }: FormTendanceProps) {
+  const p = useAppContent().objects.parameters;
+  const trend = p.trend;
+  const TENDANCE_OPTIONS: {
+    type: TypeTendance;
+    label: string;
+    description: string;
+  }[] = [
+    { type: "BAISSE", label: trend.drop.label, description: trend.drop.description },
+    { type: "HAUSSE", label: trend.rise.label, description: trend.rise.description },
+    {
+      type: "VARIATION",
+      label: trend.variation.label,
+      description: trend.variation.description,
+    },
+  ];
+
   const preview = useMemo(
-    () => buildTendancePreview(form.typeTendance, form.pourcentage, form.dureeMinutes),
-    [form.typeTendance, form.pourcentage, form.dureeMinutes]
+    () =>
+      buildTendancePreview(
+        form.typeTendance,
+        form.pourcentage,
+        form.dureeMinutes,
+        trend
+      ),
+    [form.typeTendance, form.pourcentage, form.dureeMinutes, trend]
   );
 
   return (
     <div className="space-y-4">
-      {/* Type de tendance */}
       <div className="space-y-2">
         <Label>
-          Type de tendance <span className="text-destructive">*</span>
+          {p.labels.trendType} <span className="text-destructive">*</span>
         </Label>
         <div className="grid gap-2 sm:grid-cols-3">
           {TENDANCE_OPTIONS.map(({ type, label, description }) => (
@@ -1326,10 +1347,9 @@ function FormTendance({
         )}
       </div>
 
-      {/* Pourcentage */}
       <div className="space-y-1.5">
         <Label htmlFor="tendance-pct">
-          Variation <span className="text-destructive">*</span>
+          {p.labels.variation} <span className="text-destructive">*</span>
         </Label>
         <div className="flex items-center gap-2">
           <Input
@@ -1338,7 +1358,7 @@ function FormTendance({
             step="0.1"
             min="0.1"
             max="100"
-            placeholder="Ex : 15"
+            placeholder={p.placeholders.variation}
             value={form.pourcentage}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, pourcentage: e.target.value }))
@@ -1354,10 +1374,9 @@ function FormTendance({
         )}
       </div>
 
-      {/* Durée */}
       <div className="space-y-1.5">
         <Label htmlFor="tendance-duree">
-          Durée <span className="text-destructive">*</span>
+          {p.labels.duration} <span className="text-destructive">*</span>
         </Label>
         <div className="flex items-center gap-2">
           <Input
@@ -1365,7 +1384,7 @@ function FormTendance({
             type="number"
             step="1"
             min="1"
-            placeholder="Ex : 10"
+            placeholder={p.placeholders.duration}
             value={form.dureeMinutes}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, dureeMinutes: e.target.value }))
@@ -1374,17 +1393,18 @@ function FormTendance({
             aria-invalid={!!errors.dureeMinutes}
             className="h-8 w-28"
           />
-          <span className="text-sm text-muted-foreground">minutes</span>
+          <span className="text-sm text-muted-foreground">{p.labels.minutes}</span>
         </div>
         {errors.dureeMinutes && (
           <p className="text-xs text-destructive">{errors.dureeMinutes}</p>
         )}
       </div>
 
-      {/* Aperçu temps réel */}
       {preview && (
         <p className="text-xs rounded-lg bg-background border px-3 py-2 text-muted-foreground">
-          <span className="font-medium text-foreground">Aperçu : </span>
+          <span className="font-medium text-foreground">
+            {p.numerical.previewPrefix}{" "}
+          </span>
           {preview}
         </p>
       )}
@@ -1441,7 +1461,7 @@ function buildNumFormFromParametre(p: ParametreNumerique): NumericalForm {
     };
   }
 
-  return {
+  const result = {
     nom: p.nom,
     unite: p.unite ?? "",
     regleType,
@@ -1449,10 +1469,29 @@ function buildNumFormFromParametre(p: ParametreNumerique): NumericalForm {
     seuilDynamique,
     tendance,
   };
+  return result;
 }
 
 function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialForm {
+  // Defensive check: if configuration is missing, return default empty form
   const cfg = p.configuration;
+  if (!cfg) {
+    console.warn('[buildGeoFormFromParametre] configuration manquante, utilisation de valeurs par défaut');
+    return {
+      nom: p.nom,
+      zoneActive: false,
+      zoneType: "cercle",
+      centre: undefined,
+      rayonMetres: 5000,
+      polygonePoints: [],
+      zoneRestriction: "sortie",
+      trajetActive: false,
+      trajetPoints: [],
+      toleranceMetres: 100,
+      trajetNom: "",
+    };
+  }
+
   const premierCercle = cfg.zonesCercle?.[0];
   const premierPolygone = cfg.zonesPolygone?.[0];
   const trajet = cfg.trajetPredefini;
@@ -1493,7 +1532,7 @@ function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialFor
     trajetNom = trajet.nom;
   }
 
-  return {
+  const result = {
     nom: p.nom,
     zoneActive,
     zoneType,
@@ -1506,10 +1545,16 @@ function buildGeoFormFromParametre(p: ParametreGeospatialComplet): GeospatialFor
     toleranceMetres,
     trajetNom,
   };
+  return result;
 }
 
 function buildStrFormFromParametre(p: ParametreChaine): StringForm {
+  // Defensive check: if configuration is missing, return default empty form
   const cfg = p.configuration;
+  if (!cfg) {
+    return { nom: p.nom, valeurs: [], nouvelleValeur: "" };
+  }
+  
   const valeurs: StringValueRow[] = (cfg.valeursAutorisees ?? []).map((v) => ({
     valeur: v,
     declencheAlerte: (cfg.valeursDeclenchantes ?? []).includes(v),
@@ -1539,6 +1584,9 @@ export function ParameterForm({
   onSubmit,
   isLoading = false,
 }: ParameterFormProps) {
+  const params = useAppContent().objects.parameters;
+  const pd = params.dialog;
+  const { t } = useI18n();
   const isEditMode = !!initialData;
 
   const [etape, setEtape] = useState<Etape>(1);
@@ -1569,7 +1617,7 @@ export function ParameterForm({
     if (!open) {
       setBrouillonDisponible(false);
       setParametreSauvegarde(null);
-      setTimeout(() => {
+      const resetTimer = setTimeout(() => {
         setEtape(1);
         setSelectedType(null);
         setErrors({});
@@ -1584,6 +1632,7 @@ export function ParameterForm({
         setGeoForm({ nom: "", ...DEFAULT_GEO });
         setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
       }, 200);
+      return () => clearTimeout(resetTimer);
     } else if (initialData) {
       // Edit mode: pre-populate from existing parameter, skip to step 2
       setSelectedType(initialData.type);
@@ -1638,94 +1687,102 @@ export function ParameterForm({
 
   function validateStep2(): boolean {
     const e: ErreurFormulaire = {};
+    const pe = params.errors;
 
     if (selectedType === TypeParametre.NUMERIQUE) {
-      const nomErr = validateNomParametre(numForm.nom);
+      const nomErr = validateParamName(numForm.nom, pe);
       if (nomErr) e.nom = nomErr;
       if (!numForm.unite.trim()) {
-        e.unite = "L'unité de mesure est requise.";
+        e.unite = pe.unitRequired;
+      } else if (numForm.unite.trim().length > 20) {
+        e.unite = pe.unitMax;
       }
 
       if (numForm.regleType === "SEUIL_SIMPLE") {
         const { minActif, minValeur, maxActif, maxValeur } = numForm.seuilSimple;
         if (!minActif && !maxActif) {
-          e.seuils = "Au moins un seuil (minimum ou maximum) doit être activé.";
+          e.seuils = pe.thresholdRequired;
         } else {
           const min =
             minActif && minValeur !== "" ? parseFloat(minValeur) : undefined;
           const max =
             maxActif && maxValeur !== "" ? parseFloat(maxValeur) : undefined;
           if (minActif && (minValeur === "" || Number.isNaN(min!))) {
-            e.seuils = "Le seuil minimum doit être un nombre valide.";
+            e.seuils = pe.minThresholdInvalid;
           } else if (maxActif && (maxValeur === "" || Number.isNaN(max!))) {
-            e.seuils = "Le seuil maximum doit être un nombre valide.";
-          } else {
-            const seuilErr = validerSeuilNumerique(min, max);
-            if (seuilErr) e.seuils = seuilErr;
+            e.seuils = pe.maxThresholdInvalid;
+          } else if (
+            min !== undefined &&
+            max !== undefined &&
+            min >= max
+          ) {
+            e.seuils = pe.minLessThanMax;
           }
         }
       }
 
       if (numForm.regleType === "SEUIL_DYNAMIQUE") {
         const errPlages = validerPlagesHoraires(numForm.seuilDynamique.plages);
-        if (errPlages) e.plages = errPlages;
+        if (errPlages) e.plages = pe.plagesRequired;
       }
 
       if (numForm.regleType === "TENDANCE") {
-        const tendanceErrors = validerTendance(
-          numForm.tendance.typeTendance,
-          numForm.tendance.pourcentage,
-          numForm.tendance.dureeMinutes
-        );
-        Object.assign(e, tendanceErrors);
+        const { typeTendance, pourcentage, dureeMinutes } = numForm.tendance;
+        if (!typeTendance) {
+          e.typeTendance = pe.trendTypeRequired;
+        }
+        const pct = parseFloat(pourcentage);
+        if (pourcentage.trim() === "" || isNaN(pct)) {
+          e.pourcentage = pe.percentageInvalid;
+        } else if (pct < 0.1 || pct > 100) {
+          e.pourcentage = pe.percentageRange;
+        }
+        const duree = Number(dureeMinutes);
+        if (
+          dureeMinutes.trim() === "" ||
+          isNaN(duree) ||
+          !Number.isInteger(duree)
+        ) {
+          e.dureeMinutes = pe.durationInvalid;
+        } else if (duree < 1) {
+          e.dureeMinutes = pe.durationMin;
+        }
       }
-
-      const payloadCheck = buildNumeriquePayload();
-      Object.assign(e, validerParametreNumerique(payloadCheck as Partial<ParametreNumerique>));
     }
 
     if (selectedType === TypeParametre.CHAINE) {
-      const nomErr = validateNomParametre(strForm.nom);
+      const nomErr = validateParamName(strForm.nom, pe);
       if (nomErr) e.nom = nomErr;
       if (strForm.valeurs.length === 0) {
-        e.valeurs = "Au moins une valeur doit être configurée.";
+        e.valeurs = pe.valuesRequired;
       }
-      const payloadCheck = buildChainePayload();
-      Object.assign(e, validerParametreChaine(payloadCheck as Partial<ParametreChaine>));
     }
 
     if (selectedType === TypeParametre.GEOSPATIAL) {
-      const nomErr = validateNomParametre(geoForm.nom);
+      const nomErr = validateParamName(geoForm.nom, pe);
       if (nomErr) e.nom = nomErr;
 
       if (!geoForm.zoneActive && !geoForm.trajetActive) {
-        e.sections =
-          "Au moins une section (zone ou trajet) doit être activée.";
+        e.sections = pe.sectionsRequired;
       }
       if (geoForm.zoneActive && geoForm.zoneType === "cercle" && !geoForm.centre) {
-        e.zone = "Cliquez sur la carte pour définir le centre du cercle.";
+        e.zone = pe.circleCenterRequired;
       }
       if (
         geoForm.zoneActive &&
         geoForm.zoneType === "polygone" &&
         geoForm.polygonePoints.length < 3
       ) {
-        e.zone = "Le polygone doit comporter au minimum 3 points.";
+        e.zone = pe.polygonMinPoints;
       }
       if (geoForm.trajetActive) {
         if (!geoForm.trajetNom.trim() || geoForm.trajetNom.trim().length < 2) {
-          e.trajetNom = "Le nom du trajet est requis (2 à 100 caractères).";
+          e.trajetNom = pe.routeNameRequired;
         }
         if (geoForm.trajetPoints.length < 2) {
-          e.trajet = "Le trajet doit comporter au moins 2 points (départ + destination).";
+          e.trajet = pe.routeMinPoints;
         }
       }
-
-      const payloadCheck = buildGeospatialPayload();
-      Object.assign(
-        e,
-        validerParametreGeospatial(payloadCheck as Partial<ParametreGeospatialComplet>)
-      );
     }
 
     setErrors(e);
@@ -1830,7 +1887,7 @@ export function ParameterForm({
   }
 
   function buildGeospatialPayload(): Partial<ParametreGeospatialComplet> {
-    const configuration = buildGeospatialConfiguration(geoForm);
+    const configuration = buildGeospatialConfiguration(geoForm, params.defaults);
     return {
       type: TypeParametre.GEOSPATIAL,
       nom: geoForm.nom.trim(),
@@ -1885,7 +1942,7 @@ export function ParameterForm({
     } catch {
       // ignore
     }
-    const nomParametre = payload.nom ?? "Paramètre";
+    const nomParametre = payload.nom ?? params.defaultName;
     setParametreSauvegarde(nomParametre);
   }
 
@@ -1915,24 +1972,24 @@ export function ParameterForm({
     {
       type: TypeParametre.NUMERIQUE,
       icon: Hash,
-      titre: "Numérique",
-      description: "Valeurs numériques avec seuils min/max",
+      titre: params.types.numeric,
+      description: params.typeDescriptions.numeric,
       color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/30",
     },
     {
       type: TypeParametre.GEOSPATIAL,
       icon: MapPin,
-      titre: "Géospatial",
-      description: "Position GPS avec zones et trajets",
+      titre: params.types.geospatial,
+      description: params.typeDescriptions.geospatial,
       color:
         "text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/30",
     },
     {
       type: TypeParametre.CHAINE,
       icon: Type,
-      titre: "Chaîne",
-      description: "Textes prédéfinis avec alertes ciblées",
-      color: "text-teal-600 dark:text-teal-400 bg-teal-500/10 border-teal-500/30",
+      titre: params.types.string,
+      description: params.typeDescriptions.string,
+      color: "text-[#f35704] dark:text-[#f35704] bg-[#f35704]/10 border-[#f35704]/30",
     },
   ];
 
@@ -1945,23 +2002,23 @@ export function ParameterForm({
         <DialogHeader>
           <DialogTitle>
             {parametreSauvegarde !== null
-              ? isEditMode ? "Paramètre mis à jour" : "Paramètre configuré"
+              ? isEditMode ? pd.updated : pd.configured
               : isEditMode
-                ? "Modifier le paramètre"
+                ? pd.edit
                 : etape === 1
-                  ? "Ajouter un paramètre"
-                  : "Configurer le paramètre"}
+                  ? pd.add
+                  : pd.configure}
           </DialogTitle>
           <DialogDescription>
             {parametreSauvegarde !== null
               ? isEditMode
-                ? "Les modifications ont été enregistrées."
-                : "Le paramètre a été enregistré avec succès."
+                ? pd.updatedDesc
+                : pd.savedDesc
               : isEditMode
-                ? "Modifiez la configuration de ce paramètre."
+                ? pd.editDesc
                 : etape === 1
-                  ? "Sélectionnez le type de données que cet objet va mesurer."
-                  : "Complétez la configuration selon le type choisi."}
+                  ? pd.selectTypeDesc
+                  : pd.configureDesc}
           </DialogDescription>
         </DialogHeader>
 
@@ -1973,10 +2030,10 @@ export function ParameterForm({
           <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30 px-4 py-3 flex items-start gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                Brouillon disponible
+                {pd.draftTitle}
               </p>
               <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
-                Un brouillon a été trouvé pour cet objet. Voulez-vous le reprendre ?
+                {pd.draftDesc}
               </p>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -1987,7 +2044,7 @@ export function ParameterForm({
                 className="h-7 text-xs border-amber-300 hover:bg-amber-100 dark:border-amber-700"
                 onClick={reprendreBrouillon}
               >
-                Reprendre
+                {pd.resume}
               </Button>
               <Button
                 type="button"
@@ -1996,7 +2053,7 @@ export function ParameterForm({
                 className="h-7 text-xs text-amber-700 hover:text-amber-900 dark:text-amber-300"
                 onClick={ignorerBrouillon}
               >
-                Ignorer
+                {pd.dismiss}
               </Button>
             </div>
           </div>
@@ -2004,18 +2061,24 @@ export function ParameterForm({
 
         {parametreSauvegarde !== null ? (
           <div className="py-6 flex flex-col items-center gap-6 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-              <svg className="size-7 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#fff5ee] dark:bg-[#f35704]/20">
+              <svg className="size-7 text-[#f35704] dark:text-[#f35704]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <div className="space-y-1">
               <p className="font-semibold text-base">
-                {isEditMode ? "Paramètre mis à jour" : "Paramètre enregistré"}
+                {isEditMode ? pd.updated : pd.savedTitle}
               </p>
               <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">{parametreSauvegarde}</span>{" "}
-                {isEditMode ? "a été modifié avec succès." : "a été ajouté avec succès."}
+                {isEditMode ? (
+                  <>
+                    <span className="font-medium text-foreground">{parametreSauvegarde}</span>{" "}
+                    {pd.savedUpdated}
+                  </>
+                ) : (
+                  pd.savedAdded(parametreSauvegarde)
+                )}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -2027,7 +2090,7 @@ export function ParameterForm({
                   className="gap-2"
                 >
                   <Plus className="size-4" />
-                  Ajouter un autre paramètre
+                  {pd.addAnother}
                 </Button>
               )}
               <Button
@@ -2035,7 +2098,7 @@ export function ParameterForm({
                 onClick={continuerVersDispositif}
                 className="gap-2"
               >
-                {isEditMode ? "Fermer" : "Continuer vers le dispositif"}
+                {isEditMode ? pd.close : pd.continueToDevice}
                 {!isEditMode && <ChevronRight className="size-4" />}
               </Button>
             </div>
@@ -2089,7 +2152,7 @@ export function ParameterForm({
                       <ChevronLeft className="size-4" />
                     </button>
                     <span className="text-xs text-muted-foreground">
-                      Retour au choix du type
+                      {pd.backToType}
                     </span>
                   </div>
                 )}
@@ -2127,18 +2190,18 @@ export function ParameterForm({
                     disabled={isLoading}
                   >
                     <X className="size-4 mr-1.5" />
-                    Annuler
+                    {t.common.cancel}
                   </Button>
                   <Button type="submit" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="size-4 mr-1.5 animate-spin" />
-                        Enregistrement…
+                        {pd.saving}
                       </>
                     ) : isEditMode ? (
-                      "Mettre à jour"
+                      pd.update
                     ) : (
-                      "Enregistrer le paramètre"
+                      pd.save
                     )}
                   </Button>
                 </DialogFooter>

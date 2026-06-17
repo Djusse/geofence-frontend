@@ -22,16 +22,27 @@ import {
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { StatistiquesPlateforme } from "@/types/admin";
+import { PlateformeChartTooltip } from "@/components/charts/PlateformeChartTooltip";
+import { PLATEFORME_CHART } from "@/lib/plateforme-ui";
+import type { StatistiquesGlobales } from "@/types/admin";
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
-export function GlobalStatistics({ stats }: { stats: StatistiquesPlateforme }) {
+const AXIS_TICK = { fontSize: 10, fill: PLATEFORME_CHART.axis };
+
+export function GlobalStatistics({ stats }: { stats: StatistiquesGlobales }) {
+  const s = useAppContent().platform.statistics;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
   const volumeData = stats.volumeMesures30j.slice(-14).map((d) => ({
-    date: new Date(d.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+    date: new Date(d.date).toLocaleDateString(intl, { day: "numeric", month: "short" }),
     volume: d.volume,
   }));
 
   const inscriptionsData = stats.croissanceInscriptions30j.slice(-14).map((d) => ({
-    date: new Date(d.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+    date: new Date(d.date).toLocaleDateString(intl, { day: "numeric", month: "short" }),
     orgs: d.plateformes,
     particuliers: d.particuliers,
   }));
@@ -39,47 +50,127 @@ export function GlobalStatistics({ stats }: { stats: StatistiquesPlateforme }) {
   return (
     <div className="space-y-6">
       <DashboardGrid colonnes={3}>
-        <StatsCard titre="Plateformes actives" valeur={stats.plateformesActives} icone={Building2} />
-        <StatsCard titre="Particuliers actifs" valeur={stats.particuliersActifs} icone={UserCheck} />
-        <StatsCard titre="Objets surveillés" valeur={stats.objetsSurveilles.toLocaleString("fr-FR")} icone={Box} />
-        <StatsCard titre="Mesures aujourd'hui" valeur={stats.mesuresAujourdhui.toLocaleString("fr-FR")} icone={Activity} />
-        <StatsCard titre="Alertes aujourd'hui" valeur={stats.alertesAujourdhui} icone={Bell} variante="danger" />
-        <StatsCard titre="Comptes suspendus" valeur={stats.comptesSuspendus} icone={ShieldAlert} variante="warning" />
+        <StatsCard titre={s.activePlatforms} valeur={stats.plateformesActives} icone={Building2} />
+        <StatsCard titre={s.activeIndividuals} valeur={stats.particuliersActifs} icone={UserCheck} />
+        <StatsCard titre={s.monitoredObjects} valeur={stats.objetsSurveilles.toLocaleString(intl)} icone={Box} />
+        <StatsCard titre={s.measurementsToday} valeur={stats.mesuresAujourdhui.toLocaleString(intl)} icone={Activity} />
+        <StatsCard titre={s.alertsToday} valeur={stats.alertesAujourdhui} icone={Bell} variante="danger" />
+        <StatsCard titre={s.suspendedAccounts} valeur={stats.comptesSuspendus} icone={ShieldAlert} variante="warning" />
       </DashboardGrid>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Volume de mesures (14 derniers jours)</CardTitle>
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex size-7 items-center justify-center rounded-lg"
+                style={{ background: "rgba(6, 25, 57, 0.12)", color: "#061939" }}
+              >
+                <Activity className="size-3.5" />
+              </span>
+              <CardTitle className="text-sm">{s.volume14d}</CardTitle>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="h-[240px] w-full">
+          <CardContent className="pt-4">
+            <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={volumeData}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="volume" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                <LineChart data={volumeData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={PLATEFORME_CHART.grid}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v: number) => v.toLocaleString(intl)}
+                    width={52}
+                  />
+                  <Tooltip
+                    cursor={{ stroke: PLATEFORME_CHART.grid, strokeWidth: 1 }}
+                    content={<PlateformeChartTooltip valueLabel={s.series.volume} />}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="volume"
+                    name={s.series.volume}
+                    stroke={PLATEFORME_CHART.line}
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{
+                      r: 5,
+                      fill: PLATEFORME_CHART.lineDot,
+                      stroke: "#fff",
+                      strokeWidth: 2,
+                    }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Nouvelles inscriptions (14 jours)</CardTitle>
+
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex size-7 items-center justify-center rounded-lg"
+                style={{ background: "rgba(6, 25, 57, 0.12)", color: "#061939" }}
+              >
+                <UserCheck className="size-3.5" />
+              </span>
+              <CardTitle className="text-sm">{s.registrations14d}</CardTitle>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="h-[240px] w-full">
+          <CardContent className="pt-4">
+            <div className="h-[260px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={inscriptionsData}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Bar dataKey="orgs" name="Plateformes" fill="hsl(var(--primary))" stackId="a" />
-                  <Bar dataKey="particuliers" name="Particuliers" fill="#8b5cf6" stackId="a" />
+                <BarChart data={inscriptionsData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={PLATEFORME_CHART.grid}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    tick={AXIS_TICK}
+                    tickLine={false}
+                    axisLine={false}
+                    allowDecimals={false}
+                    width={36}
+                  />
+                  <Tooltip
+                    cursor={{ fill: PLATEFORME_CHART.cursor }}
+                    content={<PlateformeChartTooltip />}
+                  />
+                  <Bar
+                    dataKey="orgs"
+                    name={s.series.platforms}
+                    fill="#061939"
+                    stackId="a"
+                    radius={[0, 0, 0, 0]}
+                    maxBarSize={40}
+                  />
+                  <Bar
+                    dataKey="particuliers"
+                    name={s.series.individuals}
+                    fill="#4a5f7a"
+                    stackId="a"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={40}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -89,7 +180,7 @@ export function GlobalStatistics({ stats }: { stats: StatistiquesPlateforme }) {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Répartition des plans</CardTitle>
+          <CardTitle className="text-sm">{s.planDistribution}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4">

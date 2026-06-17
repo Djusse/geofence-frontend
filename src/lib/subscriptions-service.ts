@@ -1,14 +1,12 @@
 /**
- * Subscriptions API service with mock fallback for development.
+ * Subscriptions API service.
+ * Mock data is only used when NEXT_PUBLIC_USE_MOCKS=true.
  * Plans conformes à la spec description_complete.md section 3.
- *
- * Particuliers : Gratuit (2 objets, 2 params) | Standard (10 objets, 5 params) | Premium (illimité)
- * Plateformes  : Gratuit (5 users, 3 objets, 2 params) | Business (50 users, 20 objets, 10 params) | Enterprise (illimité)
  *
  * Requirements: 8.1–8.8
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   Abonnement,
   PlanAbonnement,
@@ -22,7 +20,7 @@ import {
 } from "@/types/subscriptions";
 
 // ---------------------------------------------------------------------------
-// Plans mock — conformes à la spec (section 3)
+// Mock data (USE_MOCKS only)
 // ---------------------------------------------------------------------------
 
 export const PLANS_MOCK: PlanAbonnement[] = [
@@ -117,7 +115,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-gratuit",
     nom: "Gratuit",
-    description: "Démarrez gratuitement avec 5 utilisateurs et 3 objets par utilisateur.",
+    description: "Démarrez gratuitement avec 3 objets par plateforme et 2 paramètres par objet.",
     prix: 0,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -128,12 +126,11 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxAppareils: 3,
       retentionDonneeJours: 30,
       maxAlertesParJour: 50,
-      maxUtilisateurs: 5,
       limiteTauxApiParMinute: 60,
     },
     fonctionnalites: [
-      "5 utilisateurs maximum",
-      "3 objets par utilisateur",
+      "1 plateforme",
+      "3 objets par plateforme",
       "2 paramètres par objet",
       "Webhook configuré",
       "Templates personnalisés",
@@ -146,7 +143,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-business",
     nom: "Business",
-    description: "Pour les plateformes en croissance avec jusqu'à 50 utilisateurs.",
+    description: "Pour les plateformes en croissance avec jusqu'à 20 objets et 10 paramètres par objet.",
     prix: 49.99,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -155,19 +152,18 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxObjets: 20,
       maxParametresParObjet: 10,
       maxAppareils: 20,
-      retentionDonneeJours: 180,
-      maxAlertesParJour: 2000,
-      maxUtilisateurs: 50,
-      limiteTauxApiParMinute: 600,
+      retentionDonneeJours: 365,
+      maxAlertesParJour: 1000,
+      limiteTauxApiParMinute: 300,
     },
     fonctionnalites: [
-      "50 utilisateurs maximum",
-      "20 objets par utilisateur",
+      "1 plateforme",
+      "20 objets par plateforme",
       "10 paramètres par objet",
       "Webhook configuré",
       "Templates personnalisés",
       "Clés API plateforme",
-      "Historique 180 jours",
+      "Historique 365 jours",
       "Support par email",
     ],
     estActif: true,
@@ -178,7 +174,7 @@ export const PLANS_MOCK: PlanAbonnement[] = [
   {
     id: "plan-plateforme-enterprise",
     nom: "Enterprise",
-    description: "Utilisateurs, objets et paramètres illimités pour les grandes plateformes.",
+    description: "Objets et paramètres illimités pour les grandes plateformes.",
     prix: 199.99,
     devise: "EUR",
     periodeFacturation: PeriodeFacturation.MENSUEL,
@@ -189,11 +185,10 @@ export const PLANS_MOCK: PlanAbonnement[] = [
       maxAppareils: -1,
       retentionDonneeJours: -1,
       maxAlertesParJour: -1,
-      maxUtilisateurs: -1,
       limiteTauxApiParMinute: -1,
     },
     fonctionnalites: [
-      "Utilisateurs illimités",
+      "1 plateforme",
       "Objets illimités",
       "Paramètres illimités",
       "Webhook configuré",
@@ -249,41 +244,42 @@ export const HISTORIQUE_MOCK: EntreeHistoriqueAbonnement[] = [
 ];
 
 // ---------------------------------------------------------------------------
+// Mutable Store for Mocks
+// ---------------------------------------------------------------------------
+
+export let activePlansStore = [...PLANS_MOCK];
+
+export function updatePlansStore(newStore: PlanAbonnement[]) {
+  activePlansStore = newStore;
+}
+
+// ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
 
 const subscriptionsService = {
   async obtenirAbonnement(): Promise<Abonnement> {
-    try {
-      const { data } = await apiClient.get<Abonnement>("/abonnement");
-      return data;
-    } catch {
-      return { ...ABONNEMENT_MOCK };
-    }
+    if (USE_MOCKS) return { ...ABONNEMENT_MOCK };
+    const { data } = await apiClient.get<Abonnement>("/abonnement");
+    return data;
   },
 
   async listerPlans(typePlan?: TypePlan): Promise<PlanAbonnement[]> {
-    try {
-      const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
-        params: typePlan ? { typePlan } : undefined,
-      });
-      return data;
-    } catch {
+    if (USE_MOCKS) {
+      const actifs = activePlansStore.filter((p) => p.estActif);
       return typePlan
-        ? PLANS_MOCK.filter((p) => p.typePlan === typePlan)
-        : PLANS_MOCK;
+        ? actifs.filter((p) => p.typePlan === typePlan)
+        : actifs;
     }
+    const { data } = await apiClient.get<PlanAbonnement[]>("/plans", {
+      params: typePlan ? { typePlan } : undefined,
+    });
+    return data;
   },
 
   async changerPlan(requete: RequeteChangementPlan): Promise<Abonnement> {
-    try {
-      const { data } = await apiClient.post<Abonnement>(
-        "/abonnement/changer-plan",
-        requete
-      );
-      return data;
-    } catch {
-      const nouveauPlan = PLANS_MOCK.find((p) => p.id === requete.nouveauPlanId);
+    if (USE_MOCKS) {
+      const nouveauPlan = activePlansStore.find((p) => p.id === requete.nouveauPlanId);
       return {
         ...ABONNEMENT_MOCK,
         planId: requete.nouveauPlanId,
@@ -292,17 +288,19 @@ const subscriptionsService = {
         updatedAt: new Date().toISOString(),
       };
     }
+    const { data } = await apiClient.post<Abonnement>(
+      "/abonnement/changer-plan",
+      requete
+    );
+    return data;
   },
 
   async obtenirHistorique(): Promise<EntreeHistoriqueAbonnement[]> {
-    try {
-      const { data } = await apiClient.get<EntreeHistoriqueAbonnement[]>(
-        "/abonnement/historique"
-      );
-      return data;
-    } catch {
-      return HISTORIQUE_MOCK;
-    }
+    if (USE_MOCKS) return [...HISTORIQUE_MOCK];
+    const { data } = await apiClient.get<EntreeHistoriqueAbonnement[]>(
+      "/abonnement/historique"
+    );
+    return data;
   },
 };
 

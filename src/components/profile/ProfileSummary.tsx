@@ -7,12 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleUtilisateur } from "@/types/auth";
 import { cn } from "@/lib/utils";
-
-const ROLE_LABEL: Record<RoleUtilisateur, string> = {
-  [RoleUtilisateur.PARTICULIER]: "Particulier",
-  [RoleUtilisateur.PLATEFORME_ADMIN]: "Admin plateforme",
-  [RoleUtilisateur.SUPERADMIN]: "Super administrateur",
-};
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 const ROLE_VARIANT: Record<
   RoleUtilisateur,
@@ -25,12 +22,20 @@ const ROLE_VARIANT: Record<
 
 export function ProfileSummary() {
   const { utilisateur, isParticulier } = useAuth();
+  const p = useAppContent().profile;
+  const { locale } = useI18n();
 
   if (!utilisateur) return null;
 
+  const roleLabel = {
+    [RoleUtilisateur.PARTICULIER]: p.roles.particulier,
+    [RoleUtilisateur.PLATEFORME_ADMIN]: p.roles.plateformeAdmin,
+    [RoleUtilisateur.SUPERADMIN]: p.roles.superadmin,
+  };
+
   const initiales = `${utilisateur.prenom[0] ?? ""}${utilisateur.nom[0] ?? ""}`.toUpperCase();
   const dateInscription = new Date(utilisateur.createdAt).toLocaleDateString(
-    "fr-FR",
+    toIntlLocale(locale),
     { day: "numeric", month: "long", year: "numeric" }
   );
 
@@ -42,7 +47,7 @@ export function ProfileSummary() {
             <AvatarFallback
               className={cn(
                 "bg-primary/10 text-primary text-xl font-semibold",
-                isParticulier && "bg-[#157a62] text-white"
+                isParticulier && "bg-[#f35704] text-white"
               )}
             >
               {initiales}
@@ -58,7 +63,7 @@ export function ProfileSummary() {
                 variant={ROLE_VARIANT[utilisateur.role]}
                 className={cn(
                   isParticulier &&
-                    "border-[#157a62]/20 bg-[#e5f4f0] text-[#157a62] hover:bg-[#e5f4f0]"
+                    "border-[#f35704]/20 bg-[#fff5ee] text-[#f35704] hover:bg-[#fff5ee]"
                 )}
               >
                 {utilisateur.role === RoleUtilisateur.PLATEFORME_ADMIN && (
@@ -67,7 +72,7 @@ export function ProfileSummary() {
                 {utilisateur.role === RoleUtilisateur.SUPERADMIN && (
                   <Shield className="mr-1 size-3" aria-hidden />
                 )}
-                {ROLE_LABEL[utilisateur.role]}
+                {roleLabel[utilisateur.role]}
               </Badge>
             </div>
 
@@ -78,7 +83,7 @@ export function ProfileSummary() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="size-4 shrink-0 text-primary/70" aria-hidden />
-                Membre depuis le {dateInscription}
+                {p.summary.memberSince(dateInscription)}
               </span>
             </div>
           </div>
@@ -91,21 +96,23 @@ export function ProfileSummary() {
           )}
         >
           <div className="rounded-lg bg-background/60 px-3 py-2.5 ring-1 ring-border/60">
-            <p className="text-xs text-muted-foreground">Langue</p>
+            <p className="text-xs text-muted-foreground">{p.summary.language}</p>
             <p className="text-sm font-medium capitalize">
               {utilisateur.preferences.langue}
             </p>
           </div>
           <div className="rounded-lg bg-background/60 px-3 py-2.5 ring-1 ring-border/60">
-            <p className="text-xs text-muted-foreground">Fuseau horaire</p>
+            <p className="text-xs text-muted-foreground">{p.summary.timezone}</p>
             <p className="text-sm font-medium truncate">
               {utilisateur.preferences.fuseauHoraire}
             </p>
           </div>
           <div className="rounded-lg bg-background/60 px-3 py-2.5 ring-1 ring-border/60">
-            <p className="text-xs text-muted-foreground">Notifications email</p>
+            <p className="text-xs text-muted-foreground">{p.summary.emailNotifications}</p>
             <p className="text-sm font-medium">
-              {utilisateur.preferences.notificationsEmail ? "Activées" : "Désactivées"}
+              {utilisateur.preferences.notificationsEmail
+                ? p.summary.notificationsOn
+                : p.summary.notificationsOff}
             </p>
           </div>
         </div>

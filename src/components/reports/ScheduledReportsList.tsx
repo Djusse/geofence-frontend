@@ -22,23 +22,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { ApiLoadState } from "@/components/api/ApiLoadState";
 import reportsService from "@/lib/reports-service";
 import type { RapportPlanifie, PorteeRapport, FrequenceRapport } from "@/types/reports";
 import type { FormatExport } from "@/types/api";
-
-const FREQ_LABEL: Record<FrequenceRapport, string> = {
-  quotidien: "Quotidien",
-  hebdomadaire: "Hebdomadaire",
-  mensuel: "Mensuel",
-};
+import { useAppContent } from "@/hooks/useAppContent";
+import { useI18n } from "@/contexts/I18nProvider";
+import { toIntlLocale } from "@/lib/locale-format";
 
 export interface ScheduledReportsListProps {
   porteesDisponibles: PorteeRapport[];
 }
 
 export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsListProps) {
+  const s = useAppContent().reports.scheduled;
+  const g = useAppContent().reports.generator;
+  const { locale } = useI18n();
+  const intl = toIntlLocale(locale);
+
   const [items, setItems] = useState<RapportPlanifie[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [titre, setTitre] = useState("");
   const [portee, setPortee] = useState<PorteeRapport>(porteesDisponibles[0]);
@@ -49,9 +53,16 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
 
   async function charger() {
     setIsLoading(true);
-    const data = await reportsService.listerRapportsPlanifies();
-    setItems(data);
-    setIsLoading(false);
+    setLoadError(null);
+    try {
+      const data = await reportsService.listerRapportsPlanifies();
+      setItems(data);
+    } catch {
+      setLoadError(s.errors.loadFailed);
+      setItems([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -84,20 +95,20 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Supprimer ce rapport planifié ?")) return;
+    if (!confirm(s.deleteConfirm)) return;
     await reportsService.supprimerRapportPlanifie(id);
     setItems((prev) => prev.filter((r) => r.id !== id));
   }
 
+  const freqIds: FrequenceRapport[] = ["quotidien", "hebdomadaire", "mensuel"];
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <p className="text-sm text-muted-foreground">
-          Envoyez automatiquement des exports par email.
-        </p>
+        <p className="text-sm text-muted-foreground">{s.description}</p>
         <Button size="sm" className="gap-1.5" onClick={() => setDialogOpen(true)}>
           <Plus className="size-4" aria-hidden />
-          Planifier
+          {s.schedule}
         </Button>
       </div>
 
@@ -105,9 +116,13 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
         <div className="flex justify-center py-8 text-muted-foreground">
           <Loader2 className="size-5 animate-spin" aria-hidden />
         </div>
+      ) : loadError ? (
+        <ApiLoadState isLoading={false} error={loadError} onRetry={() => void charger()}>
+          {null}
+        </ApiLoadState>
       ) : items.length === 0 ? (
         <Card className="py-8 text-center text-sm text-muted-foreground">
-          Aucun rapport planifié.
+          {s.empty}
         </Card>
       ) : (
         <div className="space-y-2">
@@ -120,29 +135,28 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
                     {r.titre}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {FREQ_LABEL[r.frequence]} · {r.format.toUpperCase()} → {r.emailDestinataire}
+                    {s.frequencies[r.frequence]} · {r.format.toUpperCase()} → {r.emailDestinataire}
                   </p>
                   {r.prochainEnvoiAt && (
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Prochain envoi :{" "}
-                      {new Date(r.prochainEnvoiAt).toLocaleString("fr-FR")}
+                      {s.nextSend(new Date(r.prochainEnvoiAt).toLocaleString(intl))}
                     </p>
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Badge variant={r.estActif ? "default" : "secondary"}>
-                    {r.estActif ? "Actif" : "Pause"}
+                    {r.estActif ? s.active : s.paused}
                   </Badge>
                   <Switch
                     checked={r.estActif}
                     onCheckedChange={(v) => void toggleActif(r.id, v)}
-                    aria-label="Activer ou désactiver"
+                    aria-label={s.toggleAria}
                   />
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => void handleDelete(r.id)}
-                    aria-label="Supprimer"
+                    aria-label={s.deleteAria}
                   >
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
@@ -156,11 +170,11 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nouveau rapport planifié</DialogTitle>
+            <DialogTitle>{s.dialogTitle}</DialogTitle>
           </DialogHeader>
           <form onSubmit={(e) => void handleCreate(e)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="sched-titre">Titre</Label>
+              <Label htmlFor="sched-titre">{s.title}</Label>
               <Input
                 id="sched-titre"
                 value={titre}
@@ -169,7 +183,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
               />
             </div>
             <div className="space-y-2">
-              <Label>Portée</Label>
+              <Label>{s.scope}</Label>
               <Select value={portee} onValueChange={(v) => v && setPortee(v as PorteeRapport)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -177,7 +191,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
                 <SelectContent>
                   {porteesDisponibles.map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p}
+                      {g.scopes[p]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -185,20 +199,22 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>Fréquence</Label>
+                <Label>{s.frequency}</Label>
                 <Select value={frequence} onValueChange={(v) => v && setFrequence(v as FrequenceRapport)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="quotidien">Quotidien</SelectItem>
-                    <SelectItem value="hebdomadaire">Hebdomadaire</SelectItem>
-                    <SelectItem value="mensuel">Mensuel</SelectItem>
+                    {freqIds.map((f) => (
+                      <SelectItem key={f} value={f}>
+                        {s.frequencies[f]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Format</Label>
+                <Label>{s.format}</Label>
                 <Select value={format} onValueChange={(v) => v && setFormat(v as FormatExport)}>
                   <SelectTrigger>
                     <SelectValue />
@@ -211,7 +227,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sched-email">Email destinataire</Label>
+              <Label htmlFor="sched-email">{s.recipientEmail}</Label>
               <Input
                 id="sched-email"
                 type="email"
@@ -222,11 +238,11 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Annuler
+                {s.cancel}
               </Button>
               <Button type="submit" disabled={isSaving}>
                 {isSaving && <Loader2 className="size-4 animate-spin mr-2" aria-hidden />}
-                Créer
+                {s.create}
               </Button>
             </DialogFooter>
           </form>

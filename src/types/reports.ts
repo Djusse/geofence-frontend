@@ -44,7 +44,7 @@ export interface OptionsExport {
 // Reports
 // ---------------------------------------------------------------------------
 
-export type PorteeRapport = "objet" | "utilisateur" | "plateforme" | "plateforme";
+export type PorteeRapport = "objet" | "utilisateur" | "plateforme" | "global";
 
 export interface StatistiquesResumeRapport {
   nombreMesures: number;

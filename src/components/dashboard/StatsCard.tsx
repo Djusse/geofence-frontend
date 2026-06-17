@@ -60,17 +60,17 @@ const varianteStyles: Record<
     bg: "from-primary/[0.03] to-transparent",
   },
   success: {
-    icone: "text-emerald-600 bg-emerald-500/10 dark:bg-emerald-500/[0.08]",
-    valeur: "text-emerald-700 dark:text-emerald-400",
-    badge: "text-emerald-600 dark:text-emerald-500",
-    border: "border-l-emerald-500/50",
-    glow: "shadow-emerald-500/5",
-    bg: "from-emerald-500/[0.04] to-transparent",
+    icone: "text-[#061939] bg-[#061939]/10",
+    valeur: "text-[#061939]",
+    badge: "text-[#1e3a5f]",
+    border: "border-l-[#061939]/50",
+    glow: "shadow-[#061939]/5",
+    bg: "from-[#061939]/[0.04] to-transparent",
   },
   warning: {
-    icone: "text-amber-600 bg-amber-500/10 dark:bg-amber-500/[0.08]",
-    valeur: "text-amber-700 dark:text-amber-400",
-    badge: "text-amber-600 dark:text-amber-500",
+    icone: "text-amber-700 bg-amber-500/10",
+    valeur: "text-amber-700",
+    badge: "text-amber-700",
     border: "border-l-amber-500/50",
     glow: "shadow-amber-500/5",
     bg: "from-amber-500/[0.04] to-transparent",
@@ -161,7 +161,7 @@ export function StatsCard({
             className={cn(
               "mt-2 flex items-center gap-1 text-xs",
               tendancePositive
-                ? "text-emerald-600 dark:text-emerald-500"
+                ? "text-[#061939]"
                 : "text-destructive"
             )}
             aria-label={`Tendance : ${tendance.valeur > 0 ? "+" : ""}${tendance.valeur}% ${tendance.label}`}

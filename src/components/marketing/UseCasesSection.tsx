@@ -1,41 +1,47 @@
+"use client";
+
 import Image from "next/image";
-import { CAS_USAGE } from "@/lib/marketing-content";
+import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { RevealSection } from "@/components/marketing/RevealSection";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
+import { MARKETING_BADGE, MARKETING_CHECK } from "@/lib/marketing-theme";
+import { useMarketingContent } from "@/hooks/useMarketingContent";
 
 function getImageAspectRatio(width: number, height: number) {
   return `${width} / ${height}`;
 }
 
 const SECTOR_BACKGROUNDS = [
-  "bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-50 shadow-amber-200/25 dark:from-amber-950/70 dark:via-amber-900/45 dark:to-amber-950/55 dark:shadow-amber-950/30",
-  "bg-gradient-to-br from-sky-100 via-sky-50 to-blue-50 shadow-sky-200/25 dark:from-sky-950/70 dark:via-blue-950/45 dark:to-sky-950/55 dark:shadow-sky-950/30",
-  "bg-gradient-to-br from-rose-100 via-rose-50 to-red-50 shadow-rose-200/25 dark:from-rose-950/70 dark:via-red-950/45 dark:to-rose-950/55 dark:shadow-rose-950/30",
-  "bg-gradient-to-br from-emerald-100 via-emerald-50 to-green-50 shadow-emerald-200/25 dark:from-emerald-950/70 dark:via-green-950/45 dark:to-emerald-950/55 dark:shadow-emerald-950/30",
+  "bg-gradient-to-br from-[#fde8dc] via-[#fff5f0] to-white shadow-[#f35704]/10",
+  "bg-gradient-to-br from-[#f5f5f6] via-white to-white shadow-[#061939]/6",
+  "bg-gradient-to-br from-[#fde8dc] via-white to-[#fafafa] shadow-[#f35704]/8",
+  "bg-gradient-to-br from-[#061939]/5 via-white to-[#fafafa] shadow-[#061939]/8",
 ] as const;
 
 export function UseCasesSection() {
+  const m = useMarketingContent();
+
   return (
-    <section className="py-16 sm:py-24 bg-white">
+    <section className="py-16 sm:py-24 gf-marketing-section-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader
-          badge="Cas d'usage"
-          title="Cas d'usage par secteur"
-          description="Geofence s'adapte à de nombreux domaines — de la logistique à l'industrie."
+          badge={m.useCases.badge}
+          title={m.useCases.title}
+          description={m.useCases.description}
           className="mb-16 sm:mb-20"
         />
 
         <div className="space-y-16 sm:space-y-24">
-          {CAS_USAGE.map((cas, i) => {
+          {m.useCases.items.map((cas, i) => {
             const imageFirst = cas.imageSide === "left";
             const aspectRatio = getImageAspectRatio(cas.imageWidth, cas.imageHeight);
             const sectorBg = SECTOR_BACKGROUNDS[i] ?? SECTOR_BACKGROUNDS[0];
 
             return (
               <div
-                key={cas.titre}
+                key={cas.id}
                 className={cn(
                   "grid gap-10 lg:grid-cols-2 lg:gap-16 xl:gap-20 items-center",
                   !imageFirst && "lg:[&>div:first-child]:order-2"
@@ -69,8 +75,8 @@ export function UseCasesSection() {
 
                 <RevealSection variant={imageFirst ? "right" : "left"} delay={200}>
                   <div className={cn("max-w-xl lg:py-4", !imageFirst && "lg:order-1")}>
-                    <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#157a62] dark:text-[#1fa882]">
-                      Secteur {String(i + 1).padStart(2, "0")}
+                    <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#f35704]">
+                      {m.useCases.sectorLabel(i)}
                     </p>
                     <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-[2rem] lg:leading-tight">
                       {cas.titre}
@@ -78,11 +84,22 @@ export function UseCasesSection() {
                     <p className="mt-5 text-base leading-relaxed text-foreground/70 sm:text-lg sm:leading-8">
                       {cas.description}
                     </p>
+                    <ul className="mt-5 space-y-2.5">
+                      {cas.points.map((point) => (
+                        <li key={point} className="flex items-start gap-2.5 text-sm text-foreground/70">
+                          <Check
+                            className={`mt-0.5 size-4 shrink-0 ${MARKETING_CHECK}`}
+                            aria-hidden
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
                     <Badge
                       variant="secondary"
-                      className="mt-6 border border-[#1fa882]/25 bg-[#1fa882]/10 px-3 py-1.5 text-sm font-medium text-[#157a62] dark:text-[#1fa882]"
+                      className={cn("mt-6 px-3 py-1.5 text-sm font-medium", MARKETING_BADGE)}
                     >
-                      Paramètres : {cas.parametres}
+                      {m.useCases.parametersBadge(cas.parametres)}
                     </Badge>
                   </div>
                 </RevealSection>
