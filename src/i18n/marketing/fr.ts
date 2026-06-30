@@ -44,31 +44,25 @@ export const marketingFr: MarketingContent = {
   },
   howItWorks: {
     title: "Comment ça fonctionne",
-    subtitle: "De la création d'objet à la première alerte en quatre étapes simples.",
+    subtitle: "De la création de vos objets à leur supervision en trois étapes simples.",
     steps: [
       {
         numero: 1,
-        titre: "Créez vos objets",
+        titre: "Créer",
         description:
-          "Définissez ce que vous souhaitez surveiller : véhicules, capteurs, équipements ou actifs mobiles.",
+          "Déclarez vos actifs en quelques secondes : capteurs IoT, véhicules, machines ou équipements à superviser.",
       },
       {
         numero: 2,
-        titre: "Configurez les paramètres",
+        titre: "Configurer",
         description:
-          "Ajoutez des paramètres numériques, géospatiaux ou texte avec des règles d'alerte personnalisées.",
+          "Définissez vos paramètres (numériques, géospatiaux ou textuels) et ajustez vos seuils d'alertes personnalisés.",
       },
       {
         numero: 3,
-        titre: "Connectez vos dispositifs",
+        titre: "Mettre en service",
         description:
-          "Envoyez les mesures via l'API REST avec votre clé dispositif — intégration en quelques minutes.",
-      },
-      {
-        numero: 4,
-        titre: "Surveillez en temps réel",
-        description:
-          "Visualisez les données, recevez des alertes et analysez l'historique depuis votre tableau de bord.",
+          "Connectez votre dispositif via notre API REST sécurisée et pilotez l'activité en temps réel depuis le tableau de bord.",
       },
     ],
   },
@@ -637,7 +631,7 @@ export const marketingFr: MarketingContent = {
       webhooks: {
         title: "Webhooks",
         description: "Les webhooks permettent aux comptes plateforme de recevoir des notifications en temps réel lors d'événements (alertes déclenchées, mesures reçues).",
-        availability: "⚠️ Disponible uniquement pour les comptes plateforme (développeurs)",
+        availability: "️ Disponible uniquement pour les comptes plateforme (développeurs)",
         configuration: "Configuration",
         configurationSteps: [
           "Accédez à votre tableau de bord plateforme",

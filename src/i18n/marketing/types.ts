@@ -195,10 +195,11 @@ export interface MarketingContent {
       sections: MarketingApiSection[];
       introduction: any;
       auth: any;
-      register: any;
+      register?: any;
+      instanciation?: any;
       measurements: any;
       measurementsBatch: any;
-      objects: any;
+      objects?: any;
       webhooks: any;
       errors: any;
     };

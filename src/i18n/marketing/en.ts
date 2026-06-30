@@ -44,31 +44,25 @@ export const marketingEn: MarketingContent = {
   },
   howItWorks: {
     title: "How it works",
-    subtitle: "From creating your first object to your first alert in four simple steps.",
+    subtitle: "From creating your objects to monitoring them in three simple steps.",
     steps: [
       {
         numero: 1,
-        titre: "Create your objects",
+        titre: "Create",
         description:
-          "Define what you want to monitor: vehicles, sensors, equipment or mobile assets.",
+          "Register your assets in seconds: IoT sensors, vehicles, machinery, or any equipment to monitor.",
       },
       {
         numero: 2,
-        titre: "Configure parameters",
+        titre: "Configure",
         description:
-          "Add numeric, geospatial or text parameters with custom alert rules.",
+          "Define your parameters (numeric, geospatial, or text) and adjust your custom alert rules and thresholds.",
       },
       {
         numero: 3,
-        titre: "Connect your devices",
+        titre: "Deploy",
         description:
-          "Send measurements via the REST API with your device key — integration in minutes.",
-      },
-      {
-        numero: 4,
-        titre: "Monitor in real time",
-        description:
-          "View data, receive alerts and analyze history from your dashboard.",
+          "Connect your device via our secure REST API and monitor real-time activity directly from your dashboard.",
       },
     ],
   },
@@ -548,7 +542,7 @@ export const marketingEn: MarketingContent = {
       webhooks: {
         title: "Webhooks",
         description: "Webhooks allow platform accounts to receive real-time notifications when events occur (triggered alerts, received measurements).",
-        availability: "⚠️ Available only for platform accounts (developers)",
+        availability: "️ Available only for platform accounts (developers)",
         payloadExample: `{\n  "event": "alerte.declenchee",\n  "alerteId": "uuid",\n  "type": "SEUIL_DEPASSE",\n  "severite": "CRITIQUE",\n  "objet": {\n    "id": "uuid",\n    "nom": "Truck 42",\n    "identifiantExterne": "TRUCK-042"\n  },\n  "parametre": {\n    "id": "uuid",\n    "nom": "Cargo temperature",\n    "type": "NUMERIQUE"\n  },\n  "valeur": 28.5,\n  "seuil": 25.0,\n  "horodatage": "2026-06-09T10:30:00Z",\n  "message": "Cargo temperature exceeds critical threshold"\n}`,
         security: {
           title: "Security — Signature verification",

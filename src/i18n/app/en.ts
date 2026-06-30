@@ -78,7 +78,7 @@ export const appEn: AppContent = {
     logoHome: "Geofence — Home",
   },
   dashboard: {
-    greeting: (name) => (name ? `Hello, ${name} 👋` : "Hello 👋"),
+    greeting: (name) => (name ? `Hello, ${name} ` : "Hello "),
     subtitleParticulier: "My dashboard",
     subtitlePlateforme: "Platform overview",
     stats: {
@@ -684,7 +684,7 @@ export const appEn: AppContent = {
         toleranceHint: (meters) =>
           `The object must pass within ${meters} m of each point.`,
         departure: "Departure",
-        destination: "Destination ★",
+        destination: "Destination ",
         waypoint: (n) => `Point ${n}`,
       },
       defaults: {

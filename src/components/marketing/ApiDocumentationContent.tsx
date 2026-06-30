@@ -313,7 +313,7 @@ export function ApiDocumentationContent() {
                 </div>
                 <div className="p-5 space-y-4">
                   <InfoBox variant="tip">
-                    <span className="font-medium">📍 Où trouver votre clé ? </span>{api.auth.deviceKey.where}
+                    <span className="font-medium"> Où trouver votre clé ? </span>{api.auth.deviceKey.where}
                   </InfoBox>
                   <p className="text-sm font-medium">{api.auth.deviceKey.usage}</p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -867,7 +867,7 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={Layers} title={api.measurementsBatch.title} subtitle={api.measurementsBatch.description} />
 
               <InfoBox variant="tip">
-                <span className="font-medium">⚡ Limite : </span>{api.measurementsBatch.limit}
+                <span className="font-medium"> Limite : </span>{api.measurementsBatch.limit}
               </InfoBox>
 
               <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
@@ -951,7 +951,7 @@ export function ApiDocumentationContent() {
                     </div>
                   </div>
                   <InfoBox variant="warning">
-                    <span className="font-medium">⚠️ </span>{api.webhooks.security.note}
+                    <span className="font-medium">️ </span>{api.webhooks.security.note}
                   </InfoBox>
                 </div>
               </div>

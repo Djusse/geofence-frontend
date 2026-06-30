@@ -72,6 +72,7 @@ export function SubscriptionManager() {
 
   const plan = abonnement.plan;
   const depasseObjets =
+    abonnement.limites.maxObjets > 0 &&
     abonnement.utilisation.objets > abonnement.limites.maxObjets;
 
   return (

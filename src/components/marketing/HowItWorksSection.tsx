@@ -17,7 +17,7 @@ export function HowItWorksSection() {
           <p className="mt-4 text-muted-foreground">{m.howItWorks.subtitle}</p>
         </RevealSection>
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-8 md:grid-cols-3">
           {steps.map((etape, i) => (
             <RevealSection key={etape.numero} delay={i * 120}>
               <div className="relative flex flex-col items-center text-center">
@@ -30,7 +30,7 @@ export function HowItWorksSection() {
                 </div>
                 {etape.numero < steps.length && (
                   <div
-                    className="hidden lg:block absolute top-7 left-[calc(50%+2.25rem)] w-[calc(100%-4.5rem)] h-px bg-gradient-to-r from-[#f35704]/40 via-[#061939]/15 to-transparent"
+                    className="hidden md:block absolute top-7 left-[calc(50%+2.25rem)] w-[calc(100%-4.5rem)] h-px bg-gradient-to-r from-[#f35704]/40 via-[#061939]/15 to-transparent"
                     aria-hidden
                   />
                 )}
