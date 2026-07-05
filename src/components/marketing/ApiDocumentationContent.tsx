@@ -386,13 +386,53 @@ export function ApiDocumentationContent() {
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-wide text-primary">Réponse retournée (201 Created)</p>
                       <JsonBlock code={`{
-  "objetId": "39adce46-86f4-4520-819c-d82ea7dfecae", // UUID de l'objet créé
+  "objetId": "39adce46-86f4-4520-819c-d82ea7dfecae",
   "dispositif": {
-    "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9", // Clé à utiliser pour envoyer les mesures
+    "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9",
     "lienEnvoi": "https://api.geofence.io/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae?apiKey=dev_0wt6p5i1z26lrwwdlqv9"
+  },
+  "configurationMobile": {
+    "v": 1,
+    "schema": "geofence-mobile-config",
+    "generatedAt": "2026-07-05T12:00:00.000Z",
+    "objet": { "id": "39adce46-86f4-4520-819c-d82ea7dfecae", "nom": "Camion de Livraison 102" },
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae?apiKey=dev_0wt6p5i1z26lrwwdlqv9",
+    "capteursCatalogue": [
+      {
+        "capteurId": "gps_position",
+        "parametreId": "uuid-param-gps",
+        "parametreNom": "Position GPS",
+        "type": "GEOSPATIAL",
+        "activer": true
+      }
+    ],
+    "capteursFictifs": [
+      {
+        "parametreId": "uuid-param-statut",
+        "parametreNom": "Statut moteur",
+        "type": "CHAINE",
+        "activer": true,
+        "valeursPossibles": ["EN_MARCHE", "ARRET", "EN_PANNE"]
+      }
+    ]
   }
 }`} />
                     </div>
+                  </div>
+
+                  <InfoBox>
+                    <p className="font-medium mb-1">QR pour l&apos;utilisateur final (B2B2C)</p>
+                    <p className="text-xs">
+                      Encodez <code className="font-mono bg-muted px-1 rounded">configurationMobile</code> en QR code dans <strong>votre application</strong> (portail client, app mobile métier). L&apos;utilisateur final scanne avec l&apos;app Geofence mobile — pas depuis le dashboard admin Geofence. Le champ <code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code> seul reste disponible pour une saisie manuelle.
+                    </p>
+                  </InfoBox>
+
+                  <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                    <h4 className="font-semibold text-sm">Générer un QR PNG à partir de configurationMobile</h4>
+                    <p className="text-xs text-muted-foreground">
+                      Choisissez la librairie QR de votre stack (qrcode, segno, ZXing…). Le contenu encodé est le JSON sérialisé de <code className="font-mono bg-muted px-1 rounded">configurationMobile</code>.
+                    </p>
+                    <CodeBlock code={codeFor("configurationMobileQr")} />
                   </div>
 
                   <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">

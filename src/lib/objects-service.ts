@@ -68,6 +68,8 @@ function mapParameterFromBackend(param: any): Parametre {
   return {
     ...param,
     type: mapBackendTypeToFrontend(param.type),
+    // ParametreV1 (résumé objet) n'inclut pas estActif — actif par défaut.
+    estActif: param.estActif !== false,
   };
 }
 

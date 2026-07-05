@@ -160,10 +160,11 @@ HttpResponse<String> response = client.send(request,
 });
 
 const data = await response.json();
-// Réponse : { objetId, dispositif: { cleAPI, lienEnvoi } }
+// Réponse : { objetId, dispositif: { cleAPI, lienEnvoi }, configurationMobile }
+// configurationMobile = payload QR v1 (schema geofence-mobile-config) prêt à encoder
 console.log("Objet créé :", data.objetId);
 console.log("Clé dispositif :", data.dispositif.cleAPI);
-// Conservez cette clé — elle est nécessaire pour envoyer des mesures`,
+console.log("Payload QR mobile :", data.configurationMobile);`,
     python: `import requests
 
 response = requests.post(
@@ -209,7 +210,8 @@ response = requests.post(
 )
 data = response.json()
 print(f"Objet créé : {data['objetId']}")
-print(f"Clé dispositif : {data['dispositif']['cleAPI']}")`,
+print(f"Clé dispositif : {data['dispositif']['cleAPI']}")
+print("Payload QR mobile :", data.get("configurationMobile"))`,
     java: `HttpRequest request = HttpRequest.newBuilder()
     .uri(URI.create("${API_BASE_URL}/v1/instances"))
     .header("Authorization", "Bearer gf_org_VOTRE_CLE_API_PLATEFORME")
@@ -254,7 +256,43 @@ print(f"Clé dispositif : {data['dispositif']['cleAPI']}")`,
     .build();
 HttpResponse<String> resp = client.send(request,
     HttpResponse.BodyHandlers.ofString());
-// Extraire la clé dispositif de la réponse JSON`,
+// JSON : objetId, dispositif, configurationMobile (payload QR mobile v1)`,
+  },
+  configurationMobileQr: {
+    curl: `# 1. Instancier (voir exemple "instanciation")
+# 2. Extraire le payload QR :
+echo "$RESP_BODY" | jq -c '.configurationMobile' > setup-payload.json
+# 3. Encoder setup-payload.json en PNG avec qrcode, segno, zxing, etc.`,
+    javascript: `// npm install qrcode
+import QRCode from "qrcode";
+
+/** Affiche un QR scannable par l'app Geofence mobile. */
+export async function renderSetupQrDataUrl(configurationMobile) {
+  const payload = JSON.stringify(configurationMobile);
+  return QRCode.toDataURL(payload, { width: 320, margin: 2 });
+}
+
+// Après POST /v1/instances :
+const { configurationMobile } = await instanciationResponse.json();
+const qrSrc = await renderSetupQrDataUrl(configurationMobile);
+// <img src={qrSrc} alt="Configurer l'app Geofence" />`,
+    python: `# pip install qrcode[pil]
+import json
+import qrcode
+
+def save_setup_qr(configuration_mobile: dict, path: str = "geofence-setup.png") -> str:
+    payload = json.dumps(configuration_mobile, separators=(",", ":"))
+    qrcode.make(payload).save(path)
+    return path
+
+# usage après instanciation :
+# save_setup_qr(response.json()["configurationMobile"])`,
+    java: `// Utilisez une lib QR (ZXing, etc.) sur le JSON configurationMobile
+ObjectMapper mapper = new ObjectMapper();
+JsonNode root = mapper.readTree(response.body());
+JsonNode configMobile = root.get("configurationMobile");
+String qrPayload = mapper.writeValueAsString(configMobile);
+// byte[] png = qrEncoder.encode(qrPayload);`,
   },
   // Envoyer une mesure simple
   mesure: {

@@ -415,6 +415,8 @@ export function ObjectSetupWizard() {
 
           <DeviceManagementPanel
             objetId={objet.id}
+            objetNom={objet.nom}
+            parametres={parametres}
             appareil={objet.appareils?.[0]}
             onAppareilUpdate={handleAppareilUpdate}
           />

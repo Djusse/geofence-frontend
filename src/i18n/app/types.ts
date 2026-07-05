@@ -449,6 +449,9 @@ export interface AppContent {
         saving: string;
         update: string;
         save: string;
+        mobileSensorId: string;
+        mobileSensorIdHint: string;
+        mobileSensorAuto: string;
       };
       labels: {
         name: string;
@@ -626,6 +629,36 @@ export interface AppContent {
     };
     integration: {
       title: string;
+    };
+    mobileQr: {
+      title: string;
+      description: string;
+      instructions: string[];
+      qrAriaLabel: string;
+      catalogueTitle: string;
+      catalogueEmpty: string;
+      fictifsTitle: string;
+      fictifsEmpty: string;
+      securityTitle: string;
+      securityDescription: string;
+      localhostTitle: string;
+      localhostDescription: string;
+      linkOnlyFallback: string;
+      regenerateHint: string;
+      downloadPng: string;
+      includeIntervalLabel: string;
+      includeIntervalHint: string;
+      devBaseUrlLabel: string;
+      devBaseUrlHint: string;
+      devBaseUrlApply: string;
+      catalogLabels: Record<string, string>;
+      platformAdminNoticeTitle: string;
+      platformAdminNoticeSubtitle: string;
+      platformAdminNoticeAlertTitle: string;
+      platformAdminNoticeDescription: string;
+      platformAdminNoticePhaseHint: string;
+      platformAdminNoticeSupportHint: string;
+      platformAdminNoticeDocLink: string;
     };
   };
   alerts: {
@@ -1127,6 +1160,19 @@ export interface AppContent {
       edit: string;
       delete: string;
       deleteConfirm: string;
+      b2bIntegrationTitle: string;
+      b2bIntegrationDescription: string;
+      b2bIntegrationDocLink: string;
+      mobileMapping: {
+        cardLabel: string;
+        title: string;
+        hint: string;
+        empty: string;
+        catalogueTitle: string;
+        fictifsTitle: string;
+        catalogueShort: (capteurId: string) => string;
+        fictifShort: string;
+      };
       form: {
         editTitle: string;
         createTitle: string;
@@ -1142,6 +1188,13 @@ export interface AppContent {
         cancel: string;
         save: string;
         create: string;
+        mobileSensorId: string;
+        mobileSensorIdHint: string;
+        mobileSensorAuto: string;
+        unitPlaceholder: string;
+        allowedValuesLabel: string;
+        allowedValuesHint: string;
+        allowedValuesPlaceholder: string;
       };
     };
     overview: { active: string; inactive: string };

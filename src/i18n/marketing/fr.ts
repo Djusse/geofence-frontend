@@ -510,12 +510,22 @@ export const marketingFr: MarketingContent = {
   "dispositif": {
     "cleAPI": "dev_abc123def456",
     "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456"
+  },
+  "configurationMobile": {
+    "v": 1,
+    "schema": "geofence-mobile-config",
+    "objet": { "id": "uuid", "nom": "Camion 42" },
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456",
+    "capteursCatalogue": [],
+    "capteursFictifs": []
   }
 }`,
         notes: [
           "typeObjetId doit être l'UUID d'un template valide créé depuis votre tableau de bord.",
           "identifiantUtilisateur vous permet d'associer cet objet à un de vos propres utilisateurs.",
           "Les configurations de paramètres surchargent les règles de base du template.",
+          "configurationMobile contient le payload QR v1 à afficher à l'utilisateur final dans votre app (pas sur le dashboard admin).",
+          "dispositif.lienEnvoi seul reste utilisable pour une configuration manuelle mobile.",
         ],
       },
       measurements: {

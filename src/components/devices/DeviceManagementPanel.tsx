@@ -13,12 +13,17 @@ import { ApiKeyDisplay } from "./ApiKeyDisplay";
 import { EndpointUrlDisplay } from "./EndpointUrlDisplay";
 import { IntegrationExamples } from "./IntegrationExamples";
 import { InactiveDeviceAlert } from "./InactiveDeviceAlert";
+import { MobileSetupQrCard } from "./MobileSetupQrCard";
+import { PlatformEndUserQrNotice } from "./PlatformEndUserQrNotice";
 import objectsService from "@/lib/objects-service";
-import type { Appareil } from "@/types/objects";
+import type { Appareil, Parametre } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export interface DeviceManagementPanelProps {
   objetId: string;
+  objetNom: string;
+  parametres?: Parametre[];
   appareil?: Appareil | null;
   seuilInactiviteMinutes?: number;
   onAppareilUpdate?: (appareil: Appareil) => void;
@@ -26,11 +31,15 @@ export interface DeviceManagementPanelProps {
 
 export function DeviceManagementPanel({
   objetId,
+  objetNom,
+  parametres = [],
   appareil,
   seuilInactiviteMinutes = 60,
   onAppareilUpdate,
 }: DeviceManagementPanelProps) {
   const d = useAppContent().devices;
+  const { isOrgAdmin, isParticulier } = usePermissions();
+  const showMobileSetupQr = isParticulier || !isOrgAdmin;
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [localAppareil, setLocalAppareil] = useState(appareil);
 
@@ -84,6 +93,16 @@ export function DeviceManagementPanel({
         isRegenerating={isRegenerating}
       />
       <EndpointUrlDisplay objetId={objetId} cleApi={current.cleApi} />
+      {showMobileSetupQr ? (
+        <MobileSetupQrCard
+          objetId={objetId}
+          objetNom={objetNom}
+          cleApi={current.cleApi}
+          parametres={parametres}
+        />
+      ) : (
+        <PlatformEndUserQrNotice />
+      )}
       <IntegrationExamples cleApi={current.cleApi} objetId={objetId} />
     </div>
   );

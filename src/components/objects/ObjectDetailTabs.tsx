@@ -722,6 +722,8 @@ export function ObjectDetailTabs({
         <TabsContent value="device">
           <DeviceManagementPanel
             objetId={object.id}
+            objetNom={object.nom}
+            parametres={object.parametres ?? []}
             appareil={object.appareils?.[0]}
             onAppareilUpdate={(appareil) => {
               onObjectUpdate({

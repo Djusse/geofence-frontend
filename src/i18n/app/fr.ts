@@ -531,6 +531,9 @@ export const appFr: AppContent = {
         saving: "Enregistrement…",
         update: "Mettre à jour",
         save: "Enregistrer le paramètre",
+        mobileSensorId: "Capteur mobile (optionnel)",
+        mobileSensorIdHint: "Force le mapping vers un capteur natif. Laissez vide pour la détection automatique par nom.",
+        mobileSensorAuto: "Automatique (alias de nom)",
       },
       labels: {
         name: "Nom",
@@ -752,6 +755,57 @@ export const appFr: AppContent = {
     },
     integration: {
       title: "Exemples d'intégration",
+    },
+    mobileQr: {
+      title: "Configuration mobile",
+      description:
+        "Scannez ce QR code avec l'app Geofence mobile pour pré-remplir le lien d'envoi et les paramètres.",
+      instructions: [
+        "Ouvrez l'app Geofence sur votre téléphone",
+        "Onboarding → Scanner QR code",
+        "Terminez l'assistant (test connexion automatique)",
+      ],
+      qrAriaLabel: "QR code de configuration mobile Geofence",
+      catalogueTitle: "Capteurs natifs configurés",
+      catalogueEmpty: "Aucun paramètre ne correspond à un capteur natif mobile.",
+      fictifsTitle: "Capteurs fictifs qui seront créés",
+      fictifsEmpty: "Aucun capteur fictif nécessaire.",
+      securityTitle: "Clé API incluse",
+      securityDescription:
+        "Ce QR code contient votre clé API. Ne le partagez qu'avec votre téléphone. Régénérez la clé si elle a été exposée, puis scannez à nouveau.",
+      localhostTitle: "Test sur réseau local (LAN)",
+      localhostDescription:
+        "Le dashboard tourne sur votre PC : le téléphone ne peut pas joindre localhost. Indiquez la base d'ingestion accessible depuis le mobile (IP LAN du serveur API, ex. http://192.168.x.x:8080/v1/mesures). Cette base est encodée dans le QR à la place de localhost.",
+      linkOnlyFallback:
+        "QR simplifié (lien seul) : trop de paramètres pour un QR complet. Mappez les paramètres manuellement dans l'app.",
+      regenerateHint: "Après régénération de la clé API, rescannez le QR code.",
+      downloadPng: "Télécharger le QR (PNG)",
+      includeIntervalLabel: "Suggérer l'intervalle d'envoi (30 s)",
+      includeIntervalHint: "Optionnel — l'app mobile peut conserver son réglage actuel si désactivé.",
+      devBaseUrlLabel: "URL de mesure pour mobile (LAN)",
+      devBaseUrlHint: "Base seule (…/v1/mesures), sans UUID objet ni clé API.",
+      devBaseUrlApply: "Appliquer",
+      catalogLabels: {
+        gps_position: "Position GPS",
+        gps_vitesse: "Vitesse",
+        gps_altitude: "Altitude",
+        gps_cap: "Cap / direction",
+        accelerometre: "Accélération",
+        batterie: "Niveau de batterie",
+        batterie_etat: "État de charge",
+        reseau_type: "Type de connexion",
+      },
+      platformAdminNoticeTitle: "Configuration mobile (utilisateur final)",
+      platformAdminNoticeSubtitle:
+        "Le QR de configuration est destiné à l'utilisateur final via votre application, pas à l'admin plateforme.",
+      platformAdminNoticeAlertTitle: "À intégrer dans votre app utilisateur",
+      platformAdminNoticeDescription:
+        "Après instanciation via POST /v1/instances, affichez le QR à partir du champ configurationMobile de la réponse API pour que l'utilisateur final configure l'app mobile Geofence.",
+      platformAdminNoticePhaseHint:
+        "Ce bandeau remplace le QR sur le dashboard admin. Utilisez configurationMobile dans la réponse POST /v1/instances pour afficher le QR dans votre app utilisateur.",
+      platformAdminNoticeSupportHint:
+        "Ouverture d'une instance en support : utilisez dispositif.lienEnvoi et les UUID des paramètres, ou le JSON configurationMobile pour regénérer un QR.",
+      platformAdminNoticeDocLink: "Documentation API — instanciation et QR utilisateur final",
     },
   },
   profile: {
@@ -1417,6 +1471,20 @@ export const appFr: AppContent = {
       edit: "Modifier",
       delete: "Supprimer",
       deleteConfirm: "Supprimer ce template ? Les objets existants ne seront pas affectés.",
+      b2bIntegrationTitle: "Intégration B2B",
+      b2bIntegrationDescription:
+        "Pour créer des objets à partir de vos templates, appelez POST /v1/instances avec l'UUID du template et votre clé API plateforme. Le QR de configuration mobile est affiché à l'utilisateur final dans votre application — pas sur cette page ni comme outil admin quotidien.",
+      b2bIntegrationDocLink: "Voir la documentation API",
+      mobileMapping: {
+        cardLabel: "Mapping mobile probable",
+        title: "Aperçu mapping mobile",
+        hint: "Indicatif — basé sur les noms et hints du template. Le QR réel provient de configurationMobile après POST /v1/instances.",
+        empty: "Ajoutez des paramètres nommés pour voir le mapping mobile probable.",
+        catalogueTitle: "Capteurs catalogue",
+        fictifsTitle: "Capteurs fictifs",
+        catalogueShort: (capteurId) => `catalogue (${capteurId})`,
+        fictifShort: "capteur fictif",
+      },
       form: {
         editTitle: "Modifier le template",
         createTitle: "Nouveau template",
@@ -1432,6 +1500,15 @@ export const appFr: AppContent = {
         cancel: "Annuler",
         save: "Enregistrer",
         create: "Créer",
+        mobileSensorId: "Capteur mobile (optionnel)",
+        mobileSensorIdHint:
+          "Force le mapping vers un capteur natif. Laissez vide pour la détection automatique par nom.",
+        mobileSensorAuto: "Automatique (alias de nom)",
+        unitPlaceholder: "Unité (ex. °C, km/h)",
+        allowedValuesLabel: "Valeurs CHAINE suggérées (optionnel)",
+        allowedValuesHint:
+          "Séparées par des virgules. Propagées comme hint à l'instanciation ; l'intégrateur peut les surcharger.",
+        allowedValuesPlaceholder: "ON, OFF, EN_PANNE",
       },
     },
     overview: { active: "Plateforme active", inactive: "Inactive" },

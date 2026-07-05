@@ -37,9 +37,19 @@ export const TEMPLATES_MOCK: ModeleObjet[] = [
     nom: "Véhicule de flotte",
     description: "Camions et utilitaires avec GPS et température",
     typesParametres: [
-      { nom: "Position", type: TypeParametre.GEOSPATIAL, obligatoire: true },
+      {
+        nom: "Position",
+        type: TypeParametre.GEOSPATIAL,
+        obligatoire: true,
+        capteurMobileId: "gps_position",
+      },
       { nom: "Température cargo", type: TypeParametre.NUMERIQUE, obligatoire: true, unite: "°C" },
-      { nom: "Statut moteur", type: TypeParametre.CHAINE, obligatoire: false },
+      {
+        nom: "Statut moteur",
+        type: TypeParametre.CHAINE,
+        obligatoire: false,
+        valeursAutorisees: ["ON", "OFF"],
+      },
     ],
     createdAt: "2024-08-01T00:00:00Z",
     updatedAt: "2025-03-10T00:00:00Z",
