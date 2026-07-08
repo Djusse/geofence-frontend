@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,8 +22,15 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppContent } from "@/hooks/useAppContent";
+import { MOBILE_CATALOG_SENSOR_IDS } from "@/lib/mobile-qr-config";
+import {
+  formatTemplateValeursAutorisees,
+  parseTemplateValeursAutorisees,
+  resolveTemplateMobileMappings,
+} from "@/lib/template-mobile-mapping";
 import type { ModeleObjet, DefinitionTypeParametre } from "@/types/objects";
 import { TypeParametre } from "@/types/objects";
+import { TemplateMobileMappingPreview } from "./TemplateMobileMappingPreview";
 
 interface TemplateFormProps {
   open: boolean;
@@ -43,6 +50,13 @@ const EMPTY_PARAM: DefinitionTypeParametre = {
   obligatoire: true,
 };
 
+function cloneParams(types: DefinitionTypeParametre[] | undefined): DefinitionTypeParametre[] {
+  if (!types?.length) {
+    return [{ ...EMPTY_PARAM }];
+  }
+  return types.map((param) => ({ ...EMPTY_PARAM, ...param }));
+}
+
 export function TemplateForm({
   open,
   onOpenChange,
@@ -53,24 +67,61 @@ export function TemplateForm({
   const f = useAppContent().plateforme.templates.form;
   const [nom, setNom] = useState(template?.nom ?? "");
   const [description, setDescription] = useState(template?.description ?? "");
-  const [params, setParams] = useState<DefinitionTypeParametre[]>(
-    template?.typesParametres?.length
-      ? [...template.typesParametres]
-      : [{ ...EMPTY_PARAM }]
+  const [params, setParams] = useState<DefinitionTypeParametre[]>(cloneParams(template?.typesParametres));
+  const [valeursRawByIndex, setValeursRawByIndex] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    setNom(template?.nom ?? "");
+    setDescription(template?.description ?? "");
+    const nextParams = cloneParams(template?.typesParametres);
+    setParams(nextParams);
+    setValeursRawByIndex(
+      Object.fromEntries(
+        nextParams.map((param, index) => [
+          index,
+          formatTemplateValeursAutorisees(param.valeursAutorisees),
+        ]),
+      ),
+    );
+  }, [open, template]);
+
+  const mobileMapping = useMemo(
+    () => resolveTemplateMobileMappings(params),
+    [params],
   );
 
   function addParam() {
-    setParams((p) => [...p, { ...EMPTY_PARAM }]);
+    setParams((current) => [...current, { ...EMPTY_PARAM }]);
   }
 
   function removeParam(index: number) {
-    setParams((p) => p.filter((_, i) => i !== index));
+    setParams((current) => current.filter((_, i) => i !== index));
+    setValeursRawByIndex((current) => {
+      const next: Record<number, string> = {};
+      Object.entries(current).forEach(([key, value]) => {
+        const i = Number(key);
+        if (i < index) {
+          next[i] = value;
+        } else if (i > index) {
+          next[i - 1] = value;
+        }
+      });
+      return next;
+    });
   }
 
   function updateParam(index: number, field: keyof DefinitionTypeParametre, value: unknown) {
-    setParams((p) =>
-      p.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    setParams((current) =>
+      current.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
     );
+  }
+
+  function updateValeursRaw(index: number, raw: string) {
+    setValeursRawByIndex((current) => ({ ...current, [index]: raw }));
+    updateParam(index, "valeursAutorisees", parseTemplateValeursAutorisees(raw));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -78,7 +129,18 @@ export function TemplateForm({
     await onSubmit({
       nom,
       description: description || undefined,
-      typesParametres: params.filter((p) => p.nom.trim()),
+      typesParametres: params
+        .filter((param) => param.nom.trim())
+        .map(({ nom: paramNom, type, obligatoire, unite, capteurMobileId, valeursAutorisees }) => ({
+          nom: paramNom.trim(),
+          type,
+          obligatoire,
+          ...(unite?.trim() ? { unite: unite.trim() } : {}),
+          ...(capteurMobileId?.trim() ? { capteurMobileId: capteurMobileId.trim() } : {}),
+          ...(type === TypeParametre.CHAINE && valeursAutorisees?.length
+            ? { valeursAutorisees }
+            : {}),
+        })),
     });
   }
 
@@ -119,49 +181,111 @@ export function TemplateForm({
             {params.map((param, index) => (
               <div
                 key={index}
-                className="grid gap-2 p-3 rounded-lg border bg-muted/30 sm:grid-cols-[1fr_auto_auto_auto]"
+                className="space-y-2 p-3 rounded-lg border bg-muted/30"
               >
-                <Input
-                  placeholder={f.paramName}
-                  value={param.nom}
-                  onChange={(e) => updateParam(index, "nom", e.target.value)}
-                />
-                <Select
-                  value={param.type}
-                  onValueChange={(v) => v && updateParam(index, "type", v as TypeParametre)}
-                >
-                  <SelectTrigger className="w-full sm:w-[130px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={TypeParametre.NUMERIQUE}>{f.types.numeric}</SelectItem>
-                    <SelectItem value={TypeParametre.GEOSPATIAL}>{f.types.geospatial}</SelectItem>
-                    <SelectItem value={TypeParametre.CHAINE}>{f.types.string}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id={`oblig-${index}`}
-                    checked={param.obligatoire}
-                    onCheckedChange={(v) => updateParam(index, "obligatoire", v === true)}
+                <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+                  <Input
+                    placeholder={f.paramName}
+                    value={param.nom}
+                    onChange={(e) => updateParam(index, "nom", e.target.value)}
                   />
-                  <Label htmlFor={`oblig-${index}`} className="text-xs">
-                    {f.required}
-                  </Label>
+                  <Select
+                    value={param.type}
+                    onValueChange={(value) => {
+                      if (!value) {
+                        return;
+                      }
+                      updateParam(index, "type", value as TypeParametre);
+                      if (value !== TypeParametre.CHAINE) {
+                        updateParam(index, "valeursAutorisees", undefined);
+                        setValeursRawByIndex((current) => {
+                          const next = { ...current };
+                          delete next[index];
+                          return next;
+                        });
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-full sm:w-[130px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={TypeParametre.NUMERIQUE}>{f.types.numeric}</SelectItem>
+                      <SelectItem value={TypeParametre.GEOSPATIAL}>{f.types.geospatial}</SelectItem>
+                      <SelectItem value={TypeParametre.CHAINE}>{f.types.string}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`oblig-${index}`}
+                      checked={param.obligatoire}
+                      onCheckedChange={(value) => updateParam(index, "obligatoire", value === true)}
+                    />
+                    <Label htmlFor={`oblig-${index}`} className="text-xs">
+                      {f.required}
+                    </Label>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => removeParam(index)}
+                    disabled={params.length <= 1}
+                    aria-label={f.removeParameter}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => removeParam(index)}
-                  disabled={params.length <= 1}
-                  aria-label={f.removeParameter}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+
+                {param.type === TypeParametre.NUMERIQUE && (
+                  <Input
+                    placeholder={f.unitPlaceholder}
+                    value={param.unite ?? ""}
+                    onChange={(e) => updateParam(index, "unite", e.target.value || undefined)}
+                  />
+                )}
+
+                <div className="space-y-1.5 pt-1 border-t border-border/60">
+                  <Label htmlFor={`capteur-${index}`} className="text-xs">
+                    {f.mobileSensorId}
+                  </Label>
+                  <select
+                    id={`capteur-${index}`}
+                    value={param.capteurMobileId ?? ""}
+                    onChange={(event) =>
+                      updateParam(index, "capteurMobileId", event.target.value || undefined)
+                    }
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  >
+                    <option value="">{f.mobileSensorAuto}</option>
+                    {[...MOBILE_CATALOG_SENSOR_IDS].sort().map((sensorId) => (
+                      <option key={sensorId} value={sensorId}>
+                        {sensorId}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-muted-foreground">{f.mobileSensorIdHint}</p>
+                </div>
+
+                {param.type === TypeParametre.CHAINE && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`valeurs-${index}`} className="text-xs">
+                      {f.allowedValuesLabel}
+                    </Label>
+                    <Input
+                      id={`valeurs-${index}`}
+                      placeholder={f.allowedValuesPlaceholder}
+                      value={valeursRawByIndex[index] ?? formatTemplateValeursAutorisees(param.valeursAutorisees)}
+                      onChange={(e) => updateValeursRaw(index, e.target.value)}
+                    />
+                    <p className="text-[11px] text-muted-foreground">{f.allowedValuesHint}</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
+
+          <TemplateMobileMappingPreview mapping={mobileMapping} />
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

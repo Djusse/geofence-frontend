@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
+import { CodeBlock, JsonBlock, MethodBadge } from "@/components/marketing/api-doc-ui";
+import { EndpointListSection } from "@/components/marketing/api-doc-endpoint-section";
 import {
   Code2,
   Key,
@@ -14,11 +16,21 @@ import {
   Webhook,
   AlertTriangle,
   CheckCircle2,
-  Copy,
   Shield,
   Zap,
   UserPlus,
   ChevronRight,
+  Box,
+  Gauge,
+  Bell,
+  History,
+  CreditCard,
+  Route,
+  MapPin,
+  User,
+  Image,
+  FileDown,
+  Building2,
 } from "lucide-react";
 
 const LANGAGES = [
@@ -32,69 +44,6 @@ type LangageId = (typeof LANGAGES)[number]["id"];
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function CodeBlock({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-  return (
-    <div className="relative group rounded-xl overflow-hidden border border-border/50">
-      <div className="flex items-center justify-between bg-muted/60 px-4 py-2 border-b border-border/50">
-        <div className="flex gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-        </div>
-        <button
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          {copied ? (
-            <><CheckCircle2 className="w-3.5 h-3.5 text-green-500" /><span className="text-green-500">Copié</span></>
-          ) : (
-            <><Copy className="w-3.5 h-3.5" />Copier</>
-          )}
-        </button>
-      </div>
-      <pre className="overflow-x-auto bg-slate-950 dark:bg-slate-900 p-4 text-xs sm:text-sm leading-relaxed text-slate-100">
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
-}
-
-function JsonBlock({ code }: { code: string }) {
-  return (
-    <pre className="overflow-x-auto rounded-lg bg-muted/50 border border-border/50 p-4 text-xs leading-relaxed text-foreground font-mono">
-      <code>{code}</code>
-    </pre>
-  );
-}
-
-function SectionIcon({ icon: Icon }: { icon: React.ElementType }) {
-  return (
-    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 shrink-0">
-      <Icon className="w-5 h-5 text-primary" />
-    </div>
-  );
-}
-
-function MethodBadge({ method }: { method: string }) {
-  const colors: Record<string, string> = {
-    GET: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800",
-    POST: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300 border-green-200 dark:border-green-800",
-    PUT: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800",
-    DELETE: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 border-red-200 dark:border-red-800",
-  };
-  return (
-    <span className={cn("inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md border", colors[method] ?? "bg-muted text-muted-foreground")}>
-      {method}
-    </span>
-  );
-}
-
 function InfoBox({ children, variant = "default" }: { children: React.ReactNode; variant?: "default" | "warning" | "tip" }) {
   const styles = {
     default: "bg-primary/5 border-primary/30 text-foreground",
@@ -104,6 +53,14 @@ function InfoBox({ children, variant = "default" }: { children: React.ReactNode;
   return (
     <div className={cn("rounded-lg border px-4 py-3 text-sm", styles[variant])}>
       {children}
+    </div>
+  );
+}
+
+function SectionIcon({ icon: Icon }: { icon: React.ElementType }) {
+  return (
+    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 shrink-0">
+      <Icon className="w-5 h-5 text-primary" />
     </div>
   );
 }
@@ -178,10 +135,23 @@ export function ApiDocumentationContent() {
 
   const SECTION_ICONS: Record<string, React.ElementType> = {
     introduction: Code2,
+    "parcours-particulier": Route,
     authentification: Key,
-    instanciation: Zap,
+    inscription: UserPlus,
+    objets: Box,
+    parametres: Gauge,
+    appareil: Key,
     mesures: Send,
     "mesures-batch": Layers,
+    "historique-mesures": History,
+    geospatial: MapPin,
+    alertes: Bell,
+    abonnement: CreditCard,
+    profil: User,
+    photos: Image,
+    "export-rapports": FileDown,
+    instanciation: Zap,
+    plateforme: Building2,
     webhooks: Webhook,
     erreurs: AlertTriangle,
   };
@@ -258,6 +228,55 @@ export function ApiDocumentationContent() {
                 <p className="text-sm font-semibold">{api.introduction.pagination}</p>
                 <JsonBlock code={api.introduction.paginationExample} />
               </div>
+
+              {api.introduction.authModes && (
+                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                  <p className="text-sm font-semibold">Modes d&apos;authentification</p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {api.introduction.authModes.map((mode: { label: string; usage: string }) => (
+                      <div key={mode.label} className="rounded-lg bg-muted/30 p-3 space-y-1">
+                        <p className="text-xs font-semibold font-mono">{mode.label}</p>
+                        <p className="text-xs text-muted-foreground">{mode.usage}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* ── PARCOURS PARTICULIER ──────────────────────────────── */}
+          {sectionActive === "parcours-particulier" && api.particulierWorkflow && (
+            <section className="space-y-6">
+              <SectionHeader
+                icon={Route}
+                title={api.particulierWorkflow.title}
+                subtitle={api.particulierWorkflow.subtitle}
+              />
+              <ol className="space-y-3">
+                {api.particulierWorkflow.steps.map((s: { step: number; title: string; endpoint: string }) => (
+                  <li
+                    key={s.step}
+                    className="flex items-start gap-4 rounded-xl border border-border/50 bg-card p-4"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                      {s.step}
+                    </span>
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-medium text-sm">{s.title}</p>
+                      <code className="text-xs font-mono text-muted-foreground break-all">{s.endpoint}</code>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {api.particulierWorkflow.note && (
+                <InfoBox variant="tip">{api.particulierWorkflow.note}</InfoBox>
+              )}
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("parcoursParticulier")} />
+                </TabsContent>
+              </LangageTabs>
             </section>
           )}
 
@@ -299,8 +318,53 @@ export function ApiDocumentationContent() {
                       <CodeBlock code={codeFor("login")} />
                     </TabsContent>
                   </LangageTabs>
+                  {api.auth.jwt.otherEndpoints && (
+                    <div className="overflow-x-auto rounded-lg border border-border/50">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b bg-muted/50">
+                            <th className="text-left p-3 text-xs text-muted-foreground w-24">Méthode</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground">Endpoint</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground">Description</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {api.auth.jwt.otherEndpoints.map((row: { method: string; path: string; description: string }) => (
+                            <tr key={row.path} className="border-b last:border-0">
+                              <td className="p-3"><MethodBadge method={row.method} /></td>
+                              <td className="p-3 font-mono text-xs">{row.path}</td>
+                              <td className="p-3 text-muted-foreground text-xs">{row.description}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {/* Clé plateforme B2B */}
+              {api.auth.platformKey && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                  <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
+                    <Zap className="w-5 h-5 text-primary" />
+                    <div>
+                      <h3 className="font-semibold">{api.auth.platformKey.title}</h3>
+                      <p className="text-sm text-muted-foreground">{api.auth.platformKey.description}</p>
+                    </div>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <MethodBadge method="POST" />
+                      <code className="text-sm font-mono">{api.auth.platformKey.endpoint}</code>
+                    </div>
+                    <InfoBox>
+                      <p className="font-medium mb-1">{api.auth.platformKey.usage}</p>
+                      <code className="text-xs font-mono">{api.auth.platformKey.usageExample}</code>
+                    </InfoBox>
+                  </div>
+                </div>
+              )}
 
               {/* Clé dispositif */}
               <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
@@ -313,7 +377,7 @@ export function ApiDocumentationContent() {
                 </div>
                 <div className="p-5 space-y-4">
                   <InfoBox variant="tip">
-                    <span className="font-medium">📍 Où trouver votre clé ? </span>{api.auth.deviceKey.where}
+                    <span className="font-medium"> Où trouver votre clé ? </span>{api.auth.deviceKey.where}
                   </InfoBox>
                   <p className="text-sm font-medium">{api.auth.deviceKey.usage}</p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -328,6 +392,176 @@ export function ApiDocumentationContent() {
                   </div>
                 </div>
               </div>
+            </section>
+          )}
+
+          {/* ── INSCRIPTION ───────────────────────────────────────── */}
+          {sectionActive === "inscription" && api.register && (
+            <section className="space-y-6">
+              <SectionHeader icon={UserPlus} title={api.register.title} subtitle={api.register.description} />
+              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                <div className="p-5 border-b border-border/50 bg-muted/20">
+                  <div className="flex items-center gap-2">
+                    <MethodBadge method="POST" />
+                    <code className="text-sm font-mono">{api.register.endpoint}</code>
+                  </div>
+                </div>
+                <div className="p-5 grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                    <JsonBlock code={api.register.requestBody} />
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse (201)</p>
+                    <JsonBlock code={api.register.responseBody} />
+                  </div>
+                </div>
+              </div>
+              {api.register.notes && (
+                <ul className="space-y-2">
+                  {api.register.notes.map((note: string) => (
+                    <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("register")} />
+                </TabsContent>
+              </LangageTabs>
+              {api.register.verifyEmail && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      <MethodBadge method="POST" />
+                      <code className="text-sm font-mono">{api.register.verifyEmail.endpoint}</code>
+                    </div>
+                  </div>
+                  <div className="p-5 grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <JsonBlock code={api.register.verifyEmail.requestBody} />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <JsonBlock code={api.register.verifyEmail.responseBody} />
+                    </div>
+                  </div>
+                </div>
+              )}
+              {api.register.resendVerification && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      <MethodBadge method="POST" />
+                      <code className="text-sm font-mono">{api.register.resendVerification.endpoint}</code>
+                    </div>
+                  </div>
+                  <div className="p-5 grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <JsonBlock code={api.register.resendVerification.requestBody} />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <JsonBlock code={api.register.resendVerification.responseBody} />
+                    </div>
+                  </div>
+                </div>
+              )}
+              {(api.register.verifyEmail || api.register.resendVerification) && (
+                <LangageTabs value={langage} onChange={setLangage}>
+                  <TabsContent value={langage} className="mt-3">
+                    <CodeBlock code={codeFor("verifyEmail")} />
+                  </TabsContent>
+                </LangageTabs>
+              )}
+            </section>
+          )}
+
+          {/* ── OBJETS ────────────────────────────────────────────── */}
+          {sectionActive === "objets" && api.objects && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.objects.title}
+                subtitle={api.objects.description}
+                endpoints={api.objects.endpoints}
+                queryParams={api.objects.queryParams}
+                exampleBody={api.objects.createBody}
+              />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Structure objet (réponse)</p>
+                <JsonBlock code={api.objects.objectStructure} />
+              </div>
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("objets")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── PARAMÈTRES ────────────────────────────────────────── */}
+          {sectionActive === "parametres" && api.parameters && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.parameters.title}
+                subtitle={api.parameters.description}
+                endpoints={api.parameters.endpoints}
+                notes={api.parameters.notes}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple NUMERIQUE</p>
+                  <JsonBlock code={api.parameters.createBodyNumeric} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple CHAINE</p>
+                  <JsonBlock code={api.parameters.createBodyString} />
+                </div>
+              </div>
+              {api.parameters.responseExample && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Réponse GET (avec derniereValeur)
+                  </p>
+                  <JsonBlock code={api.parameters.responseExample} />
+                </div>
+              )}
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("parametres")} />
+                </TabsContent>
+              </LangageTabs>
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">Lire la dernière valeur (tous types)</p>
+                <LangageTabs value={langage} onChange={setLangage}>
+                  <TabsContent value={langage} className="mt-3">
+                    <CodeBlock code={codeFor("geoPosition")} />
+                  </TabsContent>
+                </LangageTabs>
+              </div>
+            </section>
+          )}
+
+          {/* ── APPAREIL ──────────────────────────────────────────── */}
+          {sectionActive === "appareil" && api.device && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.device.title}
+                subtitle={api.device.description}
+                endpoints={api.device.endpoints}
+                exampleBody={api.device.responseBody}
+                notes={api.device.notes}
+              />
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("appareil")} />
+                </TabsContent>
+              </LangageTabs>
             </section>
           )}
 
@@ -386,13 +620,53 @@ export function ApiDocumentationContent() {
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-wide text-primary">Réponse retournée (201 Created)</p>
                       <JsonBlock code={`{
-  "objetId": "39adce46-86f4-4520-819c-d82ea7dfecae", // UUID de l'objet créé
+  "objetId": "39adce46-86f4-4520-819c-d82ea7dfecae",
   "dispositif": {
-    "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9", // Clé à utiliser pour envoyer les mesures
+    "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9",
     "lienEnvoi": "https://api.geofence.io/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae?apiKey=dev_0wt6p5i1z26lrwwdlqv9"
+  },
+  "configurationMobile": {
+    "v": 1,
+    "schema": "geofence-mobile-config",
+    "generatedAt": "2026-07-05T12:00:00.000Z",
+    "objet": { "id": "39adce46-86f4-4520-819c-d82ea7dfecae", "nom": "Camion de Livraison 102" },
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae?apiKey=dev_0wt6p5i1z26lrwwdlqv9",
+    "capteursCatalogue": [
+      {
+        "capteurId": "gps_position",
+        "parametreId": "uuid-param-gps",
+        "parametreNom": "Position GPS",
+        "type": "GEOSPATIAL",
+        "activer": true
+      }
+    ],
+    "capteursFictifs": [
+      {
+        "parametreId": "uuid-param-statut",
+        "parametreNom": "Statut moteur",
+        "type": "CHAINE",
+        "activer": true,
+        "valeursPossibles": ["EN_MARCHE", "ARRET", "EN_PANNE"]
+      }
+    ]
   }
 }`} />
                     </div>
+                  </div>
+
+                  <InfoBox>
+                    <p className="font-medium mb-1">QR pour l&apos;utilisateur final (B2B2C)</p>
+                    <p className="text-xs">
+                      Encodez <code className="font-mono bg-muted px-1 rounded">configurationMobile</code> en QR code dans <strong>votre application</strong> (portail client, app mobile métier). L&apos;utilisateur final scanne avec l&apos;app Geofence mobile — pas depuis le dashboard admin Geofence. Le champ <code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code> seul reste disponible pour une saisie manuelle.
+                    </p>
+                  </InfoBox>
+
+                  <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                    <h4 className="font-semibold text-sm">Générer un QR PNG à partir de configurationMobile</h4>
+                    <p className="text-xs text-muted-foreground">
+                      Choisissez la librairie QR de votre stack (qrcode, segno, ZXing…). Le contenu encodé est le JSON sérialisé de <code className="font-mono bg-muted px-1 rounded">configurationMobile</code>.
+                    </p>
+                    <CodeBlock code={codeFor("configurationMobileQr")} />
                   </div>
 
                   <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
@@ -867,7 +1141,7 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={Layers} title={api.measurementsBatch.title} subtitle={api.measurementsBatch.description} />
 
               <InfoBox variant="tip">
-                <span className="font-medium">⚡ Limite : </span>{api.measurementsBatch.limit}
+                <span className="font-medium"> Limite : </span>{api.measurementsBatch.limit}
               </InfoBox>
 
               <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
@@ -915,7 +1189,269 @@ export function ApiDocumentationContent() {
             </section>
           )}
 
+          {/* ── HISTORIQUE MESURES ────────────────────────────────── */}
+          {sectionActive === "historique-mesures" && api.history && (
+            <section className="space-y-6">
+              <SectionHeader icon={History} title={api.history.title} subtitle={api.history.description} />
+              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <MethodBadge method="GET" />
+                  <code className="text-sm font-mono">{api.history.endpoint}</code>
+                </div>
+                <p className="text-xs text-muted-foreground">{api.history.auth}</p>
+              </div>
+              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                <p className="text-sm font-semibold">Paramètres de requête (tous requis)</p>
+                <FieldTable fields={api.history.queryParams.map((p: { name: string; type: string; description: string; required?: boolean }) => ({
+                  field: p.name,
+                  type: p.type,
+                  required: p.required ?? true,
+                  description: p.description,
+                }))} />
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple de réponse</p>
+                <JsonBlock code={api.history.responseExample} />
+              </div>
+              {api.history.notes && (
+                <ul className="space-y-2">
+                  {api.history.notes.map((note: string) => (
+                    <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("historiqueMesures")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
 
+          {/* ── GÉOSPATIAL & ETA ──────────────────────────────────── */}
+          {sectionActive === "geospatial" && api.geospatial && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.geospatial.title}
+                subtitle={api.geospatial.description}
+                endpoints={api.geospatial.endpoints}
+                queryParams={api.geospatial.queryParams}
+                notes={api.geospatial.notes}
+              />
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">GET /position</p>
+                  <JsonBlock code={api.geospatial.positionResponse} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">GET /historique</p>
+                  <JsonBlock code={api.geospatial.historiqueResponse} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">GET /eta</p>
+                  <JsonBlock code={api.geospatial.etaResponse} />
+                </div>
+              </div>
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("geoEta")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── ALERTES ───────────────────────────────────────────── */}
+          {sectionActive === "alertes" && api.alerts && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.alerts.title}
+                subtitle={api.alerts.description}
+                endpoints={api.alerts.endpoints}
+                queryParams={api.alerts.queryParams}
+              />
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("alertes")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── ABONNEMENT ────────────────────────────────────────── */}
+          {sectionActive === "abonnement" && api.subscription && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.subscription.title}
+                subtitle={api.subscription.description}
+                endpoints={api.subscription.endpoints}
+                exampleBody={api.subscription.changePlanBody}
+                notes={api.subscription.notes}
+              />
+            </section>
+          )}
+
+          {/* ── PROFIL ────────────────────────────────────────────── */}
+          {sectionActive === "profil" && api.profile && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.profile.title}
+                subtitle={api.profile.description}
+                endpoints={api.profile.endpoints}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">PATCH /profil</p>
+                  <JsonBlock code={api.profile.updateProfileBody} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">PATCH /profil/preferences</p>
+                  <JsonBlock code={api.profile.preferencesBody} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /profil/changer-mot-de-passe</p>
+                  <JsonBlock code={api.profile.changePasswordBody} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">DELETE /profil</p>
+                  <JsonBlock code={api.profile.deleteAccountBody} />
+                </div>
+              </div>
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("profil")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── PHOTOS ────────────────────────────────────────────── */}
+          {sectionActive === "photos" && api.photos && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.photos.title}
+                subtitle={api.photos.description}
+                endpoints={api.photos.endpoints}
+              />
+              {api.photos.uploadNote && (
+                <InfoBox variant="tip">{api.photos.uploadNote}</InfoBox>
+              )}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple de réponse</p>
+                <JsonBlock code={api.photos.responseExample} />
+              </div>
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("photos")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── EXPORT & RAPPORTS ───────────────────────────────────── */}
+          {sectionActive === "export-rapports" && api.exportReports && (
+            <section className="space-y-6">
+              <SectionHeader icon={FileDown} title={api.exportReports.title} subtitle={api.exportReports.description} />
+
+              {api.exportReports.export && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden space-y-0">
+                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                    <h3 className="font-semibold">{api.exportReports.export.title}</h3>
+                    <div className="flex items-center gap-2 mt-2">
+                      <MethodBadge method="POST" />
+                      <code className="text-sm font-mono">{api.exportReports.export.endpoint}</code>
+                    </div>
+                  </div>
+                  <div className="p-5 grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <JsonBlock code={api.exportReports.export.requestBody} />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <JsonBlock code={api.exportReports.export.responseBody} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {api.exportReports.reports && (
+                <div className="space-y-4">
+                  <EndpointListSection
+                    title={api.exportReports.reports.title}
+                    endpoints={api.exportReports.reports.endpoints}
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /rapports/generer</p>
+                      <JsonBlock code={api.exportReports.reports.generateBody} />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /rapports/planifies</p>
+                      <JsonBlock code={api.exportReports.reports.scheduledBody} />
+                    </div>
+                  </div>
+                  {api.exportReports.reports.porteeValues && (
+                    <InfoBox>
+                      <span className="font-medium">portee : </span>
+                      {api.exportReports.reports.porteeValues.join(" · ")}
+                    </InfoBox>
+                  )}
+                </div>
+              )}
+
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("exportRapports")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── API PLATEFORME ────────────────────────────────────── */}
+          {sectionActive === "plateforme" && api.platform && (
+            <section className="space-y-6">
+              <EndpointListSection
+                title={api.platform.title}
+                subtitle={api.platform.description}
+                endpoints={api.platform.endpoints}
+              />
+              {api.platform.auth && (
+                <InfoBox variant="warning">{api.platform.auth}</InfoBox>
+              )}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /plateforme/templates</p>
+                  <JsonBlock code={api.platform.templateCreateBody} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">PATCH /plateforme/webhook</p>
+                  <JsonBlock code={api.platform.webhookPatchBody} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /plateforme/cles-api</p>
+                  <JsonBlock code={api.platform.apiKeyCreateBody} />
+                </div>
+              </div>
+              {api.platform.notes && (
+                <ul className="space-y-2">
+                  {api.platform.notes.map((note: string) => (
+                    <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("plateforme")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
 
           {/* ── WEBHOOKS ──────────────────────────────────────────── */}
           {sectionActive === "webhooks" && (
@@ -925,6 +1461,10 @@ export function ApiDocumentationContent() {
               <InfoBox variant="warning">
                 {api.webhooks.availability}
               </InfoBox>
+
+              {"configNote" in api.webhooks && api.webhooks.configNote && (
+                <InfoBox variant="tip">{api.webhooks.configNote}</InfoBox>
+              )}
 
               <div className="space-y-3">
                 <p className="text-sm font-semibold">Exemple de payload reçu</p>
@@ -951,7 +1491,7 @@ export function ApiDocumentationContent() {
                     </div>
                   </div>
                   <InfoBox variant="warning">
-                    <span className="font-medium">⚠️ </span>{api.webhooks.security.note}
+                    <span className="font-medium">️ </span>{api.webhooks.security.note}
                   </InfoBox>
                 </div>
               </div>

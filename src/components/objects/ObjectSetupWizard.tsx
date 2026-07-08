@@ -109,8 +109,22 @@ export function ObjectSetupWizard() {
       rechargerAbonnement();
       setObjet(monitored);
       setEtape(2);
-    } catch {
-      setErreurGlobale(w.errors.createFailed);
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { status?: number; data?: { code?: string; message?: string } } };
+      const code = apiErr?.response?.data?.code;
+      const status = apiErr?.response?.status;
+      if (status === 409 && code === "OBJECT_LIMIT_EXCEEDED") {
+        const apiMsg = apiErr?.response?.data?.message ?? "";
+        const limitMatch = apiMsg.match(/Limit:\s*(\d+)/);
+        const limit = limitMatch ? limitMatch[1] : null;
+        setErreurGlobale(
+          limit
+            ? `Votre plan d'abonnement ne vous permet pas d'avoir plus de ${limit} objet(s). Veuillez mettre à niveau votre abonnement.`
+            : "Vous avez atteint la limite d'objets autorisés par votre plan d'abonnement."
+        );
+      } else {
+        setErreurGlobale(w.errors.createFailed);
+      }
     } finally {
       setIsCreating(false);
     }
@@ -401,6 +415,8 @@ export function ObjectSetupWizard() {
 
           <DeviceManagementPanel
             objetId={objet.id}
+            objetNom={objet.nom}
+            parametres={parametres}
             appareil={objet.appareils?.[0]}
             onAppareilUpdate={handleAppareilUpdate}
           />

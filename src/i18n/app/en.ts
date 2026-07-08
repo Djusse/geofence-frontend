@@ -78,7 +78,7 @@ export const appEn: AppContent = {
     logoHome: "Geofence — Home",
   },
   dashboard: {
-    greeting: (name) => (name ? `Hello, ${name} 👋` : "Hello 👋"),
+    greeting: (name) => (name ? `Hello, ${name} ` : "Hello "),
     subtitleParticulier: "My dashboard",
     subtitlePlateforme: "Platform overview",
     stats: {
@@ -550,6 +550,9 @@ export const appEn: AppContent = {
         saving: "Saving…",
         update: "Update",
         save: "Save parameter",
+        mobileSensorId: "Mobile sensor (optional)",
+        mobileSensorIdHint: "Force mapping to a native sensor. Leave empty for automatic name matching.",
+        mobileSensorAuto: "Automatic (name alias)",
       },
       labels: {
         name: "Name",
@@ -684,7 +687,7 @@ export const appEn: AppContent = {
         toleranceHint: (meters) =>
           `The object must pass within ${meters} m of each point.`,
         departure: "Departure",
-        destination: "Destination ★",
+        destination: "Destination ",
         waypoint: (n) => `Point ${n}`,
       },
       defaults: {
@@ -776,6 +779,57 @@ export const appEn: AppContent = {
     },
     integration: {
       title: "Integration examples",
+    },
+    mobileQr: {
+      title: "Mobile setup",
+      description:
+        "Scan this QR code with the Geofence mobile app to pre-fill the sending link and parameters.",
+      instructions: [
+        "Open the Geofence app on your phone",
+        "Onboarding → Scan QR code",
+        "Complete the wizard (connectivity test runs automatically)",
+      ],
+      qrAriaLabel: "Geofence mobile setup QR code",
+      catalogueTitle: "Configured native sensors",
+      catalogueEmpty: "No parameter matches a native mobile sensor.",
+      fictifsTitle: "Fictive sensors that will be created",
+      fictifsEmpty: "No fictive sensor required.",
+      securityTitle: "API key included",
+      securityDescription:
+        "This QR code contains your API key. Only share it with your phone. Regenerate the key if exposed, then scan again.",
+      localhostTitle: "Local network (LAN) testing",
+      localhostDescription:
+        "The dashboard runs on your PC — a phone cannot reach localhost. Set the ingestion base URL reachable from the device (LAN IP of the API host, e.g. http://192.168.x.x:8080/v1/mesures). This base is embedded in the QR instead of localhost.",
+      linkOnlyFallback:
+        "Simplified QR (link only): too many parameters for a full QR. Map parameters manually in the app.",
+      regenerateHint: "After regenerating the API key, scan the QR code again.",
+      downloadPng: "Download QR (PNG)",
+      includeIntervalLabel: "Suggest send interval (30 s)",
+      includeIntervalHint: "Optional — the mobile app keeps its current setting when off.",
+      devBaseUrlLabel: "Measurement URL for mobile (LAN)",
+      devBaseUrlHint: "Base URL only (…/v1/mesures), without object ID or API key.",
+      devBaseUrlApply: "Apply",
+      catalogLabels: {
+        gps_position: "GPS position",
+        gps_vitesse: "Speed",
+        gps_altitude: "Altitude",
+        gps_cap: "Heading",
+        accelerometre: "Acceleration",
+        batterie: "Battery level",
+        batterie_etat: "Charging state",
+        reseau_type: "Network type",
+      },
+      platformAdminNoticeTitle: "Mobile setup (end user)",
+      platformAdminNoticeSubtitle:
+        "The setup QR is for the end user via your app, not for the platform admin.",
+      platformAdminNoticeAlertTitle: "Integrate in your end-user app",
+      platformAdminNoticeDescription:
+        "After instantiation via POST /v1/instances, show the QR from the configurationMobile field in the API response so the end user can configure the Geofence mobile app.",
+      platformAdminNoticePhaseHint:
+        "This notice replaces the QR on the admin dashboard. Use configurationMobile from POST /v1/instances to show the QR in your end-user app.",
+      platformAdminNoticeSupportHint:
+        "Support access to an instance: use dispositif.lienEnvoi and parameter UUIDs, or configurationMobile JSON to regenerate a QR.",
+      platformAdminNoticeDocLink: "API docs — instantiation and end-user QR",
     },
   },
   profile: {
@@ -1457,6 +1511,20 @@ export const appEn: AppContent = {
       delete: "Delete",
       deleteConfirm:
         "Delete this template? Existing objects will not be affected.",
+      b2bIntegrationTitle: "B2B integration",
+      b2bIntegrationDescription:
+        "To create objects from your templates, call POST /v1/instances with the template UUID and your platform API key. The mobile setup QR is shown to the end user in your app — not on this page and not as a daily admin tool.",
+      b2bIntegrationDocLink: "View API documentation",
+      mobileMapping: {
+        cardLabel: "Probable mobile mapping",
+        title: "Mobile mapping preview",
+        hint: "Indicative — based on template names and hints. The actual QR comes from configurationMobile after POST /v1/instances.",
+        empty: "Add named parameters to see the probable mobile mapping.",
+        catalogueTitle: "Catalog sensors",
+        fictifsTitle: "Fictive sensors",
+        catalogueShort: (capteurId) => `catalog (${capteurId})`,
+        fictifShort: "fictive sensor",
+      },
       form: {
         editTitle: "Edit template",
         createTitle: "New template",
@@ -1476,6 +1544,15 @@ export const appEn: AppContent = {
         cancel: "Cancel",
         save: "Save",
         create: "Create",
+        mobileSensorId: "Mobile sensor (optional)",
+        mobileSensorIdHint:
+          "Force mapping to a native sensor. Leave empty for automatic name matching.",
+        mobileSensorAuto: "Automatic (name alias)",
+        unitPlaceholder: "Unit (e.g. °C, km/h)",
+        allowedValuesLabel: "Suggested CHAINE values (optional)",
+        allowedValuesHint:
+          "Comma-separated. Propagated as hints at instantiation; integrators may override.",
+        allowedValuesPlaceholder: "ON, OFF, FAULT",
       },
     },
     overview: { active: "Platform active", inactive: "Inactive" },

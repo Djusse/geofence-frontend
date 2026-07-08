@@ -125,6 +125,8 @@ interface ParametreBase {
   objetId: string;
   nom: string;
   description?: string;
+  /** Mapping explicite vers un capteur catalogue mobile (Phase 4). */
+  capteurMobileId?: string;
   estActif: boolean;
   createdAt: string;
   updatedAt: string;
@@ -238,6 +240,10 @@ export interface DefinitionTypeParametre {
   type: TypeParametre;
   obligatoire: boolean;
   unite?: string;
+  /** Hint mobile : capteur catalogue explicite (ex. gps_position). */
+  capteurMobileId?: string;
+  /** Hint mobile : valeurs CHAINE par défaut propagées à l'instanciation. */
+  valeursAutorisees?: string[];
 }
 
 export interface ModeleObjet {

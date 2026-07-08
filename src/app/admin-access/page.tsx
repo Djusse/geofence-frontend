@@ -83,10 +83,11 @@ export default function AdminAccessPage() {
         {status === "error" && (
           <>
             <ShieldAlert className="size-10 text-destructive" />
-            <p className="text-base font-semibold">Lien invalide ou expiré</p>
+            <p className="text-base font-semibold">Accès refusé</p>
             <p className="text-sm text-muted-foreground">{errorMessage}</p>
             <p className="text-xs text-muted-foreground mt-2">
-              Demandez un nouveau lien à l&apos;opérateur système.
+              En mode permanent, le lien n&apos;est pas révoqué automatiquement. Vérifiez que le backend
+              tourne sur le port 8080 et que l&apos;URL est copiée en entier.
             </p>
           </>
         )}

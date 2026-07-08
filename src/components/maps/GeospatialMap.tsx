@@ -30,6 +30,7 @@ import {
 import L from "leaflet";
 import { Button } from "@/components/ui/button";
 import { Navigation, Compass, MapPin } from "lucide-react";
+import objectsService from "@/lib/objects-service";
 
 // ---------------------------------------------------------------------------
 // Props and interfaces
@@ -62,6 +63,9 @@ interface GeospatialMapProps {
   routes?: RouteConfig[];
   hauteur?: number;
   interactive?: boolean;
+  /** Requis pour l'ETA réel via GET /v1/objets/{id}/eta */
+  objetId?: string;
+  parametreId?: string;
 }
 
 // Helper component to center map on position updates
@@ -80,14 +84,26 @@ export function GeospatialMap({
   routes = [],
   hauteur = 400,
   interactive = true,
+  objetId,
+  parametreId,
 }: GeospatialMapProps) {
   const [calculatingEta, setCalculatingEta] = useState(false);
+  const [etaError, setEtaError] = useState<string | null>(null);
   const [etaResult, setEtaResult] = useState<{
+    destination: string;
     distanceRestante: number;
     vitesseMoyenne: number;
     tempsEstime: string;
     arriveeEstimee: string;
+    confiance: number;
   } | null>(null);
+
+  const hasActiveRoute = routes.length > 0;
+
+  useEffect(() => {
+    setEtaResult(null);
+    setEtaError(null);
+  }, [objetId, parametreId, routes.length]);
 
   // Fix Leaflet default marker icons (must run client-side only)
   useEffect(() => {
@@ -103,50 +119,38 @@ export function GeospatialMap({
   // Default coordinate center
   const centerCoord: [number, number] = [position.lat, position.lng];
 
-  // ETA Calculation function (demand-driven)
-  const handleCalculateEta = () => {
+  // ETA : uniquement si un trajet prédéfini actif est configuré
+  const handleCalculateEta = async () => {
+    if (!hasActiveRoute || !objetId || !parametreId) return;
+
     setCalculatingEta(true);
-    // Simulate API or complex math call
-    setTimeout(() => {
-      // Find remaining distance to first route's end or some mock endpoint
-      const destination = routes[0]?.points?.[routes[0].points.length - 1] || {
-        lat: position.lat + 0.05,
-        lng: position.lng + 0.05,
-      };
+    setEtaError(null);
 
-      // Simple Haversine calculation for mock
-      const R = 6371; // km
-      const dLat = ((destination.lat - position.lat) * Math.PI) / 180;
-      const dLng = ((destination.lng - position.lng) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((position.lat * Math.PI) / 180) *
-          Math.cos((destination.lat * Math.PI) / 180) *
-          Math.sin(dLng / 2) *
-          Math.sin(dLng / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      const distance = parseFloat((R * c).toFixed(2)); // km
-
-      const speed = 45; // average speed in km/h
-      const durationHours = distance / speed;
+    try {
+      const eta = await objectsService.calculerEta(objetId, parametreId);
+      const distanceKm = parseFloat((eta.distanceRestanteMetres / 1000).toFixed(2));
+      const durationHours = distanceKm / Math.max(eta.vitesseMoyenneKmh, 1);
       const minutesTotal = Math.round(durationHours * 60);
       const h = Math.floor(minutesTotal / 60);
       const m = minutesTotal % 60;
 
-      const etaTime = new Date();
-      etaTime.setMinutes(etaTime.getMinutes() + minutesTotal);
-
       setEtaResult({
-        distanceRestante: distance,
-        vitesseMoyenne: speed,
+        destination: eta.destination,
+        distanceRestante: distanceKm,
+        vitesseMoyenne: parseFloat(eta.vitesseMoyenneKmh.toFixed(1)),
         tempsEstime: h > 0 ? `${h} h ${m} min` : `${m} min`,
-        arriveeEstimee: etaTime.toLocaleTimeString("fr-FR", {
+        arriveeEstimee: new Date(eta.heureArriveeEstimee).toLocaleTimeString("fr-FR", {
           hour: "2-digit",
           minute: "2-digit",
         }),
+        confiance: Math.round(eta.niveauConfiance * 100),
       });
+    } catch {
+      setEtaError("Impossible de calculer l'ETA. Vérifiez qu'une position récente existe et qu'un trajet prédéfini est actif.");
+      setEtaResult(null);
+    } finally {
       setCalculatingEta(false);
-    }, 800);
+    }
   };
 
   return (
@@ -271,7 +275,8 @@ export function GeospatialMap({
         )}
       </MapContainer>
 
-      {/* Interactive overlay controls (ETA Widget) */}
+      {/* ETA : visible uniquement si le paramètre a un trajet prédéfini actif */}
+      {hasActiveRoute && (
       <div className="absolute bottom-4 left-4 z-[1000] max-w-xs bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 rounded-xl border p-3.5 shadow-lg space-y-3">
         <div className="space-y-1">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
@@ -279,16 +284,21 @@ export function GeospatialMap({
             Navigation & ETA
           </h4>
           <p className="text-xs text-muted-foreground">
-            Calculez le temps estimé d&apos;arrivée à destination.
+            Distance restante jusqu&apos;à la fin du trajet{" "}
+            <span className="font-medium text-foreground">{routes[0]?.nom}</span>.
           </p>
         </div>
+
+        {etaError && (
+          <p className="text-xs text-destructive">{etaError}</p>
+        )}
 
         {!etaResult ? (
           <Button
             size="sm"
             className="w-full text-xs gap-1.5"
-            onClick={handleCalculateEta}
-            disabled={calculatingEta}
+            onClick={() => void handleCalculateEta()}
+            disabled={calculatingEta || !objetId || !parametreId}
           >
             <Navigation className="size-3.5" />
             {calculatingEta ? "Calcul en cours..." : "Calculer l'ETA"}
@@ -296,6 +306,8 @@ export function GeospatialMap({
         ) : (
           <div className="text-xs space-y-2 border-t pt-2.5">
             <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 font-medium">
+              <div className="text-muted-foreground">Destination</div>
+              <div className="text-right truncate">{etaResult.destination}</div>
               <div className="text-muted-foreground">Dist. restante</div>
               <div className="text-right">{etaResult.distanceRestante} km</div>
               <div className="text-muted-foreground">Vit. moyenne</div>
@@ -308,18 +320,24 @@ export function GeospatialMap({
               <div className="text-right text-primary font-semibold">
                 {etaResult.arriveeEstimee}
               </div>
+              <div className="text-muted-foreground">Confiance</div>
+              <div className="text-right">{etaResult.confiance} %</div>
             </div>
             <Button
               variant="outline"
               size="sm"
               className="w-full h-7 text-[10px] mt-1"
-              onClick={() => setEtaResult(null)}
+              onClick={() => {
+                setEtaResult(null);
+                setEtaError(null);
+              }}
             >
               Réinitialiser
             </Button>
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

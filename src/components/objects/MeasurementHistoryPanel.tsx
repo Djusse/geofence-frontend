@@ -28,6 +28,7 @@ import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 import measurementsService from "@/lib/measurements-service";
+import objectsService from "@/lib/objects-service";
 import type {
   MesureNumerique,
   MesureChaine,
@@ -48,7 +49,7 @@ export function MeasurementHistoryPanel({
   const initialParam = parametres[0]?.id ?? "none";
 
   const [selectedParamId, setSelectedParamId] = useState<string>(initialParam);
-  const [periode, setPeriode] = useState<PeriodeHistorique>("24h");
+  const [periode, setPeriode] = useState<PeriodeHistorique>("30j");
 
   // Measurement data state
   const [mesuresNumeriques, setMesuresNumeriques] = useState<MesureNumerique[]>(
@@ -61,6 +62,18 @@ export function MeasurementHistoryPanel({
 
   const selectedParam = parametres.find((p) => p.id === selectedParamId);
 
+  // Full parameter (with complete rule details) fetched from API
+  const [fullParam, setFullParam] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!selectedParamId || selectedParamId === "none") return;
+    objectsService.obtenirParametre(object.id, selectedParamId)
+      .then((param) => {
+        setFullParam(param);
+      })
+      .catch(() => setFullParam(null));
+  }, [object.id, selectedParamId]);
+
   // Load measurements from backend whenever param or period changes
   const loadMeasurements = useCallback(async () => {
     if (!selectedParamId || selectedParamId === "none" || !selectedParam)
@@ -70,21 +83,28 @@ export function MeasurementHistoryPanel({
     setError(null);
 
     try {
-      if (selectedParam.type === TypeParametre.NUMERIQUE) {
+      // Normalize the type to support both backend values (NUMERIC, STRING) and
+      // frontend enum values (NUMERIQUE, CHAINE) to avoid silent data-load failures.
+      const normalizedType = (selectedParam.type as string).toUpperCase();
+      const isNumeric = normalizedType === "NUMERIQUE" || normalizedType === "NUMERIC";
+      const isChaine = normalizedType === "CHAINE" || normalizedType === "STRING";
+      const isGeo = normalizedType === "GEOSPATIAL";
+
+      if (isNumeric) {
         const data = await measurementsService.listerMesuresNumeriques(
           object.id,
           selectedParamId,
           periode,
         );
         setMesuresNumeriques(data);
-      } else if (selectedParam.type === TypeParametre.CHAINE) {
+      } else if (isChaine) {
         const data = await measurementsService.listerMesuresChaine(
           object.id,
           selectedParamId,
           periode,
         );
         setMesuresChaine(data);
-      } else if (selectedParam.type === TypeParametre.GEOSPATIAL) {
+      } else if (isGeo) {
         const data = await measurementsService.listerMesuresGeospatiales(
           object.id,
           selectedParamId,
@@ -103,11 +123,12 @@ export function MeasurementHistoryPanel({
     void loadMeasurements();
   }, [loadMeasurements]);
 
-  // Reset selected param when parametres change
+  // Reset selected param when parametres change (handles async load where params
+  // arrive after initial render with an empty parametres array)
   useEffect(() => {
     if (
       parametres.length > 0 &&
-      !parametres.find((p) => p.id === selectedParamId)
+      (selectedParamId === "none" || !parametres.find((p) => p.id === selectedParamId))
     ) {
       setSelectedParamId(parametres[0].id);
     }
@@ -119,12 +140,16 @@ export function MeasurementHistoryPanel({
   const refSeuils = useMemo(() => {
     if (!selectedParam || selectedParam.type !== TypeParametre.NUMERIQUE)
       return [];
-    const rules = "regles" in selectedParam ? selectedParam.regles : [];
+    const rules = fullParam && Array.isArray(fullParam.regles)
+      ? fullParam.regles
+      : ("regles" in selectedParam ? selectedParam.regles : []);
+    if (!rules || !Array.isArray(rules)) return [];
     return rules
       .filter(
         (r) =>
-          (r.type as string) === "SEUIL_SIMPLE" ||
-          r.type === TypeRegleAlerte.SEUIL_SIMPLE,
+          r &&
+          ((r.type as string) === "SEUIL_SIMPLE" ||
+            r.type === TypeRegleAlerte.SEUIL_SIMPLE),
       )
       .map((r) => {
         const sr = r as { valeur: number; direction: string; severite: string };
@@ -135,7 +160,7 @@ export function MeasurementHistoryPanel({
           label: `${sr.severite === "critique" ? mh.thresholdCritical : mh.thresholdWarning} (${sr.valeur})`,
         };
       });
-  }, [selectedParam, mh.thresholdCritical, mh.thresholdWarning]);
+  }, [selectedParam, fullParam, mh.thresholdCritical, mh.thresholdWarning]);
 
   // Parse geospatial path from measurements
   const geoPath = useMemo(() => {
@@ -180,8 +205,10 @@ export function MeasurementHistoryPanel({
       return { zones: [], routes: [] };
     }
 
+    // Use full config loaded from API, fall back to selectedParam if not yet loaded
     const config =
-      "configuration" in selectedParam ? selectedParam.configuration : null;
+      (fullParam && fullParam.configuration) ||
+      ("configuration" in selectedParam ? selectedParam.configuration : null);
     if (!config) return { zones: [], routes: [] };
 
     const zones: ZoneConfig[] = [];
@@ -237,7 +264,7 @@ export function MeasurementHistoryPanel({
     }
 
     return { zones, routes };
-  }, [selectedParam]);
+  }, [selectedParam, fullParam]);
 
   const lastGeoPosition =
     geoPath.length > 0 ? geoPath[geoPath.length - 1] : null;
@@ -363,6 +390,103 @@ export function MeasurementHistoryPanel({
               <span>{mh.points(mesuresThrottled.length)}</span>
             </div>
           )}
+
+          {/* Config reminder block */}
+          {fullParam && (
+            <div className="mt-3 p-3 rounded-lg border bg-muted/20 text-xs space-y-2">
+              <div className="font-semibold text-muted-foreground flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                Règles de surveillance configurées :
+              </div>
+              
+              {/* String parameter configuration */}
+              {selectedParam?.type === TypeParametre.CHAINE && fullParam.configuration && (
+                <div className="flex flex-col gap-1.5">
+                  {fullParam.configuration.valeursAutorisees && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-muted-foreground">Valeurs normales :</span>
+                      {fullParam.configuration.valeursAutorisees
+                        .filter((val: string) => !fullParam.configuration.valeursDeclenchantes?.includes(val))
+                        .map((val: string) => (
+                          <Badge
+                            key={val}
+                            variant="outline"
+                            className="text-[10px] py-0 px-1.5 bg-gf-success-muted text-gf-success border-gf-success/20"
+                          >
+                            {val}
+                          </Badge>
+                        ))}
+                    </div>
+                  )}
+                  {fullParam.configuration.valeursDeclenchantes && fullParam.configuration.valeursDeclenchantes.length > 0 && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-muted-foreground">Valeurs d'alerte :</span>
+                      {fullParam.configuration.valeursDeclenchantes.map((val: string) => (
+                        <Badge
+                          key={val}
+                          variant="outline"
+                          className="text-[10px] py-0 px-1.5 bg-destructive/10 text-destructive border-destructive/30 font-semibold"
+                        >
+                          {val}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Numeric parameter configuration */}
+              {selectedParam?.type === TypeParametre.NUMERIQUE && Array.isArray(fullParam.regles) && (
+                <div className="flex flex-wrap gap-3">
+                  {fullParam.regles.length === 0 ? (
+                    <span className="text-muted-foreground italic">Aucun seuil défini pour ce paramètre.</span>
+                  ) : (
+                    fullParam.regles.map((r: any, idx: number) => {
+                      if (r.type === "SEUIL_SIMPLE") {
+                        const directionLabel = r.direction === "min" ? "inférieur à" : "supérieur à";
+                        return (
+                          <div key={idx} className="flex items-center gap-1.5">
+                            <span className="text-muted-foreground capitalize">{r.direction} :</span>
+                            <Badge 
+                              variant="outline" 
+                              className={`text-[10px] py-0 px-1.5 ${
+                                r.severite === "critique"
+                                  ? "bg-destructive/15 text-destructive border-destructive/30 font-semibold"
+                                  : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                              }`}
+                            >
+                              Alerte si {directionLabel} {r.valeur} ({r.severite})
+                            </Badge>
+                          </div>
+                        );
+                      }
+                      if (r.type === "SEUIL_DYNAMIQUE") {
+                        return (
+                          <div key={idx} className="flex items-center gap-1.5">
+                            <span className="text-muted-foreground">Seuils dynamiques :</span>
+                            <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20">
+                              {r.plagesHoraires?.length || 0} plages horaires définies
+                            </Badge>
+                          </div>
+                        );
+                      }
+                      if (r.type === "TENDANCE") {
+                        return (
+                          <div key={idx} className="flex items-center gap-1.5">
+                            <span className="text-muted-foreground">Tendance :</span>
+                            <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20">
+                              {r.typeTendance === "hausse" ? "Hausse" : "Baisse"} de {r.pourcentage}% sur {r.duree / 60} min
+                            </Badge>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </CardHeader>
 
         <CardContent>
@@ -427,6 +551,8 @@ export function MeasurementHistoryPanel({
                 historiquePositions={geoPath}
                 zones={mapConfig.zones}
                 routes={mapConfig.routes}
+                objetId={object.id}
+                parametreId={selectedParamId}
               />
             )}
 
@@ -457,13 +583,18 @@ export function MeasurementHistoryPanel({
                           .slice(-20)
                           .reverse()
                           .map((m, i) => {
-                            const cfg =
-                              selectedParam && "configuration" in selectedParam
-                                ? selectedParam.configuration
-                                : null;
+                            const triggerValues =
+                              fullParam &&
+                              fullParam.configuration &&
+                              fullParam.configuration.valeursDeclenchantes
+                                ? fullParam.configuration.valeursDeclenchantes
+                                : [];
+                            // Match exact value OR substring (e.g. 'en_marche_surchauffe' contains 'surchauffe')
                             const isAlert =
-                              cfg?.valeursDeclenchantes?.includes(m.valeur) ??
-                              false;
+                              triggerValues.length > 0 &&
+                              triggerValues.some(
+                                (v: string) => m.valeur === v || m.valeur.includes(v)
+                              );
                             return (
                               <tr key={i}>
                                 <td className="p-3 text-xs text-muted-foreground">

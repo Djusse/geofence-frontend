@@ -68,6 +68,8 @@ function mapParameterFromBackend(param: any): Parametre {
   return {
     ...param,
     type: mapBackendTypeToFrontend(param.type),
+    // ParametreV1 (résumé objet) n'inclut pas estActif — actif par défaut.
+    estActif: param.estActif !== false,
   };
 }
 
@@ -368,6 +370,27 @@ const objectsService = {
       }
       throw err;
     }
+  },
+
+  /**
+   * ETA vers la fin d'un trajet prédéfini actif (paramètre géospatial uniquement).
+   */
+  async calculerEta(
+    objetId: string,
+    parametreId: string,
+  ): Promise<{
+    destination: string;
+    distanceRestanteMetres: number;
+    vitesseMoyenneKmh: number;
+    heureArriveeEstimee: string;
+    niveauConfiance: number;
+    calculeAt: string;
+  }> {
+    const { data } = await apiClient.get(
+      `/objets/${objetId}/eta`,
+      { params: { parametreId } },
+    );
+    return data;
   },
 };
 

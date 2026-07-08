@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { ParameterBadge } from "@/components/objects/ParameterBadge";
 import { useAppContent } from "@/hooks/useAppContent";
 import { TemplateForm } from "./TemplateForm";
+import { TemplateMobileMappingPreview } from "./TemplateMobileMappingPreview";
 import plateformeService from "@/lib/plateforme-service";
+import { resolveTemplateMobileMappings } from "@/lib/template-mobile-mapping";
 import type { ModeleObjet } from "@/types/objects";
 
 export interface TemplateManagerProps {
@@ -80,13 +82,10 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
           <Code2 className="size-5 text-primary" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="font-semibold text-sm">Intégration B2B</h3>
-          <p className="text-sm text-muted-foreground">
-            Pour créer des objets à partir de vos templates, utilisez le endpoint <code className="font-mono text-xs px-1 py-0.5 bg-muted rounded">POST /v1/instances</code>. 
-            Il vous faudra fournir l&apos;<strong>UUID du template</strong> et vous authentifier avec votre <strong>Clé API Plateforme</strong>.
-          </p>
+          <h3 className="font-semibold text-sm">{t.b2bIntegrationTitle}</h3>
+          <p className="text-sm text-muted-foreground">{t.b2bIntegrationDescription}</p>
           <a href="/documentation-api" target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline mt-2">
-            Voir la documentation API <Webhook className="size-3" />
+            {t.b2bIntegrationDocLink} <Webhook className="size-3" />
           </a>
         </div>
       </div>
@@ -151,7 +150,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                 <p className="text-xs text-muted-foreground mb-2">
                   {t.parameters(tpl.typesParametres.length)}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 mb-3">
                   {tpl.typesParametres.map((p) => (
                     <div key={p.nom} className="flex items-center gap-1">
                       <ParameterBadge type={p.type} />
@@ -163,6 +162,15 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                       )}
                     </div>
                   ))}
+                </div>
+                <div className="pt-2 border-t border-border/50">
+                  <p className="text-[11px] font-medium text-muted-foreground mb-1.5">
+                    {t.mobileMapping.cardLabel}
+                  </p>
+                  <TemplateMobileMappingPreview
+                    mapping={resolveTemplateMobileMappings(tpl.typesParametres)}
+                    compact
+                  />
                 </div>
               </CardContent>
             </Card>

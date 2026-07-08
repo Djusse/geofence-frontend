@@ -57,6 +57,7 @@ import type {
   TrajetPredefiniAvecRegles,
 } from "@/types/geospatial";
 import { validerFormatValeurChaine, validerPlagesHoraires } from "@/lib/validators";
+import { MOBILE_CATALOG_SENSOR_IDS } from "@/lib/mobile-qr-config";
 import type { AppContent } from "@/i18n/app/types";
 
 type ParameterContent = AppContent["objects"]["parameters"];
@@ -1612,6 +1613,7 @@ export function ParameterForm({
     valeurs: [],
     nouvelleValeur: "",
   });
+  const [capteurMobileId, setCapteurMobileId] = useState("");
 
   useEffect(() => {
     if (!open) {
@@ -1631,6 +1633,7 @@ export function ParameterForm({
         });
         setGeoForm({ nom: "", ...DEFAULT_GEO });
         setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
+        setCapteurMobileId("");
       }, 200);
       return () => clearTimeout(resetTimer);
     } else if (initialData) {
@@ -1638,6 +1641,7 @@ export function ParameterForm({
       setSelectedType(initialData.type);
       setEtape(2);
       setBrouillonDisponible(false);
+      setCapteurMobileId(initialData.capteurMobileId ?? "");
       if (initialData.type === TypeParametre.NUMERIQUE) {
         setNumForm(buildNumFormFromParametre(initialData as ParametreNumerique));
       } else if (initialData.type === TypeParametre.GEOSPATIAL) {
@@ -1861,6 +1865,7 @@ export function ParameterForm({
       type: TypeParametre.NUMERIQUE,
       nom: numForm.nom.trim(),
       unite: numForm.unite.trim(),
+      capteurMobileId: capteurMobileId.trim() || undefined,
       regles,
       objetId: objectId,
       estActif: true,
@@ -1876,6 +1881,7 @@ export function ParameterForm({
     return {
       type: TypeParametre.CHAINE,
       nom: strForm.nom.trim(),
+      capteurMobileId: capteurMobileId.trim() || undefined,
       objetId: objectId,
       estActif: true,
       configuration: {
@@ -1891,6 +1897,7 @@ export function ParameterForm({
     return {
       type: TypeParametre.GEOSPATIAL,
       nom: geoForm.nom.trim(),
+      capteurMobileId: capteurMobileId.trim() || undefined,
       objetId: objectId,
       estActif: true,
       configuration,
@@ -2181,6 +2188,25 @@ export function ParameterForm({
                     disabled={isLoading}
                   />
                 )}
+
+                <div className="space-y-2 pt-3 mt-3 border-t">
+                  <Label htmlFor="capteur-mobile-id">{pd.mobileSensorId}</Label>
+                  <select
+                    id="capteur-mobile-id"
+                    value={capteurMobileId}
+                    onChange={(event) => setCapteurMobileId(event.target.value)}
+                    disabled={isLoading}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  >
+                    <option value="">{pd.mobileSensorAuto}</option>
+                    {[...MOBILE_CATALOG_SENSOR_IDS].sort().map((sensorId) => (
+                      <option key={sensorId} value={sensorId}>
+                        {sensorId}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-muted-foreground">{pd.mobileSensorIdHint}</p>
+                </div>
 
                 <DialogFooter className="pt-4">
                   <Button
