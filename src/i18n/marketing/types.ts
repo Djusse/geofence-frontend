@@ -200,6 +200,17 @@ export interface MarketingContent {
       measurements: any;
       measurementsBatch: any;
       objects?: any;
+      parameters?: any;
+      device?: any;
+      alerts?: any;
+      history?: any;
+      geospatial?: any;
+      subscription?: any;
+      profile?: any;
+      photos?: any;
+      exportReports?: any;
+      platform?: any;
+      particulierWorkflow?: any;
       webhooks: any;
       errors: any;
     };

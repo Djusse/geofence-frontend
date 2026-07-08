@@ -551,6 +551,8 @@ export function MeasurementHistoryPanel({
                 historiquePositions={geoPath}
                 zones={mapConfig.zones}
                 routes={mapConfig.routes}
+                objetId={object.id}
+                parametreId={selectedParamId}
               />
             )}
 

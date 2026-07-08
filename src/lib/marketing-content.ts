@@ -14,20 +14,23 @@ export const FEATURE_ICONS: Record<string, LucideIcon> = {
   security: Shield,
 };
 
-// URL de base de l'API - à configurer selon l'environnement
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+// URL de base /v1 — NEXT_PUBLIC_API_URL inclut déjà le suffixe /v1
+export const API_V1_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
+export const API_HOST = API_V1_BASE.replace(/\/v1$/, "");
+/** @deprecated Préférez API_V1_BASE pour les exemples d'endpoints */
+export const API_BASE_URL = API_HOST;
 
 export const API_CODE_EXAMPLES = {
   // Authentification - Login
   login: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/auth/login" \\
+    curl: `curl -X POST "${API_V1_BASE}/auth/login" \\
   -H "Content-Type: application/json" \\
   -d '{
     "email": "utilisateur@example.com",
     "motDePasse": "votreMotDePasse",
     "seRappelerDeMoi": true
   }'`,
-    javascript: `const response = await fetch("${API_BASE_URL}/v1/auth/login", {
+    javascript: `const response = await fetch("${API_V1_BASE}/auth/login", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -44,7 +47,7 @@ const token = data.token;`,
     python: `import requests
 
 response = requests.post(
-    "${API_BASE_URL}/v1/auth/login",
+    "${API_V1_BASE}/auth/login",
     json={
         "email": "utilisateur@example.com",
         "motDePasse": "votreMotDePasse",
@@ -55,7 +58,7 @@ data = response.json()
 token = data["token"]
 print(f"Token: {token}")`,
     java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/auth/login"))
+    .uri(URI.create("${API_V1_BASE}/auth/login"))
     .header("Content-Type", "application/json")
     .POST(HttpRequest.BodyPublishers.ofString("""
         {
@@ -70,7 +73,7 @@ HttpResponse<String> response = client.send(request,
   },
   // Instanciation d'un template
   instanciation: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/instances" \\
+    curl: `curl -X POST "${API_V1_BASE}/instances" \\
   -H "Authorization: Bearer gf_org_VOTRE_CLE_API_PLATEFORME" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -114,7 +117,7 @@ HttpResponse<String> response = client.send(request,
       }
     ]
   }'`,
-    javascript: `const response = await fetch("${API_BASE_URL}/v1/instances", {
+    javascript: `const response = await fetch("${API_V1_BASE}/instances", {
   method: "POST",
   headers: {
     "Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME",
@@ -168,7 +171,7 @@ console.log("Payload QR mobile :", data.configurationMobile);`,
     python: `import requests
 
 response = requests.post(
-    "${API_BASE_URL}/v1/instances",
+    "${API_V1_BASE}/instances",
     headers={"Authorization": "Bearer gf_org_VOTRE_CLE_API_PLATEFORME"},
     json={
         "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75",
@@ -213,7 +216,7 @@ print(f"Objet créé : {data['objetId']}")
 print(f"Clé dispositif : {data['dispositif']['cleAPI']}")
 print("Payload QR mobile :", data.get("configurationMobile"))`,
     java: `HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/instances"))
+    .uri(URI.create("${API_V1_BASE}/instances"))
     .header("Authorization", "Bearer gf_org_VOTRE_CLE_API_PLATEFORME")
     .header("Content-Type", "application/json")
     .POST(HttpRequest.BodyPublishers.ofString("""
@@ -297,7 +300,7 @@ String qrPayload = mapper.writeValueAsString(configMobile);
   // Envoyer une mesure simple
   mesure: {
     curl: `# Exemple 1 — Paramètre numérique (température)
-curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -307,7 +310,7 @@ curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \
   }'
 
 # Exemple 2 — Paramètre STRING (statut machine)
-curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -317,7 +320,7 @@ curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \
   }'
 
 # Exemple 3 — Paramètre GEOSPATIAL (position GPS)
-curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
+curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -H "X-Api-Key: dev_0wt6p5i1z26lrwwdlqv9" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -327,7 +330,7 @@ curl -X POST "${API_BASE_URL}/v1/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \
   }'`,
     javascript: `const objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
 const apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
-const baseUrl = "${API_BASE_URL}/v1/mesures";
+const baseUrl = "${API_V1_BASE}/mesures";
 
 async function envoyerMesure(parametreId, valeur) {
   const response = await fetch(\`\${baseUrl}/\${objetId}\`, {
@@ -362,7 +365,7 @@ from datetime import datetime
 
 objet_id = "39adce46-86f4-4520-819c-d82ea7dfecae"
 api_key  = "dev_0wt6p5i1z26lrwwdlqv9"
-base_url = f"${API_BASE_URL}/v1/mesures/{objet_id}"
+base_url = f"${API_V1_BASE}/mesures/{objet_id}"
 
 def envoyer_mesure(parametre_id: str, valeur):
     resp = requests.post(
@@ -405,7 +408,7 @@ private static HttpResponse<String> envoyerMesure(
     """.formatted(parametreId, valeurJson, Instant.now().toString());
 
     HttpRequest request = HttpRequest.newBuilder()
-        .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId))
+        .uri(URI.create("${API_V1_BASE}/mesures/" + objetId))
         .header("X-Api-Key", apiKey)
         .header("Content-Type", "application/json")
         .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -426,7 +429,7 @@ envoyerMesure(client, objetId, apiKey, "param-uuid-gps",
   },
   // Envoyer un lot de mesures
   mesureBatch: {
-    curl: `curl -X POST "${API_BASE_URL}/v1/mesures/{objetId}/lot" \\
+    curl: `curl -X POST "${API_V1_BASE}/mesures/{objetId}/lot" \\
   -H "X-Api-Key: VOTRE_CLE_API_DISPOSITIF" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -444,7 +447,7 @@ envoyerMesure(client, objetId, apiKey, "param-uuid-gps",
     ]
   }'`,
     javascript: `const objetId = "uuid-de-votre-objet";
-const response = await fetch(\`${API_BASE_URL}/v1/mesures/\${objetId}/lot\`, {
+const response = await fetch(\`${API_V1_BASE}/mesures/\${objetId}/lot\`, {
   method: "POST",
   headers: {
     "X-Api-Key": "VOTRE_CLE_API_DISPOSITIF",
@@ -473,7 +476,7 @@ objet_id = "uuid-de-votre-objet"
 now = datetime.utcnow()
 
 response = requests.post(
-    f"${API_BASE_URL}/v1/mesures/{objet_id}/lot",
+    f"${API_V1_BASE}/mesures/{objet_id}/lot",
     headers={"X-Api-Key": "VOTRE_CLE_API_DISPOSITIF"},
     json={
         "mesures": [
@@ -493,7 +496,7 @@ response = requests.post(
 print(response.json())`,
     java: `String objetId = "uuid-de-votre-objet";
 HttpRequest request = HttpRequest.newBuilder()
-    .uri(URI.create("${API_BASE_URL}/v1/mesures/" + objetId + "/lot"))
+    .uri(URI.create("${API_V1_BASE}/mesures/" + objetId + "/lot"))
     .header("X-Api-Key", "VOTRE_CLE_API_DISPOSITIF")
     .header("Content-Type", "application/json")
     .POST(HttpRequest.BodyPublishers.ofString("""
@@ -635,5 +638,830 @@ public class WebhookVerifier {
         return result.toString();
     }
 }`,
+  },
+
+  register: {
+    curl: `curl -X POST "${API_V1_BASE}/auth/register" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "prenom": "Marie",
+    "nom": "Dupont",
+    "email": "marie.dupont@example.com",
+    "motDePasse": "MotDePasseSecurise123!",
+    "confirmationMotDePasse": "MotDePasseSecurise123!",
+    "isPlateforme": false,
+    "acceptationCGU": true
+  }'`,
+    javascript: `const response = await fetch("${API_V1_BASE}/auth/register", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    prenom: "Marie",
+    nom: "Dupont",
+    email: "marie.dupont@example.com",
+    motDePasse: "MotDePasseSecurise123!",
+    confirmationMotDePasse: "MotDePasseSecurise123!",
+    isPlateforme: false,
+    acceptationCGU: true,
+  }),
+});
+// 201 : { message, emailVerifie } — vérifiez l'email avant de vous connecter`,
+    python: `import requests
+
+response = requests.post(
+    "${API_V1_BASE}/auth/register",
+    json={
+        "prenom": "Marie",
+        "nom": "Dupont",
+        "email": "marie.dupont@example.com",
+        "motDePasse": "MotDePasseSecurise123!",
+        "confirmationMotDePasse": "MotDePasseSecurise123!",
+        "isPlateforme": False,
+        "acceptationCGU": True,
+    },
+)
+print(response.status_code, response.json())`,
+    java: `HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/auth/register"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {
+          "prenom": "Marie",
+          "nom": "Dupont",
+          "email": "marie.dupont@example.com",
+          "motDePasse": "MotDePasseSecurise123!",
+          "confirmationMotDePasse": "MotDePasseSecurise123!",
+          "isPlateforme": false,
+          "acceptationCGU": true
+        }
+    """))
+    .build();`,
+  },
+
+  parcoursParticulier: {
+    curl: `# 1. Connexion JWT
+TOKEN=$(curl -s -X POST "${API_V1_BASE}/auth/login" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"marie@example.com","motDePasse":"secret","seRappelerDeMoi":true}' \\
+  | jq -r '.token')
+
+# 2. Créer un objet (un dispositif est créé automatiquement)
+OBJET=$(curl -s -X POST "${API_V1_BASE}/objets" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"Capteur serre","description":"Serre nord","type":"General"}')
+OBJET_ID=$(echo "$OBJET" | jq -r '.id')
+
+# 3. Ajouter un paramètre numérique
+PARAM=$(curl -s -X POST "${API_V1_BASE}/objets/$OBJET_ID/parametres" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"Température","type":"NUMERIQUE","regles":[{"type":"SEUIL_SIMPLE","direction":"max","valeur":35}]}')
+PARAM_ID=$(echo "$PARAM" | jq -r '.id')
+
+# 4. Récupérer la clé dispositif
+CLE=$(curl -s "${API_V1_BASE}/objets/$OBJET_ID/appareil" \\
+  -H "Authorization: Bearer $TOKEN" | jq -r '.cleAPI')
+
+# 5. Envoyer une mesure (auth dispositif, pas JWT)
+curl -X POST "${API_V1_BASE}/mesures/$OBJET_ID" \\
+  -H "X-Api-Key: $CLE" \\
+  -H "Content-Type: application/json" \\
+  -d "{\\"parametreId\\":\\"$PARAM_ID\\",\\"valeur\\":28.5}"`,
+    javascript: `// Parcours complet particulier — login → objet → paramètre → mesure
+const base = "${API_V1_BASE}";
+
+const { token } = await fetch(\`\${base}/auth/login\`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    email: "marie@example.com",
+    motDePasse: "secret",
+    seRappelerDeMoi: true,
+  }),
+}).then((r) => r.json());
+
+const auth = { Authorization: \`Bearer \${token}\` };
+
+const objet = await fetch(\`\${base}/objets\`, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    nom: "Capteur serre",
+    description: "Serre nord",
+    type: "General",
+  }),
+}).then((r) => r.json());
+
+const parametre = await fetch(\`\${base}/objets/\${objet.id}/parametres\`, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    nom: "Température",
+    type: "NUMERIQUE",
+    regles: [{ type: "SEUIL_SIMPLE", direction: "max", valeur: 35 }],
+  }),
+}).then((r) => r.json());
+
+const appareil = await fetch(\`\${base}/objets/\${objet.id}/appareil\`, {
+  headers: auth,
+}).then((r) => r.json());
+
+await fetch(\`\${base}/mesures/\${objet.id}\`, {
+  method: "POST",
+  headers: {
+    "X-Api-Key": appareil.cleAPI,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    parametreId: parametre.id,
+    valeur: 28.5,
+    horodatage: new Date().toISOString(),
+  }),
+});`,
+    python: `import requests
+from datetime import datetime
+
+base = "${API_V1_BASE}"
+
+login = requests.post(f"{base}/auth/login", json={
+    "email": "marie@example.com",
+    "motDePasse": "secret",
+    "seRappelerDeMoi": True,
+})
+token = login.json()["token"]
+headers = {"Authorization": f"Bearer {token}"}
+
+objet = requests.post(f"{base}/objets", headers=headers, json={
+    "nom": "Capteur serre",
+    "description": "Serre nord",
+    "type": "General",
+}).json()
+
+parametre = requests.post(
+    f"{base}/objets/{objet['id']}/parametres",
+    headers=headers,
+    json={
+        "nom": "Température",
+        "type": "NUMERIQUE",
+        "regles": [{"type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35}],
+    },
+).json()
+
+appareil = requests.get(
+    f"{base}/objets/{objet['id']}/appareil",
+    headers=headers,
+).json()
+
+requests.post(
+    f"{base}/mesures/{objet['id']}",
+    headers={"X-Api-Key": appareil["cleAPI"]},
+    json={
+        "parametreId": parametre["id"],
+        "valeur": 28.5,
+        "horodatage": datetime.utcnow().isoformat() + "Z",
+    },
+)`,
+    java: `// 1. POST ${API_V1_BASE}/auth/login → token
+// 2. POST ${API_V1_BASE}/objets (Bearer token) → objetId
+// 3. POST ${API_V1_BASE}/objets/{id}/parametres → parametreId
+// 4. GET  ${API_V1_BASE}/objets/{id}/appareil → cleAPI
+// 5. POST ${API_V1_BASE}/mesures/{id} (X-Api-Key) avec parametreId + valeur`,
+  },
+
+  objets: {
+    curl: `# Lister les objets (paginé)
+curl "${API_V1_BASE}/objets?page=1&limite=10" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Créer un objet
+curl -X POST "${API_V1_BASE}/objets" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"Camion 42","description":"Zone nord","type":"General"}'
+
+# Détail, mise à jour, suppression
+curl "${API_V1_BASE}/objets/OBJET_UUID" -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+curl -X PUT "${API_V1_BASE}/objets/OBJET_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"Camion 42 bis","description":"Mis à jour"}'
+curl -X DELETE "${API_V1_BASE}/objets/OBJET_UUID" -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const token = "VOTRE_TOKEN_JWT";
+const auth = { Authorization: \`Bearer \${token}\` };
+const base = "${API_V1_BASE}/objets";
+
+const liste = await fetch(\`\${base}?page=1&limite=10\`, { headers: auth }).then((r) => r.json());
+
+const cree = await fetch(base, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({ nom: "Camion 42", description: "Zone nord", type: "General" }),
+}).then((r) => r.json());
+
+const detail = await fetch(\`\${base}/\${cree.id}\`, { headers: auth }).then((r) => r.json());`,
+    python: `import requests
+
+token = "VOTRE_TOKEN_JWT"
+headers = {"Authorization": f"Bearer {token}"}
+base = "${API_V1_BASE}/objets"
+
+liste = requests.get(base, headers=headers, params={"page": 1, "limite": 10}).json()
+cree = requests.post(base, headers=headers, json={
+    "nom": "Camion 42",
+    "description": "Zone nord",
+    "type": "General",
+}).json()
+detail = requests.get(f"{base}/{cree['id']}", headers=headers).json()`,
+    java: `HttpRequest list = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets?page=1&limite=10"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  parametres: {
+    curl: `# Lister les paramètres d'un objet
+curl "${API_V1_BASE}/objets/OBJET_UUID/parametres" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Créer un paramètre STRING avec alertes
+curl -X POST "${API_V1_BASE}/objets/OBJET_UUID/parametres" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "nom": "Statut porte",
+    "type": "CHAINE",
+    "configuration": {
+      "valeursAutorisees": ["OUVERTE", "FERMEE", "FORCEE"],
+      "valeursDeclenchantes": ["FORCEE"]
+    }
+  }'
+
+# Mettre à jour les règles
+curl -X PUT "${API_V1_BASE}/objets/OBJET_UUID/parametres/PARAM_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"regles":[{"type":"SEUIL_SIMPLE","direction":"max","valeur":40}]}'`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+const objetId = "OBJET_UUID";
+const base = \`${API_V1_BASE}/objets/\${objetId}/parametres\`;
+
+const liste = await fetch(base, { headers: auth }).then((r) => r.json());
+
+const cree = await fetch(base, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    nom: "Statut porte",
+    type: "CHAINE",
+    configuration: {
+      valeursAutorisees: ["OUVERTE", "FERMEE", "FORCEE"],
+      valeursDeclenchantes: ["FORCEE"],
+    },
+  }),
+}).then((r) => r.json());`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+objet_id = "OBJET_UUID"
+base = f"${API_V1_BASE}/objets/{objet_id}/parametres"
+
+liste = requests.get(base, headers=headers).json()
+cree = requests.post(base, headers=headers, json={
+    "nom": "Statut porte",
+    "type": "CHAINE",
+    "configuration": {
+        "valeursAutorisees": ["OUVERTE", "FERMEE", "FORCEE"],
+        "valeursDeclenchantes": ["FORCEE"],
+    },
+}).json()`,
+    java: `HttpRequest create = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/parametres"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {"nom":"Température","type":"NUMERIQUE","regles":[
+          {"type":"SEUIL_SIMPLE","direction":"max","valeur":35}
+        ]}
+    """))
+    .build();`,
+  },
+
+  appareil: {
+    curl: `# Récupérer la clé dispositif (créée avec l'objet)
+curl "${API_V1_BASE}/objets/OBJET_UUID/appareil" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Régénérer la clé (invalide l'ancienne)
+curl -X POST "${API_V1_BASE}/objets/OBJET_UUID/appareil/regenerer-cle" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+const objetId = "OBJET_UUID";
+
+const appareil = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/appareil\`,
+  { headers: auth }
+).then((r) => r.json());
+// { id, nom, cleAPI, lienEnvoi, actif }
+
+const regen = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/appareil/regenerer-cle\`,
+  { method: "POST", headers: auth }
+).then((r) => r.json());`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+objet_id = "OBJET_UUID"
+
+appareil = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/appareil",
+    headers=headers,
+).json()
+
+regen = requests.post(
+    f"${API_V1_BASE}/objets/{objet_id}/appareil/regenerer-cle",
+    headers=headers,
+).json()`,
+    java: `HttpRequest getDevice = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/appareil"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  alertes: {
+    curl: `# Lister les alertes (filtres optionnels)
+curl "${API_V1_BASE}/alertes?page=1&limite=20&estLue=false" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Marquer une alerte comme lue
+curl -X POST "${API_V1_BASE}/alertes/ALERTE_UUID/marquer-lue" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Marquer toutes comme lues
+curl -X POST "${API_V1_BASE}/alertes/marquer-toutes-lues" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+
+const alertes = await fetch(
+  \`${API_V1_BASE}/alertes?page=1&limite=20&estLue=false\`,
+  { headers: auth }
+).then((r) => r.json());
+// { contenu, total, page, taillePage, ... }
+
+await fetch(\`${API_V1_BASE}/alertes/\${alertes.contenu[0].id}/marquer-lue\`, {
+  method: "POST",
+  headers: auth,
+});`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+
+alertes = requests.get(
+    "${API_V1_BASE}/alertes",
+    headers=headers,
+    params={"page": 1, "limite": 20, "estLue": False},
+).json()
+
+if alertes.get("contenu"):
+    requests.post(
+        f"${API_V1_BASE}/alertes/{alertes['contenu'][0]['id']}/marquer-lue",
+        headers=headers,
+    )`,
+    java: `HttpRequest list = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/alertes?page=1&limite=20"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  historiqueMesures: {
+    curl: `curl "${API_V1_BASE}/objets/OBJET_UUID/mesures?parametreId=PARAM_UUID&dateDebut=2026-06-01T00:00:00Z&dateFin=2026-06-09T23:59:59Z" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+const params = new URLSearchParams({
+  parametreId: "PARAM_UUID",
+  dateDebut: "2026-06-01T00:00:00Z",
+  dateFin: "2026-06-09T23:59:59Z",
+});
+
+const historique = await fetch(
+  \`${API_V1_BASE}/objets/OBJET_UUID/mesures?\${params}\`,
+  { headers: auth }
+).then((r) => r.json());`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+historique = requests.get(
+    "${API_V1_BASE}/objets/OBJET_UUID/mesures",
+    headers=headers,
+    params={
+        "parametreId": "PARAM_UUID",
+        "dateDebut": "2026-06-01T00:00:00Z",
+        "dateFin": "2026-06-09T23:59:59Z",
+    },
+).json()`,
+    java: `HttpRequest history = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/mesures?parametreId=PARAM_UUID&dateDebut=2026-06-01T00:00:00Z&dateFin=2026-06-09T23:59:59Z"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  geoPosition: {
+    curl: `# Dernière position GPS structurée
+curl "${API_V1_BASE}/objets/OBJET_UUID/position?parametreId=PARAM_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Dernière valeur (tout type) via le détail paramètre
+curl "${API_V1_BASE}/objets/OBJET_UUID/parametres/PARAM_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+# → champ "derniereValeur" dans la réponse`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+
+// Position GPS structurée (GEOSPATIAL)
+const position = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/position?parametreId=\${parametreId}\`,
+  { headers: auth }
+).then((r) => r.json());
+// { parametreId, objetId, mesure: { position }, timestamp }
+
+// Dernière valeur (NUMERIQUE, CHAINE ou GEOSPATIAL) — champ universel
+const parametre = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/parametres/\${parametreId}\`,
+  { headers: auth }
+).then((r) => r.json());
+console.log(parametre.derniereValeur);`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+
+position = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/position",
+    headers=headers,
+    params={"parametreId": parametre_id},
+).json()
+
+parametre = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/parametres/{parametre_id}",
+    headers=headers,
+).json()
+print(parametre["derniereValeur"])`,
+    java: `HttpRequest position = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/position?parametreId=PARAM_UUID"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  geoEta: {
+    curl: `# ETA le long du trajet prédéfini actif
+curl "${API_V1_BASE}/objets/OBJET_UUID/eta?parametreId=PARAM_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Historique trajet GPS (LineString)
+curl "${API_V1_BASE}/objets/OBJET_UUID/historique?parametreId=PARAM_UUID&dateDebut=2026-06-01T00:00:00Z&dateFin=2026-06-09T23:59:59Z" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+
+const eta = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/eta?parametreId=\${parametreId}\`,
+  { headers: auth }
+).then((r) => r.json());
+// distanceRestanteMetres calculée le long du trajet prédéfini
+
+const trajet = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/historique?parametreId=\${parametreId}&dateDebut=\${debut}&dateFin=\${fin}\`,
+  { headers: auth }
+).then((r) => r.json());`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+
+eta = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/eta",
+    headers=headers,
+    params={"parametreId": parametre_id},
+).json()
+
+trajet = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/historique",
+    headers=headers,
+    params={
+        "parametreId": parametre_id,
+        "dateDebut": "2026-06-01T00:00:00Z",
+        "dateFin": "2026-06-09T23:59:59Z",
+    },
+).json()`,
+    java: `HttpRequest eta = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/eta?parametreId=PARAM_UUID"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  verifyEmail: {
+    curl: `# Valider l'email après inscription
+curl -X POST "${API_V1_BASE}/auth/verify-email" \\
+  -H "Content-Type: application/json" \\
+  -d '{"token": "TOKEN_RECU_PAR_EMAIL"}'
+
+# Renvoyer l'email de vérification
+curl -X POST "${API_V1_BASE}/auth/resend-verification" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email": "utilisateur@example.com"}'`,
+    javascript: `// Valider l'email
+await fetch("${API_V1_BASE}/auth/verify-email", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ token: "TOKEN_RECU_PAR_EMAIL" }),
+});
+
+// Renvoyer l'email
+await fetch("${API_V1_BASE}/auth/resend-verification", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: "utilisateur@example.com" }),
+});`,
+    python: `import requests
+
+requests.post(
+    "${API_V1_BASE}/auth/verify-email",
+    json={"token": "TOKEN_RECU_PAR_EMAIL"},
+)
+
+requests.post(
+    "${API_V1_BASE}/auth/resend-verification",
+    json={"email": "utilisateur@example.com"},
+)`,
+    java: `HttpRequest verify = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/auth/verify-email"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {"token":"TOKEN_RECU_PAR_EMAIL"}
+    """))
+    .build();`,
+  },
+
+  profil: {
+    curl: `# Mettre à jour le profil
+curl -X PATCH "${API_V1_BASE}/profil" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"prenom":"Marie","nom":"Dupont"}'
+
+# Changer le mot de passe
+curl -X POST "${API_V1_BASE}/profil/changer-mot-de-passe" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"motDePasseActuel":"ancien","nouveauMotDePasse":"nouveau123!","confirmationMotDePasse":"nouveau123!"}'`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+
+await fetch("${API_V1_BASE}/profil", {
+  method: "PATCH",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({ prenom: "Marie", nom: "Dupont" }),
+});
+
+await fetch("${API_V1_BASE}/profil/preferences", {
+  method: "PATCH",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    langue: "fr",
+    fuseauHoraire: "Europe/Paris",
+    notificationsEmail: true,
+    theme: "system",
+  }),
+});`,
+    python: `import requests
+
+headers = {
+    "Authorization": "Bearer VOTRE_TOKEN_JWT",
+    "Content-Type": "application/json",
+}
+
+requests.patch(
+    "${API_V1_BASE}/profil",
+    headers=headers,
+    json={"prenom": "Marie", "nom": "Dupont"},
+)
+
+requests.patch(
+    "${API_V1_BASE}/profil/preferences",
+    headers=headers,
+    json={"langue": "fr", "fuseauHoraire": "Europe/Paris", "notificationsEmail": True},
+)`,
+    java: `HttpRequest update = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/profil"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .header("Content-Type", "application/json")
+    .method("PATCH", HttpRequest.BodyPublishers.ofString("""
+        {"prenom":"Marie","nom":"Dupont"}
+    """))
+    .build();`,
+  },
+
+  photos: {
+    curl: `# Lister les photos
+curl "${API_V1_BASE}/objets/OBJET_UUID/photos" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"
+
+# Uploader une photo (multipart)
+curl -X POST "${API_V1_BASE}/objets/OBJET_UUID/photos" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -F "file=@/chemin/vers/photo.jpg"
+
+# Supprimer une photo
+curl -X DELETE "${API_V1_BASE}/objets/OBJET_UUID/photos/PHOTO_UUID" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT"`,
+    javascript: `const auth = { Authorization: "Bearer VOTRE_TOKEN_JWT" };
+const objetId = "OBJET_UUID";
+
+const photos = await fetch(
+  \`${API_V1_BASE}/objets/\${objetId}/photos\`,
+  { headers: auth }
+).then((r) => r.json());
+
+const form = new FormData();
+form.append("file", fileInput.files[0]);
+await fetch(\`${API_V1_BASE}/objets/\${objetId}/photos\`, {
+  method: "POST",
+  headers: auth,
+  body: form,
+});`,
+    python: `import requests
+
+headers = {"Authorization": "Bearer VOTRE_TOKEN_JWT"}
+objet_id = "OBJET_UUID"
+
+photos = requests.get(
+    f"${API_V1_BASE}/objets/{objet_id}/photos",
+    headers=headers,
+).json()
+
+with open("photo.jpg", "rb") as f:
+    requests.post(
+        f"${API_V1_BASE}/objets/{objet_id}/photos",
+        headers=headers,
+        files={"file": f},
+    )`,
+    java: `HttpRequest list = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/objets/OBJET_UUID/photos"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .GET().build();`,
+  },
+
+  exportRapports: {
+    curl: `# Export de mesures
+curl -X POST "${API_V1_BASE}/export/mesures" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreIds": ["PARAM_UUID"],
+    "plageDate": {
+      "debut": "2026-06-01T00:00:00Z",
+      "fin": "2026-06-09T23:59:59Z"
+    },
+    "limite": 10000
+  }'
+
+# Générer un rapport
+curl -X POST "${API_V1_BASE}/rapports/generer" \\
+  -H "Authorization: Bearer VOTRE_TOKEN_JWT" \\
+  -H "Content-Type: application/json" \\
+  -d '{"portee":"objet","parametreIds":["PARAM_UUID"],"objetIds":["OBJET_UUID"]}'`,
+    javascript: `const auth = {
+  Authorization: "Bearer VOTRE_TOKEN_JWT",
+  "Content-Type": "application/json",
+};
+
+const exportData = await fetch("${API_V1_BASE}/export/mesures", {
+  method: "POST",
+  headers: auth,
+  body: JSON.stringify({
+    parametreIds: ["PARAM_UUID"],
+    plageDate: {
+      debut: "2026-06-01T00:00:00Z",
+      fin: "2026-06-09T23:59:59Z",
+    },
+    limite: 10000,
+  }),
+}).then((r) => r.json());
+
+const rapport = await fetch("${API_V1_BASE}/rapports/generer", {
+  method: "POST",
+  headers: auth,
+  body: JSON.stringify({
+    portee: "objet",
+    parametreIds: ["PARAM_UUID"],
+    objetIds: ["OBJET_UUID"],
+  }),
+}).then((r) => r.json());`,
+    python: `import requests
+
+headers = {
+    "Authorization": "Bearer VOTRE_TOKEN_JWT",
+    "Content-Type": "application/json",
+}
+
+export_data = requests.post(
+    "${API_V1_BASE}/export/mesures",
+    headers=headers,
+    json={
+        "parametreIds": ["PARAM_UUID"],
+        "plageDate": {
+            "debut": "2026-06-01T00:00:00Z",
+            "fin": "2026-06-09T23:59:59Z",
+        },
+        "limite": 10000,
+    },
+).json()
+
+rapport = requests.post(
+    "${API_V1_BASE}/rapports/generer",
+    headers=headers,
+    json={
+        "portee": "objet",
+        "parametreIds": ["PARAM_UUID"],
+        "objetIds": ["OBJET_UUID"],
+    },
+).json()`,
+    java: `HttpRequest export = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/export/mesures"))
+    .header("Authorization", "Bearer VOTRE_TOKEN_JWT")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+        {"parametreIds":["PARAM_UUID"],"limite":10000}
+    """))
+    .build();`,
+  },
+
+  plateforme: {
+    curl: `# Lister les templates (JWT plateforme)
+curl "${API_V1_BASE}/plateforme/templates" \\
+  -H "Authorization: Bearer VOTRE_JWT_PLATEFORME"
+
+# Créer une clé API gf_org_
+curl -X POST "${API_V1_BASE}/plateforme/cles-api" \\
+  -H "Authorization: Bearer VOTRE_JWT_PLATEFORME" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"Production ERP"}'
+
+# Configurer le webhook
+curl -X PATCH "${API_V1_BASE}/plateforme/webhook" \\
+  -H "Authorization: Bearer VOTRE_JWT_PLATEFORME" \\
+  -H "Content-Type: application/json" \\
+  -d '{"url":"https://votre-app.com/webhooks/geofence","secret":"hmac-secret","estActive":true}'`,
+    javascript: `const auth = {
+  Authorization: "Bearer VOTRE_JWT_PLATEFORME",
+  "Content-Type": "application/json",
+};
+
+const templates = await fetch("${API_V1_BASE}/plateforme/templates", {
+  headers: auth,
+}).then((r) => r.json());
+
+const cle = await fetch("${API_V1_BASE}/plateforme/cles-api", {
+  method: "POST",
+  headers: auth,
+  body: JSON.stringify({ nom: "Production ERP" }),
+}).then((r) => r.json());
+// cle.valeur = gf_org_… (visible une seule fois)
+
+await fetch("${API_V1_BASE}/plateforme/webhook", {
+  method: "PATCH",
+  headers: auth,
+  body: JSON.stringify({
+    url: "https://votre-app.com/webhooks/geofence",
+    secret: "hmac-secret",
+    estActive: true,
+  }),
+});`,
+    python: `import requests
+
+headers = {
+    "Authorization": "Bearer VOTRE_JWT_PLATEFORME",
+    "Content-Type": "application/json",
+}
+
+templates = requests.get(
+    "${API_V1_BASE}/plateforme/templates",
+    headers=headers,
+).json()
+
+cle = requests.post(
+    "${API_V1_BASE}/plateforme/cles-api",
+    headers=headers,
+    json={"nom": "Production ERP"},
+).json()
+
+requests.patch(
+    "${API_V1_BASE}/plateforme/webhook",
+    headers=headers,
+    json={
+        "url": "https://votre-app.com/webhooks/geofence",
+        "secret": "hmac-secret",
+        "estActive": True,
+    },
+)`,
+    java: `HttpRequest templates = HttpRequest.newBuilder()
+    .uri(URI.create("${API_V1_BASE}/plateforme/templates"))
+    .header("Authorization", "Bearer VOTRE_JWT_PLATEFORME")
+    .GET().build();`,
   },
 };

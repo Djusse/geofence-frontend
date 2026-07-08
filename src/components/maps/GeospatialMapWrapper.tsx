@@ -24,6 +24,8 @@ interface GeospatialMapWrapperProps {
   routes?: RouteConfig[];
   hauteur?: number;
   interactive?: boolean;
+  objetId?: string;
+  parametreId?: string;
 }
 
 export function GeospatialMapWrapper(props: GeospatialMapWrapperProps) {

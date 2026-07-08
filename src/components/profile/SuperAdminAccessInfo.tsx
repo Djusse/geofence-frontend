@@ -34,7 +34,8 @@ export function SuperAdminAccessInfo() {
             <p className="text-sm font-medium">Accès par magic link</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               La connexion se fait via un lien signé HMAC envoyé directement par le serveur.
-              Le lien est permanent et ne peut être révoqué que manuellement depuis le serveur.
+              En mode permanent, le lien reste valide tant que la clé de signature serveur
+              ({`GEOFENCE_ADMIN_LINK_SECRET`}) n&apos;a pas changé.
             </p>
           </div>
         </div>

@@ -416,25 +416,38 @@ export const marketingFr: MarketingContent = {
     api: {
       title: "Documentation API",
       description:
-        "Intégrez Geofence à vos dispositifs et applications. Authentification JWT ou clé API dispositif, format JSON, webhooks pour les alertes plateforme.",
+        "Référence complète pour intégrer Geofence : parcours particulier (JWT), envoi de mesures (clé dispositif) et instanciation B2B (clé plateforme). Exemples cURL, JavaScript, Python et Java.",
       navLabel: "Sections de la documentation",
       badge: "API REST v1",
-      baseUrl: "http://localhost:8080",
+      baseUrl: "http://localhost:8080/v1",
       sections: [
         { id: "introduction", titre: "Introduction" },
+        { id: "parcours-particulier", titre: "Parcours particulier" },
         { id: "authentification", titre: "Authentification" },
-        { id: "instanciation", titre: "Instanciation (B2B)" },
+        { id: "inscription", titre: "Inscription" },
+        { id: "objets", titre: "Objets" },
+        { id: "parametres", titre: "Paramètres" },
+        { id: "appareil", titre: "Appareil" },
         { id: "mesures", titre: "Mesures" },
         { id: "mesures-batch", titre: "Mesures par lot" },
+        { id: "historique-mesures", titre: "Historique" },
+        { id: "geospatial", titre: "Géospatial & ETA" },
+        { id: "alertes", titre: "Alertes" },
+        { id: "abonnement", titre: "Abonnement" },
+        { id: "profil", titre: "Profil & compte" },
+        { id: "photos", titre: "Photos" },
+        { id: "export-rapports", titre: "Export & rapports" },
+        { id: "instanciation", titre: "Instanciation (B2B)" },
+        { id: "plateforme", titre: "API plateforme" },
         { id: "webhooks", titre: "Webhooks" },
         { id: "erreurs", titre: "Codes d'erreur" },
       ],
       introduction: {
         title: "Introduction",
-        body: "L'API Geofence expose des endpoints REST sous /v1. Toutes les requêtes utilisent JSON et HTTPS. Les réponses paginées suivent le format ReponsePaginee avec les champs : contenu, total, page, taillePage.",
+        body: "L'API Geofence expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient contenu, total, page et taillePage.",
         baseUrl: "URL de base",
-        baseUrlValue: "http://localhost:8080",
-        baseUrlNote: "En production, remplacez par votre domaine configuré.",
+        baseUrlValue: "http://localhost:8080/v1",
+        baseUrlNote: "En local, le frontend pointe souvent vers http://localhost:8080/v1. En production, remplacez par votre domaine.",
         format: "Format des données",
         formatValue: "JSON (Content-Type: application/json)",
         encoding: "Encodage",
@@ -446,39 +459,468 @@ export const marketingFr: MarketingContent = {
   "page": 1,
   "taillePage": 10
 }`,
+        authModes: [
+          { label: "JWT Bearer", usage: "Compte particulier ou plateforme : objets, paramètres, alertes, profil" },
+          { label: "X-Api-Key dev_…", usage: "Capteurs et scripts : POST /v1/mesures/{objetId}" },
+          { label: "Bearer gf_org_…", usage: "Intégrateurs B2B : POST /v1/instances" },
+        ],
+      },
+      particulierWorkflow: {
+        title: "Parcours particulier",
+        subtitle: "Flux typique pour un compte individuel : de la connexion à l'envoi de la première mesure.",
+        steps: [
+          { step: 1, title: "Inscription & vérification email", endpoint: "POST /v1/auth/register puis POST /v1/auth/verify-email" },
+          { step: 2, title: "Connexion JWT", endpoint: "POST /v1/auth/login → token" },
+          { step: 3, title: "Créer un objet", endpoint: "POST /v1/objets (un dispositif est créé automatiquement)" },
+          { step: 4, title: "Ajouter des paramètres", endpoint: "POST /v1/objets/{id}/parametres" },
+          { step: 5, title: "Récupérer la clé dispositif", endpoint: "GET /v1/objets/{id}/appareil → cleAPI" },
+          { step: 6, title: "Envoyer des mesures", endpoint: "POST /v1/mesures/{id} avec X-Api-Key (sans JWT)" },
+          { step: 7, title: "Consulter alertes, historique & position", endpoint: "GET /v1/alertes · GET /v1/objets/{id}/mesures · GET /v1/objets/{id}/position · GET /v1/objets/{id}/eta" },
+        ],
+        note: "Le paramètreId utilisé dans les mesures provient de POST /v1/objets/{id}/parametres, pas de l'instanciation B2B.",
       },
       auth: {
         title: "Authentification",
-        intro: "L'API Geofence B2B supporte deux types d'authentification selon l'action :",
+        intro: "Choisissez le mode selon l'action : session utilisateur (JWT), envoi capteur (clé dispositif) ou instanciation programmatique (clé plateforme).",
         jwt: {
-          title: "Clé API Plateforme (Instanciation)",
-          description: "Pour la création dynamique d'objets à partir de vos templates.",
-          endpoint: "POST /v1/instances",
+          title: "JWT — Connexion utilisateur",
+          description: "Pour gérer objets, paramètres, alertes, profil et abonnement depuis votre application ou des scripts d'administration.",
+          endpoint: "POST /v1/auth/login",
           requestBody: `{
-  "typeObjetId": "uuid-du-template",
-  "nom": "Camion Test",
-  "identifiantUtilisateur": "user_123"
+  "email": "utilisateur@example.com",
+  "motDePasse": "votreMotDePasse",
+  "seRappelerDeMoi": true
 }`,
           responseBody: `{
-  "objetId": "uuid",
-  "dispositif": {
-    "cleAPI": "dev_xyz...",
-    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_xyz..."
-  }
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "utilisateur": {
+    "id": "uuid",
+    "prenom": "Marie",
+    "nom": "Dupont",
+    "email": "utilisateur@example.com",
+    "role": "PARTICULIER"
+  },
+  "plateformeId": "uuid"
 }`,
-          usage: "Utilisez la clé API Plateforme (gf_org_...) générée depuis votre tableau de bord :",
-          usageExample: "Authorization: Bearer gf_org_...",
+          usage: "Incluez le token dans vos requêtes protégées :",
+          usageExample: "Authorization: Bearer eyJhbGciOiJIUzI1NiIs...",
+          otherEndpoints: [
+            { method: "GET", path: "/v1/auth/me", description: "Profil de la session courante" },
+            { method: "POST", path: "/v1/auth/refresh", description: "Renouveler le token" },
+            { method: "POST", path: "/v1/auth/logout", description: "Révoquer le token courant" },
+            { method: "POST", path: "/v1/auth/mot-de-passe-oublie", description: "Demande de réinitialisation par email" },
+            { method: "POST", path: "/v1/auth/reinitialiser-mot-de-passe", description: "Réinitialiser avec le token reçu par email" },
+            { method: "POST", path: "/v1/auth/verify-email", description: "Valider l'email après inscription (corps : { token })" },
+            { method: "POST", path: "/v1/auth/resend-verification", description: "Renvoyer l'email de vérification (corps : { email })" },
+          ],
+        },
+        platformKey: {
+          title: "Clé API plateforme (B2B)",
+          description: "Pour instancier des objets à partir de templates sans session utilisateur finale.",
+          endpoint: "POST /v1/instances",
+          usage: "Clé générée dans Paramètres plateforme (préfixe gf_org_) :",
+          usageExample: "Authorization: Bearer gf_org_VOTRE_CLE",
         },
         deviceKey: {
-          title: "Clé API Dispositif",
-          description: "Pour l'envoi de mesures depuis vos capteurs IoT sans session utilisateur. Chaque objet dispose de sa propre clé API.",
-          where: "Obtenez la clé via le tableau de bord dans Objets > [Votre objet] > Dispositif",
-          usage: "Deux méthodes d'utilisation :",
+          title: "Clé API dispositif",
+          description: "Pour l'envoi de mesures depuis capteurs, gateways ou scripts — sans session JWT.",
+          where: "Dashboard : Objets → [votre objet] → Dispositif, ou GET /v1/objets/{id}/appareil",
+          usage: "Deux méthodes d'authentification :",
           method1: "En-tête HTTP (recommandé)",
-          method1Example: "X-Api-Key: VOTRE_CLE_API_DISPOSITIF",
+          method1Example: "X-Api-Key: dev_VOTRE_CLE_DISPOSITIF",
           method2: "Paramètre de requête",
-          method2Example: "?apiKey=VOTRE_CLE_API_DISPOSITIF",
+          method2Example: "?apiKey=dev_VOTRE_CLE_DISPOSITIF",
         },
+      },
+      register: {
+        title: "Inscription",
+        description: "Créer un compte particulier (isPlateforme: false) ou plateforme développeur (isPlateforme: true). Un email de vérification est envoyé avant la première connexion.",
+        endpoint: "POST /v1/auth/register",
+        requestBody: `{
+  "prenom": "Marie",
+  "nom": "Dupont",
+  "email": "marie.dupont@example.com",
+  "motDePasse": "MotDePasseSecurise123!",
+  "confirmationMotDePasse": "MotDePasseSecurise123!",
+  "isPlateforme": false,
+  "acceptationCGU": true
+}`,
+        responseBody: `{
+  "message": "Un email de vérification a été envoyé.",
+  "emailVerifie": false
+}`,
+        notes: [
+          "isPlateforme: false → compte particulier ; true → compte plateforme (champs nomPlateforme, secteurActivite requis)",
+          "acceptationCGU doit être true",
+          "Les deux mots de passe doivent être identiques",
+        ],
+        verifyEmail: {
+          endpoint: "POST /v1/auth/verify-email",
+          requestBody: `{ "token": "token-recu-par-email" }`,
+          responseBody: `{ "message": "Email vérifié avec succès.", "emailVerifie": true }`,
+        },
+        resendVerification: {
+          endpoint: "POST /v1/auth/resend-verification",
+          requestBody: `{ "email": "marie.dupont@example.com" }`,
+          responseBody: `{ "message": "Si le compte existe, un email a été envoyé." }`,
+        },
+      },
+      objects: {
+        title: "Gestion des objets",
+        description: "Les objets sont les entités surveillées (véhicules, capteurs, équipements). La création provisionne automatiquement un dispositif avec clé API.",
+        endpoints: [
+          { method: "GET", path: "/v1/objets", description: "Liste paginée de vos objets", auth: "JWT" },
+          { method: "POST", path: "/v1/objets", description: "Créer un objet (+ dispositif)", auth: "JWT" },
+          { method: "GET", path: "/v1/objets/{objetId}", description: "Détail d'un objet", auth: "JWT" },
+          { method: "PUT", path: "/v1/objets/{objetId}", description: "Mettre à jour nom, description, type", auth: "JWT" },
+          { method: "DELETE", path: "/v1/objets/{objetId}", description: "Supprimer un objet", auth: "JWT" },
+        ],
+        queryParams: [
+          { name: "page", type: "number", default: "1", description: "Numéro de page" },
+          { name: "limite", type: "number", default: "10", description: "Objets par page (max 100)" },
+          { name: "recherche", type: "string", optional: true, description: "Filtre par nom" },
+          { name: "statut", type: "string", optional: true, description: "ACTIF ou INACTIF" },
+          { name: "triPar", type: "string", optional: true, description: "nom ou dateCreation" },
+          { name: "ordreTri", type: "string", default: "desc", description: "asc ou desc" },
+        ],
+        objectStructure: `{
+  "id": "uuid",
+  "nom": "Camion 42",
+  "description": "Zone nord",
+  "type": "General",
+  "statut": "ACTIF",
+  "dateCreation": "2026-06-01T10:00:00Z",
+  "appareils": [{ "id": "uuid", "cleAPI": "dev_...", "lienEnvoi": "..." }],
+  "parametres": []
+}`,
+        createBody: `{
+  "nom": "Camion 42",
+  "description": "Zone nord",
+  "type": "General"
+}`,
+      },
+      parameters: {
+        title: "Paramètres d'un objet",
+        description: "Chaque objet possède des paramètres NUMERIQUE, CHAINE (STRING) ou GEOSPATIAL avec règles d'alerte configurables.",
+        endpoints: [
+          { method: "GET", path: "/v1/objets/{objetId}/parametres", description: "Liste des paramètres", auth: "JWT" },
+          { method: "GET", path: "/v1/objets/{objetId}/parametres/{parametreId}", description: "Détail d'un paramètre", auth: "JWT" },
+          { method: "POST", path: "/v1/objets/{objetId}/parametres", description: "Créer un paramètre", auth: "JWT" },
+          { method: "PUT", path: "/v1/objets/{objetId}/parametres/{parametreId}", description: "Mettre à jour nom, valeur ou règles", auth: "JWT" },
+          { method: "DELETE", path: "/v1/objets/{objetId}/parametres/{parametreId}", description: "Supprimer un paramètre", auth: "JWT" },
+        ],
+        createBodyNumeric: `{
+  "nom": "Température",
+  "type": "NUMERIQUE",
+  "regles": [
+    { "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }
+  ]
+}`,
+        createBodyString: `{
+  "nom": "Statut porte",
+  "type": "CHAINE",
+  "configuration": {
+    "valeursAutorisees": ["OUVERTE", "FERMEE", "FORCEE"],
+    "valeursDeclenchantes": ["FORCEE"]
+  }
+}`,
+        notes: [
+          "Types acceptés à la création : NUMERIQUE (ou NUMERIC), CHAINE (ou STRING), GEOSPATIAL",
+          "L'id retourné est le parametreId à utiliser dans POST /v1/mesures/{objetId}",
+          "Le champ derniereValeur contient la dernière valeur connue (tous types) — idéal pour un polling léger",
+          "GET /v1/objets/{objetId}/parametres/{parametreId} retourne la config complète + derniereValeur",
+          "Pour une position GPS structurée, préférez GET /v1/objets/{objetId}/position?parametreId=…",
+          "Les règles géospatiales se configurent via le champ configuration (zonesCercle, zonesPolygone, trajetPredefini)",
+        ],
+        responseExample: `{
+  "id": "uuid-parametre",
+  "nom": "Température moteur",
+  "type": "NUMERIQUE",
+  "derniereValeur": "28.5",
+  "unite": "°C",
+  "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }]
+}`,
+      },
+      device: {
+        title: "Appareil & clé API",
+        description: "Chaque objet dispose d'un dispositif. Sa clé API authentifie l'envoi de mesures sans JWT.",
+        endpoints: [
+          { method: "GET", path: "/v1/objets/{objetId}/appareil", description: "Récupérer cleAPI et lienEnvoi", auth: "JWT" },
+          { method: "POST", path: "/v1/objets/{objetId}/appareil/regenerer-cle", description: "Régénérer la clé (invalide l'ancienne)", auth: "JWT" },
+        ],
+        responseBody: `{
+  "id": "uuid",
+  "nom": "Dispositif — Camion 42",
+  "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9",
+  "lienEnvoi": "http://localhost:8080/v1/mesures/uuid?apiKey=dev_...",
+  "actif": true
+}`,
+        notes: [
+          "Utilisez cleAPI dans l'en-tête X-Api-Key pour POST /v1/mesures/{objetId}",
+          "lienEnvoi peut être affiché dans un QR particulier (dashboard) ou saisi manuellement dans l'app mobile",
+        ],
+      },
+      alerts: {
+        title: "Alertes",
+        description: "Consultez et gérez les alertes déclenchées par le moteur de règles lors de l'ingestion de mesures.",
+        endpoints: [
+          { method: "GET", path: "/v1/alertes", description: "Liste paginée avec filtres", auth: "JWT" },
+          { method: "GET", path: "/v1/alertes/{alerteId}", description: "Détail d'une alerte", auth: "JWT" },
+          { method: "PATCH", path: "/v1/alertes/{alerteId}", description: "Mettre à jour le statut", auth: "JWT" },
+          { method: "POST", path: "/v1/alertes/{alerteId}/marquer-lue", description: "Marquer comme lue", auth: "JWT" },
+          { method: "POST", path: "/v1/alertes/{alerteId}/marquer-non-lue", description: "Marquer comme non lue", auth: "JWT" },
+          { method: "POST", path: "/v1/alertes/marquer-toutes-lues", description: "Tout marquer comme lu", auth: "JWT" },
+          { method: "DELETE", path: "/v1/alertes/{alerteId}", description: "Supprimer une alerte", auth: "JWT" },
+        ],
+        queryParams: [
+          { name: "page", type: "number", default: "1", description: "Page" },
+          { name: "limite", type: "number", default: "10", description: "Alertes par page" },
+          { name: "objetId", type: "UUID", optional: true, description: "Filtrer par objet" },
+          { name: "parametreId", type: "UUID", optional: true, description: "Filtrer par paramètre" },
+          { name: "severite", type: "string", optional: true, description: "INFO, ATTENTION, CRITIQUE" },
+          { name: "estLue", type: "boolean", optional: true, description: "true ou false" },
+          { name: "dateDebut", type: "ISO 8601", optional: true, description: "Début de période" },
+          { name: "dateFin", type: "ISO 8601", optional: true, description: "Fin de période" },
+        ],
+      },
+      history: {
+        title: "Historique des mesures",
+        description: "Récupérez les mesures brutes enregistrées pour un paramètre sur une plage de dates (tous types : numérique, chaîne, géospatial).",
+        endpoint: "GET /v1/objets/{objetId}/mesures",
+        auth: "JWT",
+        queryParams: [
+          { name: "parametreId", type: "UUID", required: true, description: "Paramètre cible" },
+          { name: "dateDebut", type: "ISO 8601", required: true, description: "Début inclus" },
+          { name: "dateFin", type: "ISO 8601", required: true, description: "Fin inclus" },
+        ],
+        responseExample: `[
+  {
+    "id": "uuid",
+    "parametreId": "uuid",
+    "valeur": 24.5,
+    "horodatage": "2026-06-09T10:30:00Z"
+  }
+]`,
+        notes: [
+          "Pour un trajet GPS sous forme LineString GeoJSON, utilisez plutôt GET /v1/objets/{objetId}/historique (section Géospatial)",
+        ],
+      },
+      geospatial: {
+        title: "Géospatial : position, trajet & ETA",
+        description: "Endpoints dédiés aux paramètres GEOSPATIAL : dernière position connue, historique de trajet et estimation d'arrivée le long d'un trajet prédéfini actif.",
+        endpoints: [
+          { method: "GET", path: "/v1/objets/{objetId}/position", description: "Dernière position GPS du paramètre", auth: "JWT" },
+          { method: "GET", path: "/v1/objets/{objetId}/historique", description: "Trajet GPS (LineString + points horodatés)", auth: "JWT" },
+          { method: "GET", path: "/v1/objets/{objetId}/eta", description: "ETA vers la fin du trajet prédéfini (distance le long de la route)", auth: "JWT" },
+        ],
+        queryParams: [
+          { name: "parametreId", type: "UUID", optional: true, description: "Paramètre GEOSPATIAL cible (sinon le premier géospatial de l'objet)" },
+          { name: "dateDebut", type: "ISO 8601", optional: true, description: "Pour /historique uniquement — défaut : maintenant − 24 h" },
+          { name: "dateFin", type: "ISO 8601", optional: true, description: "Pour /historique uniquement — défaut : maintenant" },
+        ],
+        positionResponse: `{
+  "parametreId": "uuid",
+  "objetId": "uuid",
+  "mesure": {
+    "position": { "type": "Point", "coordinates": [11.518, 3.864] },
+    "vitesseKmh": 42.0
+  },
+  "timestamp": "2026-06-09T10:30:00Z"
+}`,
+        historiqueResponse: `{
+  "parametreId": "uuid",
+  "objetId": "uuid",
+  "ligne": {
+    "type": "LineString",
+    "coordinates": [[11.5, 3.8], [11.51, 3.81], [11.52, 3.82]]
+  },
+  "points": [
+    { "position": { "type": "Point", "coordinates": [11.5, 3.8] }, "horodatage": "2026-06-09T08:00:00Z" }
+  ]
+}`,
+        etaResponse: `{
+  "destination": "Tournée Centre-Ville",
+  "distanceRestanteMetres": 4520.5,
+  "vitesseMoyenneKmh": 38.2,
+  "heureArriveeEstimee": "2026-06-09T11:15:00Z",
+  "niveauConfiance": 0.7,
+  "calculeAt": "2026-06-09T10:30:00Z"
+}`,
+        notes: [
+          "parametreId est recommandé lorsque l'objet possède plusieurs paramètres géospatiaux",
+          "GET /position retourne 404 si aucune mesure GPS n'a encore été reçue",
+          "GET /eta exige un trajetPredefini actif — sinon 404 « Aucun trajet prédéfini actif »",
+          "La distance ETA est calculée le long de la polyligne du trajet, pas à vol d'oiseau",
+          "Pour la dernière valeur texte ou numérique (tous types), utilisez GET /v1/objets/{id}/parametres/{parametreId} → derniereValeur",
+        ],
+      },
+      subscription: {
+        title: "Abonnement & plans",
+        description: "Consultez votre formule, l'historique de facturation et les plans disponibles.",
+        endpoints: [
+          { method: "GET", path: "/v1/abonnement", description: "Abonnement actuel", auth: "JWT" },
+          { method: "GET", path: "/v1/abonnement/historique", description: "Historique des changements de plan", auth: "JWT" },
+          { method: "POST", path: "/v1/abonnement/changer-plan", description: "Changer de formule", auth: "JWT" },
+          { method: "GET", path: "/v1/plans", description: "Catalogue des plans (public)", auth: "Aucune" },
+        ],
+        changePlanBody: `{
+  "planId": "uuid-du-plan",
+  "modePaiement": "CARTE"
+}`,
+        notes: ["Gestion du profil utilisateur : voir section Profil & compte"],
+      },
+      profile: {
+        title: "Profil & compte",
+        description: "Gérez les informations personnelles, préférences, sessions et la suppression de compte.",
+        endpoints: [
+          { method: "PATCH", path: "/v1/profil", description: "Mettre à jour prénom et nom", auth: "JWT" },
+          { method: "PATCH", path: "/v1/profil/preferences", description: "Langue, fuseau, notifications, thème", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/changer-mot-de-passe", description: "Changer le mot de passe (motDePasseActuel requis)", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/changer-email", description: "Changer l'adresse email", auth: "JWT" },
+          { method: "GET", path: "/v1/profil/sessions", description: "Sessions / historique de connexion", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/sessions/deconnecter-autres", description: "Révoquer les autres sessions", auth: "JWT" },
+          { method: "DELETE", path: "/v1/profil", description: "Supprimer le compte (motDePasse requis dans le corps)", auth: "JWT" },
+        ],
+        updateProfileBody: `{ "prenom": "Marie", "nom": "Dupont" }`,
+        preferencesBody: `{
+  "langue": "fr",
+  "fuseauHoraire": "Europe/Paris",
+  "notificationsEmail": true,
+  "resumeJournalier": false,
+  "theme": "system"
+}`,
+        changePasswordBody: `{
+  "motDePasseActuel": "ancienMotDePasse",
+  "nouveauMotDePasse": "nouveauSecurise123!",
+  "confirmationMotDePasse": "nouveauSecurise123!"
+}`,
+        deleteAccountBody: `{ "motDePasse": "votreMotDePasse" }`,
+      },
+      photos: {
+        title: "Photos d'objet",
+        description: "Associez des images à vos objets surveillés (multipart/form-data).",
+        endpoints: [
+          { method: "GET", path: "/v1/objets/{objetId}/photos", description: "Lister les photos", auth: "JWT" },
+          { method: "POST", path: "/v1/objets/{objetId}/photos", description: "Uploader une photo (champ file)", auth: "JWT" },
+          { method: "DELETE", path: "/v1/objets/{objetId}/photos/{photoId}", description: "Supprimer une photo", auth: "JWT" },
+        ],
+        uploadNote: "Content-Type: multipart/form-data — champ file (image/jpeg, image/png, etc.)",
+        responseExample: `{
+  "id": "uuid",
+  "objetId": "uuid",
+  "nomFichier": "camion.jpg",
+  "url": "/v1/objets/uuid/photos/uuid/contenu",
+  "tailleOctets": 245760,
+  "dateAjout": "2026-06-09T10:00:00Z"
+}`,
+      },
+      exportReports: {
+        title: "Export & rapports",
+        description: "Exportez des mesures en masse ou générez des rapports analytiques (plans Pro/Entreprise).",
+        export: {
+          title: "Export de mesures",
+          endpoint: "POST /v1/export/mesures",
+          auth: "JWT",
+          requestBody: `{
+  "parametreIds": ["uuid-param-1", "uuid-param-2"],
+  "plageDate": {
+    "debut": "2026-06-01T00:00:00Z",
+    "fin": "2026-06-09T23:59:59Z"
+  },
+  "objetIds": ["uuid-objet"],
+  "limite": 10000,
+  "echantillonnage": false,
+  "inclureMetadonnees": true
+}`,
+          responseBody: `{
+  "mesures": [
+    {
+      "objetId": "uuid",
+      "objetNom": "Camion 42",
+      "parametreId": "uuid",
+      "parametreNom": "Température",
+      "valeur": "24.5",
+      "horodatage": "2026-06-09T10:30:00Z"
+    }
+  ],
+  "total": 1,
+  "tronque": false,
+  "limiteAppliquee": 10000
+}`,
+        },
+        reports: {
+          title: "Rapports",
+          endpoints: [
+            { method: "POST", path: "/v1/rapports/generer", description: "Générer un rapport à la demande", auth: "JWT" },
+            { method: "GET", path: "/v1/rapports/planifies", description: "Lister les rapports planifiés", auth: "JWT" },
+            { method: "POST", path: "/v1/rapports/planifies", description: "Créer un rapport planifié", auth: "JWT" },
+            { method: "PATCH", path: "/v1/rapports/planifies/{reportId}", description: "Modifier un rapport planifié", auth: "JWT" },
+            { method: "DELETE", path: "/v1/rapports/planifies/{reportId}", description: "Supprimer un rapport planifié", auth: "JWT" },
+          ],
+          generateBody: `{
+  "portee": "objet",
+  "plageDate": {
+    "debut": "2026-06-01T00:00:00Z",
+    "fin": "2026-06-09T23:59:59Z"
+  },
+  "parametreIds": ["uuid-param"],
+  "objetIds": ["uuid-objet"]
+}`,
+          scheduledBody: `{
+  "nom": "Rapport hebdomadaire",
+  "frequence": "HEBDOMADAIRE",
+  "format": "PDF",
+  "destinataires": ["ops@example.com"],
+  "parametreIds": ["uuid-param"]
+}`,
+          porteeValues: ["objet", "utilisateur", "plateforme", "global"],
+        },
+      },
+      platform: {
+        title: "API plateforme (B2B)",
+        description: "Endpoints réservés aux comptes plateforme (rôle PLATEFORME_ADMIN) : templates, clés API, webhooks, statistiques.",
+        auth: "JWT plateforme (compte développeur)",
+        endpoints: [
+          { method: "GET", path: "/v1/plateforme", description: "Informations de la plateforme", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/statistiques", description: "Statistiques organisation", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/appareils-inactifs", description: "Dispositifs sans mesure récente", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/templates", description: "Lister les templates", auth: "JWT plateforme" },
+          { method: "POST", path: "/v1/plateforme/templates", description: "Créer un template", auth: "JWT plateforme" },
+          { method: "PATCH", path: "/v1/plateforme/templates/{templateId}", description: "Modifier un template", auth: "JWT plateforme" },
+          { method: "DELETE", path: "/v1/plateforme/templates/{templateId}", description: "Supprimer un template", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/webhook", description: "Configuration webhook actuelle", auth: "JWT plateforme" },
+          { method: "PATCH", path: "/v1/plateforme/webhook", description: "Configurer URL, secret, activation", auth: "JWT plateforme" },
+          { method: "POST", path: "/v1/plateforme/webhook/test", description: "Tester l'URL webhook", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/webhook/livraisons", description: "Historique des livraisons", auth: "JWT plateforme" },
+          { method: "GET", path: "/v1/plateforme/cles-api", description: "Lister les clés API (gf_org_…)", auth: "JWT plateforme" },
+          { method: "POST", path: "/v1/plateforme/cles-api", description: "Créer une clé API (valeur visible une seule fois)", auth: "JWT plateforme" },
+          { method: "DELETE", path: "/v1/plateforme/cles-api/{keyId}", description: "Révoquer une clé API", auth: "JWT plateforme" },
+        ],
+        templateCreateBody: `{
+  "nom": "Template véhicule",
+  "description": "Capteurs standard flotte",
+  "typesParametres": [
+    { "nom": "Position GPS", "type": "GEOSPATIAL" },
+    { "nom": "Température", "type": "NUMERIQUE", "unite": "°C" }
+  ]
+}`,
+        webhookPatchBody: `{
+  "url": "https://votre-app.com/webhooks/geofence",
+  "secret": "votre-secret-hmac",
+  "estActive": true,
+  "nombreTentativesMax": 3,
+  "alerteEmailApresEchec": true
+}`,
+        apiKeyCreateBody: `{
+  "nom": "Production ERP",
+  "expireAt": "2027-12-31T23:59:59Z"
+}`,
+        notes: [
+          "Ces endpoints nécessitent un compte plateforme (isPlateforme: true à l'inscription)",
+          "Les clés gf_org_… créées ici servent pour POST /v1/instances",
+          "Configurez le webhook ici ; la vérification de signature est documentée dans la section Webhooks",
+          "typeObjetId pour l'instanciation = id d'un template listé via GET /plateforme/templates",
+        ],
       },
       instanciation: {
         title: "Instanciation B2B",
@@ -530,7 +972,7 @@ export const marketingFr: MarketingContent = {
       },
       measurements: {
         title: "Envoyer une mesure",
-        description: "Envoyez une mesure unique pour un paramètre d'un objet. Le format du champ `valeur` dépend du type de paramètre configuré lors de l'instanciation.",
+        description: "Envoyez une mesure unique pour un paramètre d'un objet. Le format du champ `valeur` dépend du type de paramètre (NUMERIQUE, CHAINE ou GEOSPATIAL).",
         endpoint: "POST /v1/mesures/{objetId}",
         auth: "Clé API Dispositif (X-Api-Key: dev_...)",
         requestBody: `// Paramètre NUMERIC — valeur décimale
@@ -558,7 +1000,7 @@ export const marketingFr: MarketingContent = {
             field: "parametreId",
             type: "UUID",
             required: true,
-            description: "UUID du paramètre cible (retourné à l'instanciation dans dispositif.parametresIds).",
+            description: "UUID du paramètre cible (retourné par POST /v1/objets/{id}/parametres ou visible dans le détail objet).",
           },
           {
             field: "valeur",
@@ -641,7 +1083,8 @@ export const marketingFr: MarketingContent = {
       webhooks: {
         title: "Webhooks",
         description: "Les webhooks permettent aux comptes plateforme de recevoir des notifications en temps réel lors d'événements (alertes déclenchées, mesures reçues).",
-        availability: "️ Disponible uniquement pour les comptes plateforme (développeurs)",
+        availability: "Disponible uniquement pour les comptes plateforme (développeurs)",
+        configNote: "Configurez l'URL et le secret via PATCH /v1/plateforme/webhook (section API plateforme).",
         configuration: "Configuration",
         configurationSteps: [
           "Accédez à votre tableau de bord plateforme",
