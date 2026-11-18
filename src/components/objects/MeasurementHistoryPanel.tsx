@@ -22,6 +22,7 @@ import { LazyTimeSeriesChart } from "@/components/charts/LazyTimeSeriesChart";
 import { useThrottledValue } from "@/hooks/useThrottledValue";
 import { GeospatialMapWrapper } from "@/components/maps/GeospatialMapWrapper";
 import type { ZoneConfig, RouteConfig } from "@/components/maps/GeospatialMap";
+import type { ParametreGeospatial } from "@/types/geospatial";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
@@ -205,10 +206,15 @@ export function MeasurementHistoryPanel({
       return { zones: [], routes: [] };
     }
 
-    // Use full config loaded from API, fall back to selectedParam if not yet loaded
-    const config =
-      (fullParam && fullParam.configuration) ||
-      ("configuration" in selectedParam ? selectedParam.configuration : null);
+    // Use full config loaded from API, fall back to selectedParam if not yet loaded.
+    // The explicit annotation keeps zone/route parsing type-checked: without it
+    // `config` was inferred as `any`, hiding real shape mismatches.
+    const config: ParametreGeospatial | null =
+      (fullParam?.configuration as ParametreGeospatial | undefined) ??
+      ("configuration" in selectedParam
+        ? (selectedParam.configuration as ParametreGeospatial | undefined)
+        : null) ??
+      null;
     if (!config) return { zones: [], routes: [] };
 
     const zones: ZoneConfig[] = [];

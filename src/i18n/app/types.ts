@@ -671,6 +671,8 @@ export interface AppContent {
     searchPlaceholder: string;
     empty: string;
     emptyFiltered: string;
+    loading: string;
+    loadError: string;
     filters: {
       severity: string;
       type: string;

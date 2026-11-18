@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { API_CODE_EXAMPLES } from "@/lib/marketing-content";
+import {
+  API_DOC_ENDPOINTS,
+  buildMarkdown,
+  buildOpenApiJson,
+  downloadTextFile,
+} from "@/lib/api-doc-export";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -10,6 +17,7 @@ import { CodeBlock, JsonBlock, MethodBadge } from "@/components/marketing/api-do
 import { EndpointListSection } from "@/components/marketing/api-doc-endpoint-section";
 import {
   Code2,
+  Download,
   Key,
   Send,
   Layers,
@@ -133,6 +141,29 @@ export function ApiDocumentationContent() {
     return (ex as Record<string, string>)[langage] ?? "";
   };
 
+  /**
+   * Construit et télécharge la documentation dans le format demandé.
+   * Aucun appel réseau : le catalogue est embarqué, l'export fonctionne hors ligne.
+   */
+  const telechargerDocumentation = (format: "openapi" | "markdown") => {
+    const options = { baseUrl: api.baseUrl, title: "Geofence API", version: "1.0.0" };
+    const date = new Date().toISOString().slice(0, 10);
+
+    if (format === "openapi") {
+      downloadTextFile(
+        `geofence-openapi-${date}.json`,
+        buildOpenApiJson(options),
+        "application/json"
+      );
+      return;
+    }
+    downloadTextFile(
+      `geofence-api-${date}.md`,
+      buildMarkdown(options),
+      "text/markdown"
+    );
+  };
+
   const SECTION_ICONS: Record<string, React.ElementType> = {
     introduction: Code2,
     "parcours-particulier": Route,
@@ -168,6 +199,29 @@ export function ApiDocumentationContent() {
           <Code2 className="w-4 h-4 text-primary shrink-0" />
           <span className="text-muted-foreground">URL de base :</span>
           <code className="font-mono text-foreground font-medium">{api.baseUrl}</code>
+        </div>
+
+        {/* Téléchargement de la documentation complète */}
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button
+            variant="default"
+            size="lg"
+            onClick={() => telechargerDocumentation("openapi")}
+          >
+            <Download className="w-4 h-4" />
+            Télécharger OpenAPI (JSON)
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => telechargerDocumentation("markdown")}
+          >
+            <FileDown className="w-4 h-4" />
+            Télécharger en Markdown
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {API_DOC_ENDPOINTS.length} endpoints · importable dans Postman, Insomnia, Swagger UI
+          </span>
         </div>
       </div>
 
@@ -1381,6 +1435,7 @@ export function ApiDocumentationContent() {
                 <div className="space-y-4">
                   <EndpointListSection
                     title={api.exportReports.reports.title}
+                    subtitle={api.exportReports.description}
                     endpoints={api.exportReports.reports.endpoints}
                   />
                   <div className="grid gap-4 sm:grid-cols-2">

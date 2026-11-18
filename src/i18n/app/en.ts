@@ -935,6 +935,8 @@ export const appEn: AppContent = {
     searchPlaceholder: "Search alerts…",
     empty: "No recent alerts.",
     emptyFiltered: "No alerts found.",
+    loading: "Loading alerts…",
+    loadError: "Unable to load alerts.",
     filters: {
       severity: "Severity",
       type: "Type",

@@ -910,6 +910,8 @@ export const appFr: AppContent = {
     searchPlaceholder: "Rechercher une alerte…",
     empty: "Aucune alerte récente.",
     emptyFiltered: "Aucune alerte trouvée.",
+    loading: "Chargement des alertes…",
+    loadError: "Impossible de charger les alertes.",
     filters: {
       severity: "Sévérité",
       type: "Type",
