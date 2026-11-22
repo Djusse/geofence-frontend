@@ -419,10 +419,17 @@ export const marketingFr: MarketingContent = {
         "Référence complète pour intégrer Geofence : parcours particulier (JWT), envoi de mesures (clé dispositif) et instanciation B2B (clé plateforme). Exemples cURL, JavaScript, Python et Java.",
       navLabel: "Sections de la documentation",
       badge: "API REST v1",
-      baseUrl: "http://localhost:8080/v1",
+      baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "/v1",
+      exportButtons: {
+        openapi: "Télécharger OpenAPI (JSON)",
+        markdown: "Télécharger en Markdown",
+        hint: (count) =>
+          `${count} endpoints · importable dans Postman, Insomnia, Swagger UI`,
+      },
       sections: [
         { id: "introduction", titre: "Introduction" },
         { id: "parcours-particulier", titre: "Parcours particulier" },
+        { id: "parcours-plateforme", titre: "Parcours plateforme (B2B)" },
         { id: "authentification", titre: "Authentification" },
         { id: "inscription", titre: "Inscription" },
         { id: "objets", titre: "Objets" },
@@ -444,20 +451,23 @@ export const marketingFr: MarketingContent = {
       ],
       introduction: {
         title: "Introduction",
-        body: "L'API Geofence expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient contenu, total, page et taillePage.",
+        body: "L'API Geofence expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient elements, total, page, limite, totalPages, aSuivant et aPrecedent.",
         baseUrl: "URL de base",
-        baseUrlValue: "http://localhost:8080/v1",
-        baseUrlNote: "En local, le frontend pointe souvent vers http://localhost:8080/v1. En production, remplacez par votre domaine.",
+        baseUrlValue: "/v1",
+        baseUrlNote: "Configurée via la variable d'environnement NEXT_PUBLIC_API_URL.",
         format: "Format des données",
         formatValue: "JSON (Content-Type: application/json)",
         encoding: "Encodage",
         encodingValue: "UTF-8",
         pagination: "Pagination",
         paginationExample: `{
-  "contenu": [...],
+  "elements": [...],
   "total": 42,
   "page": 1,
-  "taillePage": 10
+  "limite": 20,
+  "totalPages": 3,
+  "aSuivant": true,
+  "aPrecedent": false
 }`,
         authModes: [
           { label: "JWT Bearer", usage: "Compte particulier ou plateforme : objets, paramètres, alertes, profil" },
@@ -479,9 +489,63 @@ export const marketingFr: MarketingContent = {
         ],
         note: "Le paramètreId utilisé dans les mesures provient de POST /v1/objets/{id}/parametres, pas de l'instanciation B2B.",
       },
+      plateformeWorkflow: {
+        title: "Parcours plateforme (B2B)",
+        subtitle: "Flux complet pour intégrer Geofence dans votre SaaS : de la création du compte jusqu'à l'envoi de mesures depuis vos dispositifs clients.",
+        steps: [
+          {
+            step: 1,
+            title: "Inscription compte plateforme",
+            endpoint: "POST /v1/auth/register — isPlateforme: true",
+            detail: "Créez un compte développeur avec isPlateforme: true. Vérifiez l'email via POST /v1/auth/verify-email.",
+          },
+          {
+            step: 2,
+            title: "Connexion & obtention du JWT",
+            endpoint: "POST /v1/auth/login → token JWT",
+            detail: "Le token retourné sera utilisé pour toutes les opérations d'administration (templates, clés, webhooks).",
+          },
+          {
+            step: 3,
+            title: "Créer un template d'objet",
+            endpoint: "POST /v1/plateforme/templates — JWT requis",
+            detail: "Un template définit la structure commune (paramètres et règles par défaut) de vos objets. Chaque objet instancié en hérite.",
+          },
+          {
+            step: 4,
+            title: "Générer une clé API plateforme",
+            endpoint: "POST /v1/plateforme/cles-api — JWT requis → clé gf_org_...",
+            detail: "La valeur de la clé n'est visible qu'à la création. Stockez-la dans vos variables d'environnement côté serveur.",
+          },
+          {
+            step: 5,
+            title: "Instancier un objet pour un client",
+            endpoint: "POST /v1/instances — clé gf_org_... → objetId + cleAPI dispositif",
+            detail: "Appelez cette route depuis votre backend à chaque nouveau client ou dispositif. Stockez objetId et cleAPI côté vous.",
+          },
+          {
+            step: 6,
+            title: "Récupérer les parametreIds",
+            endpoint: "GET /v1/objets/{objetId}/parametres — JWT requis",
+            detail: "Chaque paramètre créé lors de l'instanciation a un UUID. Ce parametreId est obligatoire pour envoyer des mesures.",
+          },
+          {
+            step: 7,
+            title: "Envoyer des mesures depuis vos dispositifs",
+            endpoint: "POST /v1/mesures/{objetId} — clé dispositif dev_...",
+            detail: "Vos capteurs, apps mobiles ou scripts utilisent la cleAPI dispositif (préfixe dev_) et le parametreId pour envoyer des données.",
+          },
+        ],
+        notes: [
+          "Ne jamais exposer la clé gf_org_... côté client ou dans une app mobile. Elle appartient à votre backend.",
+          "La cleAPI dispositif (dev_...) est destinée aux capteurs IoT et apps mobiles — elle n'a accès qu'à l'envoi de mesures.",
+          "Un template peut être réutilisé pour des milliers d'instanciations : créez-en un par type d'objet (véhicule, capteur, équipement…).",
+          "Configurez le webhook (PATCH /v1/plateforme/webhook) pour recevoir les alertes en temps réel sur votre propre backend.",
+        ],
+        postInstantiationNote: "Après POST /v1/instances, appelez GET /v1/objets/{objetId}/parametres pour récupérer les parametreIds. Stockez-les côté vous avec l'objetId — vous en aurez besoin à chaque envoi de mesure.",
+      },
       auth: {
         title: "Authentification",
-        intro: "Choisissez le mode selon l'action : session utilisateur (JWT), envoi capteur (clé dispositif) ou instanciation programmatique (clé plateforme).",
         jwt: {
           title: "JWT — Connexion utilisateur",
           description: "Pour gérer objets, paramètres, alertes, profil et abonnement depuis votre application ou des scripts d'administration.",
@@ -652,7 +716,7 @@ export const marketingFr: MarketingContent = {
   "id": "uuid",
   "nom": "Dispositif — Camion 42",
   "cleAPI": "dev_0wt6p5i1z26lrwwdlqv9",
-  "lienEnvoi": "http://localhost:8080/v1/mesures/uuid?apiKey=dev_...",
+  "lienEnvoi": "https://{votre-domaine}/v1/mesures/uuid?apiKey=dev_...",
   "actif": true
 }`,
         notes: [
@@ -698,7 +762,8 @@ export const marketingFr: MarketingContent = {
     "id": "uuid",
     "parametreId": "uuid",
     "valeur": 24.5,
-    "horodatage": "2026-06-09T10:30:00Z"
+    "timestamp": "2026-06-09T10:30:00Z",
+    "statut": "ENREGISTREE"
   }
 ]`,
         notes: [
@@ -735,7 +800,7 @@ export const marketingFr: MarketingContent = {
     "coordinates": [[11.5, 3.8], [11.51, 3.81], [11.52, 3.82]]
   },
   "points": [
-    { "position": { "type": "Point", "coordinates": [11.5, 3.8] }, "horodatage": "2026-06-09T08:00:00Z" }
+    { "position": { "type": "Point", "coordinates": [11.5, 3.8] }, "timestamp": "2026-06-09T08:00:00Z" }
   ]
 }`,
         etaResponse: `{
@@ -840,7 +905,7 @@ export const marketingFr: MarketingContent = {
       "parametreId": "uuid",
       "parametreNom": "Température",
       "valeur": "24.5",
-      "horodatage": "2026-06-09T10:30:00Z"
+      "timestamp": "2026-06-09T10:30:00Z"
     }
   ],
   "total": 1,
@@ -879,7 +944,50 @@ export const marketingFr: MarketingContent = {
       platform: {
         title: "API plateforme (B2B)",
         description: "Endpoints réservés aux comptes plateforme (rôle PLATEFORME_ADMIN) : templates, clés API, webhooks, statistiques.",
-        auth: "JWT plateforme (compte développeur)",
+        auth: "JWT plateforme (compte développeur) ou clé API plateforme gf_org_…",
+        authNote: "Deux façons d'authentifier un appel serveur à serveur : en-tête Authorization: Bearer <JWT> obtenu via POST /v1/auth/login, ou clé API plateforme (préfixe gf_org_) passée soit dans Authorization: Bearer gf_org_…, soit dans l'en-tête dédié X-Platform-Api-Key: gf_org_…. Le filtre d'authentification /v1 ne lit ce second en-tête que si sa valeur commence bien par gf_org_. Une clé inexistante, révoquée, expirée, ou rattachée à une plateforme inactive renvoie 401.",
+        apiKeyFlow: {
+          title: "Créer et utiliser une clé API plateforme",
+          steps: [
+            "1. Connectez-vous avec un compte plateforme puis appelez POST /v1/plateforme/cles-api en Bearer JWT.",
+            "2. Le corps accepte uniquement nom (obligatoire) et expireAt (optionnel, ISO 8601 UTC).",
+            "3. La réponse 201 contient la valeur complète de la clé (gf_org_…). Elle n'est affichée qu'une seule fois : GET /v1/plateforme/cles-api renvoie ensuite une valeur masquée.",
+            "4. Stockez la clé côté serveur, jamais dans un client web ou mobile.",
+            "5. Utilisez-la pour POST /v1/instances et les autres routes /v1 de votre organisation, via X-Platform-Api-Key ou Authorization: Bearer.",
+            "6. Révocation immédiate : DELETE /v1/plateforme/cles-api/{keyId} — les appels suivants repassent en 401.",
+          ],
+          createBodyExample: `{
+  "nom": "Production ERP",
+  "expireAt": "2027-12-31T23:59:59Z"
+}`,
+          responseExample: `{
+  "id": "b1f0c7a2-8d43-4e5f-9c21-6a7e3d0b5f88",
+  "plateformeId": "5c9e2d17-0a4b-4f38-9e21-3b7a6d8c1f02",
+  "nom": "Production ERP",
+  "clePartielle": "gf_org_9f2b...",
+  "cleComplete": "gf_org_9f2b7c1e4a6d8b0c3e5f7a9d1b2c4e6f",
+  "expireAt": "2027-12-31T23:59:59Z",
+  "estActive": true,
+  "createdAt": "2026-06-09T09:00:00Z",
+  "revokedAt": null
+}`,
+          usageExample: `# Option A — en-tête dédié
+curl -X POST "https://api.geofence.io/v1/instances" \\
+  -H "X-Platform-Api-Key: gf_org_9f2b..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"typeObjetId": "uuid-template", "nom": "Camion 42", "identifiantUtilisateur": "ext_user_123"}'
+
+# Option B — Bearer
+curl -X POST "https://api.geofence.io/v1/instances" \\
+  -H "Authorization: Bearer gf_org_9f2b..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"typeObjetId": "uuid-template", "nom": "Camion 42", "identifiantUtilisateur": "ext_user_123"}'`,
+          notes: [
+            "Une clé API plateforme hérite du rôle DEVELOPER et de l'identifiant de plateforme de son propriétaire : elle ne peut pas appeler les routes réservées à un utilisateur final.",
+            "Le préfixe gf_org_ est obligatoire : une valeur sans ce préfixe dans X-Platform-Api-Key est ignorée et l'appel est évalué comme un JWT, donc rejeté en 401.",
+            "La clé n'a pas d'accès au dashboard : elle sert uniquement les appels API serveur à serveur.",
+          ],
+        },
         endpoints: [
           { method: "GET", path: "/v1/plateforme", description: "Informations de la plateforme", auth: "JWT plateforme" },
           { method: "GET", path: "/v1/plateforme/statistiques", description: "Statistiques organisation", auth: "JWT plateforme" },
@@ -893,7 +1001,7 @@ export const marketingFr: MarketingContent = {
           { method: "POST", path: "/v1/plateforme/webhook/test", description: "Tester l'URL webhook", auth: "JWT plateforme" },
           { method: "GET", path: "/v1/plateforme/webhook/livraisons", description: "Historique des livraisons", auth: "JWT plateforme" },
           { method: "GET", path: "/v1/plateforme/cles-api", description: "Lister les clés API (gf_org_…)", auth: "JWT plateforme" },
-          { method: "POST", path: "/v1/plateforme/cles-api", description: "Créer une clé API (valeur visible une seule fois)", auth: "JWT plateforme" },
+          { method: "POST", path: "/v1/plateforme/cles-api", description: "Créer une clé API (valeur visible une seule fois, corps : nom + expireAt)", auth: "JWT plateforme" },
           { method: "DELETE", path: "/v1/plateforme/cles-api/{keyId}", description: "Révoquer une clé API", auth: "JWT plateforme" },
         ],
         templateCreateBody: `{
@@ -920,6 +1028,7 @@ export const marketingFr: MarketingContent = {
           "Les clés gf_org_… créées ici servent pour POST /v1/instances",
           "Configurez le webhook ici ; la vérification de signature est documentée dans la section Webhooks",
           "typeObjetId pour l'instanciation = id d'un template listé via GET /plateforme/templates",
+          "Une clé API plateforme peut remplacer le JWT sur ces routes : voir le bloc « Créer et utiliser une clé API plateforme ».",
         ],
       },
       instanciation: {
@@ -979,21 +1088,21 @@ export const marketingFr: MarketingContent = {
 {
   "parametreId": "param-uuid-temperature",
   "valeur": 24.5,
-  "horodatage": "2026-06-09T10:30:00Z"
+  "timestamp": "2026-06-09T10:30:00Z"
 }
 
 // Paramètre STRING — valeur texte discrète
 {
   "parametreId": "param-uuid-statut",
   "valeur": "EN_PANNE",
-  "horodatage": "2026-06-09T10:30:05Z"
+  "timestamp": "2026-06-09T10:30:05Z"
 }
 
 // Paramètre GEOSPATIAL — coordonnées GPS
 {
   "parametreId": "param-uuid-gps",
   "valeur": { "lat": 3.864, "lng": 11.518 },
-  "horodatage": "2026-06-09T10:30:10Z"
+  "timestamp": "2026-06-09T10:30:10Z"
 }`,
         requestFields: [
           {
@@ -1009,11 +1118,23 @@ export const marketingFr: MarketingContent = {
             description: "Valeur de la mesure. Type selon le paramètre : number pour NUMERIC, string pour STRING, objet { lat, lng } ou chaîne \"lat,lng\" pour GEOSPATIAL.",
           },
           {
-            field: "horodatage",
+            field: "parametreNom",
+            type: "string",
+            required: false,
+            description: "Alternative à parametreId : nom exact du paramètre. Le serveur résout l'UUID à partir du nom. Fournir l'un ou l'autre.",
+          },
+          {
+            field: "timestamp",
             type: "ISO 8601",
             required: false,
             default: "now()",
-            description: "Date/heure UTC de la mesure. Si absent, le serveur utilise l'heure de réception.",
+            description: "Date/heure UTC de la mesure. Si absent, le serveur utilise l'heure de réception. ⚠️ Le nom du champ est bien timestamp (pas horodatage, qui serait ignoré silencieusement).",
+          },
+          {
+            field: "metadonnees",
+            type: "object",
+            required: false,
+            description: "Métadonnées libres attachées à la mesure (ex. { \"batterie\": 87, \"firmware\": \"1.4.2\" }). Stockées telles quelles.",
           },
         ],
         responseBody: `{
@@ -1029,8 +1150,8 @@ export const marketingFr: MarketingContent = {
         ping: {
           title: "Tester la connexion",
           endpoint: "GET /v1/mesures/{objetId}/ping",
-          description: "Vérifiez que votre clé API est valide et que l'objet existe, sans enregistrer de mesure.",
-          response: '{"actif": true, "objetId": "39adce46-...", "objetNom": "Camion 102"}',
+          description: "Vérifiez que votre clé dispositif est valide et que l'objet existe, sans enregistrer de mesure. Une clé invalide renvoie 401.",
+          response: '{"ok": true}',
         },
       },
       measurementsBatch: {
@@ -1044,39 +1165,35 @@ export const marketingFr: MarketingContent = {
     {
       "parametreId": "uuid-parametre-1",
       "valeur": 24.5,
-      "horodatage": "2026-06-09T10:30:00Z"
+      "timestamp": "2026-06-09T10:30:00Z"
     },
     {
       "parametreId": "uuid-parametre-2",
       "valeur": 42.0,
-      "horodatage": "2026-06-09T10:31:00Z"
+      "timestamp": "2026-06-09T10:31:00Z"
     }
   ]
 }`,
         responseBody: `{
-  "acceptees": 2,
-  "rejetees": 0,
-  "alertesTotales": 3,
-  "details": [
+  "accepte": 2,
+  "alertesDeclenchees": 3,
+  "echecs": [
     {
-      "index": 0,
-      "accepte": true,
-      "mesureId": "uuid-1",
-      "alertes": 2
-    },
-    {
-      "index": 1,
-      "accepte": true,
-      "mesureId": "uuid-2",
-      "alertes": 1
+      "parametreId": "uuid-parametre-3",
+      "message": "Paramètre introuvable pour cet objet"
     }
   ]
 }`,
+        responseFields: [
+          { field: "accepte", description: "Nombre de mesures effectivement enregistrées" },
+          { field: "alertesDeclenchees", description: "Nombre total d'alertes déclenchées par les mesures acceptées" },
+          { field: "echecs", description: "Liste des mesures rejetées : parametreId concerné et message d'erreur" },
+        ],
         benefits: [
           "Réduit le nombre de requêtes HTTP",
           "Améliore les performances pour les envois fréquents",
           "Idéal pour les collectes de données multi-capteurs",
-          "Transaction atomique : toutes les mesures valides sont acceptées",
+          "Traitement mesure par mesure : une mesure invalide n'annule pas les autres, elle apparaît dans echecs",
         ],
       },
 
@@ -1092,46 +1209,60 @@ export const marketingFr: MarketingContent = {
           "Enregistrez votre secret webhook pour vérifier les signatures",
         ],
         payloadExample: `{
-  "event": "alerte.declenchee",
-  "alerteId": "uuid",
-  "type": "SEUIL_DEPASSE",
-  "severite": "CRITIQUE",
-  "objet": {
-    "id": "uuid",
-    "nom": "Camion 42",
-    "identifiantExterne": "TRUCK-042"
-  },
-  "parametre": {
-    "id": "uuid",
-    "nom": "Température cargo",
-    "type": "NUMERIQUE"
-  },
-  "valeur": 28.5,
-  "seuil": 25.0,
-  "horodatage": "2026-06-09T10:30:00Z",
-  "message": "Température cargo dépasse le seuil critique"
+  "alertId": "uuid",
+  "objetId": "uuid",
+  "identifiantUtilisateur": "client-123",
+  "parametre": "Température cargo",
+  "message": "Température cargo dépasse le seuil critique",
+  "valeurDeclenchante": 28.5,
+  "createdAt": "2026-06-09T10:30:00Z"
 }`,
+        payloadFields: [
+          { field: "alertId", description: "UUID de l'alerte — également envoyé dans l'en-tête X-Geofence-Alert-Id" },
+          { field: "objetId", description: "UUID de l'objet surveillé concerné" },
+          { field: "identifiantUtilisateur", description: "identifiantUtilisateur fourni à l'instanciation B2B (externalUserId), pour router l'alerte vers le bon client" },
+          { field: "parametre", description: "Nom du paramètre ayant déclenché l'alerte" },
+          { field: "message", description: "Message lisible décrivant le déclenchement" },
+          { field: "valeurDeclenchante", description: "Valeur de la mesure responsable du déclenchement" },
+          { field: "createdAt", description: "Horodatage de création de l'alerte (ISO 8601)" },
+        ],
+        headers: {
+          title: "En-têtes HTTP envoyés",
+          rows: [
+            { header: "Content-Type", value: "application/json" },
+            { header: "X-Geofence-Event", value: "alert.raised — seul type d'événement émis aujourd'hui" },
+            { header: "X-Geofence-Alert-Id", value: "UUID de l'alerte" },
+            { header: "X-Geofence-Signature", value: "sha256=<hex> — présent uniquement si un secret webhook est configuré" },
+          ],
+        },
         security: {
           title: "Sécurité - Vérification de signature",
-          description: "Chaque requête webhook inclut un en-tête X-Geofence-Signature avec une signature HMAC-SHA256. Vérifiez-la pour garantir l'authenticité.",
+          description: "Chaque requête webhook inclut un en-tête X-Geofence-Signature avec une signature HMAC-SHA256 du corps brut. Vérifiez-la pour garantir l'authenticité.",
           header: "X-Geofence-Signature: sha256=abc123...",
-          algorithm: "HMAC-SHA256 du corps JSON avec votre secret webhook",
-          note: "Ne jamais exposer votre secret webhook publiquement",
+          algorithm: "HMAC-SHA256 du corps JSON brut avec votre secret webhook",
+          note: "Ne jamais exposer votre secret webhook publiquement. La signature est calculée sur le corps octet par octet : vérifiez avant de parser le JSON.",
         },
         retry: {
           title: "Politique de retry",
-          description: "En cas d'échec (timeout, erreur HTTP), Geofence effectue 2 nouvelles tentatives avec un backoff exponentiel (30s puis 5min). Après 3 échecs, une notification est envoyée à l'administrateur plateforme.",
+          description: "En cas d'échec (timeout de 5 s, erreur HTTP non 2xx ou exception réseau), chaque tentative est enregistrée puis retentée avec un backoff de min(500 ms × n° de tentative, 2 s) — soit 500 ms, 1 s, 1,5 s, puis 2 s. Le nombre total de tentatives est celui configuré sur la plateforme (nombreTentativesMax).",
+        },
+        deliveries: {
+          title: "Suivi des livraisons",
+          description: "Consultez l'historique des tentatives (statut, code HTTP, numéro de tentative, message d'erreur) via GET /v1/plateforme/webhook/livraisons. Testez votre URL avec POST /v1/plateforme/webhook/test.",
         },
       },
       errors: {
         title: "Codes d'erreur",
         description: "L'API retourne des codes HTTP standards avec des messages d'erreur détaillés au format JSON.",
         errorFormat: `{
-  "erreur": "MESSAGE_ERREUR",
-  "details": "Description détaillée de l'erreur",
-  "code": "ERROR_CODE",
-  "timestamp": "2026-06-09T10:30:00Z"
+  "message": "Description détaillée de l'erreur",
+  "code": "BAD_REQUEST",
+  "statut": 400,
+  "details": {
+    "email": ["format invalide"]
+  }
 }`,
+        errorFormatNote: "Toutes les routes /v1 renvoient cette enveloppe unique. details est un objet : vide pour une erreur simple, ou map champ → liste de messages pour une erreur de validation.",
         codeColumn: "Code",
         meaningColumn: "Signification",
         descriptionColumn: "Quand cela arrive",
@@ -1161,39 +1292,26 @@ export const marketingFr: MarketingContent = {
             meaning: "Conflit",
             description: "Email déjà utilisé, identifiant externe en doublon"
           },
-          { 
-            code: "422", 
-            meaning: "Entité non traitable",
-            description: "Données valides mais logique métier refusée (ex: limite d'objets atteinte)"
-          },
-          { 
-            code: "429", 
-            meaning: "Limite de débit",
-            description: "Trop de requêtes en peu de temps (voir en-têtes X-RateLimit-*)"
-          },
-          { 
-            code: "500", 
+          {
+            code: "500",
             meaning: "Erreur serveur",
-            description: "Erreur interne, réessayez plus tard"
-          },
-          { 
-            code: "503", 
-            meaning: "Service indisponible",
-            description: "Maintenance en cours ou service temporairement hors ligne"
+            description: "Erreur interne ou exception non gérée (code INTERNAL_ERROR), réessayez plus tard"
           },
         ],
+        codeField: {
+          title: "Champ code — valeurs réellement émises",
+          description: "Le champ code de l'enveloppe /v1 contient soit un code générique, soit le nom du statut HTTP, soit un code métier :",
+          rows: [
+            { code: "BAD_REQUEST", description: "Corps mal formé, champ obligatoire absent, IllegalArgumentException, contrainte violée" },
+            { code: "VALIDATION_ERROR", description: "Erreur de binding Spring sur un corps de requête — details contient les champs fautifs" },
+            { code: "AUTHENTICATION_ERROR", description: "Identifiants invalides, compte inactif ou suspendu" },
+            { code: "INTERNAL_ERROR", description: "Exception non gérée côté serveur (HTTP 500)" },
+            { code: "<NOM_DU_STATUT>", description: "Pour les ResponseStatusException : NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
+          ],
+        },
         rateLimiting: {
           title: "Limitation de débit",
-          description: "Pour protéger l'API, des limites de requêtes sont appliquées :",
-          limits: [
-            "Mesures : 1000 mesures/minute par objet",
-            "Requêtes API générales : 60 requêtes/minute par utilisateur",
-            "Batch : 20 lots/minute par objet (max 50 mesures par lot)",
-          ],
-          headers: "Les en-têtes de réponse indiquent votre utilisation :",
-          headersExample: `X-RateLimit-Limit: 1000
-X-RateLimit-Remaining: 847
-X-RateLimit-Reset: 1654789200`,
+          description: "Aucune limitation de débit n'est actuellement appliquée par l'API. Il n'existe ni quota par clé, ni en-tête X-RateLimit-*. Si vous avez besoin de protéger votre intégration, appliquez votre propre limitation côté backend (par exemple un rate limiter sur les appels à POST /v1/instances). Seules deux bornes fonctionnelles existent réellement : 50 mesures par lot (`POST /v1/mesures/{objetId}/lot`) et 1 000 mesures par page d'historique (`GET /v1/objets/{objetId}/mesures`). Le nombre de tentatives de webhook n'est pas plafonné : il vaut la valeur `nombreTentativesMax` de la plateforme (3 par défaut), que vous pouvez augmenter via `PATCH /v1/plateforme/webhook` — c'est un réglage, pas un quota.",
         },
       },
     },
