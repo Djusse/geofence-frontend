@@ -14,6 +14,153 @@
  * ou un champ ignoré à l'ingestion.
  */
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Schémas des règles d'alerte — exportés dans OpenAPI (components/schemas)
+// et dans la section Markdown dédiée.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const RULE_SCHEMAS = {
+  // ── Paramètres NUMERIQUE ──────────────────────────────────────────────────
+
+  SeuilSimple: {
+    description:
+      "Seuil fixe permanent. Déclenche une alerte dès qu'une valeur franchit le seuil. " +
+      "Cas d'usage : niveau carburant < 20 %, température > 90 °C.",
+    type: "object" as const,
+    required: ["type", "direction", "valeur"],
+    properties: {
+      type:      { type: "string", enum: ["SEUIL_SIMPLE"], description: "Discriminant de la règle." },
+      direction: { type: "string", enum: ["min", "max"], description: '"min" → alerte si valeur < seuil. "max" → alerte si valeur > seuil.' },
+      valeur:    { type: "number", description: "Valeur numérique du seuil (dans l\'unité du paramètre)." },
+    },
+    example: { type: "SEUIL_SIMPLE", direction: "max", valeur: 90 },
+  },
+
+  SeuilDynamique: {
+    description:
+      "Seuils variables selon l'heure. Chaque plage horaire définit ses propres min/max. " +
+      "Cas d'usage : tolérance élargie la nuit, seuil strict en heures de production.",
+    type: "object" as const,
+    required: ["type", "plagesHoraires"],
+    properties: {
+      type: { type: "string", enum: ["SEUIL_DYNAMIQUE"] },
+      plagesHoraires: {
+        type: "array",
+        description: "Liste de plages. Les heures doivent couvrir les 24 h sans chevauchement.",
+        items: {
+          type: "object",
+          required: ["heureDebut", "heureFin"],
+          properties: {
+            heureDebut: { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "08:00", description: "Heure de début HH:mm." },
+            heureFin:   { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "18:00", description: "Heure de fin HH:mm. Si heureFin < heureDebut, la plage passe minuit." },
+            valeurMin:  { type: "number", description: "Alerte si valeur < valeurMin pendant cette plage." },
+            valeurMax:  { type: "number", description: "Alerte si valeur > valeurMax pendant cette plage." },
+          },
+        },
+      },
+    },
+    example: {
+      type: "SEUIL_DYNAMIQUE",
+      plagesHoraires: [
+        { heureDebut: "08:00", heureFin: "18:00", valeurMin: 15, valeurMax: 35 },
+        { heureDebut: "18:01", heureFin: "07:59", valeurMin: 5,  valeurMax: 40 },
+      ],
+    },
+  },
+
+  Tendance: {
+    description:
+      "Détection de variation anormale dans une fenêtre glissante. " +
+      "Cas d'usage : chute rapide du carburant (fuite), montée brusque de température (surchauffe).",
+    type: "object" as const,
+    required: ["type", "direction", "deltaValeur", "fenetreSecondes"],
+    properties: {
+      type:             { type: "string", enum: ["TENDANCE"] },
+      direction:        { type: "string", enum: ["HAUSSE", "BAISSE", "VARIATION"], description: '"HAUSSE" : montée trop rapide. "BAISSE" : descente trop rapide. "VARIATION" : les deux.' },
+      deltaValeur:      { type: "number", description: "Pourcentage de variation déclencheur (ex: 15 = 15 %)." },
+      fenetreSecondes:  { type: "number", description: "Durée de la fenêtre d\'analyse en secondes (ex: 600 = 10 min)." },
+    },
+    example: { type: "TENDANCE", direction: "BAISSE", deltaValeur: 15, fenetreSecondes: 600 },
+  },
+
+  // ── Paramètres GEOSPATIAL ─────────────────────────────────────────────────
+
+  ZoneCercle: {
+    description:
+      "Zone circulaire (geofence ronde). Déclenche si l'objet entre ou sort du cercle. " +
+      "Cas d'usage : surveiller qu'un camion ne quitte pas la zone du dépôt.",
+    type: "object" as const,
+    required: ["nom", "centre", "rayonMetres", "regles"],
+    properties: {
+      nom:         { type: "string", description: "Nom lisible (affiché dans les alertes)." },
+      centre:      { type: "object", description: "GeoJSON Point. coordinates = [longitude, latitude].", properties: { type: { type: "string", enum: ["Point"] }, coordinates: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 } } },
+      rayonMetres: { type: "number", description: "Rayon du cercle en mètres." },
+      regles:      { type: "array", items: { type: "object", properties: { type: { type: "string", enum: ["ENTREE", "SORTIE"] } } }, description: '"SORTIE" → alerte si l\'objet quitte le cercle. "ENTREE" → alerte si l\'objet entre (zone interdite).' },
+    },
+    example: {
+      nom: "Dépôt Principal",
+      centre: { type: "Point", coordinates: [11.518, 3.864] },
+      rayonMetres: 500,
+      regles: [{ type: "SORTIE" }],
+    },
+  },
+
+  ZonePolygone: {
+    description:
+      "Zone polygonale (périmètre précis). Plus adapté que le cercle pour les zones aux contours irréguliers. " +
+      "Le premier et le dernier point du tableau doivent être identiques (polygone fermé GeoJSON).",
+    type: "object" as const,
+    required: ["nom", "polygone", "regles"],
+    properties: {
+      nom:     { type: "string", description: "Nom lisible de la zone." },
+      polygone: { type: "object", description: "GeoJSON Polygon. coordinates[0] = tableau de points [lng, lat], fermé.", properties: { type: { type: "string", enum: ["Polygon"] }, coordinates: { type: "array" } } },
+      regles:  { type: "array", items: { type: "object", properties: { type: { type: "string", enum: ["ENTREE", "SORTIE"] } } } },
+    },
+    example: {
+      nom: "Zone Industrielle Ouest",
+      polygone: { type: "Polygon", coordinates: [[[11.500, 3.850], [11.550, 3.850], [11.550, 3.900], [11.500, 3.900], [11.500, 3.850]]] },
+      regles: [{ type: "SORTIE" }],
+    },
+  },
+
+  TrajetPredefini: {
+    description:
+      "Suivi d'itinéraire. Déclenche si l'objet s'éloigne de la ligne de plus de toleranceMetres. " +
+      "Cas d'usage : tournées de livraison, convois, transport scolaire.",
+    type: "object" as const,
+    required: ["nom", "toleranceMetres", "ligne"],
+    properties: {
+      nom:              { type: "string", description: "Nom du trajet (affiché dans les alertes)." },
+      toleranceMetres:  { type: "number", description: "Distance maximale autorisée par rapport à la ligne en mètres." },
+      ligne:            { type: "object", description: "GeoJSON LineString. coordinates = suite de points [longitude, latitude].", properties: { type: { type: "string", enum: ["LineString"] }, coordinates: { type: "array" } } },
+    },
+    example: {
+      nom: "Tournée Centre-Ville A",
+      toleranceMetres: 150,
+      ligne: { type: "LineString", coordinates: [[11.500, 3.850], [11.510, 3.860], [11.525, 3.872], [11.540, 3.885]] },
+    },
+  },
+
+  // ── Paramètres STRING ─────────────────────────────────────────────────────
+
+  ConfigurationString: {
+    description:
+      "Valeurs discrètes et alertes sur états critiques. " +
+      "Toute valeur hors de valeursAutorisees est rejetée (400). " +
+      "Cas d'usage : statut machine (EN_MARCHE/ARRET/EN_PANNE), état porte (OUVERTE/FERMEE/FORCEE).",
+    type: "object" as const,
+    required: ["valeursAutorisees"],
+    properties: {
+      valeursAutorisees:    { type: "array", items: { type: "string" }, description: "Liste exhaustive des valeurs acceptées." },
+      valeursDeclenchantes: { type: "array", items: { type: "string" }, description: "Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive, aucune alerte." },
+    },
+    example: {
+      valeursAutorisees: ["EN_MARCHE", "ARRET", "EN_PANNE"],
+      valeursDeclenchantes: ["EN_PANNE"],
+    },
+  },
+} as const;
+
 export interface DocEndpoint {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
@@ -141,12 +288,61 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     tag: "Paramètres",
     successStatus: "201",
     body: `{
-  "nom": "Température",
+  "nom": "Niveau carburant",
   "type": "NUMERIQUE",
-  "derniereValeur": 22.5,
+  "unite": "%",
   "regles": [
-    { "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 30 }
+    { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20 },
+    {
+      "type": "SEUIL_DYNAMIQUE",
+      "plagesHoraires": [
+        { "heureDebut": "08:00", "heureFin": "18:00", "valeurMin": 25, "valeurMax": 100 },
+        { "heureDebut": "18:01", "heureFin": "07:59", "valeurMin": 10, "valeurMax": 100 }
+      ]
+    },
+    { "type": "TENDANCE", "direction": "BAISSE", "deltaValeur": 15, "fenetreSecondes": 600 }
   ]
+}
+
+/* Exemple STRING */
+{
+  "nom": "Statut porte",
+  "type": "CHAINE",
+  "configuration": {
+    "valeursAutorisees": ["OUVERTE", "FERMEE", "FORCEE"],
+    "valeursDeclenchantes": ["FORCEE"]
+  }
+}
+
+/* Exemple GEOSPATIAL — cercle + polygone + trajet */
+{
+  "nom": "Position GPS",
+  "type": "GEOSPATIAL",
+  "configuration": {
+    "zonesCercle": [
+      {
+        "nom": "Dépôt",
+        "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+        "rayonMetres": 500,
+        "regles": [{ "type": "SORTIE" }]
+      }
+    ],
+    "zonesPolygone": [
+      {
+        "nom": "Zone Interdite",
+        "polygone": {
+          "type": "Polygon",
+          "coordinates": [[[11.490, 3.840], [11.510, 3.840], [11.510, 3.860], [11.490, 3.860], [11.490, 3.840]]]
+        },
+        "regles": [{ "type": "ENTREE" }]
+      }
+    ],
+    "trajetPredefini": {
+      "nom": "Tournée A",
+      "toleranceMetres": 150,
+      "ligne": { "type": "LineString", "coordinates": [[11.500, 3.850], [11.520, 3.870], [11.540, 3.885]] }
+    }
+  }
 }`,
   },
   {
@@ -423,11 +619,67 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "identifiantUtilisateur": "client_9821",
   "parametres": [
     {
-      "typeParametreId": "uuid-type-parametre-du-template",
-      "nom": "Température",
+      "nom": "Niveau carburant",
       "type": "NUMERIQUE",
-      "configuration": { "unite": "°C" },
-      "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 30 }]
+      "unite": "%",
+      "regles": [
+        { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20 },
+        { "type": "TENDANCE", "direction": "BAISSE", "deltaValeur": 15, "fenetreSecondes": 600 }
+      ]
+    },
+    {
+      "nom": "Température cargo",
+      "type": "NUMERIQUE",
+      "unite": "°C",
+      "regles": [
+        {
+          "type": "SEUIL_DYNAMIQUE",
+          "plagesHoraires": [
+            { "heureDebut": "08:00", "heureFin": "18:00", "valeurMin": 2, "valeurMax": 8 },
+            { "heureDebut": "18:01", "heureFin": "07:59", "valeurMin": 0, "valeurMax": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Position GPS",
+      "type": "GEOSPATIAL",
+      "configuration": {
+        "zonesCercle": [
+          {
+            "nom": "Dépôt Principal",
+            "centre": { "type": "Point", "coordinates": [11.518, 3.864] },
+            "rayonMetres": 500,
+            "regles": [{ "type": "SORTIE" }]
+          }
+        ],
+        "zonesPolygone": [
+          {
+            "nom": "Zone Interdite",
+            "polygone": {
+              "type": "Polygon",
+              "coordinates": [[[11.490, 3.840], [11.510, 3.840], [11.510, 3.860], [11.490, 3.860], [11.490, 3.840]]]
+            },
+            "regles": [{ "type": "ENTREE" }]
+          }
+        ],
+        "trajetPredefini": {
+          "nom": "Tournée Centre-Ville A",
+          "toleranceMetres": 150,
+          "ligne": {
+            "type": "LineString",
+            "coordinates": [[11.500, 3.850], [11.515, 3.862], [11.530, 3.875], [11.540, 3.885]]
+          }
+        }
+      }
+    },
+    {
+      "nom": "Statut moteur",
+      "type": "STRING",
+      "configuration": {
+        "valeursAutorisees": ["EN_MARCHE", "ARRET", "EN_PANNE", "SURCHAUFFE"],
+        "valeursDeclenchantes": ["EN_PANNE", "SURCHAUFFE"]
+      }
     }
   ]
 }`,
@@ -673,7 +925,43 @@ export function buildOpenApiDocument({ baseUrl, title, version }: OpenApiOptions
     servers: [{ url: toServerUrl(baseUrl), description: "Serveur Geofence (les chemins incluent /v1)" }],
     tags,
     paths,
-    components: { securitySchemes: SECURITY_SCHEMES },
+    components: {
+      securitySchemes: SECURITY_SCHEMES,
+      schemas: {
+        // ── Règles NUMERIQUE ────────────────────────────────────────────────
+        SeuilSimple:     RULE_SCHEMAS.SeuilSimple,
+        SeuilDynamique:  RULE_SCHEMAS.SeuilDynamique,
+        Tendance:        RULE_SCHEMAS.Tendance,
+        // ── Règles GEOSPATIAL ───────────────────────────────────────────────
+        ZoneCercle:      RULE_SCHEMAS.ZoneCercle,
+        ZonePolygone:    RULE_SCHEMAS.ZonePolygone,
+        TrajetPredefini: RULE_SCHEMAS.TrajetPredefini,
+        // ── Configuration STRING ────────────────────────────────────────────
+        ConfigurationString: RULE_SCHEMAS.ConfigurationString,
+        // ── Enveloppe d'erreur ──────────────────────────────────────────────
+        ErrorEnvelope: {
+          description: "Enveloppe commune à toutes les erreurs /v1.",
+          type: "object",
+          properties: {
+            message: { type: "string", description: "Description lisible." },
+            code:    { type: "string", description: "BAD_REQUEST | VALIDATION_ERROR | AUTHENTICATION_ERROR | INTERNAL_ERROR | <NOM_STATUT_HTTP>" },
+            statut:  { type: "integer", description: "Code HTTP." },
+            details: { type: "object", additionalProperties: { type: "array", items: { type: "string" } }, description: "Champs en erreur → liste de messages (validation uniquement)." },
+          },
+          example: { message: "Le champ email est invalide.", code: "VALIDATION_ERROR", statut: 400, details: { email: ["format invalide"] } },
+        },
+        // ── Réponse mesure ──────────────────────────────────────────────────
+        MeasurementResponse: {
+          description: "Réponse à POST /v1/mesures/{objetId}.",
+          type: "object",
+          properties: {
+            accepte:              { type: "boolean" },
+            mesureId:             { type: "string", format: "uuid" },
+            alertesDeclenchees:   { type: "integer", description: "Nombre d'alertes créées par le moteur de règles." },
+          },
+        },
+      },
+    },
   };
 }
 
@@ -757,6 +1045,128 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("| 500 | Erreur serveur |");
   lines.push("");
   lines.push(`Total : ${API_DOC_ENDPOINTS.length} endpoints documentés.`);
+  lines.push("");
+
+  // ── Section règles d'alerte ─────────────────────────────────────────────
+  lines.push("## Règles d'alerte — référence des schémas");
+  lines.push("");
+  lines.push(
+    "Les règles sont passées dans le champ `regles[]` (NUMERIQUE) ou `configuration{}` " +
+    "(GEOSPATIAL, STRING) de chaque paramètre, à la création (`POST /v1/objets/{objetId}/parametres`) " +
+    "ou à l'instanciation (`POST /v1/instances` → `parametres[].regles`). " +
+    "Plusieurs règles peuvent coexister sur un même paramètre : chacune est évaluée indépendamment."
+  );
+  lines.push("");
+
+  // ── NUMERIQUE ──────────────────────────────────────────────────────────
+  lines.push("### NUMERIQUE — SEUIL_SIMPLE");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.SeuilSimple.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `type` | `\"SEUIL_SIMPLE\"` | ✓ | Discriminant. |");
+  lines.push("| `direction` | `\"min\" \\| \"max\"` | ✓ | `min` → alerte si valeur < seuil. `max` → alerte si valeur > seuil. |");
+  lines.push("| `valeur` | `number` | ✓ | Valeur numérique du seuil. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.SeuilSimple.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  lines.push("### NUMERIQUE — SEUIL_DYNAMIQUE");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.SeuilDynamique.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `type` | `\"SEUIL_DYNAMIQUE\"` | ✓ | Discriminant. |");
+  lines.push("| `plagesHoraires[].heureDebut` | `\"HH:mm\"` | ✓ | Heure de début. |");
+  lines.push("| `plagesHoraires[].heureFin` | `\"HH:mm\"` | ✓ | Heure de fin. Si heureFin < heureDebut, la plage passe minuit. |");
+  lines.push("| `plagesHoraires[].valeurMin` | `number` | — | Alerte si valeur < valeurMin pendant cette plage. |");
+  lines.push("| `plagesHoraires[].valeurMax` | `number` | — | Alerte si valeur > valeurMax pendant cette plage. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.SeuilDynamique.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  lines.push("### NUMERIQUE — TENDANCE");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.Tendance.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `type` | `\"TENDANCE\"` | ✓ | Discriminant. |");
+  lines.push("| `direction` | `\"HAUSSE\" \\| \"BAISSE\" \\| \"VARIATION\"` | ✓ | Sens de la variation surveillée. |");
+  lines.push("| `deltaValeur` | `number` | ✓ | Pourcentage de variation déclencheur (ex : 15 = 15 %). |");
+  lines.push("| `fenetreSecondes` | `number` | ✓ | Durée de la fenêtre glissante en secondes. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.Tendance.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  // ── GEOSPATIAL ──────────────────────────────────────────────────────────
+  lines.push("### GEOSPATIAL — zonesCercle[]");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.ZoneCercle.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `nom` | `string` | ✓ | Nom lisible (affiché dans les alertes). |");
+  lines.push("| `centre` | GeoJSON Point | ✓ | `coordinates = [longitude, latitude]`. |");
+  lines.push("| `rayonMetres` | `number` | ✓ | Rayon en mètres. |");
+  lines.push("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | `SORTIE` : alerte si l'objet quitte. `ENTREE` : alerte si l'objet entre. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.ZoneCercle.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  lines.push("### GEOSPATIAL — zonesPolygone[]");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.ZonePolygone.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `nom` | `string` | ✓ | Nom lisible. |");
+  lines.push("| `polygone` | GeoJSON Polygon | ✓ | `coordinates[0]` = tableau de points `[lng, lat]`, fermé (premier = dernier). |");
+  lines.push("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | Même logique que zonesCercle. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.ZonePolygone.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  lines.push("### GEOSPATIAL — trajetPredefini");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.TrajetPredefini.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `nom` | `string` | ✓ | Nom du trajet. |");
+  lines.push("| `toleranceMetres` | `number` | ✓ | Distance maximale autorisée par rapport à la ligne. |");
+  lines.push("| `ligne` | GeoJSON LineString | ✓ | Suite de points `[longitude, latitude]` définissant l'itinéraire. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.TrajetPredefini.example, null, 2));
+  lines.push("```");
+  lines.push("");
+
+  // ── STRING ──────────────────────────────────────────────────────────────
+  lines.push("### STRING — configuration");
+  lines.push("");
+  lines.push(RULE_SCHEMAS.ConfigurationString.description);
+  lines.push("");
+  lines.push("| Champ | Type | Requis | Description |");
+  lines.push("|---|---|---|---|");
+  lines.push("| `valeursAutorisees` | `string[]` | ✓ | Liste exhaustive des valeurs acceptées. Toute valeur absente → 400. |");
+  lines.push("| `valeursDeclenchantes` | `string[]` | — | Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive. |");
+  lines.push("");
+  lines.push("```json");
+  lines.push(JSON.stringify(RULE_SCHEMAS.ConfigurationString.example, null, 2));
+  lines.push("```");
   lines.push("");
 
   return lines.join("\n");
