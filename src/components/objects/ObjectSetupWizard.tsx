@@ -339,7 +339,10 @@ export function ObjectSetupWizard() {
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <ParameterBadge type={param.type} />
+                      <ParameterBadge
+                        type={param.type}
+                        capteurMobileId={param.capteurMobileId}
+                      />
                       <button
                         type="button"
                         onClick={() => void handleDeleteParameter(param.id)}

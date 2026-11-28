@@ -395,7 +395,10 @@ function TabParameters({
                           {param.nom}
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <ParameterBadge type={param.type} />
+                          <ParameterBadge
+                            type={param.type}
+                            capteurMobileId={param.capteurMobileId}
+                          />
                           {!param.estActif && (
                             <Badge variant="outline" className="text-[10px] text-muted-foreground">
                               {dp.disabled}

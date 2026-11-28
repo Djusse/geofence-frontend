@@ -17,9 +17,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAppContent } from "@/hooks/useAppContent";
+import { getDeviceProfile } from "@/lib/device-profiles";
+import type { DeviceKind } from "@/types/objects";
 
-export function PlatformEndUserQrNotice() {
+export interface PlatformEndUserQrNoticeProps {
+  /** Type du dispositif rattaché à l'objet, pour adapter la consigne support. */
+  typeAppareil?: DeviceKind;
+}
+
+export function PlatformEndUserQrNotice({
+  typeAppareil,
+}: PlatformEndUserQrNoticeProps) {
   const m = useAppContent().devices.mobileQr;
+  const profile = getDeviceProfile(typeAppareil);
 
   return (
     <Card>
@@ -39,6 +49,18 @@ export function PlatformEndUserQrNotice() {
             <p>{m.platformAdminNoticePhaseHint}</p>
           </AlertDescription>
         </Alert>
+
+        {/* Décision A5/A8 : rappel du profil réel, utile à l'assistance. */}
+        <div className="rounded-md border bg-muted/20 px-3 py-2">
+          <p className="text-xs font-medium">{profile.label}</p>
+          <p className="text-[11px] text-muted-foreground">{profile.description}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {profile.pairingMethod === "qr_code"
+              ? "Appairage : QR code à faire scanner par l'utilisateur final."
+              : "Appairage : provisioning physique (numéro de série), aucun QR code."}
+          </p>
+        </div>
+
         <p className="text-[11px] text-muted-foreground">
           {m.platformAdminNoticeSupportHint}
         </p>

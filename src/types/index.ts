@@ -40,7 +40,20 @@ export type {
   DefinitionTypeParametre,
   ModeleObjet,
 } from "./objects";
-export { TypeParametre, StatutObjet, StatutAppareil, TypeRegleAlerte } from "./objects";
+export {
+  TypeParametre,
+  StatutObjet,
+  StatutAppareil,
+  TypeRegleAlerte,
+  DeviceKind,
+} from "./objects";
+
+// Device manager (profiles, pairing, sensors)
+export type {
+  DevicePairingMethod,
+  DeviceProfile,
+  DeviceSensorDefinition,
+} from "./devices";
 
 // Measurements & real-time
 export type {
