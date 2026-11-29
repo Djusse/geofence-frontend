@@ -139,12 +139,10 @@ function TabOverview({ object }: { object: MonitoredObject }) {
             </>
           )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-            {info.map(({ label, value, mono }) => (
+            {info.map(({ label, value }) => (
               <Fragment key={label}>
                 <dt className="text-muted-foreground font-medium">{label}</dt>
-                <dd className={mono ? "font-mono text-xs text-muted-foreground" : ""}>
-                  {value}
-                </dd>
+                <dd>{value}</dd>
               </Fragment>
             ))}
           </dl>
