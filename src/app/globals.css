@@ -882,22 +882,14 @@
   background-color: #f35704;
 }
 
-/* ── Sidebar verticale particulier (dégradé bleu nuit + pincée d'orange) ── */
+/* ── Sidebar verticale particulier (bleu foncé uni) ── */
 
 .gf-particulier-sidebar-shell {
   position: relative;
   overflow-x: visible;
   overflow-y: hidden;
-  background: linear-gradient(
-    175deg,
-    #0d2a52 0%,
-    #0a2447 14%,
-    #061939 36%,
-    #04122a 65%,
-    #020a1c 100%
-  );
+  background: #061939;
   border-right: none;
-  box-shadow: inset -1px 0 0 rgb(243 87 4 / 0.45);
 }
 
 .gf-particulier-sidebar-shell .gf-particulier-sidebar {
@@ -905,26 +897,11 @@
 }
 
 .gf-particulier-sidebar-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 70% 45% at 18% 0%,  rgb(243 87 4 / 0.32) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 40% at 100% 28%, rgb(243 87 4 / 0.24) 0%, transparent 68%),
-    radial-gradient(circle at 12% 78%,           rgb(243 87 4 / 0.16) 0%, transparent 55%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  opacity: 0.95;
+  display: none;
 }
 
 .gf-particulier-sidebar-shell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgb(243 87 4 / 0.55) 0%, transparent 22%);
-  mix-blend-mode: screen;
-  opacity: 0.5;
+  display: none;
 }
 
 .gf-particulier-sidebar {
@@ -937,22 +914,14 @@
   z-index: 10;
 }
 
-/* ── Sidebar verticale plateforme / superadmin (dégradé bleu nuit + pincée d'orange) ── */
+/* ── Sidebar verticale plateforme / superadmin (bleu foncé uni) ── */
 
 .gf-plateforme-sidebar-shell {
   position: relative;
   overflow-x: visible;
   overflow-y: hidden;
-  background: linear-gradient(
-    175deg,
-    #0d2a52 0%,
-    #0a2447 14%,
-    #061939 36%,
-    #04122a 65%,
-    #020a1c 100%
-  );
+  background: #061939;
   border-right: none;
-  box-shadow: inset -1px 0 0 rgb(243 87 4 / 0.45);
 }
 
 .gf-plateforme-sidebar-shell .gf-plateforme-sidebar {
@@ -960,26 +929,11 @@
 }
 
 .gf-plateforme-sidebar-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 70% 45% at 18% 0%,  rgb(243 87 4 / 0.32) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 40% at 100% 28%, rgb(243 87 4 / 0.24) 0%, transparent 68%),
-    radial-gradient(circle at 12% 78%,           rgb(243 87 4 / 0.16) 0%, transparent 55%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  opacity: 0.95;
+  display: none;
 }
 
 .gf-plateforme-sidebar-shell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgb(243 87 4 / 0.55) 0%, transparent 22%);
-  mix-blend-mode: screen;
-  opacity: 0.5;
+  display: none;
 }
 
 .gf-plateforme-sidebar {

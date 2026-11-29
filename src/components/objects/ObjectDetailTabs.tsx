@@ -116,7 +116,6 @@ function TabOverview({ object }: { object: MonitoredObject }) {
   const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
 
   const info = [
-    { label: ov.id, value: object.id, mono: true },
     { label: ov.type, value: object.type },
     { label: ov.createdAt, value: formatDate(object.createdAt) },
     { label: ov.modifiedAt, value: formatDate(object.updatedAt) },

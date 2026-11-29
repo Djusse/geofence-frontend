@@ -2074,6 +2074,12 @@ export function ParameterForm({
       });
     }
 
+    // Si "Autre" : le type est déjà sélectionné, on passe directement à l'étape 2
+    if (value === SENSOR_OTHER_VALUE) {
+      setEtape(2);
+      return;
+    }
+
     const deduced_type = deduceParameterType(DeviceKind.MOBILE_APP, value);
     if (!deduced_type) {
       return;
@@ -2295,52 +2301,14 @@ export function ParameterForm({
           <>
             {etape === 1 && !isEditMode && (
               <div className="space-y-4 py-2">
-                {/* Capteur-first (L3.1) : l'entrée du parcours est le capteur physique. */}
-                <div className="space-y-2">
-                  <Label htmlFor="capteur-first-id">{pd.sensorLabel}</Label>
-                  <select
-                    id="capteur-first-id"
-                    value={sensorChoice}
-                    onChange={(event) => appliquerChoixCapteur(event.target.value)}
-                    disabled={isLoading}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                  >
-                    <option value="">{pd.sensorAuto}</option>
-                    {SENSOR_DISPLAY_LIST.map((sensor) => (
-                      <option key={sensor.id} value={sensor.id}>
-                        {sensor.label}
-                        {sensor.unit ? ` (${sensor.unit})` : ""}
-                      </option>
-                    ))}
-                    <option value={SENSOR_OTHER_VALUE}>{pd.sensorOther}</option>
-                  </select>
-                  <p className="text-xs text-muted-foreground">{pd.sensorHint}</p>
-                </div>
-
-                {sensor_selection.isOther && (
-                  <div className="rounded-lg border border-red-500/40 bg-red-500/5 px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className="border-red-500/50 bg-red-500/10 text-[11px] font-semibold text-red-600 dark:text-red-400"
-                      >
-                        {pd.simulatedBadge}
-                      </Badge>
-                      <span className="text-sm font-medium">{pd.sensorOther}</span>
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {pd.sensorOtherHint}
-                    </p>
-                  </div>
-                )}
-
+                {/* Étape 1a : choisir le type de paramètre */}
                 {TYPE_CARDS.map(({ type, icon: Icon, titre, description, color }) => (
                   <button
                     key={type}
                     type="button"
                     onClick={() => {
                       setSelectedType(type);
-                      setEtape(2);
+                      setSensorChoice("");
                     }}
                     className={[
                       "w-full flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -2360,6 +2328,47 @@ export function ParameterForm({
                     </div>
                   </button>
                 ))}
+
+                {/* Étape 1b : choisir le capteur du téléphone (filtré par type) */}
+                {selectedType && (
+                  <div className="space-y-2 pt-2">
+                    <Label htmlFor="capteur-first-id">{pd.sensorLabel}</Label>
+                    <select
+                      id="capteur-first-id"
+                      value={sensorChoice}
+                      onChange={(event) => appliquerChoixCapteur(event.target.value)}
+                      disabled={isLoading}
+                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                    >
+                      <option value="" disabled>{pd.sensorLabel}</option>
+                      {SENSOR_DISPLAY_LIST.filter((sensor) => sensor.type === selectedType).map((sensor) => (
+                        <option key={sensor.id} value={sensor.id}>
+                          {sensor.label}
+                          {sensor.unit ? ` (${sensor.unit})` : ""}
+                        </option>
+                      ))}
+                      <option value={SENSOR_OTHER_VALUE}>{pd.sensorOther}</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground">{pd.sensorHint}</p>
+                  </div>
+                )}
+
+                {sensor_selection.isOther && (
+                  <div className="rounded-lg border border-red-500/40 bg-red-500/5 px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className="border-red-500/50 bg-red-500/10 text-[11px] font-semibold text-red-600 dark:text-red-400"
+                      >
+                        {pd.simulatedBadge}
+                      </Badge>
+                      <span className="text-sm font-medium">{pd.sensorOther}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {pd.sensorOtherHint}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 

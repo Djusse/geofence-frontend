@@ -47,7 +47,7 @@ export function MeasurementHistoryPanel({
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);
   const parametres = object.parametres ?? [];
-  const initialParam = parametres[0]?.id ?? "none";
+  const initialParam = parametres[0]?.id ?? "";
 
   const [selectedParamId, setSelectedParamId] = useState<string>(initialParam);
   const [periode, setPeriode] = useState<PeriodeHistorique>("30j");
@@ -77,7 +77,7 @@ export function MeasurementHistoryPanel({
 
   // Load measurements from backend whenever param or period changes
   const loadMeasurements = useCallback(async () => {
-    if (!selectedParamId || selectedParamId === "none" || !selectedParam)
+    if (!selectedParamId || !selectedParam)
       return;
 
     setIsLoading(true);
@@ -129,7 +129,7 @@ export function MeasurementHistoryPanel({
   useEffect(() => {
     if (
       parametres.length > 0 &&
-      (selectedParamId === "none" || !parametres.find((p) => p.id === selectedParamId))
+      (!selectedParamId || !parametres.find((p) => p.id === selectedParamId))
     ) {
       setSelectedParamId(parametres[0].id);
     }
