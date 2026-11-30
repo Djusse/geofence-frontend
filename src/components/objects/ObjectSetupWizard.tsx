@@ -108,6 +108,9 @@ export function ObjectSetupWizard() {
         nom: nom.trim(),
         description: description.trim() || undefined,
         type: "Particulier",
+        // On passe l'intervalle dès la création — le backend l'applique au dispositif
+        // automatiquement créé. Le typeAppareil sera mis à jour à l'étape 3.
+        transmissionIntervalSeconds: transmissionInterval,
       });
       const monitored = objetSurveilleVersMonitoredObject(created);
       addNewObject(monitored);
@@ -187,8 +190,17 @@ export function ObjectSetupWizard() {
     updateExistingObject(updated);
   }
 
-  function terminerConfiguration() {
-    if (!objet) return;
+  async function terminerConfiguration() {
+    if (!objet || !deviceMode) return;
+    try {
+      // Applique le mode de dispositif et l'intervalle choisis à l'étape 3
+      await objectsService.modifierAppareil(objet.id, {
+        typeAppareil: deviceMode === "hardware" ? "hardware_sensor" : "mobile_app",
+        transmissionIntervalSeconds: deviceMode === "mobile" ? transmissionInterval : undefined,
+      });
+    } catch {
+      // Non bloquant : l'utilisateur peut modifier depuis l'onglet Appareil
+    }
     router.push(`/objects/${objet.id}?tab=parameters&setup=done`);
   }
 
@@ -432,7 +444,7 @@ export function ObjectSetupWizard() {
                 onIntervalChange={setTransmissionInterval}
               />
 
-              {/* Mode mobile : panneau QR + clé après sélection */}
+              {/* Mode mobile : QR uniquement (le picker est déjà au-dessus) */}
               {deviceMode === "mobile" && (
                 <DeviceManagementPanel
                   objetId={objet.id}
@@ -440,6 +452,8 @@ export function ObjectSetupWizard() {
                   parametres={parametres}
                   appareil={objet.appareils?.[0]}
                   onAppareilUpdate={handleAppareilUpdate}
+                  hidePicker
+                  transmissionIntervalOverride={transmissionInterval}
                 />
               )}
 

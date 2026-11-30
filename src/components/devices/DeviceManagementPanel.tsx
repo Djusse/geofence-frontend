@@ -46,6 +46,10 @@ export interface DeviceManagementPanelProps {
   appareil?: Appareil | null;
   seuilInactiviteMinutes?: number;
   onAppareilUpdate?: (appareil: Appareil) => void;
+  /** Masque le DeviceModePicker (utilisé dans le wizard qui l'affiche lui-même). */
+  hidePicker?: boolean;
+  /** Intervalle imposé depuis le parent (wizard) — ignore l'état local. */
+  transmissionIntervalOverride?: number;
 }
 
 export function DeviceManagementPanel({
@@ -55,6 +59,8 @@ export function DeviceManagementPanel({
   appareil,
   seuilInactiviteMinutes = 60,
   onAppareilUpdate,
+  hidePicker = false,
+  transmissionIntervalOverride,
 }: DeviceManagementPanelProps) {
   const d = useAppContent().devices;
   const { isOrgAdmin, isParticulier } = usePermissions();
@@ -70,8 +76,10 @@ export function DeviceManagementPanel({
     : null;
 
   const [deviceMode, setDeviceMode] = useState<DeviceMode | null>(currentMode);
+  // appliedMode = mode réellement en vigueur (synchronisé avec localAppareil après PATCH)
+  const [appliedMode, setAppliedMode] = useState<DeviceMode | null>(currentMode);
   const [transmissionInterval, setTransmissionInterval] = useState(
-    current?.transmissionIntervalSeconds ?? INTERVAL_DEFAULT
+    transmissionIntervalOverride ?? current?.transmissionIntervalSeconds ?? INTERVAL_DEFAULT
   );
   const [isSavingMode, setIsSavingMode] = useState(false);
 
@@ -109,6 +117,7 @@ export function DeviceManagementPanel({
         transmissionIntervalSeconds: deviceMode === "mobile" ? transmissionInterval : undefined,
       });
       updateLocal(updated);
+      setAppliedMode(deviceMode); // synchronise le contenu affiché
     } catch {
       // keep current state on error
     } finally {
@@ -141,47 +150,64 @@ export function DeviceManagementPanel({
         seuilInactiviteMinutes={seuilInactiviteMinutes}
       />
 
-      {/* Sélecteur de mode — permet de changer le type de dispositif */}
-      <div className="space-y-3">
-        <DeviceModePicker
-          value={deviceMode}
-          onChange={(mode) => setDeviceMode(mode)}
-          transmissionInterval={transmissionInterval}
-          onIntervalChange={setTransmissionInterval}
-        />
+      {/* Sélecteur de mode — masqué dans le wizard (hidePicker) */}
+      {!hidePicker && (
+        <div className="space-y-3">
+          <DeviceModePicker
+            value={deviceMode}
+            onChange={(mode) => setDeviceMode(mode)}
+            transmissionInterval={transmissionInterval}
+            onIntervalChange={setTransmissionInterval}
+          />
 
-        {/* Bouton Appliquer si le mode ou l'intervalle a changé */}
-        {(deviceMode !== currentMode ||
-          (deviceMode === "mobile" &&
-            transmissionInterval !== (current.transmissionIntervalSeconds ?? INTERVAL_DEFAULT))) && (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => void handleApplyModeChange()}
-              disabled={isSavingMode || deviceMode === null}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {isSavingMode ? (
-                <>
-                  <span className="size-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" aria-hidden />
-                  Enregistrement…
-                </>
-              ) : (
-                "Appliquer les modifications"
-              )}
-            </button>
-          </div>
-        )}
-      </div>
+          {/* Bouton Appliquer si le mode ou l'intervalle a changé */}
+          {(deviceMode !== appliedMode ||
+            (deviceMode === "mobile" &&
+              transmissionInterval !== (current.transmissionIntervalSeconds ?? INTERVAL_DEFAULT))) && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => void handleApplyModeChange()}
+                disabled={isSavingMode || deviceMode === null}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {isSavingMode ? (
+                  <>
+                    <span className="size-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" aria-hidden />
+                    Enregistrement…
+                  </>
+                ) : (
+                  "Appliquer les modifications"
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* Contenu conditionnel selon le mode actuel (après application) */}
-      {current.typeAppareil === "hardware_sensor" ? (
+      {/* Contenu conditionnel basé sur appliedMode (synchronisé après PATCH) */}
+      {appliedMode === "hardware" ? (
         <HardwareDeviceForm
           objetId={objetId}
           appareil={current}
           onSuccess={updateLocal}
           onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
         />
+      ) : appliedMode === "mobile" ? (
+        showMobileSetupQr ? (
+          <MobileSetupQrCard
+            objetId={objetId}
+            objetNom={objetNom}
+            cleApi={current.cleApi}
+            parametres={parametres}
+            typeAppareil={current.typeAppareil}
+            transmissionIntervalSeconds={transmissionIntervalOverride ?? current.transmissionIntervalSeconds}
+            onRegenerateApiKey={handleRegenerate}
+            isRegeneratingApiKey={isRegenerating}
+          />
+        ) : (
+          <PlatformEndUserQrNotice typeAppareil={current.typeAppareil} />
+        )
       ) : supports_qr_code ? (
         showMobileSetupQr ? (
           <MobileSetupQrCard
@@ -190,7 +216,7 @@ export function DeviceManagementPanel({
             cleApi={current.cleApi}
             parametres={parametres}
             typeAppareil={current.typeAppareil}
-            transmissionIntervalSeconds={current.transmissionIntervalSeconds}
+            transmissionIntervalSeconds={transmissionIntervalOverride ?? current.transmissionIntervalSeconds}
             onRegenerateApiKey={handleRegenerate}
             isRegeneratingApiKey={isRegenerating}
           />
