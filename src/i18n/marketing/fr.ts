@@ -521,7 +521,7 @@ export const marketingFr: MarketingContent = {
             step: 5,
             title: "Instancier un objet pour un client",
             endpoint: "POST /v1/instances — clé gf_org_... → objetId + cleAPI dispositif",
-            detail: "Appelez cette route depuis votre backend à chaque nouveau client ou dispositif. Stockez objetId et cleAPI côté vous.",
+            detail: "Appelez cette route depuis votre backend à chaque nouveau client. Passez typeAppareil (mobile_app ou hardware_sensor) et transmissionIntervalSeconds selon votre matériel. Stockez objetId et cleAPI côté vous.",
           },
           {
             step: 6,
@@ -531,6 +531,12 @@ export const marketingFr: MarketingContent = {
           },
           {
             step: 7,
+            title: "Choisir et configurer le mode de collecte",
+            endpoint: "PATCH /v1/objets/{objetId}/appareil — JWT requis",
+            detail: "Si le dispositif change de type (mobile → physique ou inversement), ou si vous souhaitez modifier l'intervalle d'envoi, appelez cet endpoint. Pour un dispositif physique, passez cleActivation (clé imprimée sur le boîtier).",
+          },
+          {
+            step: 8,
             title: "Envoyer des mesures depuis vos dispositifs",
             endpoint: "POST /v1/mesures/{objetId} — clé dispositif dev_...",
             detail: "Vos capteurs, apps mobiles ou scripts utilisent la cleAPI dispositif (préfixe dev_) et le parametreId pour envoyer des données.",
@@ -541,8 +547,9 @@ export const marketingFr: MarketingContent = {
           "La cleAPI dispositif (dev_...) est destinée aux capteurs IoT et apps mobiles — elle n'a accès qu'à l'envoi de mesures.",
           "Un template peut être réutilisé pour des milliers d'instanciations : créez-en un par type d'objet (véhicule, capteur, équipement…).",
           "Configurez le webhook (PATCH /v1/plateforme/webhook) pour recevoir les alertes en temps réel sur votre propre backend.",
+          "Pour changer de type de dispositif ou modifier l'intervalle d'envoi après création, utilisez PATCH /v1/objets/{id}/appareil.",
         ],
-        postInstantiationNote: "Après POST /v1/instances, appelez GET /v1/objets/{objetId}/parametres pour récupérer les parametreIds. Stockez-les côté vous avec l'objetId — vous en aurez besoin à chaque envoi de mesure.",
+        postInstantiationNote: "Après POST /v1/instances, appelez GET /v1/objets/{objetId}/parametres pour récupérer les parametreIds. Si vous utilisez un dispositif physique, appelez ensuite PATCH /v1/objets/{objetId}/appareil avec typeAppareil: 'hardware_sensor' et cleActivation.",
       },
       auth: {
         title: "Authentification",

@@ -31,6 +31,8 @@ import { IntegrationExamples } from "./IntegrationExamples";
 import { InactiveDeviceAlert } from "./InactiveDeviceAlert";
 import { MobileSetupQrCard } from "./MobileSetupQrCard";
 import { PlatformEndUserQrNotice } from "./PlatformEndUserQrNotice";
+import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "./DeviceModePicker";
+import { HardwareDeviceForm } from "./HardwareDeviceForm";
 import { deviceSupportsQrCode, getDeviceProfile } from "@/lib/device-profiles";
 import objectsService from "@/lib/objects-service";
 import type { Appareil, Parametre } from "@/types/objects";
@@ -61,35 +63,56 @@ export function DeviceManagementPanel({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [localAppareil, setLocalAppareil] = useState(appareil);
 
+  // Mode courant déduit du dispositif existant
   const current = localAppareil ?? appareil;
-  // Décision A8 : un capteur matériel s'appaire par provisioning physique,
-  // aucun QR code ne doit lui être présenté.
+  const currentMode: DeviceMode | null = current
+    ? current.typeAppareil === "hardware_sensor" ? "hardware" : "mobile"
+    : null;
+
+  const [deviceMode, setDeviceMode] = useState<DeviceMode | null>(currentMode);
+  const [transmissionInterval, setTransmissionInterval] = useState(
+    current?.transmissionIntervalSeconds ?? INTERVAL_DEFAULT
+  );
+  const [isSavingMode, setIsSavingMode] = useState(false);
+
   const supports_qr_code = deviceSupportsQrCode(current?.typeAppareil);
   const device_profile = getDeviceProfile(current?.typeAppareil);
-  // La clé API et l'URL de mesure sont des notions d'intégrateur : un
-  // Particulier n'a rien à en faire, il appaire un téléphone.
-  //
-  // Exception : quand le dispositif n'accepte aucun QR, la carte d'appairage
-  // (qui porte la régénération de clé, cf. L9.3) n'est pas rendue. Masquer en
-  // plus le bloc Avancé laisserait alors l'utilisateur sans aucun moyen de
-  // récupérer ou renouveler sa clé. On préfère exposer le bloc.
   const showIntegrationDetails = !isParticulier || !supports_qr_code;
+
+  function updateLocal(updated: Appareil) {
+    setLocalAppareil(updated);
+    onAppareilUpdate?.(updated);
+  }
 
   async function handleRegenerate() {
     setIsRegenerating(true);
     try {
       const updated = await objectsService.regenererCleApi(objetId);
-      setLocalAppareil(updated);
-      onAppareilUpdate?.(updated);
+      updateLocal(updated);
     } catch {
       if (current) {
         const mockKey = `gf_${Math.random().toString(36).slice(2, 18)}`;
-        const updated = { ...current, cleApi: mockKey, updatedAt: new Date().toISOString() };
-        setLocalAppareil(updated);
-        onAppareilUpdate?.(updated);
+        updateLocal({ ...current, cleApi: mockKey, updatedAt: new Date().toISOString() });
       }
     } finally {
       setIsRegenerating(false);
+    }
+  }
+
+  // Applique le changement de mode ou d'intervalle via PATCH
+  async function handleApplyModeChange() {
+    if (!deviceMode) return;
+    setIsSavingMode(true);
+    try {
+      const updated = await objectsService.modifierAppareil(objetId, {
+        typeAppareil: deviceMode === "hardware" ? "hardware_sensor" : "mobile_app",
+        transmissionIntervalSeconds: deviceMode === "mobile" ? transmissionInterval : undefined,
+      });
+      updateLocal(updated);
+    } catch {
+      // keep current state on error
+    } finally {
+      setIsSavingMode(false);
     }
   }
 
@@ -117,28 +140,70 @@ export function DeviceManagementPanel({
         appareil={current}
         seuilInactiviteMinutes={seuilInactiviteMinutes}
       />
-      {!supports_qr_code ? (
+
+      {/* Sélecteur de mode — permet de changer le type de dispositif */}
+      <div className="space-y-3">
+        <DeviceModePicker
+          value={deviceMode}
+          onChange={(mode) => setDeviceMode(mode)}
+          transmissionInterval={transmissionInterval}
+          onIntervalChange={setTransmissionInterval}
+        />
+
+        {/* Bouton Appliquer si le mode ou l'intervalle a changé */}
+        {(deviceMode !== currentMode ||
+          (deviceMode === "mobile" &&
+            transmissionInterval !== (current.transmissionIntervalSeconds ?? INTERVAL_DEFAULT))) && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => void handleApplyModeChange()}
+              disabled={isSavingMode || deviceMode === null}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {isSavingMode ? (
+                <>
+                  <span className="size-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" aria-hidden />
+                  Enregistrement…
+                </>
+              ) : (
+                "Appliquer les modifications"
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Contenu conditionnel selon le mode actuel (après application) */}
+      {current.typeAppareil === "hardware_sensor" ? (
+        <HardwareDeviceForm
+          objetId={objetId}
+          appareil={current}
+          onSuccess={updateLocal}
+          onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
+        />
+      ) : supports_qr_code ? (
+        showMobileSetupQr ? (
+          <MobileSetupQrCard
+            objetId={objetId}
+            objetNom={objetNom}
+            cleApi={current.cleApi}
+            parametres={parametres}
+            typeAppareil={current.typeAppareil}
+            transmissionIntervalSeconds={current.transmissionIntervalSeconds}
+            onRegenerateApiKey={handleRegenerate}
+            isRegeneratingApiKey={isRegenerating}
+          />
+        ) : (
+          <PlatformEndUserQrNotice typeAppareil={current.typeAppareil} />
+        )
+      ) : (
         <Card>
           <div className="flex flex-col gap-2 p-4">
             <p className="text-sm font-medium">{device_profile.label}</p>
-            <p className="text-xs text-muted-foreground">
-              {device_profile.description}
-            </p>
+            <p className="text-xs text-muted-foreground">{device_profile.description}</p>
           </div>
         </Card>
-      ) : showMobileSetupQr ? (
-        <MobileSetupQrCard
-          objetId={objetId}
-          objetNom={objetNom}
-          cleApi={current.cleApi}
-          parametres={parametres}
-          typeAppareil={current.typeAppareil}
-          transmissionIntervalSeconds={current.transmissionIntervalSeconds}
-          onRegenerateApiKey={handleRegenerate}
-          isRegeneratingApiKey={isRegenerating}
-        />
-      ) : (
-        <PlatformEndUserQrNotice typeAppareil={current.typeAppareil} />
       )}
 
       {showIntegrationDetails ? (

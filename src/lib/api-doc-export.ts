@@ -257,7 +257,21 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     auth: "jwt",
     tag: "Objets",
     successStatus: "201",
-    body: '{ "nom": "Camion de Livraison 102", "description": "Flotte Île-de-France", "type": "Camion" }',
+    body: `{
+  "nom": "Camion de Livraison 102",
+  "description": "Flotte Île-de-France",
+  "type": "Camion",
+  "typeAppareil": "mobile_app",
+  "transmissionIntervalSeconds": 30
+}
+
+/* Avec dispositif physique */
+{
+  "nom": "Capteur Entrepôt A",
+  "type": "Capteur",
+  "typeAppareil": "hardware_sensor",
+  "cleActivation": "GF-XXXX-XXXX-XXXX"
+}`,
   },
   { method: "GET", path: "/v1/objets/{objetId}", summary: "Détail d'un objet", auth: "jwt", tag: "Objets" },
   {
@@ -363,8 +377,26 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   },
 
   // ── Appareil ──────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/objets/{objetId}/appareil", summary: "Récupérer cleAPI et lienEnvoi", auth: "jwt", tag: "Appareil" },
-  { method: "POST", path: "/v1/objets/{objetId}/appareil/regenerer-cle", summary: "Régénérer la clé (invalide l'ancienne)", auth: "jwt", tag: "Appareil" },
+  { method: "GET",   path: "/v1/objets/{objetId}/appareil", summary: "Récupérer cleAPI, lienEnvoi, typeAppareil et intervalle d'envoi", auth: "jwt", tag: "Appareil" },
+  { method: "POST",  path: "/v1/objets/{objetId}/appareil/regenerer-cle", summary: "Régénérer la clé dispositif (invalide l'ancienne)", auth: "jwt", tag: "Appareil" },
+  {
+    method: "PATCH",
+    path: "/v1/objets/{objetId}/appareil",
+    summary: "Changer le type de dispositif (mobile_app / hardware_sensor), l'intervalle d'envoi ou la clé d'activation du boîtier",
+    auth: "jwt",
+    tag: "Appareil",
+    body: `{
+  "typeAppareil": "hardware_sensor",
+  "transmissionIntervalSeconds": 30,
+  "cleActivation": "GF-XXXX-XXXX-XXXX"
+}
+
+/* Changer uniquement l'intervalle (mode mobile) */
+{ "transmissionIntervalSeconds": 60 }
+
+/* Passer en dispositif physique */
+{ "typeAppareil": "hardware_sensor", "cleActivation": "GF-ABCD-1234-EFGH" }`,
+  },
 
   // ── Mesures ───────────────────────────────────────────────────────────────
   {

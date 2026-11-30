@@ -1558,7 +1558,7 @@ export const appEn: AppContent = {
         "Delete this template? Existing objects will not be affected.",
       b2bIntegrationTitle: "B2B integration",
       b2bIntegrationDescription:
-        "To create objects from your templates, call POST /v1/instances with the template UUID and your platform API key. The mobile setup QR is shown to the end user in your app — not on this page and not as a daily admin tool.",
+        "To create objects from your templates, call POST /v1/instances with the template UUID and your platform API key. Pass typeAppareil (mobile_app or hardware_sensor) and transmissionIntervalSeconds based on your hardware. For a physical device, also pass cleActivation (key printed on the device label). After instantiation, call PATCH /v1/objets/{id}/appareil to change the type or the transmission interval.",
       b2bIntegrationDocLink: "View API documentation",
       mobileMapping: {
         cardLabel: "Probable mobile mapping",

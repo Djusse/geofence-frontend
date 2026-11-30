@@ -34,6 +34,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ParameterForm } from "./ParameterForm";
 import { ParameterBadge } from "./ParameterBadge";
 import { DeviceManagementPanel } from "@/components/devices/DeviceManagementPanel";
+import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "@/components/devices/DeviceModePicker";
+import { HardwareDeviceForm } from "@/components/devices/HardwareDeviceForm";
 import {
   ObjectSetupWizardProgress,
   type EtapeSetup,
@@ -71,6 +73,10 @@ export function ObjectSetupWizard() {
   const [paramFormOpen, setParamFormOpen] = useState(false);
   const [isAddingParam, setIsAddingParam] = useState(false);
   const [deletingParamId, setDeletingParamId] = useState<string | null>(null);
+
+  // Étape 3 — choix du mode de dispositif
+  const [deviceMode, setDeviceMode] = useState<DeviceMode | null>(null);
+  const [transmissionInterval, setTransmissionInterval] = useState(INTERVAL_DEFAULT);
 
   const parametres = objet?.parametres ?? [];
   const limiteParams =
@@ -414,22 +420,53 @@ export function ObjectSetupWizard() {
               <CardTitle className="text-lg">{w.step3.title}</CardTitle>
               <CardDescription>{w.step3.description}</CardDescription>
             </CardHeader>
-          </Card>
+            <CardContent className="space-y-5">
+              {/* Choix du mode + intervalle si mobile */}
+              <DeviceModePicker
+                value={deviceMode}
+                onChange={(mode) => {
+                  setDeviceMode(mode);
+                  setErreurGlobale(null);
+                }}
+                transmissionInterval={transmissionInterval}
+                onIntervalChange={setTransmissionInterval}
+              />
 
-          <DeviceManagementPanel
-            objetId={objet.id}
-            objetNom={objet.name}
-            parametres={parametres}
-            appareil={objet.appareils?.[0]}
-            onAppareilUpdate={handleAppareilUpdate}
-          />
+              {/* Mode mobile : panneau QR + clé après sélection */}
+              {deviceMode === "mobile" && (
+                <DeviceManagementPanel
+                  objetId={objet.id}
+                  objetNom={objet.name}
+                  parametres={parametres}
+                  appareil={objet.appareils?.[0]}
+                  onAppareilUpdate={handleAppareilUpdate}
+                />
+              )}
+
+              {/* Mode hardware : formulaire de clé d'activation */}
+              {deviceMode === "hardware" && (
+                <HardwareDeviceForm
+                  objetId={objet.id}
+                  appareil={objet.appareils?.[0]}
+                  onSuccess={handleAppareilUpdate}
+                  onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
+                />
+              )}
+            </CardContent>
+          </Card>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <Button type="button" variant="outline" onClick={() => setEtape(2)}>
               <ArrowLeft className="size-4" aria-hidden />
               {w.step3.backToParams}
             </Button>
-            <Button type="button" onClick={terminerConfiguration} className="gap-1.5">
+            <Button
+              type="button"
+              onClick={terminerConfiguration}
+              className="gap-1.5"
+              disabled={deviceMode === null}
+              title={deviceMode === null ? "Choisissez d'abord un mode de dispositif" : undefined}
+            >
               {w.step3.finish}
               <ArrowRight className="size-4" aria-hidden />
             </Button>

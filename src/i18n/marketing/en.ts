@@ -513,7 +513,7 @@ export const marketingEn: MarketingContent = {
             step: 5,
             title: "Instantiate an object for a customer",
             endpoint: "POST /v1/instances — gf_org_... key → objetId + device cleAPI",
-            detail: "Call this route from your backend for every new customer or device. Store objetId and cleAPI on your side.",
+            detail: "Call this route from your backend for every new customer. Pass typeAppareil (mobile_app or hardware_sensor) and transmissionIntervalSeconds depending on your hardware. Store objetId and cleAPI on your side.",
           },
           {
             step: 6,
@@ -523,6 +523,12 @@ export const marketingEn: MarketingContent = {
           },
           {
             step: 7,
+            title: "Choose and configure the data collection mode",
+            endpoint: "PATCH /v1/objets/{objetId}/appareil — JWT required",
+            detail: "If the device type changes (mobile → physical or the reverse), or to update the transmission interval, call this endpoint. For a physical device, pass cleActivation (the key printed on the device label).",
+          },
+          {
+            step: 8,
             title: "Send measurements from your devices",
             endpoint: "POST /v1/mesures/{objetId} — device key dev_...",
             detail: "Your sensors, mobile apps or scripts use the device cleAPI (dev_ prefix) and the parametreId to send data.",
@@ -533,8 +539,9 @@ export const marketingEn: MarketingContent = {
           "The device cleAPI (dev_...) is meant for IoT sensors and mobile apps — it can only send measurements.",
           "A template can be reused for thousands of instantiations: create one per object type (vehicle, sensor, equipment…).",
           "Configure the webhook (PATCH /v1/plateforme/webhook) to receive alerts in real time on your own backend.",
+          "To switch device type or update the transmission interval after creation, use PATCH /v1/objets/{id}/appareil.",
         ],
-        postInstantiationNote: "After POST /v1/instances, call GET /v1/objets/{objetId}/parametres to fetch the parametreIds. Store them on your side together with objetId — you will need them for every measurement you send.",
+        postInstantiationNote: "After POST /v1/instances, call GET /v1/objets/{objetId}/parametres to fetch the parametreIds. For a physical device, then call PATCH /v1/objets/{objetId}/appareil with typeAppareil: 'hardware_sensor' and cleActivation.",
       },
       auth: {
         title: "Authentication",

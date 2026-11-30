@@ -1518,7 +1518,7 @@ export const appFr: AppContent = {
       deleteConfirm: "Supprimer ce template ? Les objets existants ne seront pas affectés.",
       b2bIntegrationTitle: "Intégration B2B",
       b2bIntegrationDescription:
-        "Pour créer des objets à partir de vos templates, appelez POST /v1/instances avec l'UUID du template et votre clé API plateforme. Le QR de configuration mobile est affiché à l'utilisateur final dans votre application — pas sur cette page ni comme outil admin quotidien.",
+        "Pour créer des objets à partir de vos templates, appelez POST /v1/instances avec l'UUID du template et votre clé API plateforme. Passez typeAppareil (mobile_app ou hardware_sensor) et transmissionIntervalSeconds selon votre matériel. Pour un dispositif physique, passez également cleActivation (clé imprimée sur le boîtier). Après instanciation, appelez PATCH /v1/objets/{id}/appareil pour modifier le type ou l'intervalle.",
       b2bIntegrationDocLink: "Voir la documentation API",
       mobileMapping: {
         cardLabel: "Mapping mobile probable",

@@ -101,6 +101,9 @@ export interface RequeteCreerObjet {
   description?: string;
   type: string;
   modeleId?: string; // plateforme only
+  typeAppareil?: "mobile_app" | "hardware_sensor";
+  transmissionIntervalSeconds?: number;
+  cleActivation?: string;
 }
 
 export interface RequeteModifierObjet {
@@ -404,6 +407,26 @@ const objectsService = {
     } catch {
       return null;
     }
+  },
+
+  /**
+   * Update device settings : type (mobile_app / hardware_sensor),
+   * transmission interval, and/or activation key for hardware devices.
+   * Calls PATCH /v1/objets/{objetId}/appareil.
+   */
+  async modifierAppareil(
+    objetId: string,
+    payload: {
+      typeAppareil?: "mobile_app" | "hardware_sensor";
+      transmissionIntervalSeconds?: number;
+      cleActivation?: string;
+    },
+  ): Promise<Appareil> {
+    const { data } = await apiClient.patch<Appareil>(
+      `/objets/${objetId}/appareil`,
+      payload,
+    );
+    return mapAppareilFromBackend(data);
   },
 
   /**
