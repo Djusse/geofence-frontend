@@ -33,7 +33,6 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ParameterForm } from "./ParameterForm";
 import { ParameterBadge } from "./ParameterBadge";
-import { DeviceManagementPanel } from "@/components/devices/DeviceManagementPanel";
 import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "@/components/devices/DeviceModePicker";
 import { HardwareDeviceForm } from "@/components/devices/HardwareDeviceForm";
 import {
@@ -444,17 +443,19 @@ export function ObjectSetupWizard() {
                 onIntervalChange={setTransmissionInterval}
               />
 
-              {/* Mode mobile : QR uniquement (le picker est déjà au-dessus) */}
+              {/* Mode mobile : message de confirmation uniquement.
+                  Le QR code sera disponible dans l'onglet Appareil après
+                  redirection — les paramètres doivent être configurés d'abord
+                  pour que le QR les intègre correctement. */}
               {deviceMode === "mobile" && (
-                <DeviceManagementPanel
-                  objetId={objet.id}
-                  objetNom={objet.name}
-                  parametres={parametres}
-                  appareil={objet.appareils?.[0]}
-                  onAppareilUpdate={handleAppareilUpdate}
-                  hidePicker
-                  transmissionIntervalOverride={transmissionInterval}
-                />
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-1.5">
+                  <p className="text-sm font-medium text-primary">Application mobile sélectionnée</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    L&apos;intervalle d&apos;envoi de <strong>{transmissionInterval} s</strong> sera appliqué au dispositif.
+                    Le QR code d&apos;appairage sera disponible dans l&apos;onglet <strong>Appareil</strong> de votre objet,
+                    une fois les paramètres configurés — il les intégrera automatiquement.
+                  </p>
+                </div>
               )}
 
               {/* Mode hardware : formulaire de clé d'activation */}
