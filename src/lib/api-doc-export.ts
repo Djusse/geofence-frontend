@@ -190,6 +190,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "motDePasse": "MotDePasseSecurise123!",
   "confirmationMotDePasse": "MotDePasseSecurise123!",
   "acceptationCGU": true,
+  "isPlateforme": true,
   "nomPlateforme": "Ma Société de Logistique",
   "secteurActivite": "logistique",
   "prenomAdmin": "Marc",
@@ -485,7 +486,14 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     summary: "Changer de formule (nouveauPlanId requis)",
     auth: "jwt",
     tag: "Abonnement",
-    body: '{ "nouveauPlanId": "uuid-du-plan" }',
+    body: `{
+  "nouveauPlanId": "plan-particulier-standard"
+}
+
+/* IDs disponibles via GET /v1/plans :
+   plan-particulier-gratuit
+   plan-particulier-standard
+   plan-particulier-premium */`,
   },
   { method: "GET", path: "/v1/plans", summary: "Catalogue des plans (public, filtre typePlan)", auth: "none", tag: "Abonnement" },
 
@@ -1038,6 +1046,31 @@ export function buildMarkdown(options: OpenApiOptions): string {
   for (const tag of tags) {
     lines.push(`## ${tag}`);
     lines.push("");
+
+    // Résumé narratif pour la section Plateforme
+    if (tag === "Plateforme") {
+      lines.push("### Workflow B2B — séquence recommandée");
+      lines.push("");
+      lines.push("1. `POST /v1/auth/register` avec `isPlateforme: true` → vérifier l'email");
+      lines.push("2. `POST /v1/auth/login` → JWT");
+      lines.push("3. `POST /v1/plateforme/templates` → templateId (réutilisable)");
+      lines.push("4. `POST /v1/plateforme/cles-api` → `cleComplete` (gf_org_…, visible une seule fois, stocker côté serveur)");
+      lines.push("5. `POST /v1/instances` avec `X-Platform-Api-Key: gf_org_…` → `objetId` + `dispositif.cleAPI` (dev_…)");
+      lines.push("6. `GET /v1/objets/{objetId}/parametres` avec JWT → `parametreId` pour chaque paramètre");
+      lines.push("7. `PATCH /v1/objets/{objetId}/appareil` → modifier `transmissionIntervalSeconds` si besoin");
+      lines.push("8. `POST /v1/mesures/{objetId}` avec `X-Api-Key: dev_…` → envoyer des mesures");
+      lines.push("9. `PATCH /v1/plateforme/webhook` → recevoir les alertes en temps réel");
+      lines.push("");
+      lines.push("> **Sécurité** : ne jamais exposer `gf_org_…` côté client. `dev_…` est destiné aux capteurs/apps mobiles.");
+      lines.push("");
+    }
+
+    // Résumé narratif pour la section Instanciation
+    if (tag === "Instanciation") {
+      lines.push("Les paramètres passés dans `parametres[]` sont créés sur l'objet à l'instanciation.");
+      lines.push("Si la liste est vide, l'objet est créé sans paramètre — appelez ensuite `POST /v1/objets/{id}/parametres`.");
+      lines.push("");
+    }
     lines.push("| Méthode | Chemin | Description | Succès | Authentification |");
     lines.push("|---|---|---|---|---|");
     for (const endpoint of API_DOC_ENDPOINTS.filter((e) => e.tag === tag)) {
