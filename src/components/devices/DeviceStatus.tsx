@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatutAppareil, type Appareil } from "@/types/objects";
 import { cn } from "@/lib/utils";
+import { getDeviceProfile } from "@/lib/device-profiles";
 import { useAppContent } from "@/hooks/useAppContent";
 
 export interface DeviceStatusProps {
@@ -41,6 +42,10 @@ export function DeviceStatus({
 
   const inactif = estInactif(appareil, seuilInactiviteMinutes);
   const enLigne = !inactif && appareil.statut === StatutAppareil.ACTIF;
+  // L9.4 — le profil est un libellé produit (« Application mobile »), pas la
+  // valeur technique `typeAppareil` (`mobile_app`) qui n'a aucun sens pour
+  // l'utilisateur.
+  const profil = getDeviceProfile(appareil.typeAppareil);
 
   return (
     <Card className={className}>
@@ -57,7 +62,7 @@ export function DeviceStatus({
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold truncate">{appareil.nom}</p>
-          <p className="text-xs text-muted-foreground">{appareil.typeAppareil}</p>
+          <p className="text-xs text-muted-foreground">{profil.label}</p>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <Badge
               variant="outline"

@@ -192,6 +192,11 @@ export interface MarketingContent {
       navLabel: string;
       badge: string;
       baseUrl: string;
+      exportButtons?: {
+        openapi: string;
+        markdown: string;
+        hint: (count: number) => string;
+      };
       sections: MarketingApiSection[];
       introduction: any;
       auth: any;
@@ -211,6 +216,7 @@ export interface MarketingContent {
       exportReports?: any;
       platform?: any;
       particulierWorkflow?: any;
+      plateformeWorkflow?: any;
       webhooks: any;
       errors: any;
     };

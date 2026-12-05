@@ -6,12 +6,17 @@ import { StatutObjet } from "@/types/objects";
 import type { ObjetSurveille } from "@/types/objects";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
-function statutVersUi(statut: StatutObjet): MonitoredObject["status"] {
+function statutVersUi(
+  statut: StatutObjet,
+  derniereMesureAt?: string | null
+): MonitoredObject["status"] {
+  // Un objet ne peut être actif que s'il a déjà émis au moins une mesure.
+  const aMesure = !!derniereMesureAt;
   switch (statut) {
     case StatutObjet.ACTIF:
-      return "active";
+      return aMesure ? "active" : "inactive";
     case StatutObjet.AVERTISSEMENT:
-      return "warning";
+      return aMesure ? "warning" : "inactive";
     default:
       return "inactive";
   }
@@ -27,7 +32,7 @@ export function objetSurveilleVersMonitoredObject(
     type: obj.type,
     userId: obj.utilisateurId,
     plateformeId: obj.plateformeId,
-    status: statutVersUi(obj.statut),
+    status: statutVersUi(obj.statut, obj.derniereMesureAt),
     createdAt: obj.createdAt,
     updatedAt: obj.updatedAt,
     lastMeasurementAt: obj.derniereMesureAt,

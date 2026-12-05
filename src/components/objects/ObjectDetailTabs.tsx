@@ -116,7 +116,6 @@ function TabOverview({ object }: { object: MonitoredObject }) {
   const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
 
   const info = [
-    { label: ov.id, value: object.id, mono: true },
     { label: ov.type, value: object.type },
     { label: ov.createdAt, value: formatDate(object.createdAt) },
     { label: ov.modifiedAt, value: formatDate(object.updatedAt) },
@@ -140,12 +139,10 @@ function TabOverview({ object }: { object: MonitoredObject }) {
             </>
           )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-            {info.map(({ label, value, mono }) => (
+            {info.map(({ label, value }) => (
               <Fragment key={label}>
                 <dt className="text-muted-foreground font-medium">{label}</dt>
-                <dd className={mono ? "font-mono text-xs text-muted-foreground" : ""}>
-                  {value}
-                </dd>
+                <dd>{value}</dd>
               </Fragment>
             ))}
           </dl>
@@ -395,7 +392,10 @@ function TabParameters({
                           {param.nom}
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <ParameterBadge type={param.type} />
+                          <ParameterBadge
+                            type={param.type}
+                            capteurMobileId={param.capteurMobileId}
+                          />
                           {!param.estActif && (
                             <Badge variant="outline" className="text-[10px] text-muted-foreground">
                               {dp.disabled}
@@ -722,7 +722,7 @@ export function ObjectDetailTabs({
         <TabsContent value="device">
           <DeviceManagementPanel
             objetId={object.id}
-            objetNom={object.nom}
+            objetNom={object.name}
             parametres={object.parametres ?? []}
             appareil={object.appareils?.[0]}
             onAppareilUpdate={(appareil) => {

@@ -33,7 +33,8 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ParameterForm } from "./ParameterForm";
 import { ParameterBadge } from "./ParameterBadge";
-import { DeviceManagementPanel } from "@/components/devices/DeviceManagementPanel";
+import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "@/components/devices/DeviceModePicker";
+import { HardwareDeviceForm } from "@/components/devices/HardwareDeviceForm";
 import {
   ObjectSetupWizardProgress,
   type EtapeSetup,
@@ -72,6 +73,10 @@ export function ObjectSetupWizard() {
   const [isAddingParam, setIsAddingParam] = useState(false);
   const [deletingParamId, setDeletingParamId] = useState<string | null>(null);
 
+  // Étape 3 — choix du mode de dispositif
+  const [deviceMode, setDeviceMode] = useState<DeviceMode | null>(null);
+  const [transmissionInterval, setTransmissionInterval] = useState(INTERVAL_DEFAULT);
+
   const parametres = objet?.parametres ?? [];
   const limiteParams =
     abonnement && objet
@@ -102,6 +107,9 @@ export function ObjectSetupWizard() {
         nom: nom.trim(),
         description: description.trim() || undefined,
         type: "Particulier",
+        // On passe l'intervalle dès la création — le backend l'applique au dispositif
+        // automatiquement créé. Le typeAppareil sera mis à jour à l'étape 3.
+        transmissionIntervalSeconds: transmissionInterval,
       });
       const monitored = objetSurveilleVersMonitoredObject(created);
       addNewObject(monitored);
@@ -181,9 +189,18 @@ export function ObjectSetupWizard() {
     updateExistingObject(updated);
   }
 
-  function terminerConfiguration() {
-    if (!objet) return;
-    router.push(`/objects/${objet.id}?tab=parameters&setup=done`);
+  async function terminerConfiguration() {
+    if (!objet || !deviceMode) return;
+    try {
+      await objectsService.modifierAppareil(objet.id, {
+        typeAppareil: deviceMode === "hardware" ? "hardware_sensor" : "mobile_app",
+        transmissionIntervalSeconds: deviceMode === "mobile" ? transmissionInterval : undefined,
+      });
+    } catch {
+      // Non bloquant — l'utilisateur peut corriger depuis l'onglet Appareil.
+      // On navigue quand même pour ne pas bloquer le flux de création.
+    }
+    router.push(`/objects/${objet.id}?tab=device&setup=done`);
   }
 
   return (
@@ -339,7 +356,10 @@ export function ObjectSetupWizard() {
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <ParameterBadge type={param.type} />
+                      <ParameterBadge
+                        type={param.type}
+                        capteurMobileId={param.capteurMobileId}
+                      />
                       <button
                         type="button"
                         onClick={() => void handleDeleteParameter(param.id)}
@@ -411,22 +431,57 @@ export function ObjectSetupWizard() {
               <CardTitle className="text-lg">{w.step3.title}</CardTitle>
               <CardDescription>{w.step3.description}</CardDescription>
             </CardHeader>
-          </Card>
+            <CardContent className="space-y-5">
+              {/* Choix du mode + intervalle si mobile */}
+              <DeviceModePicker
+                value={deviceMode}
+                onChange={(mode) => {
+                  setDeviceMode(mode);
+                  setErreurGlobale(null);
+                }}
+                transmissionInterval={transmissionInterval}
+                onIntervalChange={setTransmissionInterval}
+              />
 
-          <DeviceManagementPanel
-            objetId={objet.id}
-            objetNom={objet.nom}
-            parametres={parametres}
-            appareil={objet.appareils?.[0]}
-            onAppareilUpdate={handleAppareilUpdate}
-          />
+              {/* Mode mobile : message de confirmation uniquement.
+                  Le QR code sera disponible dans l'onglet Appareil après
+                  redirection — les paramètres doivent être configurés d'abord
+                  pour que le QR les intègre correctement. */}
+              {deviceMode === "mobile" && (
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-1.5">
+                  <p className="text-sm font-medium text-primary">Application mobile sélectionnée</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    L&apos;intervalle d&apos;envoi de <strong>{transmissionInterval} s</strong> sera appliqué au dispositif.
+                    Le QR code d&apos;appairage sera disponible dans l&apos;onglet <strong>Appareil</strong> de votre objet,
+                    une fois les paramètres configurés — il les intégrera automatiquement.
+                  </p>
+                </div>
+              )}
+
+              {/* Mode hardware : formulaire de clé d'activation */}
+              {deviceMode === "hardware" && (
+                <HardwareDeviceForm
+                  objetId={objet.id}
+                  appareil={objet.appareils?.[0]}
+                  onSuccess={handleAppareilUpdate}
+                  onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
+                />
+              )}
+            </CardContent>
+          </Card>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <Button type="button" variant="outline" onClick={() => setEtape(2)}>
               <ArrowLeft className="size-4" aria-hidden />
               {w.step3.backToParams}
             </Button>
-            <Button type="button" onClick={terminerConfiguration} className="gap-1.5">
+            <Button
+              type="button"
+              onClick={terminerConfiguration}
+              className="gap-1.5"
+              disabled={deviceMode === null}
+              title={deviceMode === null ? "Choisissez d'abord un mode de dispositif" : undefined}
+            >
               {w.step3.finish}
               <ArrowRight className="size-4" aria-hidden />
             </Button>

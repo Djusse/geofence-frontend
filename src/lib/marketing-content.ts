@@ -306,7 +306,7 @@ curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -d '{
     "parametreId": "param-uuid-temperature",
     "valeur": 24.5,
-    "horodatage": "2026-06-09T10:30:00Z"
+    "timestamp": "2026-06-09T10:30:00Z"
   }'
 
 # Exemple 2 — Paramètre STRING (statut machine)
@@ -316,7 +316,7 @@ curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -d '{
     "parametreId": "param-uuid-statut",
     "valeur": "EN_PANNE",
-    "horodatage": "2026-06-09T10:30:05Z"
+    "timestamp": "2026-06-09T10:30:05Z"
   }'
 
 # Exemple 3 — Paramètre GEOSPATIAL (position GPS)
@@ -326,7 +326,7 @@ curl -X POST "${API_V1_BASE}/mesures/39adce46-86f4-4520-819c-d82ea7dfecae" \\
   -d '{
     "parametreId": "param-uuid-gps",
     "valeur": { "lat": 3.864, "lng": 11.518 },
-    "horodatage": "2026-06-09T10:30:10Z"
+    "timestamp": "2026-06-09T10:30:10Z"
   }'`,
     javascript: `const objetId = "39adce46-86f4-4520-819c-d82ea7dfecae";
 const apiKey  = "dev_0wt6p5i1z26lrwwdlqv9";
@@ -342,7 +342,7 @@ async function envoyerMesure(parametreId, valeur) {
     body: JSON.stringify({
       parametreId,
       valeur,
-      horodatage: new Date().toISOString(),
+      timestamp: new Date().toISOString(),
     }),
   });
   return response.json();
@@ -374,7 +374,7 @@ def envoyer_mesure(parametre_id: str, valeur):
         json={
             "parametreId": parametre_id,
             "valeur": valeur,
-            "horodatage": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.utcnow().isoformat() + "Z",
         },
     )
     data = resp.json()
@@ -403,7 +403,7 @@ private static HttpResponse<String> envoyerMesure(
         {
           "parametreId": "%s",
           "valeur": %s,
-          "horodatage": "%s"
+          "timestamp": "%s"
         }
     """.formatted(parametreId, valeurJson, Instant.now().toString());
 
@@ -436,13 +436,15 @@ envoyerMesure(client, objetId, apiKey, "param-uuid-gps",
     "mesures": [
       {
         "parametreId": "uuid-parametre-1",
+        "parametreNom": "temperature",
         "valeur": 24.5,
-        "horodatage": "2026-06-09T10:30:00Z"
+        "timestamp": "2026-06-09T10:30:00Z"
       },
       {
         "parametreId": "uuid-parametre-2",
+        "parametreNom": "humidite",
         "valeur": 42.0,
-        "horodatage": "2026-06-09T10:31:00Z"
+        "timestamp": "2026-06-09T10:31:00Z"
       }
     ]
   }'`,
@@ -457,18 +459,21 @@ const response = await fetch(\`${API_V1_BASE}/mesures/\${objetId}/lot\`, {
     mesures: [
       {
         parametreId: "uuid-parametre-1",
+        parametreNom: "temperature",
         valeur: 24.5,
-        horodatage: new Date().toISOString(),
+        timestamp: new Date().toISOString(),
       },
       {
         parametreId: "uuid-parametre-2",
+        parametreNom: "humidite",
         valeur: 42.0,
-        horodatage: new Date(Date.now() + 60000).toISOString(),
+        timestamp: new Date(Date.now() + 60000).toISOString(),
       },
     ],
   }),
 });
-const data = await response.json();`,
+const data = await response.json();
+// { accepte: 2, alertesDeclenchees: 0, echecs: [] }`,
     python: `import requests
 from datetime import datetime, timedelta
 
@@ -482,18 +487,21 @@ response = requests.post(
         "mesures": [
             {
                 "parametreId": "uuid-parametre-1",
+                "parametreNom": "temperature",
                 "valeur": 24.5,
-                "horodatage": now.isoformat() + "Z",
+                "timestamp": now.isoformat() + "Z",
             },
             {
                 "parametreId": "uuid-parametre-2",
+                "parametreNom": "humidite",
                 "valeur": 42.0,
-                "horodatage": (now + timedelta(minutes=1)).isoformat() + "Z",
+                "timestamp": (now + timedelta(minutes=1)).isoformat() + "Z",
             },
         ]
     },
 )
-print(response.json())`,
+resultat = response.json()
+print(resultat["accepte"], resultat["alertesDeclenchees"], resultat["echecs"])`,
     java: `String objetId = "uuid-de-votre-objet";
 HttpRequest request = HttpRequest.newBuilder()
     .uri(URI.create("${API_V1_BASE}/mesures/" + objetId + "/lot"))
@@ -504,13 +512,15 @@ HttpRequest request = HttpRequest.newBuilder()
           "mesures": [
             {
               "parametreId": "uuid-parametre-1",
+              "parametreNom": "temperature",
               "valeur": 24.5,
-              "horodatage": "%s"
+              "timestamp": "%s"
             },
             {
               "parametreId": "uuid-parametre-2",
+              "parametreNom": "humidite",
               "valeur": 42.0,
-              "horodatage": "%s"
+              "timestamp": "%s"
             }
           ]
         }
@@ -523,54 +533,57 @@ HttpRequest request = HttpRequest.newBuilder()
 
   // Webhook - Vérification de signature
   webhookVerify: {
-    curl: `# Exemple de payload webhook reçu
-# En-tête: X-Geofence-Signature: sha256=abc123...
-# Corps:
+    curl: `# En-têtes reçus à chaque livraison
+# X-Geofence-Event: alert.raised
+# X-Geofence-Alert-Id: 8f14e45f-ceea-467f-a4b1-2f1a1b1e0b3c
+# X-Geofence-Signature: sha256=9b7c1e...  (si un secret est configuré)
+# Content-Type: application/json
+#
+# Corps brut (octet par octet) :
 {
-  "alerteId": "uuid",
-  "type": "SEUIL_DEPASSE",
-  "severite": "CRITIQUE",
-  "objet": {
-    "id": "uuid",
-    "nom": "Camion 42"
-  },
-  "parametre": {
-    "id": "uuid",
-    "nom": "Température"
-  },
-  "valeur": 28.5,
-  "horodatage": "2026-06-09T10:30:00Z"
+  "alertId": "8f14e45f-ceea-467f-a4b1-2f1a1b1e0b3c",
+  "objetId": "39adce46-1b2f-4c2a-9d3e-5a6b7c8d9e0f",
+  "identifiantUtilisateur": "client-123",
+  "parametre": "Température cargo",
+  "message": "Température cargo dépasse le seuil critique",
+  "valeurDeclenchante": 28.5,
+  "createdAt": "2026-06-09T10:30:00Z"
 }`,
-    javascript: `// Vérification de la signature HMAC dans votre endpoint webhook
+    javascript: `// ⚠️ Vérifiez la signature sur le corps BRUT, pas sur un objet re-parsé.
+// En Express, montez express.raw() sur cette route avant express.json().
 const crypto = require("crypto");
+const express = require("express");
+const app = express();
 
-function verifyWebhookSignature(payload, signature, secret) {
-  const expectedSignature = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("hex");
-  
-  const receivedSignature = signature.replace("sha256=", "");
-  
-  return crypto.timingSafeEqual(
-    Buffer.from(expectedSignature),
-    Buffer.from(receivedSignature)
-  );
+function verifySignature(rawBody, signatureHeader, secret) {
+  if (!signatureHeader) return false;
+  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+  const received = signatureHeader.replace("sha256=", "");
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(received, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Dans votre route Express/Next.js
-app.post("/webhook", (req, res) => {
+app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
+  const rawBody = req.body; // Buffer
   const signature = req.headers["x-geofence-signature"];
-  const payload = JSON.stringify(req.body);
-  const secret = process.env.WEBHOOK_SECRET;
-  
-  if (!verifyWebhookSignature(payload, signature, secret)) {
+  const secret = process.env.GEOFENCE_WEBHOOK_SECRET;
+
+  if (!verifySignature(rawBody, signature, secret)) {
     return res.status(401).send("Signature invalide");
   }
-  
-  const alerte = req.body;
-  console.log(\`Alerte reçue: \${alerte.type}\`);
-  res.status(200).send("OK");
+
+  // Idempotence : un même alertId peut être livré plusieurs fois (retries)
+  const event = req.headers["x-geofence-event"];
+  const alertId = req.headers["x-geofence-alert-id"];
+  const payload = JSON.parse(rawBody.toString("utf8"));
+
+  if (event === "alert.raised") {
+    console.log(\`Alerte \${alertId} sur \${payload.parametre} = \${payload.valeurDeclenchante}\`);
+    console.log(\`Utilisateur plateforme: \${payload.identifiantUtilisateur}\`);
+  }
+
+  res.status(200).send("OK"); // Renvoyez un 2xx rapidement, sinon Geofence retente
 });`,
     python: `import hmac
 import hashlib
@@ -578,56 +591,69 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
-def verify_webhook_signature(payload: bytes, signature: str, secret: str) -> bool:
-    """Vérifie la signature HMAC du webhook"""
-    expected_signature = hmac.new(
-        secret.encode(),
-        payload,
-        hashlib.sha256
-    ).hexdigest()
-    
-    received_signature = signature.replace("sha256=", "")
-    
-    return hmac.compare_digest(expected_signature, received_signature)
+def verify_signature(raw_body: bytes, signature: str, secret: str) -> bool:
+    if not signature:
+        return False
+    expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+    received = signature.replace("sha256=", "")
+    return hmac.compare_digest(expected, received)
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
+    raw_body = request.get_data()  # corps brut, avant tout parsing
     signature = request.headers.get("X-Geofence-Signature")
-    payload = request.get_data()
     secret = "VOTRE_SECRET_WEBHOOK"
-    
-    if not verify_webhook_signature(payload, signature, secret):
+
+    if not verify_signature(raw_body, signature, secret):
         return "Signature invalide", 401
-    
-    alerte = request.json
-    print(f"Alerte reçue: {alerte['type']}")
-    return "OK", 200`,
+
+    event = request.headers.get("X-Geofence-Event")
+    alert_id = request.headers.get("X-Geofence-Alert-Id")
+    payload = request.get_json(force=True)
+
+    if event == "alert.raised":
+        # Idempotence : dédupliquez sur alert_id, des retries sont possibles
+        print(f"Alerte {alert_id} — {payload['parametre']} = {payload['valeurDeclenchante']}")
+        print(f"Client: {payload['identifiantUtilisateur']}")
+
+    return "OK", 200  # 2xx rapide pour éviter les retries`,
     java: `import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 public class WebhookVerifier {
-    
+
+    /** Vérifie X-Geofence-Signature sur le corps BRUT (avant désérialisation JSON). */
     public static boolean verifySignature(
-        String payload, 
-        String signature, 
+        byte[] rawBody,
+        String signature,
         String secret
     ) throws Exception {
+        if (signature == null || !signature.startsWith("sha256=")) {
+            return false;
+        }
         Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKey = new SecretKeySpec(
-            secret.getBytes(), 
-            "HmacSHA256"
-        );
-        mac.init(secretKey);
-        
-        byte[] hash = mac.doFinal(payload.getBytes());
-        String expectedSignature = bytesToHex(hash);
-        String receivedSignature = signature.replace("sha256=", "");
-        
+        mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+
+        String expected = bytesToHex(mac.doFinal(rawBody));
+        String received = signature.substring("sha256=".length());
+
         return MessageDigest.isEqual(
-            expectedSignature.getBytes(),
-            receivedSignature.getBytes()
+            expected.getBytes(StandardCharsets.UTF_8),
+            received.getBytes(StandardCharsets.UTF_8)
         );
+    }
+
+    /** Idempotence : dédupliquez sur l'en-tête X-Geofence-Alert-Id. */
+    public static void handle(byte[] rawBody, String signature, String event, String alertId) throws Exception {
+        if (!verifySignature(rawBody, signature, System.getenv("GEOFENCE_WEBHOOK_SECRET"))) {
+            throw new SecurityException("Signature webhook invalide");
+        }
+        if ("alert.raised".equals(event)) {
+            // Désérialisez seulement après validation de la signature
+            System.out.println("Alerte " + alertId);
+        }
     }
     
     private static String bytesToHex(byte[] bytes) {
@@ -775,8 +801,9 @@ await fetch(\`\${base}/mesures/\${objet.id}\`, {
   },
   body: JSON.stringify({
     parametreId: parametre.id,
+    parametreNom: parametre.nom,
     valeur: 28.5,
-    horodatage: new Date().toISOString(),
+    timestamp: new Date().toISOString(),
   }),
 });`,
     python: `import requests
@@ -818,8 +845,9 @@ requests.post(
     headers={"X-Api-Key": appareil["cleAPI"]},
     json={
         "parametreId": parametre["id"],
+        "parametreNom": parametre["nom"],
         "valeur": 28.5,
-        "horodatage": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.utcnow().isoformat() + "Z",
     },
 )`,
     java: `// 1. POST ${API_V1_BASE}/auth/login → token
@@ -827,6 +855,300 @@ requests.post(
 // 3. POST ${API_V1_BASE}/objets/{id}/parametres → parametreId
 // 4. GET  ${API_V1_BASE}/objets/{id}/appareil → cleAPI
 // 5. POST ${API_V1_BASE}/mesures/{id} (X-Api-Key) avec parametreId + valeur`,
+  },
+
+  // Parcours plateforme B2B — de l'inscription à la première mesure
+  parcoursPlateforme: {
+    curl: `# 1. Inscription compte plateforme (isPlateforme: true)
+curl -X POST "${API_V1_BASE}/auth/register" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "prenom": "Marie",
+    "nom": "Dupont",
+    "email": "ops@votre-saas.com",
+    "motDePasse": "MotDePasseSecurise123!",
+    "confirmationMotDePasse": "MotDePasseSecurise123!",
+    "isPlateforme": true,
+    "nomPlateforme": "MaFlotte SaaS",
+    "secteurActivite": "Logistique",
+    "prenomAdmin": "Marie",
+    "nomAdmin": "Dupont",
+    "acceptationCGU": true
+  }'
+
+# 2. Vérifier l'email, puis se connecter (JWT)
+curl -X POST "${API_V1_BASE}/auth/verify-email" \\
+  -H "Content-Type: application/json" -d '{"token":"TOKEN_RECU_PAR_EMAIL"}'
+
+TOKEN=$(curl -s -X POST "${API_V1_BASE}/auth/login" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"ops@votre-saas.com","motDePasse":"MotDePasseSecurise123!"}' \\
+  | jq -r '.token')
+
+# 3. Créer un template réutilisable
+TEMPLATE=$(curl -s -X POST "${API_V1_BASE}/plateforme/templates" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "nom": "Véhicule flotte",
+    "description": "Capteurs standard",
+    "typesParametres": [
+      { "nom": "Position GPS", "type": "GEOSPATIAL" },
+      { "nom": "Température", "type": "NUMERIQUE", "unite": "°C" }
+    ]
+  }' | jq -r '.id')
+
+# 4. Générer une clé plateforme gf_org_ (visible UNE SEULE FOIS)
+CLE_ORG=$(curl -s -X POST "${API_V1_BASE}/plateforme/cles-api" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nom":"backend-prod"}' | jq -r '.cleComplete')
+
+# 5. Instancier un objet pour un client
+INSTANCE=$(curl -s -X POST "${API_V1_BASE}/instances" \\
+  -H "X-Platform-Api-Key: $CLE_ORG" \\
+  -H "Content-Type: application/json" \\
+  -d "{
+    \\"typeObjetId\\": \\"$TEMPLATE\\",
+    \\"nom\\": \\"Camion client 102\\",
+    \\"identifiantUtilisateur\\": \\"client_9821\\"
+  }")
+OBJET_ID=$(echo "$INSTANCE" | jq -r '.objetId')
+CLE_DEV=$(echo "$INSTANCE" | jq -r '.dispositif.cleAPI')
+PARAM_ID=$(echo "$INSTANCE" | jq -r '.configurationMobile.capteursCatalogue[0].parametreId')
+
+# 6. Envoyer une mesure depuis le dispositif
+curl -X POST "${API_V1_BASE}/mesures/$OBJET_ID" \\
+  -H "X-Api-Key: $CLE_DEV" \\
+  -H "Content-Type: application/json" \\
+  -d "{\\"parametreId\\":\\"$PARAM_ID\\",\\"valeur\\":24.5,\\"timestamp\\":\\"2026-06-09T10:30:00Z\\"}"
+
+# 7. Vérifier la connexion (réponse : {"ok":true})
+curl "${API_V1_BASE}/mesures/$OBJET_ID/ping" -H "X-Api-Key: $CLE_DEV"
+
+# 8. Configurer le webhook pour recevoir les alertes
+curl -X PATCH "${API_V1_BASE}/plateforme/webhook" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "url": "https://votre-saas.com/webhooks/geofence",
+    "secret": "VOTRE_SECRET_HMAC",
+    "estActive": true,
+    "nombreTentativesMax": 3
+  }'`,
+    javascript: `// Parcours plateforme B2B complet
+const base = "${API_V1_BASE}";
+
+// 1. Inscription plateforme
+await fetch(\`\${base}/auth/register\`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    prenom: "Marie",
+    nom: "Dupont",
+    email: "ops@votre-saas.com",
+    motDePasse: "MotDePasseSecurise123!",
+    confirmationMotDePasse: "MotDePasseSecurise123!",
+    isPlateforme: true,
+    nomPlateforme: "MaFlotte SaaS",
+    secteurActivite: "Logistique",
+    prenomAdmin: "Marie",
+    nomAdmin: "Dupont",
+    acceptationCGU: true,
+  }),
+});
+
+// 2. Vérification email puis login JWT
+await fetch(\`\${base}/auth/verify-email\`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ token: "TOKEN_RECU_PAR_EMAIL" }),
+});
+
+const { token } = await fetch(\`\${base}/auth/login\`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    email: "ops@votre-saas.com",
+    motDePasse: "MotDePasseSecurise123!",
+  }),
+}).then((r) => r.json());
+
+const auth = { Authorization: \`Bearer \${token}\` };
+
+// 3. Template réutilisable
+const template = await fetch(\`\${base}/plateforme/templates\`, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    nom: "Véhicule flotte",
+    description: "Capteurs standard",
+    typesParametres: [
+      { nom: "Position GPS", type: "GEOSPATIAL" },
+      { nom: "Température", type: "NUMERIQUE", unite: "°C" },
+    ],
+  }),
+}).then((r) => r.json());
+
+// 4. Clé plateforme — cleComplete n'est renvoyée qu'ici, stockez-la côté serveur
+const cleOrg = await fetch(\`\${base}/plateforme/cles-api\`, {
+  method: "POST",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({ nom: "backend-prod" }),
+}).then((r) => r.json());
+
+// 5. Instanciation : la réponse contient déjà les parametreId
+const instance = await fetch(\`\${base}/instances\`, {
+  method: "POST",
+  headers: {
+    "X-Platform-Api-Key": cleOrg.cleComplete,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    typeObjetId: template.id,
+    nom: "Camion client 102",
+    identifiantUtilisateur: "client_9821",
+  }),
+}).then((r) => r.json());
+
+const { objetId, dispositif } = instance;
+const parametres = [
+  ...(instance.configurationMobile.capteursCatalogue ?? []),
+  ...(instance.configurationMobile.capteursFictifs ?? []),
+];
+
+// 6. Mesure depuis le dispositif (clé dev_)
+await fetch(\`\${base}/mesures/\${objetId}\`, {
+  method: "POST",
+  headers: { "X-Api-Key": dispositif.cleAPI, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    parametreId: parametres[0].parametreId,
+    valeur: 24.5,
+    timestamp: new Date().toISOString(),
+  }),
+});
+
+// 7. Ping : { ok: true }
+const ping = await fetch(\`\${base}/mesures/\${objetId}/ping\`, {
+  headers: { "X-Api-Key": dispositif.cleAPI },
+}).then((r) => r.json());
+
+// 8. Webhook
+await fetch(\`\${base}/plateforme/webhook\`, {
+  method: "PATCH",
+  headers: { ...auth, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    url: "https://votre-saas.com/webhooks/geofence",
+    secret: process.env.GEOFENCE_WEBHOOK_SECRET,
+    estActive: true,
+    nombreTentativesMax: 3,
+  }),
+});`,
+    python: `import os
+import requests
+from datetime import datetime, timezone
+
+base = "${API_V1_BASE}"
+
+# 1. Inscription plateforme
+requests.post(f"{base}/auth/register", json={
+    "prenom": "Marie",
+    "nom": "Dupont",
+    "email": "ops@votre-saas.com",
+    "motDePasse": "MotDePasseSecurise123!",
+    "confirmationMotDePasse": "MotDePasseSecurise123!",
+    "isPlateforme": True,
+    "nomPlateforme": "MaFlotte SaaS",
+    "secteurActivite": "Logistique",
+    "prenomAdmin": "Marie",
+    "nomAdmin": "Dupont",
+    "acceptationCGU": True,
+}).raise_for_status()
+
+# 2. Vérification email puis login
+requests.post(f"{base}/auth/verify-email",
+              json={"token": "TOKEN_RECU_PAR_EMAIL"}).raise_for_status()
+
+token = requests.post(f"{base}/auth/login", json={
+    "email": "ops@votre-saas.com",
+    "motDePasse": "MotDePasseSecurise123!",
+}).json()["token"]
+auth = {"Authorization": f"Bearer {token}"}
+
+# 3. Template
+template = requests.post(
+    f"{base}/plateforme/templates",
+    headers=auth,
+    json={
+        "nom": "Véhicule flotte",
+        "description": "Capteurs standard",
+        "typesParametres": [
+            {"nom": "Position GPS", "type": "GEOSPATIAL"},
+            {"nom": "Température", "type": "NUMERIQUE", "unite": "°C"},
+        ],
+    },
+).json()
+
+# 4. Clé plateforme — seule la création renvoie cleComplete
+cle_org = requests.post(
+    f"{base}/plateforme/cles-api",
+    headers=auth,
+    json={"nom": "backend-prod"},
+).json()["cleComplete"]
+
+# 5. Instanciation
+instance = requests.post(
+    f"{base}/instances",
+    headers={"X-Platform-Api-Key": cle_org},
+    json={
+        "typeObjetId": template["id"],
+        "nom": "Camion client 102",
+        "identifiantUtilisateur": "client_9821",
+    },
+).json()
+
+objet_id = instance["objetId"]
+cle_dev = instance["dispositif"]["cleAPI"]
+config = instance["configurationMobile"]
+parametres = config.get("capteursCatalogue", []) + config.get("capteursFictifs", [])
+
+# 6. Mesure
+requests.post(
+    f"{base}/mesures/{objet_id}",
+    headers={"X-Api-Key": cle_dev},
+    json={
+        "parametreId": parametres[0]["parametreId"],
+        "valeur": 24.5,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    },
+).raise_for_status()
+
+# 7. Ping — {"ok": true}
+assert requests.get(f"{base}/mesures/{objet_id}/ping",
+                    headers={"X-Api-Key": cle_dev}).json()["ok"] is True
+
+# 8. Webhook
+requests.patch(
+    f"{base}/plateforme/webhook",
+    headers=auth,
+    json={
+        "url": "https://votre-saas.com/webhooks/geofence",
+        "secret": os.environ["GEOFENCE_WEBHOOK_SECRET"],
+        "estActive": True,
+        "nombreTentativesMax": 3,
+    },
+).raise_for_status()`,
+    java: `// 1. POST ${API_V1_BASE}/auth/register (isPlateforme=true)
+//    → POST ${API_V1_BASE}/auth/verify-email { token }
+// 2. POST ${API_V1_BASE}/auth/login { email, motDePasse } → token
+// 3. POST ${API_V1_BASE}/plateforme/templates (Bearer JWT) → id
+// 4. POST ${API_V1_BASE}/plateforme/cles-api (Bearer JWT) → cleComplete (une seule fois)
+// 5. POST ${API_V1_BASE}/instances
+//      Header: X-Platform-Api-Key: gf_org_...
+//      → objetId, dispositif.cleAPI, configurationMobile.capteursCatalogue[].parametreId
+// 6. POST ${API_V1_BASE}/mesures/{objetId} (X-Api-Key: dev_...) avec parametreId, valeur, timestamp
+// 7. GET  ${API_V1_BASE}/mesures/{objetId}/ping → {"ok": true}
+// 8. PATCH ${API_V1_BASE}/plateforme/webhook { url, secret, estActive, nombreTentativesMax }`,
   },
 
   objets: {
@@ -1006,9 +1328,9 @@ const alertes = await fetch(
   \`${API_V1_BASE}/alertes?page=1&limite=20&estLue=false\`,
   { headers: auth }
 ).then((r) => r.json());
-// { contenu, total, page, taillePage, ... }
+// { elements, total, page, limite, totalPages, aSuivant, aPrecedent }
 
-await fetch(\`${API_V1_BASE}/alertes/\${alertes.contenu[0].id}/marquer-lue\`, {
+await fetch(\`${API_V1_BASE}/alertes/\${alertes.elements[0].id}/marquer-lue\`, {
   method: "POST",
   headers: auth,
 });`,
@@ -1022,9 +1344,9 @@ alertes = requests.get(
     params={"page": 1, "limite": 20, "estLue": False},
 ).json()
 
-if alertes.get("contenu"):
+if alertes.get("elements"):
     requests.post(
-        f"${API_V1_BASE}/alertes/{alertes['contenu'][0]['id']}/marquer-lue",
+        f"${API_V1_BASE}/alertes/{alertes['elements'][0]['id']}/marquer-lue",
         headers=headers,
     )`,
     java: `HttpRequest list = HttpRequest.newBuilder()

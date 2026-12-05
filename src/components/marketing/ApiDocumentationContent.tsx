@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import { API_CODE_EXAMPLES } from "@/lib/marketing-content";
+import {
+  API_DOC_ENDPOINTS,
+  buildMarkdown,
+  buildOpenApiJson,
+  downloadTextFile,
+} from "@/lib/api-doc-export";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -10,6 +17,7 @@ import { CodeBlock, JsonBlock, MethodBadge } from "@/components/marketing/api-do
 import { EndpointListSection } from "@/components/marketing/api-doc-endpoint-section";
 import {
   Code2,
+  Download,
   Key,
   Send,
   Layers,
@@ -26,6 +34,7 @@ import {
   History,
   CreditCard,
   Route,
+  Workflow,
   MapPin,
   User,
   Image,
@@ -124,6 +133,15 @@ function LangageTabs({ value, onChange, children }: { value: LangageId; onChange
 
 export function ApiDocumentationContent() {
   const api = useMarketingContent().pages.api;
+  const baseUrl = (process.env.NEXT_PUBLIC_API_URL ?? "/v1").replace(/\/$/, "");
+  // Libellés des boutons d'export : traduits via l'i18n, avec repli littéral si
+  // une locale ne fournit pas encore la clé (évite un bouton vide à l'écran).
+  const exportLabels = api.exportButtons ?? {
+    openapi: "Télécharger OpenAPI (JSON)",
+    markdown: "Télécharger en Markdown",
+    hint: (count: number) =>
+      `${count} endpoints · importable dans Postman, Insomnia, Swagger UI`,
+  };
   const [sectionActive, setSectionActive] = useState<string>("introduction");
   const [langage, setLangage] = useState<LangageId>("javascript");
 
@@ -133,9 +151,33 @@ export function ApiDocumentationContent() {
     return (ex as Record<string, string>)[langage] ?? "";
   };
 
+  /**
+   * Construit et télécharge la documentation dans le format demandé.
+   * Aucun appel réseau : le catalogue est embarqué, l'export fonctionne hors ligne.
+   */
+  const telechargerDocumentation = (format: "openapi" | "markdown") => {
+    const options = { baseUrl, title: "Geofence API", version: "1.0.0" };
+    const date = new Date().toISOString().slice(0, 10);
+
+    if (format === "openapi") {
+      downloadTextFile(
+        `geofence-openapi-${date}.json`,
+        buildOpenApiJson(options),
+        "application/json"
+      );
+      return;
+    }
+    downloadTextFile(
+      `geofence-api-${date}.md`,
+      buildMarkdown(options),
+      "text/markdown"
+    );
+  };
+
   const SECTION_ICONS: Record<string, React.ElementType> = {
     introduction: Code2,
     "parcours-particulier": Route,
+    "parcours-plateforme": Workflow,
     authentification: Key,
     inscription: UserPlus,
     objets: Box,
@@ -167,7 +209,30 @@ export function ApiDocumentationContent() {
         <div className="mt-6 inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-primary/5 border border-primary/20 text-sm">
           <Code2 className="w-4 h-4 text-primary shrink-0" />
           <span className="text-muted-foreground">URL de base :</span>
-          <code className="font-mono text-foreground font-medium">{api.baseUrl}</code>
+          <code className="font-mono text-foreground font-medium">{baseUrl}</code>
+        </div>
+
+        {/* Téléchargement de la documentation complète */}
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button
+            variant="default"
+            size="lg"
+            onClick={() => telechargerDocumentation("openapi")}
+          >
+            <Download className="w-4 h-4" />
+            {exportLabels.openapi}
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => telechargerDocumentation("markdown")}
+          >
+            <FileDown className="w-4 h-4" />
+            {exportLabels.markdown}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {exportLabels.hint(API_DOC_ENDPOINTS.length)}
+          </span>
         </div>
       </div>
 
@@ -215,8 +280,8 @@ export function ApiDocumentationContent() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-border/50 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.baseUrl}</p>
-                  <code className="block text-sm font-mono text-foreground">{api.introduction.baseUrlValue}</code>
-                  <p className="text-xs text-muted-foreground">{api.introduction.baseUrlNote}</p>
+                  <code className="block text-sm font-mono text-foreground">{baseUrl}</code>
+                  <p className="text-xs text-muted-foreground">Configurée via la variable d&apos;environnement <code className="font-mono">NEXT_PUBLIC_API_URL</code>.</p>
                 </div>
                 <div className="rounded-xl border border-border/50 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.format}</p>
@@ -275,6 +340,61 @@ export function ApiDocumentationContent() {
               <LangageTabs value={langage} onChange={setLangage}>
                 <TabsContent value={langage} className="mt-3">
                   <CodeBlock code={codeFor("parcoursParticulier")} />
+                </TabsContent>
+              </LangageTabs>
+            </section>
+          )}
+
+          {/* ── PARCOURS PLATEFORME (B2B) ─────────────────────────── */}
+          {sectionActive === "parcours-plateforme" && api.plateformeWorkflow && (
+            <section className="space-y-6">
+              <SectionHeader
+                icon={Workflow}
+                title={api.plateformeWorkflow.title}
+                subtitle={api.plateformeWorkflow.subtitle}
+              />
+              <ol className="space-y-3">
+                {api.plateformeWorkflow.steps.map(
+                  (s: { step: number; title: string; endpoint: string; detail?: string }) => (
+                    <li
+                      key={s.step}
+                      className="flex items-start gap-4 rounded-xl border border-border/50 bg-card p-4"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                        {s.step}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <p className="font-medium text-sm">{s.title}</p>
+                        <code className="text-xs font-mono text-muted-foreground break-all">
+                          {s.endpoint}
+                        </code>
+                        {s.detail && (
+                          <p className="text-xs text-muted-foreground leading-relaxed">{s.detail}</p>
+                        )}
+                      </div>
+                    </li>
+                  )
+                )}
+              </ol>
+
+              {api.plateformeWorkflow.postInstantiationNote && (
+                <InfoBox variant="tip">{api.plateformeWorkflow.postInstantiationNote}</InfoBox>
+              )}
+
+              {api.plateformeWorkflow.notes && (
+                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-2">
+                  {api.plateformeWorkflow.notes.map((note: string, i: number) => (
+                    <p key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{note}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              <LangageTabs value={langage} onChange={setLangage}>
+                <TabsContent value={langage} className="mt-3">
+                  <CodeBlock code={codeFor("parcoursPlateforme")} />
                 </TabsContent>
               </LangageTabs>
             </section>
@@ -634,15 +754,23 @@ export function ApiDocumentationContent() {
     "capteursCatalogue": [
       {
         "capteurId": "gps_position",
-        "parametreId": "uuid-param-gps",
+        "parametreId": "7d1c0e42-9f3a-4b1e-8a55-c0d3e9f1a201",
         "parametreNom": "Position GPS",
         "type": "GEOSPATIAL",
         "activer": true
+      },
+      {
+        "capteurId": "batterie",
+        "parametreId": "0b6f2a91-3c48-4e77-9d10-55aa7b2c4e19",
+        "parametreNom": "Niveau batterie",
+        "type": "NUMERIQUE",
+        "activer": true,
+        "unite": "%"
       }
     ],
     "capteursFictifs": [
       {
-        "parametreId": "uuid-param-statut",
+        "parametreId": "3e5d8c70-1b94-4a6f-bb23-7c8e1d4f9a60",
         "parametreNom": "Statut moteur",
         "type": "CHAINE",
         "activer": true,
@@ -676,6 +804,22 @@ export function ApiDocumentationContent() {
                       { field: "nom", type: "string", required: true, description: "Nom convivial de l'objet instancié, visible dans le dashboard." },
                       { field: "identifiantUtilisateur", type: "string", required: true, description: "Votre identifiant externe (ex: ID de votre propre base). Permet d'isoler les objets et alertes par client final." },
                       { field: "parametres", type: "array", optional: true, description: "Liste de paramètres à créer ou surcharger sur le template. Chaque entrée peut définir des règles d'alerte spécifiques à cet objet." },
+                    ]} />
+
+                    <h4 className="font-semibold text-sm pt-2">Structure de configurationMobile (payload QR)</h4>
+                    <FieldTable fields={[
+                      { field: "v / schema", type: "number / string", description: "Version du payload (1) et identifiant de schéma (geofence-mobile-config). Vérifiez-les côté app mobile avant lecture." },
+                      { field: "generatedAt", type: "ISO 8601", description: "Date de génération du payload." },
+                      { field: "objet.id / objet.nom", type: "UUID / string", description: "Objet instancié. objet.nom vaut les 8 premiers caractères de l'UUID si aucun nom n'est fourni." },
+                      { field: "lienEnvoi", type: "string", description: "URL d'ingestion complète (apiKey incluse) — utilisable telle quelle par un dispositif simple." },
+                      { field: "capteursCatalogue[]", type: "array", description: "Paramètres rattachés à un capteur natif de l'app mobile. Le champ capteurId (gps_position, batterie, accelerometre…) n'existe que dans ce tableau." },
+                      { field: "capteursCatalogue[].parametreId", type: "UUID", description: "⚠️ C'est cet identifiant qu'il faut envoyer dans POST /v1/mesures. Conservez-le : c'est la seule source pour les objets instanciés côté plateforme." },
+                      { field: "capteursCatalogue[].parametreNom", type: "string", description: "Nom du paramètre, utilisable comme alternative à parametreId dans le corps de la mesure (parametreNom)." },
+                      { field: "capteursCatalogue[].type", type: "NUMERIQUE | CHAINE | GEOSPATIAL", description: "Type mobile du paramètre (dérivé du type backend NUMERIC/STRING/GEOSPATIAL)." },
+                      { field: "capteursCatalogue[].activer", type: "boolean", description: "Toujours true : le capteur doit être activé au moment de la configuration." },
+                      { field: "capteursCatalogue[].unite", type: "string", description: "Présent uniquement si le paramètre NUMERIC possède une unité (ex: \"%\", \"°C\")." },
+                      { field: "capteursFictifs[]", type: "array", description: "Paramètres sans capteur natif : l'app mobile doit demander la valeur à l'utilisateur ou la recevoir d'un dispositif externe. Aucun capteurId n'est fourni." },
+                      { field: "capteursFictifs[].valeursPossibles", type: "array<string>", description: "Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées." },
                     ]} />
 
                     <h4 className="font-semibold text-sm pt-2">Structure d'un objet dans parametres[]</h4>
@@ -1381,6 +1525,7 @@ export function ApiDocumentationContent() {
                 <div className="space-y-4">
                   <EndpointListSection
                     title={api.exportReports.reports.title}
+                    subtitle={api.exportReports.description}
                     endpoints={api.exportReports.reports.endpoints}
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -1420,6 +1565,43 @@ export function ApiDocumentationContent() {
               />
               {api.platform.auth && (
                 <InfoBox variant="warning">{api.platform.auth}</InfoBox>
+              )}
+              {api.platform.authNote && (
+                <p className="text-xs text-muted-foreground leading-relaxed">{api.platform.authNote}</p>
+              )}
+              {api.platform.apiKeyFlow && (
+                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
+                  <h4 className="font-semibold text-sm">{api.platform.apiKeyFlow.title}</h4>
+                  <ol className="space-y-2">
+                    {api.platform.apiKeyFlow.steps.map((step: string) => (
+                      <li key={step} className="text-sm text-muted-foreground leading-relaxed">{step}</li>
+                    ))}
+                  </ol>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">POST /plateforme/cles-api — corps</p>
+                      <JsonBlock code={api.platform.apiKeyFlow.createBodyExample} />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">201 Created — clé affichée une seule fois</p>
+                      <JsonBlock code={api.platform.apiKeyFlow.responseExample} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Utilisation de la clé</p>
+                    <CodeBlock code={api.platform.apiKeyFlow.usageExample} />
+                  </div>
+                  {api.platform.apiKeyFlow.notes && (
+                    <ul className="space-y-2">
+                      {api.platform.apiKeyFlow.notes.map((note: string) => (
+                        <li key={note} className="flex items-start gap-2 text-xs text-muted-foreground">
+                          <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                          {note}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               )}
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
@@ -1471,6 +1653,39 @@ export function ApiDocumentationContent() {
                 <JsonBlock code={api.webhooks.payloadExample} />
               </div>
 
+              {api.webhooks.payloadFields && (
+                <FieldTable
+                  fields={api.webhooks.payloadFields.map((f: { field: string; description: string }) => ({
+                    field: f.field,
+                    description: f.description,
+                  }))}
+                />
+              )}
+
+              {api.webhooks.headers && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                    <h3 className="font-semibold text-sm">{api.webhooks.headers.title}</h3>
+                  </div>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b bg-muted/50">
+                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Header</th>
+                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {api.webhooks.headers.rows.map((row: { header: string; value: string }) => (
+                        <tr key={row.header} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                          <td className="p-3"><code className="text-xs font-mono">{row.header}</code></td>
+                          <td className="p-3 text-muted-foreground text-xs">{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
                 <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
                   <Shield className="w-5 h-5 text-primary" />
@@ -1501,6 +1716,13 @@ export function ApiDocumentationContent() {
                 <p className="text-sm text-muted-foreground">{api.webhooks.retry.description}</p>
               </div>
 
+              {api.webhooks.deliveries && (
+                <InfoBox variant="tip">
+                  <span className="font-medium">{api.webhooks.deliveries.title} — </span>
+                  {api.webhooks.deliveries.description}
+                </InfoBox>
+              )}
+
               <div>
                 <p className="text-sm font-semibold mb-3">Vérification de la signature</p>
                 <LangageTabs value={langage} onChange={setLangage}>
@@ -1520,6 +1742,9 @@ export function ApiDocumentationContent() {
               <div className="space-y-2">
                 <p className="text-sm font-semibold">Format des erreurs</p>
                 <JsonBlock code={api.errors.errorFormat} />
+                {api.errors.errorFormatNote && (
+                  <p className="text-xs text-muted-foreground leading-relaxed">{api.errors.errorFormatNote}</p>
+                )}
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-border/50">
@@ -1550,21 +1775,50 @@ export function ApiDocumentationContent() {
                 </table>
               </div>
 
+              {api.errors.codeField && (
+                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-border/50 bg-muted/20 space-y-1">
+                    <h3 className="font-semibold">{api.errors.codeField.title}</h3>
+                    <p className="text-sm text-muted-foreground">{api.errors.codeField.description}</p>
+                  </div>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b bg-muted/50">
+                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-56">code</th>
+                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">When this occurs</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {api.errors.codeField.rows.map((row: { code: string; description: string }) => (
+                        <tr key={row.code} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                          <td className="p-3"><code className="text-xs font-mono text-primary">{row.code}</code></td>
+                          <td className="p-3 text-muted-foreground">{row.description}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
                 <h3 className="font-semibold">{api.errors.rateLimiting.title}</h3>
                 <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.description}</p>
-                <ul className="space-y-1.5">
-                  {api.errors.rateLimiting.limits.map((l: string, i: number) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.headers}</p>
-                  <JsonBlock code={api.errors.rateLimiting.headersExample} />
-                </div>
+                {api.errors.rateLimiting.limits && (
+                  <ul className="space-y-1.5">
+                    {api.errors.rateLimiting.limits.map((l: string, i: number) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        {l}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {api.errors.rateLimiting.headersExample && (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.headers}</p>
+                    <JsonBlock code={api.errors.rateLimiting.headersExample} />
+                  </div>
+                )}
               </div>
             </section>
           )}

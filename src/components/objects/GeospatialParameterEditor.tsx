@@ -135,7 +135,11 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
           <Switch
             checked={form.zoneActive}
             onCheckedChange={(checked) =>
-              setForm((prev) => ({ ...prev, zoneActive: checked === true }))
+              setForm((prev) => ({
+                ...prev,
+                zoneActive: checked === true,
+                trajetActive: checked === true ? false : prev.trajetActive,
+              }))
             }
             disabled={disabled}
           />
@@ -302,7 +306,11 @@ export function GeospatialParameterEditor<T extends GeospatialFormState>({
           <Switch
             checked={form.trajetActive}
             onCheckedChange={(checked) =>
-              setForm((prev) => ({ ...prev, trajetActive: checked === true }))
+              setForm((prev) => ({
+                ...prev,
+                trajetActive: checked === true,
+                zoneActive: checked === true ? false : prev.zoneActive,
+              }))
             }
             disabled={disabled}
           />

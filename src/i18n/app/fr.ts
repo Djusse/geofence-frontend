@@ -534,6 +534,20 @@ export const appFr: AppContent = {
         mobileSensorId: "Capteur mobile (optionnel)",
         mobileSensorIdHint: "Force le mapping vers un capteur natif. Laissez vide pour la détection automatique par nom.",
         mobileSensorAuto: "Automatique (alias de nom)",
+        sensorLabel: "Capteur du téléphone",
+        sensorHint:
+          "Choisissez la grandeur physique mesurée : le type de paramètre en découle automatiquement.",
+        sensorAuto: "Détection automatique",
+        sensorAutoOption: "Automatique (déduit du nom)",
+        sensorOther: "Autre grandeur (simulée)",
+        sensorOtherHint:
+          "Cette grandeur n'existe dans aucun capteur physique du téléphone : ses mesures seront simulées.",
+        inferredSensor: "Capteur déduit",
+        simulatedBadge: "Simulé",
+        simulatedHint:
+          "Les valeurs seront simulées : envoyez-les depuis l'application mobile ou via l'API.",
+        missingSensor:
+          "Aucun capteur ne correspond. Choisissez un capteur du téléphone ou l'option Autre pour créer un paramètre simulé.",
       },
       labels: {
         name: "Nom",
@@ -756,10 +770,15 @@ export const appFr: AppContent = {
     integration: {
       title: "Exemples d'intégration",
     },
+    advanced: {
+      title: "Avancé",
+      description:
+        "Clé API, URL de mesure et exemples d'intégration. Ces informations servent à brancher un dispositif ou un script sur la plateforme ; elles ne sont pas nécessaires pour appairer un téléphone.",
+    },
     mobileQr: {
       title: "Configuration mobile",
       description:
-        "Scannez ce QR code avec l'app Geofence mobile pour pré-remplir le lien d'envoi et les paramètres.",
+        "Scannez ce QR code avec l'app Geofence mobile : elle récupère la configuration complète (lien d'envoi, paramètres et intervalle) directement sur le serveur.",
       instructions: [
         "Ouvrez l'app Geofence sur votre téléphone",
         "Onboarding → Scanner QR code",
@@ -776,12 +795,36 @@ export const appFr: AppContent = {
       localhostTitle: "Test sur réseau local (LAN)",
       localhostDescription:
         "Le dashboard tourne sur votre PC : le téléphone ne peut pas joindre localhost. Indiquez la base d'ingestion accessible depuis le mobile (IP LAN du serveur API, ex. http://192.168.x.x:8080/v1/mesures). Cette base est encodée dans le QR à la place de localhost.",
-      linkOnlyFallback:
-        "QR simplifié (lien seul) : trop de paramètres pour un QR complet. Mappez les paramètres manuellement dans l'app.",
+      qrTooLargeTitle: "QR trop volumineux pour être scanné",
+      qrTooLargeDescription: (observedBytes, maxBytes) =>
+        `Le contenu fait ${observedBytes} octets alors que la limite est de ${maxBytes} octets. Ce QR ne serait pas lisible par un téléphone.`,
+      qrTooLargeHint:
+        "Réduisez le nombre de paramètres actifs sur cet objet. Aucun QR partiel n'est généré : vous perdriez des paramètres et l'intervalle imposé.",
+      qrCompactNotice:
+        "Ce QR utilise une forme compacte du payload : le QR est plus dense, agrandissez-le ou scannez-le de plus près. Tous les paramètres et l'intervalle imposé y sont conservés.",
       regenerateHint: "Après régénération de la clé API, rescannez le QR code.",
       downloadPng: "Télécharger le QR (PNG)",
-      includeIntervalLabel: "Suggérer l'intervalle d'envoi (30 s)",
-      includeIntervalHint: "Optionnel — l'app mobile peut conserver son réglage actuel si désactivé.",
+      imposedIntervalLabel: "Intervalle d'envoi imposé",
+      imposedIntervalHint:
+        "Défini sur le dispositif. Le QR le transmet tel quel et l'app mobile ne peut pas le modifier.",
+      imposedIntervalAriaLabel: "Intervalle d'envoi imposé, en secondes",
+      securityDescriptionToken:
+        "Ce QR code ne contient ni votre clé API ni vos paramètres : seulement un lien à durée de vie limitée. Quiconque le scanne pendant sa validité peut toutefois obtenir la configuration ; ne le partagez qu'avec votre téléphone.",
+      tokenFallbackNotice:
+        "Jeton d'appairage indisponible : QR de secours généré localement, avec la configuration complète. Il contient la clé API, ne le partagez pas.",
+      tokenLoading: "Génération du QR d'appairage…",
+      tokenErrorTitle: "Impossible de générer le QR d'appairage",
+      tokenErrorDescription: (message) =>
+        `Le serveur n'a pas pu émettre le jeton de configuration : ${message}`,
+      tokenRetry: "Réessayer",
+      tokenRegenerate: "Générer un nouveau QR",
+      tokenExpiresAt: (date) => `QR valable jusqu'au ${date}`,
+      tokenExpiresHint:
+        "Passé ce délai, le QR devra être régénéré. La clé API et les paramètres ne sont jamais encodés dans l'image.",
+      tokenLinkLabel: "Lien encodé dans le QR",
+      tokenPayloadHint:
+        "L'app télécharge la configuration complète depuis ce lien : aucun paramètre ni intervalle ne peut être perdu, même avec beaucoup de capteurs.",
+      previewUnavailable: "Aperçu indisponible",
       devBaseUrlLabel: "URL de mesure pour mobile (LAN)",
       devBaseUrlHint: "Base seule (…/v1/mesures), sans UUID objet ni clé API.",
       devBaseUrlApply: "Appliquer",
@@ -910,6 +953,8 @@ export const appFr: AppContent = {
     searchPlaceholder: "Rechercher une alerte…",
     empty: "Aucune alerte récente.",
     emptyFiltered: "Aucune alerte trouvée.",
+    loading: "Chargement des alertes…",
+    loadError: "Impossible de charger les alertes.",
     filters: {
       severity: "Sévérité",
       type: "Type",
@@ -1473,7 +1518,7 @@ export const appFr: AppContent = {
       deleteConfirm: "Supprimer ce template ? Les objets existants ne seront pas affectés.",
       b2bIntegrationTitle: "Intégration B2B",
       b2bIntegrationDescription:
-        "Pour créer des objets à partir de vos templates, appelez POST /v1/instances avec l'UUID du template et votre clé API plateforme. Le QR de configuration mobile est affiché à l'utilisateur final dans votre application — pas sur cette page ni comme outil admin quotidien.",
+        "Pour créer des objets à partir de vos templates, appelez POST /v1/instances avec l'UUID du template et votre clé API plateforme. Passez typeAppareil (mobile_app ou hardware_sensor) et transmissionIntervalSeconds selon votre matériel. Pour un dispositif physique, passez également cleActivation (clé imprimée sur le boîtier). Après instanciation, appelez PATCH /v1/objets/{id}/appareil pour modifier le type ou l'intervalle.",
       b2bIntegrationDocLink: "Voir la documentation API",
       mobileMapping: {
         cardLabel: "Mapping mobile probable",

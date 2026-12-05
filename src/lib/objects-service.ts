@@ -9,8 +9,13 @@
  */
 
 import apiClient, { USE_MOCKS } from "./api-client";
+import {
+  TRANSMISSION_INTERVAL_DEFAULT_SECONDS,
+  normalizeDeviceKind,
+  normalizeTransmissionIntervalSeconds,
+} from "./device-profiles";
 import type { ReponsePaginee, ParamsPagination } from "@/types/api";
-import { StatutAppareil, StatutObjet, TypeParametre } from "@/types/objects";
+import { DeviceKind, StatutAppareil, StatutObjet, TypeParametre } from "@/types/objects";
 import type {
   ObjetSurveille,
   Parametre,
@@ -96,6 +101,9 @@ export interface RequeteCreerObjet {
   description?: string;
   type: string;
   modeleId?: string; // plateforme only
+  typeAppareil?: "mobile_app" | "hardware_sensor";
+  transmissionIntervalSeconds?: number;
+  cleActivation?: string;
 }
 
 export interface RequeteModifierObjet {
@@ -117,6 +125,60 @@ export interface FiltresObjets {
   ordreTri?: "asc" | "desc";
 }
 
+/**
+ * L8.4 — Pairing token backing the mobile QR code.
+ *
+ * The QR no longer carries the configuration inline: it only encodes
+ * {@link urlConfiguration}, a short public URL. The phone fetches the complete
+ * payload (mappings + imposed interval) from the server, so nothing can be lost
+ * to QR density again. `jeton` is returned exactly once — the server stores only
+ * its digest — hence the QR must be (re)generated from this console.
+ */
+export interface JetonConfigMobile {
+  id: string;
+  objetId: string;
+  appareilId: string;
+  /** Raw secret, returned once and never persisted in clear. */
+  jeton: string;
+  /** Short URL to encode in the QR image. */
+  urlConfiguration: string;
+  expireLe: string;
+  creeLe: string;
+}
+
+/**
+ * Normalise le `typeAppareil` renvoyé par le backend vers un `DeviceKind` connu.
+ * Tolère les anciens libellés (`GENERIC`, `gps_temp_combo`, …) et l'absence du
+ * champ : le profil retenu est alors celui de l'application mobile.
+ */
+function mapAppareilFromBackend(appareil: Appareil): Appareil {
+  return {
+    ...appareil,
+    typeAppareil: normalizeDeviceKind(appareil?.typeAppareil),
+    // L6 : l'intervalle est une propriété du dispositif, imposée par le serveur.
+    // On ne l'invente jamais côté client : on normalise seulement les réponses
+    // anciennes ou partielles vers une valeur bornée.
+    transmissionIntervalSeconds: normalizeTransmissionIntervalSeconds(
+      appareil?.transmissionIntervalSeconds,
+    ),
+  };
+}
+
+/**
+ * Décision A6 : un objet porte un seul et unique dispositif.
+ *
+ * Le backend garantit déjà la règle (index unique `uq_devices_one_per_object`
+ * + `DEVICE_ALREADY_ASSOCIATED`). Ce garde-fou côté client empêche l'UI
+ * d'exposer un état incohérent si une réponse ancienne ou composite contient
+ * plusieurs appareils : on ne conserve que le premier.
+ */
+function normalizeAppareils(appareils?: Appareil[] | null): Appareil[] | undefined {
+  if (!Array.isArray(appareils) || appareils.length === 0) {
+    return appareils ?? undefined;
+  }
+  return [mapAppareilFromBackend(appareils[0])];
+}
+
 function genererCleApi(): string {
   return `dev_${Math.random().toString(36).slice(2, 22)}`;
 }
@@ -127,7 +189,8 @@ function creerAppareilMock(objetId: string, nomObjet: string): Appareil {
     id: `dev-${Date.now()}`,
     objetId,
     nom: `Dispositif — ${nomObjet}`,
-    typeAppareil: "GENERIC",
+    typeAppareil: DeviceKind.MOBILE_APP,
+    transmissionIntervalSeconds: TRANSMISSION_INTERVAL_DEFAULT_SECONDS,
     cleApi: genererCleApi(),
     statut: StatutAppareil.INACTIF,
     createdAt: now,
@@ -187,6 +250,7 @@ const objectsService = {
         if (obj.parametres) {
           obj.parametres = obj.parametres.map(mapParameterFromBackend);
         }
+        obj.appareils = normalizeAppareils(obj.appareils);
         return obj;
       });
     }
@@ -203,6 +267,7 @@ const objectsService = {
     if (data.parametres) {
       data.parametres = data.parametres.map(mapParameterFromBackend);
     }
+    data.appareils = normalizeAppareils(data.appareils);
     return data;
   },
 
@@ -338,10 +403,30 @@ const objectsService = {
       const { data } = await apiClient.get<Appareil>(
         `/objets/${objetId}/appareil`,
       );
-      return data;
+      return data ? mapAppareilFromBackend(data) : null;
     } catch {
       return null;
     }
+  },
+
+  /**
+   * Update device settings : type (mobile_app / hardware_sensor),
+   * transmission interval, and/or activation key for hardware devices.
+   * Calls PATCH /v1/objets/{objetId}/appareil.
+   */
+  async modifierAppareil(
+    objetId: string,
+    payload: {
+      typeAppareil?: "mobile_app" | "hardware_sensor";
+      transmissionIntervalSeconds?: number;
+      cleActivation?: string;
+    },
+  ): Promise<Appareil> {
+    const { data } = await apiClient.patch<Appareil>(
+      `/objets/${objetId}/appareil`,
+      payload,
+    );
+    return mapAppareilFromBackend(data);
   },
 
   /**
@@ -353,7 +438,7 @@ const objectsService = {
       const { data } = await apiClient.post<Appareil>(
         `/objets/${objetId}/appareil/regenerer-cle`,
       );
-      return data;
+      return mapAppareilFromBackend(data);
     } catch (err) {
       if (USE_MOCKS) {
         const now = new Date().toISOString();
@@ -361,7 +446,8 @@ const objectsService = {
           id: `dev-${Date.now()}`,
           objetId,
           nom: "Dispositif",
-          typeAppareil: "GENERIC",
+          typeAppareil: DeviceKind.MOBILE_APP,
+          transmissionIntervalSeconds: TRANSMISSION_INTERVAL_DEFAULT_SECONDS,
           cleApi: genererCleApi(),
           statut: StatutAppareil.INACTIF,
           createdAt: now,
@@ -370,6 +456,29 @@ const objectsService = {
       }
       throw err;
     }
+  },
+
+  /**
+   * L8.4 — Mint the pairing token whose short URL goes into the mobile QR code.
+   *
+   * Replaces the former inline payload: the QR now encodes only a URL, so the
+   * phone always fetches the complete configuration (mappings + imposed
+   * interval) instead of relying on a payload that could exceed QR density.
+   * Every call mints a new token; older ones stay valid until they expire or
+   * the device ceiling prunes them.
+   *
+   * Requirements: L8.4
+   */
+  async genererJetonConfigMobile(
+    objetId: string,
+    validiteJours?: number,
+  ): Promise<JetonConfigMobile> {
+    const { data } = await apiClient.post<JetonConfigMobile>(
+      `/objets/${objetId}/appareil/qr-token`,
+      null,
+      validiteJours ? { params: { validiteJours } } : undefined,
+    );
+    return data;
   },
 
   /**
