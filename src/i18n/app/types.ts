@@ -452,6 +452,16 @@ export interface AppContent {
         mobileSensorId: string;
         mobileSensorIdHint: string;
         mobileSensorAuto: string;
+        sensorLabel: string;
+        sensorHint: string;
+        sensorAuto: string;
+        sensorAutoOption: string;
+        sensorOther: string;
+        sensorOtherHint: string;
+        inferredSensor: string;
+        simulatedBadge: string;
+        simulatedHint: string;
+        missingSensor: string;
       };
       labels: {
         name: string;
@@ -630,6 +640,14 @@ export interface AppContent {
     integration: {
       title: string;
     };
+    /**
+     * L9.2 — bloc repliable regroupant clé API, URL de mesure et exemples
+     * d'intégration. Masqué pour les Particuliers.
+     */
+    advanced: {
+      title: string;
+      description: string;
+    };
     mobileQr: {
       title: string;
       description: string;
@@ -643,11 +661,28 @@ export interface AppContent {
       securityDescription: string;
       localhostTitle: string;
       localhostDescription: string;
-      linkOnlyFallback: string;
+      qrTooLargeTitle: string;
+      qrTooLargeDescription: (observedBytes: number, maxBytes: number) => string;
+      qrTooLargeHint: string;
+      /** L8.6 — le QR affiché utilise la forme compacte du payload. */
+      qrCompactNotice: string;
       regenerateHint: string;
       downloadPng: string;
-      includeIntervalLabel: string;
-      includeIntervalHint: string;
+      imposedIntervalLabel: string;
+      imposedIntervalHint: string;
+      imposedIntervalAriaLabel: string;
+      securityDescriptionToken: string;
+      tokenFallbackNotice: string;
+      tokenLoading: string;
+      tokenErrorTitle: string;
+      tokenErrorDescription: (message: string) => string;
+      tokenRetry: string;
+      tokenRegenerate: string;
+      tokenExpiresAt: (date: string) => string;
+      tokenExpiresHint: string;
+      tokenLinkLabel: string;
+      tokenPayloadHint: string;
+      previewUnavailable: string;
       devBaseUrlLabel: string;
       devBaseUrlHint: string;
       devBaseUrlApply: string;
@@ -671,6 +706,8 @@ export interface AppContent {
     searchPlaceholder: string;
     empty: string;
     emptyFiltered: string;
+    loading: string;
+    loadError: string;
     filters: {
       severity: string;
       type: string;

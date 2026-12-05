@@ -31,6 +31,22 @@ export enum StatutAppareil {
   ERREUR = "erreur",
 }
 
+/**
+ * Kind of device attached to a monitored object.
+ *
+ * - `MOBILE_APP`      : the Geofence mobile app on a smartphone (QR pairing,
+ *                       physical sensors of the phone).
+ * - `HARDWARE_SENSOR` : a dedicated hardware probe (physical provisioning,
+ *                       no QR code).
+ *
+ * Declared here (next to the other device enums) so that `types/devices.ts`
+ * can build the profile registry on top of it without a circular import.
+ */
+export enum DeviceKind {
+  MOBILE_APP = "mobile_app",
+  HARDWARE_SENSOR = "hardware_sensor",
+}
+
 // ---------------------------------------------------------------------------
 // Alert rule types (used in parameter configuration)
 // ---------------------------------------------------------------------------
@@ -162,7 +178,14 @@ export interface Appareil {
   id: string;
   objetId: string;
   nom: string;
-  typeAppareil: string;
+  /** Kind of device; drives the profile, the sensors and the pairing method. */
+  typeAppareil: DeviceKind;
+  /**
+   * L6 — fréquence d'envoi imposée au dispositif, en secondes (5..86400).
+   * Définie à la création et non modifiable depuis le mobile : elle est
+   * embarquée dans le QR et appliquée telle quelle par l'application.
+   */
+  transmissionIntervalSeconds: number;
   cleApi: string;
   statut: StatutAppareil;
   derniereMesureAt?: string;

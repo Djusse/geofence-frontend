@@ -553,6 +553,20 @@ export const appEn: AppContent = {
         mobileSensorId: "Mobile sensor (optional)",
         mobileSensorIdHint: "Force mapping to a native sensor. Leave empty for automatic name matching.",
         mobileSensorAuto: "Automatic (name alias)",
+        sensorLabel: "Phone sensor",
+        sensorHint:
+          "Pick the physical quantity being measured: the parameter type is deduced automatically.",
+        sensorAuto: "Automatic detection",
+        sensorAutoOption: "Automatic (inferred from the name)",
+        sensorOther: "Other quantity (simulated)",
+        sensorOtherHint:
+          "This quantity does not exist among the phone's physical sensors: its values will be simulated.",
+        inferredSensor: "Inferred sensor",
+        simulatedBadge: "Simulated",
+        simulatedHint:
+          "Values will be simulated: send them from the mobile app or through the API.",
+        missingSensor:
+          "No sensor matches. Pick a phone sensor or the Other option to create a simulated parameter.",
       },
       labels: {
         name: "Name",
@@ -780,6 +794,11 @@ export const appEn: AppContent = {
     integration: {
       title: "Integration examples",
     },
+    advanced: {
+      title: "Advanced",
+      description:
+        "API key, measurement URL and integration examples. These are for wiring a device or a script into the platform; they are not needed to pair a phone.",
+    },
     mobileQr: {
       title: "Mobile setup",
       description:
@@ -800,12 +819,36 @@ export const appEn: AppContent = {
       localhostTitle: "Local network (LAN) testing",
       localhostDescription:
         "The dashboard runs on your PC — a phone cannot reach localhost. Set the ingestion base URL reachable from the device (LAN IP of the API host, e.g. http://192.168.x.x:8080/v1/mesures). This base is embedded in the QR instead of localhost.",
-      linkOnlyFallback:
-        "Simplified QR (link only): too many parameters for a full QR. Map parameters manually in the app.",
+      qrTooLargeTitle: "QR too large to be scanned",
+      qrTooLargeDescription: (observedBytes, maxBytes) =>
+        `The content is ${observedBytes} bytes while the limit is ${maxBytes} bytes. A phone could not read this QR code.`,
+      qrTooLargeHint:
+        "Reduce the number of active parameters on this object. No partial QR is generated: you would lose parameters and the imposed interval.",
+      qrCompactNotice:
+        "This QR uses a compact form of the payload: it is denser, so enlarge it or scan it from closer. Every parameter and the imposed interval are still preserved.",
       regenerateHint: "After regenerating the API key, scan the QR code again.",
       downloadPng: "Download QR (PNG)",
-      includeIntervalLabel: "Suggest send interval (30 s)",
-      includeIntervalHint: "Optional — the mobile app keeps its current setting when off.",
+      imposedIntervalLabel: "Imposed send interval",
+      imposedIntervalHint:
+        "Set on the device. The QR carries it as-is and the mobile app cannot change it.",
+      imposedIntervalAriaLabel: "Imposed send interval, in seconds",
+      securityDescriptionToken:
+        "This QR code contains neither your API key nor your parameters: only a time-limited link. Anyone scanning it while valid can still obtain the configuration, so only share it with your phone.",
+      tokenFallbackNotice:
+        "Pairing token unavailable: a fallback QR was generated locally with the complete configuration. It does contain the API key — do not share it.",
+      tokenLoading: "Generating the pairing QR code…",
+      tokenErrorTitle: "Could not generate the pairing QR code",
+      tokenErrorDescription: (message) =>
+        `The server could not issue the configuration token: ${message}`,
+      tokenRetry: "Try again",
+      tokenRegenerate: "Generate a new QR code",
+      tokenExpiresAt: (date) => `QR code valid until ${date}`,
+      tokenExpiresHint:
+        "After that delay the QR code must be regenerated. Neither the API key nor the parameters are ever encoded in the image.",
+      tokenLinkLabel: "Link encoded in the QR code",
+      tokenPayloadHint:
+        "The app downloads the complete configuration from this link: no parameter and no interval can be lost, even with many sensors.",
+      previewUnavailable: "Preview unavailable",
       devBaseUrlLabel: "Measurement URL for mobile (LAN)",
       devBaseUrlHint: "Base URL only (…/v1/mesures), without object ID or API key.",
       devBaseUrlApply: "Apply",
@@ -935,6 +978,8 @@ export const appEn: AppContent = {
     searchPlaceholder: "Search alerts…",
     empty: "No recent alerts.",
     emptyFiltered: "No alerts found.",
+    loading: "Loading alerts…",
+    loadError: "Unable to load alerts.",
     filters: {
       severity: "Severity",
       type: "Type",
@@ -1513,7 +1558,7 @@ export const appEn: AppContent = {
         "Delete this template? Existing objects will not be affected.",
       b2bIntegrationTitle: "B2B integration",
       b2bIntegrationDescription:
-        "To create objects from your templates, call POST /v1/instances with the template UUID and your platform API key. The mobile setup QR is shown to the end user in your app — not on this page and not as a daily admin tool.",
+        "To create objects from your templates, call POST /v1/instances with the template UUID and your platform API key. Pass typeAppareil (mobile_app or hardware_sensor) and transmissionIntervalSeconds based on your hardware. For a physical device, also pass cleActivation (key printed on the device label). After instantiation, call PATCH /v1/objets/{id}/appareil to change the type or the transmission interval.",
       b2bIntegrationDocLink: "View API documentation",
       mobileMapping: {
         cardLabel: "Probable mobile mapping",

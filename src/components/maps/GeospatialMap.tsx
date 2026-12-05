@@ -168,10 +168,9 @@ export function GeospatialMap({
       >
         <ChangeView center={centerCoord} />
 
-        {/* Premium Tile Layer (CartoDB Positron / Voyager is beautiful and works out-of-the-box) */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
         {/* Current position marker */}

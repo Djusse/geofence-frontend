@@ -162,13 +162,11 @@ export function OnboardingTour() {
           className="fixed inset-y-0 right-0 z-[60] bg-black/40 pointer-events-auto"
           style={{ left: overlayLeft }}
           aria-hidden
-          onClick={ignorer}
         />
       ) : (
         <div
           className="fixed inset-0 z-[60] bg-black/40 pointer-events-auto"
           aria-hidden
-          onClick={ignorer}
         />
       )}
 

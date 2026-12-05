@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -37,7 +38,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
+import { DeviceKind, TypeParametre, TypeRegleAlerte } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import type {
@@ -57,7 +58,14 @@ import type {
   TrajetPredefiniAvecRegles,
 } from "@/types/geospatial";
 import { validerFormatValeurChaine, validerPlagesHoraires } from "@/lib/validators";
-import { MOBILE_CATALOG_SENSOR_IDS } from "@/lib/mobile-qr-config";
+import { inferCatalogSensorId } from "@/lib/mobile-qr-config";
+import {
+  MOBILE_APP_SENSORS,
+  deduceParameterType,
+  deviceAllowsCustomSimulatedSensors,
+  getDeviceSensor,
+} from "@/lib/device-profiles";
+import type { DeviceSensorDefinition } from "@/types/devices";
 import type { AppContent } from "@/i18n/app/types";
 
 type ParameterContent = AppContent["objects"]["parameters"];
@@ -1567,6 +1575,73 @@ function buildStrFormFromParametre(p: ParametreChaine): StringForm {
 // Main component
 // ---------------------------------------------------------------------------
 
+/** Valeur du `<select>` correspondant à l'option « Autre » (grandeur simulée). */
+const SENSOR_OTHER_VALUE = "__autre__";
+
+/** Ordre d'affichage des 8 capteurs physiques du téléphone. */
+const SENSOR_DISPLAY_ORDER: readonly string[] = [
+  "gps_position",
+  "gps_vitesse",
+  "gps_altitude",
+  "gps_cap",
+  "accelerometre",
+  "batterie",
+  "batterie_etat",
+  "reseau_type",
+];
+
+/**
+ * Capteurs du profil `mobile_app`, triés selon `SENSOR_DISPLAY_ORDER`
+ * (parcours logique : position → mouvement → énergie → réseau).
+ */
+const SENSOR_DISPLAY_LIST: readonly DeviceSensorDefinition[] = (() => {
+  const by_id = new Map(MOBILE_APP_SENSORS.map((sensor) => [sensor.id, sensor]));
+  const ordered = SENSOR_DISPLAY_ORDER.map((id) => by_id.get(id)).filter(
+    (sensor): sensor is DeviceSensorDefinition => Boolean(sensor),
+  );
+  const rest = MOBILE_APP_SENSORS.filter(
+    (sensor) => !SENSOR_DISPLAY_ORDER.includes(sensor.id),
+  );
+  return [...ordered, ...rest];
+})();
+
+interface SensorSelection {
+  /** Capteur physique explicitement choisi (`null` si aucun ou « Autre »). */
+  sensorId: string | null;
+  /** Vrai quand l'utilisateur crée une grandeur simulée (« Autre »). */
+  isOther: boolean;
+}
+
+/** Vrai si la valeur correspond à un capteur physique du catalogue. */
+function isCatalogSensorId(raw: string | null | undefined): boolean {
+  const trimmed = raw?.trim();
+  if (!trimmed) {
+    return false;
+  }
+  return SENSOR_DISPLAY_LIST.some((sensor) => sensor.id === trimmed);
+}
+
+/** Traduit une valeur de `<select>` (ou un `capteurMobileId` persisté) en sélection. */
+function resolveSensorSelection(raw: string | null | undefined): SensorSelection {
+  const trimmed = raw?.trim();
+  if (!trimmed) {
+    return { sensorId: null, isOther: false };
+  }
+  if (isCatalogSensorId(trimmed)) {
+    return { sensorId: trimmed, isOther: false };
+  }
+  return { sensorId: null, isOther: true };
+}
+
+/** Valeur de `<select>` à partir d'un `capteurMobileId` persisté. */
+function toSensorChoiceValue(raw: string | null | undefined): string {
+  const selection = resolveSensorSelection(raw);
+  if (selection.sensorId) {
+    return selection.sensorId;
+  }
+  return selection.isOther ? SENSOR_OTHER_VALUE : "";
+}
+
 interface ParameterFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -1613,7 +1688,40 @@ export function ParameterForm({
     valeurs: [],
     nouvelleValeur: "",
   });
-  const [capteurMobileId, setCapteurMobileId] = useState("");
+  // Capteur-first : la valeur du `<select>` pilote `capteurMobileId`.
+  // `""` = détection automatique par nom, `SENSOR_OTHER_VALUE` = grandeur simulée.
+  const [sensorChoice, setSensorChoice] = useState("");
+  const sensor_selection = resolveSensorSelection(sensorChoice);
+  const capteurMobileId = sensor_selection.sensorId ?? "";
+  const selected_sensor = sensor_selection.sensorId
+    ? getDeviceSensor(DeviceKind.MOBILE_APP, sensor_selection.sensorId)
+    : undefined;
+
+  const active_param_name =
+    selectedType === TypeParametre.NUMERIQUE
+      ? numForm.nom
+      : selectedType === TypeParametre.GEOSPATIAL
+        ? geoForm.nom
+        : selectedType === TypeParametre.CHAINE
+          ? strForm.nom
+          : "";
+  const inferred_sensor = selectedType
+    ? getDeviceSensor(
+        DeviceKind.MOBILE_APP,
+        inferCatalogSensorId(active_param_name, selectedType),
+      )
+    : undefined;
+  const name_provided = active_param_name.trim().length > 0;
+  const sensor_is_simulated = sensor_selection.isOther
+    ? true
+    : sensor_selection.sensorId
+      ? false
+      : name_provided && !inferred_sensor;
+  const sensor_is_missing =
+    name_provided &&
+    !sensor_selection.isOther &&
+    !sensor_selection.sensorId &&
+    !inferred_sensor;
 
   useEffect(() => {
     if (!open) {
@@ -1633,7 +1741,7 @@ export function ParameterForm({
         });
         setGeoForm({ nom: "", ...DEFAULT_GEO });
         setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
-        setCapteurMobileId("");
+        setSensorChoice("");
       }, 200);
       return () => clearTimeout(resetTimer);
     } else if (initialData) {
@@ -1641,7 +1749,7 @@ export function ParameterForm({
       setSelectedType(initialData.type);
       setEtape(2);
       setBrouillonDisponible(false);
-      setCapteurMobileId(initialData.capteurMobileId ?? "");
+      setSensorChoice(toSensorChoiceValue(initialData.capteurMobileId));
       if (initialData.type === TypeParametre.NUMERIQUE) {
         setNumForm(buildNumFormFromParametre(initialData as ParametreNumerique));
       } else if (initialData.type === TypeParametre.GEOSPATIAL) {
@@ -1789,6 +1897,31 @@ export function ParameterForm({
       }
     }
 
+    if (selectedType) {
+      const nomPourCapteur =
+        selectedType === TypeParametre.NUMERIQUE
+          ? numForm.nom
+          : selectedType === TypeParametre.GEOSPATIAL
+            ? geoForm.nom
+            : strForm.nom;
+      const capteurExplicite =
+        Boolean(sensor_selection.sensorId) || sensor_selection.isOther;
+
+      if (
+        sensor_selection.isOther &&
+        !deviceAllowsCustomSimulatedSensors(DeviceKind.MOBILE_APP)
+      ) {
+        e.capteur = pd.missingSensor;
+      } else if (
+        !capteurExplicite &&
+        nomPourCapteur.trim() &&
+        !inferCatalogSensorId(nomPourCapteur, selectedType)
+      ) {
+        // L3.4 : aucune grandeur ne doit devenir « fictive » par inadvertance.
+        e.capteur = pd.missingSensor;
+      }
+    }
+
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -1865,7 +1998,7 @@ export function ParameterForm({
       type: TypeParametre.NUMERIQUE,
       nom: numForm.nom.trim(),
       unite: numForm.unite.trim(),
-      capteurMobileId: capteurMobileId.trim() || undefined,
+      capteurMobileId: capteurMobileId || undefined,
       regles,
       objetId: objectId,
       estActif: true,
@@ -1881,7 +2014,7 @@ export function ParameterForm({
     return {
       type: TypeParametre.CHAINE,
       nom: strForm.nom.trim(),
-      capteurMobileId: capteurMobileId.trim() || undefined,
+      capteurMobileId: capteurMobileId || undefined,
       objetId: objectId,
       estActif: true,
       configuration: {
@@ -1897,11 +2030,64 @@ export function ParameterForm({
     return {
       type: TypeParametre.GEOSPATIAL,
       nom: geoForm.nom.trim(),
-      capteurMobileId: capteurMobileId.trim() || undefined,
+      capteurMobileId: capteurMobileId || undefined,
       objetId: objectId,
       estActif: true,
       configuration,
     };
+  }
+
+  /** Pré-remplit unité / valeurs autorisées à partir du capteur physique choisi. */
+  function prefillFromSensor(sensor: DeviceSensorDefinition | undefined) {
+    if (!sensor) {
+      return;
+    }
+    if (sensor.type === TypeParametre.NUMERIQUE && sensor.unit) {
+      const unite = sensor.unit;
+      setNumForm((prev) => (prev.unite.trim() ? prev : { ...prev, unite }));
+    }
+    const valeurs = sensor.valeursPossibles;
+    if (sensor.type === TypeParametre.CHAINE && valeurs?.length) {
+      setStrForm((prev) =>
+        prev.valeurs.length > 0
+          ? prev
+          : {
+              ...prev,
+              valeurs: valeurs.map((valeur) => ({ valeur, declencheAlerte: false })),
+            },
+      );
+    }
+  }
+
+  /**
+   * L3.1 / L3.2 : le choix du capteur est le point d'entrée. Dès qu'un capteur
+   * physique est sélectionné, le type de paramètre en est déduit et l'étape 2
+   * s'ouvre directement. « Automatique » et « Autre » laissent le choix du type.
+   */
+  function appliquerChoixCapteur(value: string) {
+    setSensorChoice(value);
+    if (errors.capteur) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next.capteur;
+        return next;
+      });
+    }
+
+    // Si "Autre" : le type est déjà sélectionné, on passe directement à l'étape 2
+    if (value === SENSOR_OTHER_VALUE) {
+      setEtape(2);
+      return;
+    }
+
+    const deduced_type = deduceParameterType(DeviceKind.MOBILE_APP, value);
+    if (!deduced_type) {
+      return;
+    }
+
+    prefillFromSensor(getDeviceSensor(DeviceKind.MOBILE_APP, value));
+    setSelectedType(deduced_type);
+    setEtape(2);
   }
 
   function reprendreBrouillon() {
@@ -1968,6 +2154,7 @@ export function ParameterForm({
     });
     setGeoForm({ nom: "", ...DEFAULT_GEO });
     setStrForm({ nom: "", valeurs: [], nouvelleValeur: "" });
+    setSensorChoice("");
   }
 
   function continuerVersDispositif() {
@@ -2113,14 +2300,15 @@ export function ParameterForm({
         ) : (
           <>
             {etape === 1 && !isEditMode && (
-              <div className="space-y-3 py-2">
+              <div className="space-y-4 py-2">
+                {/* Étape 1a : choisir le type de paramètre */}
                 {TYPE_CARDS.map(({ type, icon: Icon, titre, description, color }) => (
                   <button
                     key={type}
                     type="button"
                     onClick={() => {
                       setSelectedType(type);
-                      setEtape(2);
+                      setSensorChoice("");
                     }}
                     className={[
                       "w-full flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -2140,6 +2328,47 @@ export function ParameterForm({
                     </div>
                   </button>
                 ))}
+
+                {/* Étape 1b : choisir le capteur du téléphone (filtré par type) */}
+                {selectedType && (
+                  <div className="space-y-2 pt-2">
+                    <Label htmlFor="capteur-first-id">{pd.sensorLabel}</Label>
+                    <select
+                      id="capteur-first-id"
+                      value={sensorChoice}
+                      onChange={(event) => appliquerChoixCapteur(event.target.value)}
+                      disabled={isLoading}
+                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                    >
+                      <option value="" disabled>{pd.sensorLabel}</option>
+                      {SENSOR_DISPLAY_LIST.filter((sensor) => sensor.type === selectedType).map((sensor) => (
+                        <option key={sensor.id} value={sensor.id}>
+                          {sensor.label}
+                          {sensor.unit ? ` (${sensor.unit})` : ""}
+                        </option>
+                      ))}
+                      <option value={SENSOR_OTHER_VALUE}>{pd.sensorOther}</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground">{pd.sensorHint}</p>
+                  </div>
+                )}
+
+                {sensor_selection.isOther && (
+                  <div className="rounded-lg border border-red-500/40 bg-red-500/5 px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className="border-red-500/50 bg-red-500/10 text-[11px] font-semibold text-red-600 dark:text-red-400"
+                      >
+                        {pd.simulatedBadge}
+                      </Badge>
+                      <span className="text-sm font-medium">{pd.sensorOther}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {pd.sensorOtherHint}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -2190,22 +2419,63 @@ export function ParameterForm({
                 )}
 
                 <div className="space-y-2 pt-3 mt-3 border-t">
-                  <Label htmlFor="capteur-mobile-id">{pd.mobileSensorId}</Label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label htmlFor="capteur-mobile-id">{pd.sensorLabel}</Label>
+                    {sensor_is_simulated && (
+                      <Badge
+                        variant="outline"
+                        className="border-red-500/50 bg-red-500/10 text-[11px] font-semibold text-red-600 dark:text-red-400"
+                      >
+                        {pd.simulatedBadge}
+                      </Badge>
+                    )}
+                  </div>
                   <select
                     id="capteur-mobile-id"
-                    value={capteurMobileId}
-                    onChange={(event) => setCapteurMobileId(event.target.value)}
+                    value={sensorChoice}
+                    onChange={(event) => appliquerChoixCapteur(event.target.value)}
                     disabled={isLoading}
                     className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
                   >
-                    <option value="">{pd.mobileSensorAuto}</option>
-                    {[...MOBILE_CATALOG_SENSOR_IDS].sort().map((sensorId) => (
-                      <option key={sensorId} value={sensorId}>
-                        {sensorId}
+                    <option value="">{pd.sensorAutoOption}</option>
+                    {SENSOR_DISPLAY_LIST.map((sensor) => (
+                      <option key={sensor.id} value={sensor.id}>
+                        {sensor.label}
+                        {sensor.unit ? ` (${sensor.unit})` : ""}
                       </option>
                     ))}
+                    <option value={SENSOR_OTHER_VALUE}>{pd.sensorOther}</option>
                   </select>
-                  <p className="text-xs text-muted-foreground">{pd.mobileSensorIdHint}</p>
+
+                  {selected_sensor ? (
+                    <p className="text-xs text-muted-foreground">
+                      {pd.sensorLabel} :{" "}
+                      <span className="font-medium text-foreground">
+                        {selected_sensor.label}
+                      </span>
+                    </p>
+                  ) : !sensor_selection.isOther && inferred_sensor ? (
+                    <p className="text-xs text-muted-foreground">
+                      {pd.inferredSensor} :{" "}
+                      <span className="font-medium text-foreground">
+                        {inferred_sensor.label}
+                      </span>
+                    </p>
+                  ) : null}
+
+                  {sensor_is_missing && !errors.capteur && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400">
+                      {pd.missingSensor}
+                    </p>
+                  )}
+                  {sensor_is_simulated && (
+                    <p className="text-xs text-red-600 dark:text-red-400">
+                      {pd.simulatedHint}
+                    </p>
+                  )}
+                  {errors.capteur && (
+                    <p className="text-xs text-destructive">{errors.capteur}</p>
+                  )}
                 </div>
 
                 <DialogFooter className="pt-4">
