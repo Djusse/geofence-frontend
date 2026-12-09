@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/auth-ui";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/contexts/I18nProvider";
+import authService from "@/lib/auth-service";
 import type { IdentifiantsConnexion } from "@/types/auth";
 
 interface FormErrors {
@@ -38,23 +39,52 @@ export function LoginForm() {
   const [motDePasse, setMotDePasse] = useState("");
   const [afficherMotDePasse, setAfficherMotDePasse] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [emailNonVerifie, setEmailNonVerifie] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
 
   async function connecter(credentials: IdentifiantsConnexion) {
     clearError();
     setErrors({});
+    setEmailNonVerifie(false);
+    setResendMessage(null);
 
     const result = await login(credentials);
 
     if ("error" in result && result.error) {
-      const payload = result.payload as { message?: string } | undefined;
-      setErrors({
-        global: payload?.message ?? a.invalidCredentials,
-      });
+      const payload = result.payload as { message?: string; code?: string } | undefined;
+      const message = payload?.message ?? "";
+
+      // Détection email non vérifié — message backend : "Email non vérifié."
+      if (
+        message.toLowerCase().includes("email non vérifié") ||
+        message.toLowerCase().includes("not verified") ||
+        message.toLowerCase().includes("inactive")
+      ) {
+        setEmailNonVerifie(true);
+        setErrors({ global: a.emailNotVerified });
+      } else {
+        setErrors({ global: message || a.invalidCredentials });
+      }
       return false;
     }
 
     router.push("/dashboard");
     return true;
+  }
+
+  async function handleResendVerification() {
+    if (!email.trim()) return;
+    setIsResending(true);
+    setResendMessage(null);
+    try {
+      await authService.resendVerificationEmail({ email: email.trim() });
+      setResendMessage(a.resendVerificationSuccess);
+    } catch {
+      setResendMessage(a.resendVerificationError);
+    } finally {
+      setIsResending(false);
+    }
   }
 
   function valider(): boolean {
@@ -93,9 +123,44 @@ export function LoginForm() {
         {errors.global && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive space-y-2"
           >
-            {errors.global}
+            <p>{errors.global}</p>
+
+            {/* Bouton renvoi email si email non vérifié */}
+            {emailNonVerifie && (
+              <button
+                type="button"
+                onClick={() => void handleResendVerification()}
+                disabled={isResending || !email.trim()}
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-2 hover:no-underline disabled:opacity-50",
+                  AUTH_LINK
+                )}
+              >
+                {isResending ? (
+                  <>
+                    <Loader2 className="size-3 animate-spin" aria-hidden />
+                    {a.resendVerificationSending}
+                  </>
+                ) : (
+                  <>
+                    <Mail className="size-3" aria-hidden />
+                    {a.resendVerification}
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Message succès renvoi */}
+        {resendMessage && (
+          <div
+            role="status"
+            className="rounded-xl border border-green-500/30 bg-green-500/10 px-3 py-2 text-sm text-green-700 dark:text-green-400"
+          >
+            {resendMessage}
           </div>
         )}
 

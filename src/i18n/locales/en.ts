@@ -77,6 +77,11 @@ export const en: Messages = {
       emailInvalid: "Please enter a valid email address.",
       passwordRequired: "Password is required.",
       passwordMinLength: "Password must be at least 6 characters.",
+      emailNotVerified: "Your email address has not been verified yet.",
+      resendVerification: "Resend verification email",
+      resendVerificationSending: "Sending…",
+      resendVerificationSuccess: "Verification email sent. Check your inbox.",
+      resendVerificationError: "Could not send the email. Please try again in a moment.",
       testAccountsTitle: "Test accounts (no backend)",
       testAccountsDescription:
         "Use these credentials to explore individual, platform and super admin interfaces.",

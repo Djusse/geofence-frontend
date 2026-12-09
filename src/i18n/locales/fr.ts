@@ -71,6 +71,11 @@ export interface Messages {
       emailInvalid: string;
       passwordRequired: string;
       passwordMinLength: string;
+      emailNotVerified: string;
+      resendVerification: string;
+      resendVerificationSending: string;
+      resendVerificationSuccess: string;
+      resendVerificationError: string;
       testAccountsTitle: string;
       testAccountsDescription: string;
       testLoginLoading: string;
@@ -277,6 +282,11 @@ export const fr: Messages = {
       emailInvalid: "Veuillez saisir une adresse e-mail valide.",
       passwordRequired: "Le mot de passe est requis.",
       passwordMinLength: "Le mot de passe doit contenir au moins 6 caractères.",
+      emailNotVerified: "Votre adresse e-mail n'a pas encore été vérifiée.",
+      resendVerification: "Renvoyer l'e-mail de vérification",
+      resendVerificationSending: "Envoi en cours…",
+      resendVerificationSuccess: "E-mail de vérification renvoyé. Vérifiez votre boîte de réception.",
+      resendVerificationError: "Impossible d'envoyer l'e-mail. Réessayez dans quelques instants.",
       testAccountsTitle: "Comptes de test (sans backend)",
       testAccountsDescription:
         "Utilisez ces identifiants pour explorer les interfaces particulier, plateforme et super admin.",
