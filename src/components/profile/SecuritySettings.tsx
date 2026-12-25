@@ -35,23 +35,32 @@ export function SecuritySettings() {
   const [message, setMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const lancer = useCallback(
+    () =>
+      profileService
+        .obtenirHistoriqueConnexions()
+        .then((data) => {
+          setSessions(data);
+          setLoadError(null);
+        })
+        .catch((err) => {
+          setSessions([]);
+          setLoadError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [],
+  );
+
   const chargerSessions = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
-    try {
-      const data = await profileService.obtenirHistoriqueConnexions();
-      setSessions(data);
-    } catch (err) {
-      setSessions([]);
-      setLoadError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    await lancer();
+  }, [lancer]);
 
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void chargerSessions();
-  }, [chargerSessions]);
+    void lancer();
+  }, [lancer]);
 
   async function handleDisconnectOthers() {
     setIsDisconnecting(true);

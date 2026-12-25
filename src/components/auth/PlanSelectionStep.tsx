@@ -27,20 +27,23 @@ export function PlanSelectionStep({
   planSelectionne,
   onSelect,
 }: PlanSelectionStepProps) {
-  const [plans, setPlans] = useState<PlanAbonnement[]>([]);
-  const [chargement, setChargement] = useState(true);
+  const [resultat, setResultat] = useState<{
+    typePlan: TypePlan;
+    plans: PlanAbonnement[];
+  } | null>(null);
 
   const typePlan =
     typeCompte === "plateforme" ? TypePlan.PLATEFORME : TypePlan.PARTICULIER;
+  // Un résultat obtenu pour l'autre type de compte n'est jamais affiché.
+  const chargement = resultat?.typePlan !== typePlan;
+  const plans = resultat?.plans ?? [];
 
   useEffect(() => {
     let annule = false;
-    setChargement(true);
     subscriptionsService
       .listerPlans(typePlan)
-      .then((liste) => { if (!annule) setPlans(liste); })
-      .catch(() => { if (!annule) setPlans([]); })
-      .finally(() => { if (!annule) setChargement(false); });
+      .then((liste) => { if (!annule) setResultat({ typePlan, plans: liste }); })
+      .catch(() => { if (!annule) setResultat({ typePlan, plans: [] }); });
     return () => { annule = true; };
   }, [typePlan]);
 

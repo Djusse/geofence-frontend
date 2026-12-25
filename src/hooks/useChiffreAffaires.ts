@@ -10,23 +10,32 @@ export function useChiffreAffaires() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const lancer = useCallback(
+    () =>
+      adminRevenueService
+        .obtenirChiffreAffaires()
+        .then((data) => {
+          setChiffreAffaires(data);
+          setError(null);
+        })
+        .catch((err) => {
+          setChiffreAffaires(null);
+          setError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [],
+  );
+
   const charger = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    try {
-      const data = await adminRevenueService.obtenirChiffreAffaires();
-      setChiffreAffaires(data);
-    } catch (err) {
-      setChiffreAffaires(null);
-      setError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    await lancer();
+  }, [lancer]);
 
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, [charger]);
+    void lancer();
+  }, [lancer]);
 
   return {
     chiffreAffaires,

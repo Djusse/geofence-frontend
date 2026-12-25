@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Calendar, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,23 +51,32 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
   const [email, setEmail] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
+  const lancer = useCallback(
+    () =>
+      reportsService
+        .listerRapportsPlanifies()
+        .then((data) => {
+          setItems(data);
+          setLoadError(null);
+        })
+        .catch(() => {
+          setLoadError(s.errors.loadFailed);
+          setItems([]);
+        })
+        .finally(() => setIsLoading(false)),
+    [s.errors.loadFailed],
+  );
+
   async function charger() {
     setIsLoading(true);
     setLoadError(null);
-    try {
-      const data = await reportsService.listerRapportsPlanifies();
-      setItems(data);
-    } catch {
-      setLoadError(s.errors.loadFailed);
-      setItems([]);
-    } finally {
-      setIsLoading(false);
-    }
+    await lancer();
   }
 
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, []);
+    void lancer();
+  }, [lancer]);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();

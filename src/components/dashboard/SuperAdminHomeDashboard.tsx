@@ -16,6 +16,7 @@ import { toIntlLocale } from "@/lib/locale-format";
 import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { usePlatform } from "@/hooks/usePlatform";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useNow } from "@/hooks/useNow";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { RecentRegistrationsTable } from "@/components/dashboard/RecentRegistrationsTable";
@@ -41,6 +42,7 @@ export function SuperAdminHomeDashboard() {
   const sc = app.dashboard.shortcuts;
   const sa = app.dashboard.superadminActivity;
   const intl = toIntlLocale(locale);
+  const now = useNow();
 
   const activitePlateforme: ActivityItem[] = [
     {
@@ -49,7 +51,7 @@ export function SuperAdminHomeDashboard() {
       message: sa.activePlatforms(
         plateformes.filter((p) => p.estActive && !p.estSuspendue).length
       ),
-      date: new Date(Date.now() - 2 * 3600_000).toISOString(),
+      date: new Date(now - 2 * 3600_000).toISOString(),
     },
     {
       id: "p2",
@@ -57,7 +59,7 @@ export function SuperAdminHomeDashboard() {
       message: sa.suspendedPlatforms(
         plateformes.filter((p) => p.estSuspendue).length
       ),
-      date: new Date(Date.now() - 6 * 3600_000).toISOString(),
+      date: new Date(now - 6 * 3600_000).toISOString(),
     },
     {
       id: "p3",
@@ -65,7 +67,7 @@ export function SuperAdminHomeDashboard() {
       message: sa.activeIndividuals(
         particuliers.filter((u) => u.estActive && !u.estSuspendue).length
       ),
-      date: new Date(Date.now() - 12 * 3600_000).toISOString(),
+      date: new Date(now - 12 * 3600_000).toISOString(),
     },
     {
       id: "p4",
@@ -73,7 +75,7 @@ export function SuperAdminHomeDashboard() {
       message: sa.suspendedIndividuals(
         particuliers.filter((u) => u.estSuspendue).length
       ),
-      date: new Date(Date.now() - 24 * 3600_000).toISOString(),
+      date: new Date(now - 24 * 3600_000).toISOString(),
     },
   ];
 

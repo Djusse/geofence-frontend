@@ -19,7 +19,7 @@
  * dans le QR lui-même.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   Download,
@@ -153,6 +153,9 @@ export interface MobileSetupQrCardProps {
   isRegeneratingApiKey?: boolean;
 }
 
+const noSubscription = () => () => {};
+const readDevBaseUrl = () => getDevMeasurementBaseOverride() ?? "";
+
 export function MobileSetupQrCard({
   objetId,
   objetNom,
@@ -167,20 +170,23 @@ export function MobileSetupQrCard({
   const k = useAppContent().devices.apiKey;
   const qrRef = useRef<SVGSVGElement>(null);
 
-  const [devBaseUrl, setDevBaseUrl] = useState("");
+  const storedDevBaseUrl = useSyncExternalStore(noSubscription, readDevBaseUrl, () => "");
+  const [devBaseUrlDraft, setDevBaseUrl] = useState<string | null>(null);
+  const devBaseUrl = devBaseUrlDraft ?? storedDevBaseUrl;
   const [devOverrideVersion, setDevOverrideVersion] = useState(0);
   const [qrParametres, setQrParametres] = useState(parametres);
-  const [tokenState, setTokenState] = useState<TokenState>({ status: "loading" });
   const [tokenRequestId, setTokenRequestId] = useState(0);
+  // Chaque réponse est liée à sa demande : tant que la clé courante n'a pas de
+  // réponse, l'état est « chargement ».
+  const tokenKey = `${objetId}:${tokenRequestId}`;
+  const [tokenResult, setTokenResult] = useState<{ key: string; state: TokenState } | null>(null);
+  const tokenState: TokenState =
+    tokenResult?.key === tokenKey ? tokenResult.state : { status: "loading" };
   const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
 
   const imposedInterval = normalizeTransmissionIntervalSeconds(
     transmissionIntervalSeconds,
   );
-
-  useEffect(() => {
-    setDevBaseUrl(getDevMeasurementBaseOverride() ?? "");
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -238,13 +244,12 @@ export function MobileSetupQrCard({
     }
 
     let cancelled = false;
-    setTokenState({ status: "loading" });
 
     void objectsService
       .genererJetonConfigMobile(objetId)
       .then((token) => {
         if (!cancelled) {
-          setTokenState({ status: "ready", token });
+          setTokenResult({ key: tokenKey, state: { status: "ready", token } });
         }
       })
       .catch((error: unknown) => {
@@ -252,13 +257,13 @@ export function MobileSetupQrCard({
           return;
         }
         const message = error instanceof Error ? error.message : String(error);
-        setTokenState({ status: "error", message });
+        setTokenResult({ key: tokenKey, state: { status: "error", message } });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [usesInlinePayload, objetId, tokenRequestId]);
+  }, [usesInlinePayload, objetId, tokenKey]);
 
   const showDevBaseUrlConfig =
     Boolean(getDevMeasurementBaseOverride()) || isDevOrLanMeasurementUrl(preview.lienEnvoi);

@@ -66,22 +66,27 @@ function mapFrontendTypeToBackend(frontendType: TypeParametre): string {
   }
 }
 
+/** Paramètre brut renvoyé par l'API : `type` y vaut NUMERIC, STRING ou GEOSPATIAL. */
+type ParametreBackend = Omit<Parametre, "type"> & { type: string };
+
 /**
  * Maps a parameter response from the backend, converting the type field.
  */
-function mapParameterFromBackend(param: any): Parametre {
+function mapParameterFromBackend(param: ParametreBackend): Parametre {
   return {
     ...param,
     type: mapBackendTypeToFrontend(param.type),
     // ParametreV1 (résumé objet) n'inclut pas estActif — actif par défaut.
     estActif: param.estActif !== false,
-  };
+  } as Parametre;
 }
 
 /**
  * Maps a parameter payload to send to the backend, converting the type field.
  */
-function mapParameterToBackend(param: any): any {
+function mapParameterToBackend<T extends { type?: TypeParametre }>(
+  param: T,
+): Omit<T, "type"> & { type?: string } {
   // Don't map if type is not present (Partial update)
   if (!param.type) {
     return param;

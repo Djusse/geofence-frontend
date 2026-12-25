@@ -5,7 +5,7 @@
  * Utilisé par le SuperAdmin sur /abonnements.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Plus, Trash2, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -147,12 +147,14 @@ export function PlanAbonnementForm({
   const priceSuffix = suffixePrixMensuel(form.devise, f.priceSuffixByCurrency);
   const priceStep = form.devise === DeviseAbonnement.FCFA ? "1" : "0.01";
 
-  useEffect(() => {
+  const [synced, setSynced] = useState({ open, plan });
+  if (open !== synced.open || plan !== synced.plan) {
+    setSynced({ open, plan });
     if (open) {
       setForm(toFormData(plan));
       setErrors({});
     }
-  }, [open, plan]);
+  }
 
   function valider(data: FormData): FormErrors {
     const e: FormErrors = {};
@@ -193,7 +195,9 @@ export function PlanAbonnementForm({
     }
   }
 
-  function LimiteField({
+  // Fonction de rendu, pas un composant : un composant déclaré ici serait
+  // remonté à chaque frappe et le champ perdrait le focus.
+  function renderLimite({
     id,
     label,
     field,
@@ -408,20 +412,12 @@ export function PlanAbonnementForm({
             <p className="text-xs text-muted-foreground">{f.limitsHint}</p>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <LimiteField id="lim-objets" label={f.limits.objects} field="maxObjets" />
-              <LimiteField
-                id="lim-params"
-                label={f.limits.parameters}
-                field="maxParametresParObjet"
-              />
-              <LimiteField id="lim-appareils" label={f.limits.devices} field="maxAppareils" />
-              <LimiteField
-                id="lim-retention"
-                label={f.limits.retention}
-                field="retentionDonneeJours"
-              />
-              <LimiteField id="lim-alertes" label={f.limits.alerts} field="maxAlertesParJour" />
-              <LimiteField id="lim-api" label={f.limits.api} field="limiteTauxApiParMinute" />
+              {renderLimite({ id: "lim-objets", label: f.limits.objects, field: "maxObjets" })}
+              {renderLimite({ id: "lim-params", label: f.limits.parameters, field: "maxParametresParObjet" })}
+              {renderLimite({ id: "lim-appareils", label: f.limits.devices, field: "maxAppareils" })}
+              {renderLimite({ id: "lim-retention", label: f.limits.retention, field: "retentionDonneeJours" })}
+              {renderLimite({ id: "lim-alertes", label: f.limits.alerts, field: "maxAlertesParJour" })}
+              {renderLimite({ id: "lim-api", label: f.limits.api, field: "limiteTauxApiParMinute" })}
             </div>
           </section>
 

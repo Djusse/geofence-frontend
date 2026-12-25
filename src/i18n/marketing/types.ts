@@ -63,6 +63,22 @@ export interface MarketingApiSection {
   titre: string;
 }
 
+export interface MarketingApiEndpoint {
+  method: string;
+  path: string;
+  description: string;
+  auth?: string;
+}
+
+export interface MarketingApiQueryParam {
+  name: string;
+  type: string;
+  default?: string;
+  description: string;
+  optional?: boolean;
+  required?: boolean;
+}
+
 export interface MarketingContent {
   nav: {
     features: string;
@@ -198,27 +214,312 @@ export interface MarketingContent {
         hint: (count: number) => string;
       };
       sections: MarketingApiSection[];
-      introduction: any;
-      auth: any;
-      register?: any;
-      instanciation?: any;
-      measurements: any;
-      measurementsBatch: any;
-      objects?: any;
-      parameters?: any;
-      device?: any;
-      alerts?: any;
-      history?: any;
-      geospatial?: any;
-      subscription?: any;
-      profile?: any;
-      photos?: any;
-      exportReports?: any;
-      platform?: any;
-      particulierWorkflow?: any;
-      plateformeWorkflow?: any;
-      webhooks: any;
-      errors: any;
+      introduction: {
+        title: string;
+        body: string;
+        baseUrl: string;
+        baseUrlValue: string;
+        baseUrlNote: string;
+        format: string;
+        formatValue: string;
+        encoding: string;
+        encodingValue: string;
+        pagination: string;
+        paginationExample: string;
+        authModes: Array<{
+          label: string;
+          usage: string;
+        }>;
+      };
+      auth: {
+        title: string;
+        jwt: {
+          title: string;
+          description: string;
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+          usage: string;
+          usageExample: string;
+          otherEndpoints: MarketingApiEndpoint[];
+        };
+        platformKey: {
+          title: string;
+          description: string;
+          endpoint: string;
+          usage: string;
+          usageExample: string;
+        };
+        deviceKey: {
+          title: string;
+          description: string;
+          where: string;
+          usage: string;
+          method1: string;
+          method1Example: string;
+          method2: string;
+          method2Example: string;
+        };
+        intro?: string;
+      };
+      register?: {
+        title: string;
+        description: string;
+        endpoint: string;
+        requestBody: string;
+        responseBody: string;
+        notes: string[];
+        verifyEmail: {
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+        };
+        resendVerification: {
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+        };
+      };
+      instanciation?: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        requestBody: string;
+        responseBody: string;
+        notes: string[];
+      };
+      measurements: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        requestBody: string;
+        requestFields: Array<{
+          field: string;
+          type: string;
+          required: boolean;
+          description: string;
+          default?: string;
+        }>;
+        responseBody: string;
+        responseFields: Array<{
+          field: string;
+          description: string;
+        }>;
+        ping: {
+          title: string;
+          endpoint: string;
+          description: string;
+          response: string;
+        };
+      };
+      measurementsBatch: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        limit: string;
+        requestBody: string;
+        responseBody: string;
+        responseFields: Array<{
+          field: string;
+          description: string;
+        }>;
+        benefits: string[];
+      };
+      objects?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+        objectStructure: string;
+        createBody: string;
+      };
+      parameters?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        createBodyNumeric: string;
+        createBodyString: string;
+        notes: string[];
+        responseExample: string;
+      };
+      device?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        responseBody: string;
+        notes: string[];
+      };
+      alerts?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+      };
+      history?: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        queryParams: MarketingApiQueryParam[];
+        responseExample: string;
+        notes: string[];
+      };
+      geospatial?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+        positionResponse: string;
+        historiqueResponse: string;
+        etaResponse: string;
+        notes: string[];
+      };
+      subscription?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        changePlanBody: string;
+        notes: string[];
+      };
+      profile?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        updateProfileBody: string;
+        preferencesBody: string;
+        changePasswordBody: string;
+        deleteAccountBody: string;
+      };
+      photos?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        uploadNote: string;
+        responseExample: string;
+      };
+      exportReports?: {
+        title: string;
+        description: string;
+        export: {
+          title: string;
+          endpoint: string;
+          auth: string;
+          requestBody: string;
+          responseBody: string;
+        };
+        reports: {
+          title: string;
+          endpoints: MarketingApiEndpoint[];
+          generateBody: string;
+          scheduledBody: string;
+          porteeValues: string[];
+        };
+      };
+      platform?: {
+        title: string;
+        description: string;
+        auth: string;
+        authNote: string;
+        apiKeyFlow: {
+          title: string;
+          steps: string[];
+          createBodyExample: string;
+          responseExample: string;
+          usageExample: string;
+          notes: string[];
+        };
+        endpoints: MarketingApiEndpoint[];
+        templateCreateBody: string;
+        webhookPatchBody: string;
+        apiKeyCreateBody: string;
+        notes: string[];
+      };
+      particulierWorkflow?: {
+        title: string;
+        subtitle: string;
+        steps: Array<{
+          step: number;
+          title: string;
+          endpoint: string;
+        }>;
+        note: string;
+      };
+      plateformeWorkflow?: {
+        title: string;
+        subtitle: string;
+        steps: Array<{
+          step: number;
+          title: string;
+          endpoint: string;
+          detail: string;
+        }>;
+        notes: string[];
+        postInstantiationNote: string;
+      };
+      webhooks: {
+        title: string;
+        description: string;
+        availability: string;
+        configNote: string;
+        configuration?: string;
+        configurationSteps?: string[];
+        payloadExample: string;
+        payloadFields: Array<{
+          field: string;
+          description: string;
+        }>;
+        headers: {
+          title: string;
+          rows: Array<{
+            header: string;
+            value: string;
+          }>;
+        };
+        security: {
+          title: string;
+          description: string;
+          header: string;
+          algorithm: string;
+          note: string;
+        };
+        retry: {
+          title: string;
+          description: string;
+        };
+        deliveries: {
+          title: string;
+          description: string;
+        };
+      };
+      errors: {
+        title: string;
+        description: string;
+        errorFormat: string;
+        errorFormatNote: string;
+        codeColumn: string;
+        meaningColumn: string;
+        descriptionColumn: string;
+        rows: Array<{
+          code: string;
+          meaning: string;
+          description: string;
+        }>;
+        codeField: {
+          title: string;
+          description: string;
+          rows: Array<{
+            code: string;
+            description: string;
+          }>;
+        };
+        rateLimiting: {
+          title: string;
+          description: string;
+        };
+      };
     };
   };
 }

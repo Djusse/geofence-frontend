@@ -36,15 +36,16 @@ export function AccountDeletionDialog() {
   const { logout, isSuperAdmin } = useAuth();
   const router = useRouter();
 
-  // Le SuperAdmin se connecte par magic link et n'a pas de mot de passe —
-  // la suppression de compte depuis l'UI n'a pas de sens pour ce rôle.
-  if (isSuperAdmin) return null;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [confirme, setConfirme] = useState(false);
   const [motDePasse, setMotDePasse] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+
+  // Le SuperAdmin se connecte par magic link et n'a pas de mot de passe —
+  // la suppression de compte depuis l'UI n'a pas de sens pour ce rôle.
+  if (isSuperAdmin) return null;
 
   function reset() {
     setStep(1);

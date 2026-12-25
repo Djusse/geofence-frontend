@@ -822,7 +822,7 @@ export function ApiDocumentationContent() {
                       { field: "capteursFictifs[].valeursPossibles", type: "array<string>", description: "Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées." },
                     ]} />
 
-                    <h4 className="font-semibold text-sm pt-2">Structure d'un objet dans parametres[]</h4>
+                    <h4 className="font-semibold text-sm pt-2">Structure d&apos;un objet dans parametres[]</h4>
                     <FieldTable fields={[
                       { field: "nom", type: "string", required: true, description: "Nom du paramètre (ex: \"Température moteur\", \"Statut porte\")." },
                       { field: "type", type: "NUMERIC | STRING | GEOSPATIAL", required: true, description: "Type du paramètre. Détermine le format attendu pour les mesures et la structure de configuration." },
@@ -1165,11 +1165,11 @@ export function ApiDocumentationContent() {
                           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                             <div className="bg-muted/30 p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Nombre</span>
-                              "valeur": 24.5
+                              &quot;valeur&quot;: 24.5
                             </div>
                             <div className="bg-muted/30 p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Texte</span>
-                              "valeur": "24.5"
+                              &quot;valeur&quot;: &quot;24.5&quot;
                             </div>
                           </div>
                         </div>
@@ -1180,7 +1180,7 @@ export function ApiDocumentationContent() {
                             <span className="text-xs text-muted-foreground">Une simple chaîne de caractères représentant l&apos;état ou le code.</span>
                           </div>
                           <div className="bg-muted/30 p-2 rounded text-xs font-mono w-fit">
-                            "valeur": "EN_PANNE"
+                            &quot;valeur&quot;: &quot;EN_PANNE&quot;
                           </div>
                         </div>
 
@@ -1192,15 +1192,15 @@ export function ApiDocumentationContent() {
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs font-mono">
                             <div className="bg-muted/30 p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">1. Objet JSON (Recommandé)</span>
-                              "valeur": &#123; &quot;lat&quot;: 3.864, &quot;lng&quot;: 11.518 &#125;
+                              &quot;valeur&quot;: &#123; &quot;lat&quot;: 3.864, &quot;lng&quot;: 11.518 &#125;
                             </div>
                             <div className="bg-muted/30 p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">2. String JSON (Flexible)</span>
-                              "valeur": &quot;&#123;\&quot;lat\&quot;: 3.864, \&quot;lng\&quot;: 11.518&#125;&quot;
+                              &quot;valeur&quot;: &quot;&#123;\&quot;lat\&quot;: 3.864, \&quot;lng\&quot;: 11.518&#125;&quot;
                             </div>
                             <div className="bg-muted/30 p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">3. Chaîne "lat,lng" (Compact)</span>
-                              "valeur": &quot;3.864,11.518&quot;
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">3. Chaîne &quot;lat,lng&quot; (Compact)</span>
+                              &quot;valeur&quot;: &quot;3.864,11.518&quot;
                             </div>
                           </div>
                         </div>
@@ -1802,22 +1802,6 @@ export function ApiDocumentationContent() {
               <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
                 <h3 className="font-semibold">{api.errors.rateLimiting.title}</h3>
                 <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.description}</p>
-                {api.errors.rateLimiting.limits && (
-                  <ul className="space-y-1.5">
-                    {api.errors.rateLimiting.limits.map((l: string, i: number) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                        {l}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {api.errors.rateLimiting.headersExample && (
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.headers}</p>
-                    <JsonBlock code={api.errors.rateLimiting.headersExample} />
-                  </div>
-                )}
               </div>
             </section>
           )}

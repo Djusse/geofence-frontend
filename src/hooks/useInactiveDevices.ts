@@ -10,23 +10,32 @@ export function useInactiveDevices(limite = 20) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const lancer = useCallback(
+    () =>
+      plateformeService
+        .listerAppareilsInactifs(limite)
+        .then((data) => {
+          setAppareils(data);
+          setError(null);
+        })
+        .catch((err) => {
+          setAppareils([]);
+          setError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [limite],
+  );
+
   const charger = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    try {
-      const data = await plateformeService.listerAppareilsInactifs(limite);
-      setAppareils(data);
-    } catch (err) {
-      setAppareils([]);
-      setError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [limite]);
+    await lancer();
+  }, [lancer]);
 
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, [charger]);
+    void lancer();
+  }, [lancer]);
 
   return { appareils, isLoading, error, recharger: charger };
 }

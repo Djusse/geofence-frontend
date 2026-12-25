@@ -27,11 +27,9 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
   const [plansParticulier, setPlansParticulier] = useState<PlanAbonnement[]>([]);
   const [plansPlateforme, setPlansPlateforme] = useState<PlanAbonnement[]>([]);
   const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreur, setErreur] = useState(false);
 
   useEffect(() => {
-    setChargement(true);
-    setErreur(null);
     Promise.all([
       subscriptionsService.listerPlans(TypePlan.PARTICULIER),
       subscriptionsService.listerPlans(TypePlan.PLATEFORME),
@@ -43,10 +41,10 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
       .catch(() => {
         setPlansParticulier([]);
         setPlansPlateforme([]);
-        setErreur(p.loadError);
+        setErreur(true);
       })
       .finally(() => setChargement(false));
-  }, [p.loadError]);
+  }, []);
 
   function renderPlans(plans: PlanAbonnement[]) {
     if (chargement) {
@@ -59,7 +57,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
 
     if (erreur) {
       return (
-        <p className="py-12 text-center text-sm text-[#061939]/70">{erreur}</p>
+        <p className="py-12 text-center text-sm text-[#061939]/70">{p.loadError}</p>
       );
     }
 

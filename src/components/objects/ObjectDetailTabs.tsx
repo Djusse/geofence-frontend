@@ -49,6 +49,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
 import objectsService from "@/lib/objects-service";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useNow } from "@/hooks/useNow";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 
@@ -63,22 +64,20 @@ function TabOverview({ object }: { object: MonitoredObject }) {
   const intl = toIntlLocale(locale);
 
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const now = useNow();
   const photos = object.photos ?? [];
+  const photoCount = photos.length;
   const currentPhoto = selectedPhotoIndex !== null ? photos[selectedPhotoIndex] : null;
 
   const handlePrevious = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (selectedPhotoIndex !== null) {
-      setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length);
-    }
-  }, [selectedPhotoIndex, photos.length]);
+    setSelectedPhotoIndex((i) => (i === null ? null : (i - 1 + photoCount) % photoCount));
+  }, [photoCount, setSelectedPhotoIndex]);
 
   const handleNext = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (selectedPhotoIndex !== null) {
-      setSelectedPhotoIndex((selectedPhotoIndex + 1) % photos.length);
-    }
-  }, [selectedPhotoIndex, photos.length]);
+    setSelectedPhotoIndex((i) => (i === null ? null : (i + 1) % photoCount));
+  }, [photoCount, setSelectedPhotoIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -103,7 +102,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
 
   function formatRelative(iso?: string) {
     if (!iso) return dev.relative.never;
-    const diff = Date.now() - new Date(iso).getTime();
+    const diff = now - new Date(iso).getTime();
     const m = Math.floor(diff / 60000);
     if (m < 1) return dev.relative.justNow;
     if (m < 60) return dev.relative.minutesAgo(m);
@@ -218,7 +217,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
       <Dialog open={selectedPhotoIndex !== null} onOpenChange={(open) => !open && setSelectedPhotoIndex(null)}>
         <DialogContent className="max-w-5xl p-0 bg-transparent border-none shadow-none focus-visible:outline-none">
           <DialogTitle className="sr-only">Visualisation de la photo</DialogTitle>
-          <DialogDescription className="sr-only">Vue agrandie de la photo de l'objet</DialogDescription>
+          <DialogDescription className="sr-only">Vue agrandie de la photo de l&apos;objet</DialogDescription>
           {currentPhoto && (
             <div className="relative w-full h-[85vh] flex items-center justify-center group/lightbox">
               <button 

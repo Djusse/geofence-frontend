@@ -1723,10 +1723,24 @@ export function ParameterForm({
     !sensor_selection.sensorId &&
     !inferred_sensor;
 
+  const [synced, setSynced] = useState<{
+    open: boolean;
+    objectId: string;
+    initialData?: Parametre;
+  } | null>(null);
+  if (
+    !synced ||
+    synced.open !== open ||
+    synced.objectId !== objectId ||
+    synced.initialData !== initialData
+  ) {
+    setSynced({ open, objectId, initialData });
+    syncForm();
+  }
+
+  // Remise à zéro différée : le contenu reste affiché pendant la fermeture animée.
   useEffect(() => {
     if (!open) {
-      setBrouillonDisponible(false);
-      setParametreSauvegarde(null);
       const resetTimer = setTimeout(() => {
         setEtape(1);
         setSelectedType(null);
@@ -1744,6 +1758,13 @@ export function ParameterForm({
         setSensorChoice("");
       }, 200);
       return () => clearTimeout(resetTimer);
+    }
+  }, [open, objectId, initialData]);
+
+  function syncForm() {
+    if (!open) {
+      setBrouillonDisponible(false);
+      setParametreSauvegarde(null);
     } else if (initialData) {
       // Edit mode: pre-populate from existing parameter, skip to step 2
       setSelectedType(initialData.type);
@@ -1771,7 +1792,7 @@ export function ParameterForm({
         // ignore parse errors
       }
     }
-  }, [open, objectId, initialData]);
+  }
 
   useEffect(() => {
     if (!open) return;

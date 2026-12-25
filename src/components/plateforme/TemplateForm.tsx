@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,10 +70,14 @@ export function TemplateForm({
   const [params, setParams] = useState<DefinitionTypeParametre[]>(cloneParams(template?.typesParametres));
   const [valeursRawByIndex, setValeursRawByIndex] = useState<Record<number, string>>({});
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
+  // `open: false` au départ : une première ouverture initialise aussi le formulaire.
+  const [synced, setSynced] = useState({ open: false, template });
+  if (open !== synced.open || template !== synced.template) {
+    setSynced({ open, template });
+    if (open) resetForm();
+  }
+
+  function resetForm() {
     setNom(template?.nom ?? "");
     setDescription(template?.description ?? "");
     const nextParams = cloneParams(template?.typesParametres);
@@ -86,7 +90,7 @@ export function TemplateForm({
         ]),
       ),
     );
-  }, [open, template]);
+  }
 
   const mobileMapping = useMemo(
     () => resolveTemplateMobileMappings(params),

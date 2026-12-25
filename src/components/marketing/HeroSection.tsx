@@ -122,9 +122,11 @@ export function HeroSection() {
 
   const activeWord = rotatingWords[suffixIndex];
 
-  useEffect(() => {
+  const [prevLocale, setPrevLocale] = useState(locale);
+  if (locale !== prevLocale) {
+    setPrevLocale(locale);
     setSuffixIndex(0);
-  }, [locale]);
+  }
 
   // ── Entry animation
   useEffect(() => {

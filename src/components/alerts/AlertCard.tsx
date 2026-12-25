@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { Alert } from "@/store/slices/alertsSlice";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/utils";
 
 interface AlertCardProps {
@@ -64,9 +65,10 @@ export function AlertCard({
   const app = useAppContent();
   const c = app.alerts.card;
   const rel = app.devices.relative;
+  const now = useNow();
 
   function formatRelative(iso: string): string {
-    const diff = Date.now() - new Date(iso).getTime();
+    const diff = now - new Date(iso).getTime();
     const m = Math.floor(diff / 60000);
     if (m < 1) return rel.justNow;
     if (m < 60) return rel.minutesAgo(m);

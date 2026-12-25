@@ -98,9 +98,13 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
       ? tabParam
       : "overview";
 
-  const [setupSuccess, setSetupSuccess] = useState(
-    searchParams.get("setup") === "done"
-  );
+  const setupDone = searchParams.get("setup") === "done";
+  const [setupSuccess, setSetupSuccess] = useState(setupDone);
+  const [prevSetupDone, setPrevSetupDone] = useState(setupDone);
+  if (setupDone !== prevSetupDone) {
+    setPrevSetupDone(setupDone);
+    if (setupDone) setSetupSuccess(true);
+  }
   const [loaded, setLoaded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -124,12 +128,6 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
     void refreshPhotos(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]); // Only depend on id, not refreshPhotos to avoid infinite loop
-
-  useEffect(() => {
-    if (searchParams.get("setup") === "done") {
-      setSetupSuccess(true);
-    }
-  }, [searchParams]);
 
   const object: MonitoredObject | null = items.find((o) => o.id === id) ?? null;
 

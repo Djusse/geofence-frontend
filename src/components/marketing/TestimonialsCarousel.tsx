@@ -15,9 +15,11 @@ export function TestimonialsCarousel() {
   const testimonials = m.testimonials.items;
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
+  const [prevLocale, setPrevLocale] = useState(locale);
+  if (locale !== prevLocale) {
+    setPrevLocale(locale);
     setIndex(0);
-  }, [locale]);
+  }
 
   useEffect(() => {
     const timer = setInterval(() => {

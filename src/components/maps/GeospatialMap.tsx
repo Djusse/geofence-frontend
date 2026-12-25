@@ -100,10 +100,13 @@ export function GeospatialMap({
 
   const hasActiveRoute = routes.length > 0;
 
-  useEffect(() => {
+  const etaKey = `${objetId}|${parametreId}|${routes.length}`;
+  const [prevEtaKey, setPrevEtaKey] = useState(etaKey);
+  if (etaKey !== prevEtaKey) {
+    setPrevEtaKey(etaKey);
     setEtaResult(null);
     setEtaError(null);
-  }, [objetId, parametreId, routes.length]);
+  }
 
   // Fix Leaflet default marker icons (must run client-side only)
   useEffect(() => {

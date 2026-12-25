@@ -218,8 +218,6 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
  * Requirements: 2.1, 13.1, 13.3
  */
 export function Sidebar() {
-  const dispatch = useAppDispatch();
-  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const { isParticulier, isOrgAdmin, isSuperAdmin } = useAuth();
 
   if (isParticulier) {
@@ -229,6 +227,13 @@ export function Sidebar() {
   if (isOrgAdmin || isSuperAdmin) {
     return <PlateformeSidebar />;
   }
+
+  return <DefaultSidebar />;
+}
+
+function DefaultSidebar() {
+  const dispatch = useAppDispatch();
+  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
 
   const closeSidebar = () => dispatch(setSidebarOpen(false));
   const asideClass = "border-r bg-background";

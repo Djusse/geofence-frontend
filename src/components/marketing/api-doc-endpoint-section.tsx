@@ -8,7 +8,7 @@ export interface ApiDocEndpointRow {
   method: string;
   path: string;
   description: string;
-  auth: string;
+  auth?: string;
 }
 
 export interface ApiDocFieldRow {
