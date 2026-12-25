@@ -265,7 +265,7 @@ echo "$RESP_BODY" | jq -c '.configurationMobile' > setup-payload.json
     javascript: `// npm install qrcode
 import QRCode from "qrcode";
 
-/** Affiche un QR scannable par l'app Geofence mobile. */
+/** Affiche un QR scannable par l'app Yeofencer mobile. */
 export async function renderSetupQrDataUrl(configurationMobile) {
   const payload = JSON.stringify(configurationMobile);
   return QRCode.toDataURL(payload, { width: 320, margin: 2 });
@@ -274,7 +274,7 @@ export async function renderSetupQrDataUrl(configurationMobile) {
 // Après POST /v1/instances :
 const { configurationMobile } = await instanciationResponse.json();
 const qrSrc = await renderSetupQrDataUrl(configurationMobile);
-// <img src={qrSrc} alt="Configurer l'app Geofence" />`,
+// <img src={qrSrc} alt="Configurer l'app Yeofencer" />`,
     python: `# pip install qrcode[pil]
 import json
 import qrcode
@@ -579,7 +579,7 @@ app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
     console.log(\`Utilisateur plateforme: \${payload.identifiantUtilisateur}\`);
   }
 
-  res.status(200).send("OK"); // Renvoyez un 2xx rapidement, sinon Geofence retente
+  res.status(200).send("OK"); // Renvoyez un 2xx rapidement, sinon Yeofencer retente
 });`,
     python: `import hmac
 import hashlib

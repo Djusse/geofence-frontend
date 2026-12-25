@@ -12,7 +12,7 @@ export default function CGUPage() {
       <h1>Conditions générales d&apos;utilisation</h1>
       <p className="text-muted-foreground">
         Document juridique à compléter avant mise en production. En attendant, l&apos;utilisation
-        de la plateforme Geofence implique l&apos;acceptation des conditions présentées lors de
+        de la plateforme Yeofencer implique l&apos;acceptation des conditions présentées lors de
         l&apos;inscription.
       </p>
     </div>

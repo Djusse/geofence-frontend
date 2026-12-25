@@ -76,12 +76,12 @@ export const MOBILE_APP_SENSORS: readonly DeviceSensorDefinition[] = [
   },
 ];
 
-/** Profil de l'application mobile Geofence (appairage par QR code). */
+/** Profil de l'application mobile Yeofencer (appairage par QR code). */
 export const MOBILE_APP_PROFILE: DeviceProfile = {
   kind: DeviceKind.MOBILE_APP,
   label: "Application mobile",
   description:
-    "Smartphone équipé de l'application Geofence. Appairage par QR code, capteurs physiques du téléphone.",
+    "Smartphone équipé de l'application Yeofencer. Appairage par QR code, capteurs physiques du téléphone.",
   pairingMethod: "qr_code",
   sensors: [...MOBILE_APP_SENSORS],
   allowsCustomSimulatedSensors: true,

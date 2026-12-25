@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://geofence.io";
 
 export const siteConfig = {
-  name: "Geofence",
-  title: "Geofence — Plateforme de monitoring intelligent",
+  name: "Yeofencer",
+  title: "Yeofencer — Plateforme de monitoring intelligent",
   description:
     "Surveillez vos objets connectés en temps réel, configurez des règles d'alerte et recevez des notifications instantanées.",
   url: SITE_URL,
@@ -29,8 +29,11 @@ export function createPageMetadata(opts: {
     description,
     metadataBase: new URL(siteConfig.url),
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/favicon.ico", sizes: "any" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     alternates: { canonical: url },
     openGraph: {

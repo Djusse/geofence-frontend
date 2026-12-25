@@ -1,5 +1,5 @@
 /**
- * Central re-export for all Geofence Frontend type definitions.
+ * Central re-export for all Yeofencer Frontend type definitions.
  *
  * Import from this file to access any type in the application:
  *   import type { Utilisateur, RoleUtilisateur } from "@/types";

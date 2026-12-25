@@ -958,14 +958,14 @@ export function buildOpenApiDocument({ baseUrl, title, version }: OpenApiOptions
   return {
     openapi: "3.1.0",
     info: {
-      title: title ?? "Geofence API",
+      title: title ?? "Yeofencer API",
       version: version ?? "1.0.0",
       description:
         "API REST de supervision temps réel : objets connectés, paramètres, règles d'alerte, mesures et webhooks. Les erreurs /v1 suivent l'enveloppe { message, code, statut, details }.",
       license: { name: "Propriétaire" },
     },
     // Les chemins incluent déjà `/v1`, donc l'URL de serveur doit être la racine.
-    servers: [{ url: toServerUrl(baseUrl), description: "Serveur Geofence (les chemins incluent /v1)" }],
+    servers: [{ url: toServerUrl(baseUrl), description: "Serveur Yeofencer (les chemins incluent /v1)" }],
     tags,
     paths,
     components: {
@@ -1026,7 +1026,7 @@ export function buildMarkdown(options: OpenApiOptions): string {
   const now = new Date().toISOString().slice(0, 10);
   const lines: string[] = [];
 
-  lines.push(`# ${title ?? "Geofence API"} — Référence`);
+  lines.push(`# ${title ?? "Yeofencer API"} — Référence`);
   lines.push("");
   lines.push(`Version : ${version ?? "1.0.0"}  `);
   lines.push(`Exportée le : ${now}  `);

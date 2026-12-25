@@ -1,4 +1,4 @@
-# Geofence — Documentation Complète
+# Yeofencer — Documentation Complète
 
 ## Table des matières
 
@@ -17,29 +17,29 @@
 
 ## 1. Introduction
 
-**Geofence** est une API de monitoring générique et intelligente. Elle permet de surveiller en temps réel n'importe quel paramètre lié à n'importe quel objet physique, et de déclencher des alertes automatiques lorsqu'une valeur sort des limites définies par l'utilisateur.
+**Yeofencer** est une API de monitoring générique et intelligente. Elle permet de surveiller en temps réel n'importe quel paramètre lié à n'importe quel objet physique, et de déclencher des alertes automatiques lorsqu'une valeur sort des limites définies par l'utilisateur.
 
 ### Qu'est-ce que cela veut dire concrètement ?
 
 Imaginons trois situations du quotidien :
 
-- **Situation 1 — La plante de bureau** : Vous avez une plante dans votre bureau et vous souhaitez être alerté si la température de la pièce descend en dessous de 15°C ou dépasse 25°C, car votre plante ne survit pas en dehors de cet intervalle. Avec Geofence, vous créez un objet "Plante", vous lui associez un paramètre "Température", vous définissez l'intervalle normal entre 15°C et 25°C, et vous installez un capteur de température qui envoie la valeur toutes les heures. Si la température sort de cet intervalle, vous recevez immédiatement une notification.
+- **Situation 1 — La plante de bureau** : Vous avez une plante dans votre bureau et vous souhaitez être alerté si la température de la pièce descend en dessous de 15°C ou dépasse 25°C, car votre plante ne survit pas en dehors de cet intervalle. Avec Yeofencer, vous créez un objet "Plante", vous lui associez un paramètre "Température", vous définissez l'intervalle normal entre 15°C et 25°C, et vous installez un capteur de température qui envoie la valeur toutes les heures. Si la température sort de cet intervalle, vous recevez immédiatement une notification.
 
-- **Situation 2 — La flotte de véhicules** : Une entreprise de livraison gère 200 camions. Elle veut savoir en permanence où se trouvent ses camions, être alertée si un camion sort de sa zone de livraison autorisée, et être notifiée si le niveau de carburant d'un camion descend en dessous de 20%. Avec Geofence, chaque camion est un objet avec deux paramètres : "Position" et "Niveau de carburant". Chaque camion envoie sa position toutes les 5 secondes et son niveau de carburant toutes les 30 minutes.
+- **Situation 2 — La flotte de véhicules** : Une entreprise de livraison gère 200 camions. Elle veut savoir en permanence où se trouvent ses camions, être alertée si un camion sort de sa zone de livraison autorisée, et être notifiée si le niveau de carburant d'un camion descend en dessous de 20%. Avec Yeofencer, chaque camion est un objet avec deux paramètres : "Position" et "Niveau de carburant". Chaque camion envoie sa position toutes les 5 secondes et son niveau de carburant toutes les 30 minutes.
 
-- **Situation 3 — La machine industrielle** : Une usine surveille l'état d'une machine qui peut renvoyer des codes d'état comme "EN_MARCHE", "EN_PAUSE", "EN_PANNE", "SURCHAUFFE". L'usine veut être alertée immédiatement si la machine envoie "EN_PANNE" ou "SURCHAUFFE". Avec Geofence, la machine est un objet avec un paramètre de type chaîne de caractères.
+- **Situation 3 — La machine industrielle** : Une usine surveille l'état d'une machine qui peut renvoyer des codes d'état comme "EN_MARCHE", "EN_PAUSE", "EN_PANNE", "SURCHAUFFE". L'usine veut être alertée immédiatement si la machine envoie "EN_PANNE" ou "SURCHAUFFE". Avec Yeofencer, la machine est un objet avec un paramètre de type chaîne de caractères.
 
-Geofence n'est pas limité à ces exemples. Tout objet physique équipé d'un capteur capable d'envoyer des données via internet peut être surveillé.
+Yeofencer n'est pas limité à ces exemples. Tout objet physique équipé d'un capteur capable d'envoyer des données via internet peut être surveillé.
 
 ---
 
 ## 2. Les acteurs du système
 
-Geofence distingue plusieurs types d'acteurs qui interagissent avec la plateforme de manières différentes.
+Yeofencer distingue plusieurs types d'acteurs qui interagissent avec la plateforme de manières différentes.
 
 ### 2.1 Le SuperAdmin
 
-Le SuperAdmin est le propriétaire de la solution Geofence. Il a une vision globale de tout ce qui se passe sur la plateforme.
+Le SuperAdmin est le propriétaire de la solution Yeofencer. Il a une vision globale de tout ce qui se passe sur la plateforme.
 
 **Ce qu'il peut faire :**
 - Créer, modifier et supprimer les offres d'abonnement
@@ -51,14 +51,14 @@ Le SuperAdmin est le propriétaire de la solution Geofence. Il a une vision glob
 
 ### 2.2 L'Plateforme
 
-Une plateforme est une entreprise ou une plateforme qui consomme l'API Geofence pour proposer des services de monitoring à ses propres utilisateurs.
+Une plateforme est une entreprise ou une plateforme qui consomme l'API Yeofencer pour proposer des services de monitoring à ses propres utilisateurs.
 
-**Exemple :** Une startup qui développe une application de gestion de flottes de véhicules pour des entreprises de transport. Cette startup est une plateforme dans Geofence.
+**Exemple :** Une startup qui développe une application de gestion de flottes de véhicules pour des entreprises de transport. Cette startup est une plateforme dans Yeofencer.
 
 Une plateforme est composée de :
 
 #### L'Admin de l'Plateforme
-C'est le responsable technique de l'plateforme au sein de Geofence. Il est le seul représentant de l'plateforme connu de Geofence.
+C'est le responsable technique de l'plateforme au sein de Yeofencer. Il est le seul représentant de l'plateforme connu de Yeofencer.
 
 **Ce qu'il peut faire :**
 - Définir les **types d'objets** que sa plateforme supporte (ex : "Véhicule", "Machine", "Conteneur")
@@ -70,7 +70,7 @@ C'est le responsable technique de l'plateforme au sein de Geofence. Il est le se
 **Comment il se connecte :** Via authentification JWT (identifiant + mot de passe).
 
 #### La Plateforme (le système de l'plateforme)
-C'est le système informatique de l'plateforme qui appelle l'API Geofence de manière programmatique pour créer et gérer les objets au nom de ses utilisateurs.
+C'est le système informatique de l'plateforme qui appelle l'API Yeofencer de manière programmatique pour créer et gérer les objets au nom de ses utilisateurs.
 
 **Ce qu'elle peut faire :**
 - Créer des instances d'objets pour ses utilisateurs (ex : créer l'objet "Camion 03" pour l'utilisateur "Transport Dupont")
@@ -80,11 +80,11 @@ C'est le système informatique de l'plateforme qui appelle l'API Geofence de man
 
 **Comment elle se connecte :** Via une clé API attribuée à l'plateforme.
 
-> **Point important :** Geofence ne connaît pas les utilisateurs finaux d'une plateforme. Il reçoit uniquement un identifiant opaque (ex : un UUID) pour savoir à quel utilisateur appartient un objet. C'est l'plateforme elle-même qui connaît ses utilisateurs et qui se charge de leur transmettre les notifications reçues via le webhook.
+> **Point important :** Yeofencer ne connaît pas les utilisateurs finaux d'une plateforme. Il reçoit uniquement un identifiant opaque (ex : un UUID) pour savoir à quel utilisateur appartient un objet. C'est l'plateforme elle-même qui connaît ses utilisateurs et qui se charge de leur transmettre les notifications reçues via le webhook.
 
 ### 2.3 Le Particulier
 
-Un particulier est une personne physique qui utilise Geofence directement, sans passer par une plateforme.
+Un particulier est une personne physique qui utilise Yeofencer directement, sans passer par une plateforme.
 
 **Ce qu'il peut faire :**
 - Créer ses propres objets librement (sans contrainte de template)
@@ -99,9 +99,9 @@ Un particulier est une personne physique qui utilise Geofence directement, sans 
 
 ### 2.4 Le Dispositif (Capteur)
 
-Un dispositif est un équipement physique (capteur IoT, module GPS, etc.) installé sur ou à proximité de l'objet surveillé. Son rôle est unique et simple : envoyer périodiquement les valeurs des paramètres à Geofence.
+Un dispositif est un équipement physique (capteur IoT, module GPS, etc.) installé sur ou à proximité de l'objet surveillé. Son rôle est unique et simple : envoyer périodiquement les valeurs des paramètres à Yeofencer.
 
-**Comment il s'authentifie :** Via une clé API unique générée par Geofence et intégrée dans le lien d'envoi des données. Ce lien est fourni à l'utilisateur par l'intermédiaire de sa plateforme.
+**Comment il s'authentifie :** Via une clé API unique générée par Yeofencer et intégrée dans le lien d'envoi des données. Ce lien est fourni à l'utilisateur par l'intermédiaire de sa plateforme.
 
 **Exemple de lien d'envoi :**
 POST https://api.geofence.io/measures/{objetId}?apiKey=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
@@ -110,7 +110,7 @@ POST https://api.geofence.io/measures/{objetId}?apiKey=xxxxxxxx-xxxx-xxxx-xxxx-x
 
 ## 3. Les abonnements
 
-Geofence propose deux groupes d'abonnements distincts selon le type de compte.
+Yeofencer propose deux groupes d'abonnements distincts selon le type de compte.
 
 ### 3.1 Abonnements pour les Particuliers
 
@@ -136,7 +136,7 @@ Geofence propose deux groupes d'abonnements distincts selon le type de compte.
 
 ### 4.1 La notion de Template (pour les plateformes)
 
-Quand une plateforme intègre Geofence, l'admin de l'plateforme commence par définir des **templates**. Un template est un modèle qui décrit :
+Quand une plateforme intègre Yeofencer, l'admin de l'plateforme commence par définir des **templates**. Un template est un modèle qui décrit :
 - Le **type d'objet** que la plateforme gère (ex : "Véhicule")
 - Les **types de paramètres** que cet objet peut avoir (ex : "Position", "Niveau de carburant")
 
@@ -160,7 +160,7 @@ Une instance est la création concrète d'un objet réel à partir d'un template
 
 **Exemple :**
 
-La plateforme FleetManager appelle l'API Geofence pour créer :
+La plateforme FleetManager appelle l'API Yeofencer pour créer :
 Objet instance : "Camion 03"
 └── Appartient à l'utilisateur : "usr_789456"
 └── Basé sur le template : "Véhicule"
@@ -183,7 +183,7 @@ Objet : "Ma Plante Bureau"
 
 ## 5. Les types de paramètres
 
-Geofence supporte trois types de paramètres, chacun avec ses propres règles d'alerte et fonctionnalités.
+Yeofencer supporte trois types de paramètres, chacun avec ses propres règles d'alerte et fonctionnalités.
 
 ### 5.1 Le type Numérique
 
@@ -193,7 +193,7 @@ Ce type est utilisé pour tout paramètre dont la valeur est un nombre : tempér
 
 #### Règle de type Seuil Simple
 
-L'utilisateur définit un intervalle `[min, max]`. Geofence alerte si la valeur sort de cet intervalle.
+L'utilisateur définit un intervalle `[min, max]`. Yeofencer alerte si la valeur sort de cet intervalle.
 
 **Exemple :**
 Paramètre : Température
@@ -204,7 +204,7 @@ Mesure reçue : 20°C → Aucune alerte
 
 #### Règle de type Seuil Dynamique
 
-L'utilisateur définit plusieurs plages horaires, chacune avec son propre intervalle `[min, max]`. Geofence applique la règle correspondant à l'heure actuelle.
+L'utilisateur définit plusieurs plages horaires, chacune avec son propre intervalle `[min, max]`. Yeofencer applique la règle correspondant à l'heure actuelle.
 
 **Exemple :**
 Paramètre : Température serre agricole
@@ -240,7 +240,7 @@ Ce type est utilisé pour surveiller la position géographique d'un objet. Il es
 
 #### Fonctionnalité 1 — Position en temps réel
 
-Geofence conserve toujours la dernière position connue d'un objet pour un accès instantané.
+Yeofencer conserve toujours la dernière position connue d'un objet pour un accès instantané.
 
 **Exemple :**
 Requête : GET /objects/camion-03/position
@@ -292,7 +292,7 @@ Point 3 (Point B) : non atteint → ALERTE "Le camion a raté le point B du traj
 
 #### Fonctionnalité 5 — ETA (Estimation du temps d'arrivée)
 
-À la demande de l'utilisateur, Geofence calcule le temps estimé avant que l'objet n'atteigne la destination (dernier point du trajet prédéfini), en se basant sur la position actuelle et la vitesse moyenne récente.
+À la demande de l'utilisateur, Yeofencer calcule le temps estimé avant que l'objet n'atteigne la destination (dernier point du trajet prédéfini), en se basant sur la position actuelle et la vitesse moyenne récente.
 
 **Exemple :**
 Requête : GET /objects/camion-03/eta
@@ -333,7 +333,7 @@ Mesure reçue : "OUVERTE" → ALERTE "Le coffre-fort a été ouvert"
 
 ## 6. Les dispositifs
 
-Un dispositif est l'équipement physique qui collecte les données sur l'objet et les envoie à Geofence. Chaque objet est associé à exactement un dispositif.
+Un dispositif est l'équipement physique qui collecte les données sur l'objet et les envoie à Yeofencer. Chaque objet est associé à exactement un dispositif.
 
 ### 6.1 Enregistrement d'un dispositif
 
@@ -341,7 +341,7 @@ Lorsqu'un objet est créé, un dispositif lui est automatiquement associé et un
 
 ### 6.2 Envoi des données
 
-Le dispositif envoie ses données périodiquement via une requête HTTP POST vers le lien fourni par Geofence.
+Le dispositif envoie ses données périodiquement via une requête HTTP POST vers le lien fourni par Yeofencer.
 
 **Format d'envoi pour un paramètre numérique :**
 ```json
@@ -385,7 +385,7 @@ La fréquence d'envoi est définie par l'utilisateur selon la criticité du para
 
 ### 7.1 Déclenchement d'une alerte
 
-À chaque mesure reçue, Geofence vérifie automatiquement si la valeur viole une règle d'alerte définie par l'utilisateur. Si c'est le cas, une alerte est créée avec :
+À chaque mesure reçue, Yeofencer vérifie automatiquement si la valeur viole une règle d'alerte définie par l'utilisateur. Si c'est le cas, une alerte est créée avec :
 - Le message descriptif de la violation
 - La valeur qui a déclenché l'alerte
 - L'horodatage exact
@@ -398,13 +398,13 @@ Le canal de notification dépend du type de compte :
 La notification est envoyée directement par **email** à l'adresse du particulier.
 De : alerts@geofence.io
 À : utilisateur@email.com
-Objet : [Geofence] Alerte — Ma Plante Bureau
+Objet : [Yeofencer] Alerte — Ma Plante Bureau
 Corps : La température de votre objet "Ma Plante Bureau" est descendue
 à 12°C, en dessous du seuil minimum de 15°C.
 Date : 25/05/2026 à 14h32
 
 #### Pour une Plateforme
-La notification est envoyée via **webhook** à l'URL configurée par l'admin de l'plateforme. Geofence envoie une requête HTTP POST avec les détails de l'alerte.
+La notification est envoyée via **webhook** à l'URL configurée par l'admin de l'plateforme. Yeofencer envoie une requête HTTP POST avec les détails de l'alerte.
 
 ```json
 POST https://api.fleetmanager.com/webhooks/geofence
@@ -423,10 +423,10 @@ C'est ensuite la plateforme de l'plateforme qui se charge d'identifier l'utilisa
 
 ### 7.3 Gestion des échecs de webhook
 
-Si la plateforme de l'plateforme ne répond pas ou retourne une erreur, Geofence effectue **2 nouvelles tentatives**. Si les 2 tentatives échouent, Geofence envoie un **email d'alerte à l'admin de l'plateforme** pour l'informer que son webhook ne fonctionne pas.
+Si la plateforme de l'plateforme ne répond pas ou retourne une erreur, Yeofencer effectue **2 nouvelles tentatives**. Si les 2 tentatives échouent, Yeofencer envoie un **email d'alerte à l'admin de l'plateforme** pour l'informer que son webhook ne fonctionne pas.
 De : alerts@geofence.io
 À : admin@fleetmanager.com
-Objet : [Geofence] Échec de livraison webhook
+Objet : [Yeofencer] Échec de livraison webhook
 Corps : Votre webhook n'a pas répondu après 3 tentatives.
 Alerte concernée : Niveau de carburant — Camion 03
 Veuillez vérifier la configuration de votre webhook.
@@ -435,15 +435,15 @@ Veuillez vérifier la configuration de votre webhook.
 
 ## 8. L'authentification
 
-Geofence utilise deux mécanismes d'authentification selon le type d'acteur.
+Yeofencer utilise deux mécanismes d'authentification selon le type d'acteur.
 
 ### 8.1 JWT (JSON Web Token) — pour les humains
 
-Utilisé par le SuperAdmin, l'Admin Plateforme et le Particulier. Ces acteurs se connectent avec un identifiant et un mot de passe via un formulaire de connexion. Geofence retourne un token JWT à inclure dans chaque requête suivante.
+Utilisé par le SuperAdmin, l'Admin Plateforme et le Particulier. Ces acteurs se connectent avec un identifiant et un mot de passe via un formulaire de connexion. Yeofencer retourne un token JWT à inclure dans chaque requête suivante.
 
 ### 8.2 Clé API — pour les systèmes
 
-Utilisé par les plateformes (plateformes) et les dispositifs (capteurs). Une clé API est une chaîne de caractères unique générée par Geofence et incluse dans chaque requête.
+Utilisé par les plateformes (plateformes) et les dispositifs (capteurs). Une clé API est une chaîne de caractères unique générée par Yeofencer et incluse dans chaque requête.
 
 | Acteur | Mécanisme | Scope |
 |---|---|---|
@@ -460,7 +460,7 @@ Utilisé par les plateformes (plateformes) et les dispositifs (capteurs). Une cl
 ### Exemple 1 — Particulier surveillant sa plante
 
 **Étape 1 — Inscription**
-Le particulier crée un compte sur Geofence et choisit l'offre gratuite.
+Le particulier crée un compte sur Yeofencer et choisit l'offre gratuite.
 
 **Étape 2 — Création de l'objet**
 Objet créé : "Ma Plante Bureau"
@@ -474,7 +474,7 @@ Alerte si inférieur : OUI
 Alerte si supérieur : OUI
 
 **Étape 4 — Enregistrement du dispositif**
-Geofence génère une clé API et un lien d'envoi. Le particulier configure son capteur de température avec ce lien.
+Yeofencer génère une clé API et un lien d'envoi. Le particulier configure son capteur de température avec ce lien.
 
 **Étape 5 — Envoi des mesures**
 Le capteur envoie la température toutes les heures :
@@ -501,7 +501,7 @@ Webhook configuré : https://api.fleetmanager.com/webhooks/geofence
 Clé API plateforme générée : plt_xxxxxxxxxxxxxxxx
 
 **Étape 3 — Création d'une instance par la plateforme**
-La plateforme FleetManager appelle l'API Geofence :
+La plateforme FleetManager appelle l'API Yeofencer :
 ```json
 POST /objects
 Authorization: plt_xxxxxxxxxxxxxxxx
@@ -563,7 +563,7 @@ FleetManager reçoit le webhook, identifie l'utilisateur "usr_789456" dans sa pr
 
 ### Vue d'ensemble
 
-Geofence est conçu pour gérer un volume très important de données en temps réel. Plusieurs centaines de dispositifs peuvent envoyer des mesures simultanément, ce qui nécessite une architecture robuste et scalable.
+Yeofencer est conçu pour gérer un volume très important de données en temps réel. Plusieurs centaines de dispositifs peuvent envoyer des mesures simultanément, ce qui nécessite une architecture robuste et scalable.
 
 ### Les composants principaux
 

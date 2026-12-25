@@ -1,4 +1,4 @@
-/** Charte graphique landing / marketing Geofence */
+/** Charte graphique landing / marketing Yeofencer */
 
 export const GF_MARKETING = "gf-marketing";
 

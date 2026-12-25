@@ -1,4 +1,4 @@
-# Ordre d'exécution des tâches — Geofence Frontend
+# Ordre d'exécution des tâches — Yeofencer Frontend
 
 > Les tâches marquées `[x]` sont **complétées**. Les tâches marquées `[*]` sont **optionnelles** (tests).
 > Les tâches sont exécutées séquentiellement, une par une.

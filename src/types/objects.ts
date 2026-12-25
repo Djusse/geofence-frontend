@@ -34,7 +34,7 @@ export enum StatutAppareil {
 /**
  * Kind of device attached to a monitored object.
  *
- * - `MOBILE_APP`      : the Geofence mobile app on a smartphone (QR pairing,
+ * - `MOBILE_APP`      : the Yeofencer mobile app on a smartphone (QR pairing,
  *                       physical sensors of the phone).
  * - `HARDWARE_SENSOR` : a dedicated hardware probe (physical provisioning,
  *                       no QR code).

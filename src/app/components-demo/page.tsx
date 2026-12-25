@@ -23,7 +23,7 @@ export default function ComponentsDemo() {
       <div className="space-y-2">
         <h1 className="text-4xl font-bold">Shadcn/ui Components Demo</h1>
         <p className="text-muted-foreground">
-          A showcase of all installed Shadcn/ui components for the Geofence Frontend
+          A showcase of all installed Shadcn/ui components for the Yeofencer Frontend
         </p>
       </div>
 
@@ -247,9 +247,9 @@ export default function ComponentsDemo() {
         <h2 className="text-2xl font-semibold">Accordion</h2>
         <Accordion className="max-w-2xl">
           <AccordionItem value="item-1">
-            <AccordionTrigger>What is Geofence?</AccordionTrigger>
+            <AccordionTrigger>What is Yeofencer?</AccordionTrigger>
             <AccordionContent>
-              Geofence is an intelligent monitoring system for physical objects with real-time tracking and alert capabilities.
+              Yeofencer is an intelligent monitoring system for physical objects with real-time tracking and alert capabilities.
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2">
@@ -261,7 +261,7 @@ export default function ComponentsDemo() {
           <AccordionItem value="item-3">
             <AccordionTrigger>What are parameter types?</AccordionTrigger>
             <AccordionContent>
-              Geofence supports three parameter types: Numerical (temperature, speed), Geospatial (location, zones), and String (status, labels).
+              Yeofencer supports three parameter types: Numerical (temperature, speed), Geospatial (location, zones), and String (status, labels).
             </AccordionContent>
           </AccordionItem>
         </Accordion>

@@ -188,7 +188,7 @@ function ParticulierSidebarPanel({
           </span>
           {!collapsed && (
             <span className="truncate text-lg font-bold tracking-tight text-white">
-              Geofence
+              Yeofencer
             </span>
           )}
         </Link>

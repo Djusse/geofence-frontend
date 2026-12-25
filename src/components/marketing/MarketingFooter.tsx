@@ -105,7 +105,7 @@ export function MarketingFooter() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-[#eaeaec]/45">
-            &copy; {annee} Geofence. {m.footer.copyright}
+            &copy; {annee} Yeofencer. {m.footer.copyright}
           </p>
           <div className="flex gap-5">
             {liensLegaux.map((l) => (

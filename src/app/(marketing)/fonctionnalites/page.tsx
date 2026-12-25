@@ -8,7 +8,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
   title: "Fonctionnalités",
   description:
-    "Découvrez toutes les fonctionnalités Geofence : monitoring temps réel, alertes, cartes géospatiales, API et gestion multi-objets.",
+    "Découvrez toutes les fonctionnalités Yeofencer : monitoring temps réel, alertes, cartes géospatiales, API et gestion multi-objets.",
   path: "/fonctionnalites",
 });
 

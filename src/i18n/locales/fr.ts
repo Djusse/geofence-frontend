@@ -252,7 +252,7 @@ export const fr: Messages = {
   },
   education: {
     helpCenter: "Centre d'aide",
-    helpCenterDesc: "Ressources pour prendre en main Geofence rapidement.",
+    helpCenterDesc: "Ressources pour prendre en main Yeofencer rapidement.",
     tutorialInProgress: "Tutoriel en cours — continuez depuis le tableau de bord.",
     objectsGuide: "Guide des objets",
     restartTour: "Relancer le tutoriel",

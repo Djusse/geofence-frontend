@@ -15,7 +15,7 @@ export function MarketingHeader() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
           <Globe className="size-6 text-primary" aria-hidden />
-          Geofence
+          Yeofencer
         </Link>
 
         <nav

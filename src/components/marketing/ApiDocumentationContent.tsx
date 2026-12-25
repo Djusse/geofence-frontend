@@ -156,7 +156,7 @@ export function ApiDocumentationContent() {
    * Aucun appel réseau : le catalogue est embarqué, l'export fonctionne hors ligne.
    */
   const telechargerDocumentation = (format: "openapi" | "markdown") => {
-    const options = { baseUrl, title: "Geofence API", version: "1.0.0" };
+    const options = { baseUrl, title: "Yeofencer API", version: "1.0.0" };
     const date = new Date().toISOString().slice(0, 10);
 
     if (format === "openapi") {
@@ -711,7 +711,7 @@ export function ApiDocumentationContent() {
                 {/* TAB 1: PAYLOAD GLOBAL */}
                 <TabsContent value="global" className="space-y-6 focus-visible:outline-none">
                   <p className="text-sm text-muted-foreground">
-                    L&apos;instanciation permet à vos applications métiers d&apos;enregistrer programmatiquement un nouvel objet dans Geofence sans passer par le dashboard. Elle associe l&apos;objet à l&apos;un de vos templates et génère une clé de dispositif unique.
+                    L&apos;instanciation permet à vos applications métiers d&apos;enregistrer programmatiquement un nouvel objet dans Yeofencer sans passer par le dashboard. Elle associe l&apos;objet à l&apos;un de vos templates et génère une clé de dispositif unique.
                   </p>
 
                   <div className="grid gap-6 lg:grid-cols-2">
@@ -785,7 +785,7 @@ export function ApiDocumentationContent() {
                   <InfoBox>
                     <p className="font-medium mb-1">QR pour l&apos;utilisateur final (B2B2C)</p>
                     <p className="text-xs">
-                      Encodez <code className="font-mono bg-muted px-1 rounded">configurationMobile</code> en QR code dans <strong>votre application</strong> (portail client, app mobile métier). L&apos;utilisateur final scanne avec l&apos;app Geofence mobile — pas depuis le dashboard admin Geofence. Le champ <code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code> seul reste disponible pour une saisie manuelle.
+                      Encodez <code className="font-mono bg-muted px-1 rounded">configurationMobile</code> en QR code dans <strong>votre application</strong> (portail client, app mobile métier). L&apos;utilisateur final scanne avec l&apos;app Yeofencer mobile — pas depuis le dashboard admin Yeofencer. Le champ <code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code> seul reste disponible pour une saisie manuelle.
                     </p>
                   </InfoBox>
 
@@ -849,7 +849,7 @@ export function ApiDocumentationContent() {
                     <TabsContent value="rule-numeric" className="space-y-6 focus-visible:outline-none">
                       <InfoBox>
                         <p className="font-medium mb-1">Comment fonctionne le moteur d&apos;évaluation ?</p>
-                        <p className="text-xs">À chaque mesure reçue, Geofence évalue <strong>toutes les règles</strong> du paramètre dans l&apos;ordre. Si au moins une règle est violée, une alerte est créée et envoyée en temps réel par webhook. Vous pouvez combiner plusieurs règles sur un même paramètre (ex : seuil simple + tendance).</p>
+                        <p className="text-xs">À chaque mesure reçue, Yeofencer évalue <strong>toutes les règles</strong> du paramètre dans l&apos;ordre. Si au moins une règle est violée, une alerte est créée et envoyée en temps réel par webhook. Vous pouvez combiner plusieurs règles sur un même paramètre (ex : seuil simple + tendance).</p>
                       </InfoBox>
 
                       {/* SEUIL_SIMPLE */}
@@ -894,7 +894,7 @@ export function ApiDocumentationContent() {
                           <span className="text-sm font-semibold">Seuils variables selon l&apos;heure</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit des plages horaires avec des seuils min/max différents. À chaque mesure, Geofence identifie la plage active et applique ses seuils. Idéal quand les conditions normales varient dans la journée.</p>
+                          <p className="text-sm text-muted-foreground">Définit des plages horaires avec des seuils min/max différents. À chaque mesure, Yeofencer identifie la plage active et applique ses seuils. Idéal quand les conditions normales varient dans la journée.</p>
                           <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Température d&apos;entrepôt plus stricte le jour qu&apos;en nuit, vibration machine acceptée uniquement en heures de production.</p>
                           <FieldTable fields={[
                             { field: "type", type: "string", required: true, description: 'Valeur fixe : "SEUIL_DYNAMIQUE"' },
@@ -937,7 +937,7 @@ export function ApiDocumentationContent() {
                             { field: "type", type: "string", required: true, description: 'Valeur fixe : "TENDANCE"' },
                             { field: "direction", type: '"HAUSSE" | "BAISSE" | "VARIATION"', required: true, description: '"HAUSSE" : alerte si montée trop rapide. "BAISSE" : alerte si descente trop rapide. "VARIATION" : alerte dans les deux sens.' },
                             { field: "deltaValeur", type: "number", required: true, description: "Pourcentage de variation qui déclenche l'alerte (ex: 30 = 30 %). Calculé sur la fenêtre de temps." },
-                            { field: "fenetreSecondes", type: "number", required: true, description: "Durée de la fenêtre d'analyse en secondes (ex: 300 = 5 minutes). Geofence compare la valeur actuelle à la valeur il y a N secondes." },
+                            { field: "fenetreSecondes", type: "number", required: true, description: "Durée de la fenêtre d'analyse en secondes (ex: 300 = 5 minutes). Yeofencer compare la valeur actuelle à la valeur il y a N secondes." },
                           ]} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
@@ -1187,7 +1187,7 @@ export function ApiDocumentationContent() {
                         <div className="p-4 space-y-2">
                           <div className="flex items-center gap-2">
                             <Badge className="bg-green-500/10 text-green-500 hover:bg-green-500/10 text-xs">GEOSPATIAL</Badge>
-                            <span className="text-xs text-muted-foreground">Coordonnées GPS. Geofence supporte 3 formats pour une intégration IoT flexible :</span>
+                            <span className="text-xs text-muted-foreground">Coordonnées GPS. Yeofencer supporte 3 formats pour une intégration IoT flexible :</span>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs font-mono">
                             <div className="bg-muted/30 p-2 rounded">
@@ -1213,7 +1213,7 @@ export function ApiDocumentationContent() {
               <div className="rounded-xl border border-border/50 bg-card p-5 space-y-2">
                 <p className="text-sm font-semibold">Génération des alertes</p>
                 <p className="text-xs text-muted-foreground">
-                  Chaque fois qu&apos;une mesure est ingérée, Geofence exécute le moteur de règles transactionnel. Si une règle est enfreinte, une alerte est enregistrée et immédiatement distribuée par webhook sous forme de payload JSON complet (détaillé dans la section Webhooks).
+                  Chaque fois qu&apos;une mesure est ingérée, Yeofencer exécute le moteur de règles transactionnel. Si une règle est enfreinte, une alerte est enregistrée et immédiatement distribuée par webhook sous forme de payload JSON complet (détaillé dans la section Webhooks).
                 </p>
               </div>
 

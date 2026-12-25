@@ -53,7 +53,7 @@ const MODES: {
     id: "mobile",
     icon: Smartphone,
     title: "Application mobile",
-    description: "Utilisez votre smartphone comme capteur via l'application Geofence.",
+    description: "Utilisez votre smartphone comme capteur via l'application Yeofencer.",
     details: [
       "Appairage par QR code",
       "Capteurs natifs du téléphone (GPS, accéléromètre…)",

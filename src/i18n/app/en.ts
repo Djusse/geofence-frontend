@@ -73,9 +73,9 @@ export const appEn: AppContent = {
     help: "Help",
     contextualHelp: "Contextual help",
     loading: "Loading…",
-    appName: "Geofence",
+    appName: "Yeofencer",
     userPlaceholder: "User",
-    logoHome: "Geofence — Home",
+    logoHome: "Yeofencer — Home",
   },
   dashboard: {
     greeting: (name) => (name ? `Hello, ${name} ` : "Hello "),
@@ -216,7 +216,7 @@ export const appEn: AppContent = {
       titleGlobal: "Global statistics",
       titlePlateforme: "Platform statistics",
       descriptionGlobal:
-        "Analytics and trends across the entire Geofence platform.",
+        "Analytics and trends across the entire Yeofencer platform.",
       descriptionPlateforme: "Activity and usage within your platform.",
       accessDenied: "Detailed statistics are reserved for administrators.",
     },
@@ -802,13 +802,13 @@ export const appEn: AppContent = {
     mobileQr: {
       title: "Mobile setup",
       description:
-        "Scan this QR code with the Geofence mobile app to pre-fill the sending link and parameters.",
+        "Scan this QR code with the Yeofencer mobile app to pre-fill the sending link and parameters.",
       instructions: [
-        "Open the Geofence app on your phone",
+        "Open the Yeofencer app on your phone",
         "Onboarding → Scan QR code",
         "Complete the wizard (connectivity test runs automatically)",
       ],
-      qrAriaLabel: "Geofence mobile setup QR code",
+      qrAriaLabel: "Yeofencer mobile setup QR code",
       catalogueTitle: "Configured native sensors",
       catalogueEmpty: "No parameter matches a native mobile sensor.",
       fictifsTitle: "Fictive sensors that will be created",
@@ -867,7 +867,7 @@ export const appEn: AppContent = {
         "The setup QR is for the end user via your app, not for the platform admin.",
       platformAdminNoticeAlertTitle: "Integrate in your end-user app",
       platformAdminNoticeDescription:
-        "After instantiation via POST /v1/instances, show the QR from the configurationMobile field in the API response so the end user can configure the Geofence mobile app.",
+        "After instantiation via POST /v1/instances, show the QR from the configurationMobile field in the API response so the end user can configure the Yeofencer mobile app.",
       platformAdminNoticePhaseHint:
         "This notice replaces the QR on the admin dashboard. Use configurationMobile from POST /v1/instances to show the QR in your end-user app.",
       platformAdminNoticeSupportHint:
@@ -1205,7 +1205,7 @@ export const appEn: AppContent = {
       finish: "Finish",
     },
     banner: {
-      title: "Discover Geofence",
+      title: "Discover Yeofencer",
       progress: (done, total) =>
         `${done} of ${total} steps completed — continue the tutorial to master the platform.`,
       resume: "Resume",
@@ -1257,7 +1257,7 @@ export const appEn: AppContent = {
         "api-keys": {
           title: "API keys",
           description:
-            "Generate and manage API keys to integrate Geofence with your systems.",
+            "Generate and manage API keys to integrate Yeofencer with your systems.",
         },
         webhook: {
           title: "Webhook",
@@ -1284,7 +1284,7 @@ export const appEn: AppContent = {
         dashboard: {
           title: "Dashboard",
           description:
-            "Global view of the Geofence ecosystem: platforms, individuals, and activity.",
+            "Global view of the Yeofencer ecosystem: platforms, individuals, and activity.",
         },
         plateformes: {
           title: "Platforms",

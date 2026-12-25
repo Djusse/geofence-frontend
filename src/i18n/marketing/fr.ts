@@ -178,7 +178,7 @@ export const marketingFr: MarketingContent = {
   useCases: {
     badge: "Cas d'usage",
     title: "Cas d'usage par secteur",
-    description: "Geofence s'adapte à de nombreux domaines — de la logistique à l'industrie.",
+    description: "Yeofencer s'adapte à de nombreux domaines — de la logistique à l'industrie.",
     sectorLabel: (index) => `Secteur ${String(index + 1).padStart(2, "0")}`,
     parametersBadge: (params) => `Paramètres : ${params}`,
     items: [
@@ -254,7 +254,7 @@ export const marketingFr: MarketingContent = {
   },
   audiences: {
     badge: "Nos offres",
-    title: "Pour qui est Geofence ?",
+    title: "Pour qui est Yeofencer ?",
     description: "Que vous soyez indépendant ou entreprise, choisissez le modèle qui vous convient.",
     particulier: {
       titre: "Particuliers & indépendants",
@@ -319,7 +319,7 @@ export const marketingFr: MarketingContent = {
         entreprise: "TransEuro",
         note: 5,
         texte:
-          "Geofence nous a permis de réduire de 30 % les alertes tardives sur notre flotte. L'interface est claire et l'intégration API rapide.",
+          "Yeofencer nous a permis de réduire de 30 % les alertes tardives sur notre flotte. L'interface est claire et l'intégration API rapide.",
       },
       {
         id: "2",
@@ -353,17 +353,17 @@ export const marketingFr: MarketingContent = {
   faq: {
     badge: "FAQ",
     title: "Questions fréquentes",
-    description: "Tout ce que vous devez savoir avant de démarrer avec Geofence.",
+    description: "Tout ce que vous devez savoir avant de démarrer avec Yeofencer.",
     items: [
       {
-        question: "Qu'est-ce que Geofence ?",
+        question: "Qu'est-ce que Yeofencer ?",
         reponse:
-          "Geofence est une plateforme de monitoring intelligent qui permet de suivre des objets physiques (véhicules, machines, capteurs) en temps réel, de configurer des règles d'alerte et de recevoir des notifications.",
+          "Yeofencer est une plateforme de monitoring intelligent qui permet de suivre des objets physiques (véhicules, machines, capteurs) en temps réel, de configurer des règles d'alerte et de recevoir des notifications.",
       },
       {
         question: "Ai-je besoin de matériel spécifique ?",
         reponse:
-          "Non. Tout dispositif capable d'envoyer des mesures via HTTP (capteur IoT, gateway, script) peut être connecté à Geofence grâce à notre API REST.",
+          "Non. Tout dispositif capable d'envoyer des mesures via HTTP (capteur IoT, gateway, script) peut être connecté à Yeofencer grâce à notre API REST.",
       },
       {
         question: "Quelle est la différence entre compte particulier et plateforme ?",
@@ -383,7 +383,7 @@ export const marketingFr: MarketingContent = {
       {
         question: "Quels navigateurs sont supportés ?",
         reponse:
-          "Geofence supporte les dernières versions de Chrome, Firefox, Safari et Edge. L'interface est responsive et optimisée pour mobile.",
+          "Yeofencer supporte les dernières versions de Chrome, Firefox, Safari et Edge. L'interface est responsive et optimisée pour mobile.",
       },
       {
         question: "Comment contacter le support ?",
@@ -396,7 +396,7 @@ export const marketingFr: MarketingContent = {
     title: "Prêt à surveiller vos objets intelligemment ?",
     description:
       "Créez votre compte en quelques minutes. Aucune carte bancaire requise pour découvrir la plateforme.",
-    dashboardAlt: "Aperçu du tableau de bord Geofence",
+    dashboardAlt: "Aperçu du tableau de bord Yeofencer",
     ctaRegister: "Créer un compte gratuit",
     ctaPricing: "Voir les tarifs",
   },
@@ -416,7 +416,7 @@ export const marketingFr: MarketingContent = {
     api: {
       title: "Documentation API",
       description:
-        "Référence complète pour intégrer Geofence : parcours particulier (JWT), envoi de mesures (clé dispositif) et instanciation B2B (clé plateforme). Exemples cURL, JavaScript, Python et Java.",
+        "Référence complète pour intégrer Yeofencer : parcours particulier (JWT), envoi de mesures (clé dispositif) et instanciation B2B (clé plateforme). Exemples cURL, JavaScript, Python et Java.",
       navLabel: "Sections de la documentation",
       badge: "API REST v1",
       baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "/v1",
@@ -451,7 +451,7 @@ export const marketingFr: MarketingContent = {
       ],
       introduction: {
         title: "Introduction",
-        body: "L'API Geofence expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient elements, total, page, limite, totalPages, aSuivant et aPrecedent.",
+        body: "L'API Yeofencer expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient elements, total, page, limite, totalPages, aSuivant et aPrecedent.",
         baseUrl: "URL de base",
         baseUrlValue: "/v1",
         baseUrlNote: "Configurée via la variable d'environnement NEXT_PUBLIC_API_URL.",
@@ -491,7 +491,7 @@ export const marketingFr: MarketingContent = {
       },
       plateformeWorkflow: {
         title: "Parcours plateforme (B2B)",
-        subtitle: "Flux complet pour intégrer Geofence dans votre SaaS : de la création du compte jusqu'à l'envoi de mesures depuis vos dispositifs clients.",
+        subtitle: "Flux complet pour intégrer Yeofencer dans votre SaaS : de la création du compte jusqu'à l'envoi de mesures depuis vos dispositifs clients.",
         steps: [
           {
             step: 1,
