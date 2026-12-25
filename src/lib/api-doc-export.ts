@@ -190,7 +190,6 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "motDePasse": "MotDePasseSecurise123!",
   "confirmationMotDePasse": "MotDePasseSecurise123!",
   "acceptationCGU": true,
-  "isPlateforme": true,
   "nomPlateforme": "Ma Société de Logistique",
   "secteurActivite": "logistique",
   "prenomAdmin": "Marc",
@@ -216,7 +215,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/login",
-    summary: "Obtenir un jeton JWT (réponse : token, role, platformId)",
+    summary: "Obtenir un jeton JWT (réponse : token, tokenExpireAt, utilisateur { id, email, role, plateformeId, preferences… })",
     auth: "none",
     tag: "Authentification",
     body: '{ "email": "marie.dupont@example.com", "motDePasse": "motdepasse" }',
@@ -305,7 +304,6 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     body: `{
   "nom": "Niveau carburant",
   "type": "NUMERIQUE",
-  "unite": "%",
   "regles": [
     { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20 },
     {
@@ -380,6 +378,8 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   // ── Appareil ──────────────────────────────────────────────────────────────
   { method: "GET",   path: "/v1/objets/{objetId}/appareil", summary: "Récupérer cleAPI, lienEnvoi, typeAppareil et intervalle d'envoi", auth: "jwt", tag: "Appareil" },
   { method: "POST",  path: "/v1/objets/{objetId}/appareil/regenerer-cle", summary: "Régénérer la clé dispositif (invalide l'ancienne)", auth: "jwt", tag: "Appareil" },
+  { method: "POST",  path: "/v1/objets/{objetId}/appareil/qr-token", summary: "Générer un jeton de configuration mobile (QR code) : jeton, urlConfiguration, expireLe", auth: "jwt", tag: "Appareil" },
+  { method: "GET",   path: "/v1/config-mobile/{token}", summary: "Récupérer la configuration mobile à partir du jeton du QR (public, 404 si inconnu, 410 si expiré)", auth: "none", tag: "Appareil" },
   {
     method: "PATCH",
     path: "/v1/objets/{objetId}/appareil",
@@ -448,7 +448,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   { method: "GET", path: "/v1/objets/{objetId}/eta", summary: "ETA vers la fin du trajet prédéfini", auth: "jwt", tag: "Géospatial" },
 
   // ── Alertes ───────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/alertes", summary: "Lister les alertes (paginated, filtres objet/parametre/severite)", auth: "jwt", tag: "Alertes" },
+  { method: "GET", path: "/v1/alertes", summary: "Lister les alertes (paginées ; filtres objetId, parametreId, severite = info|avertissement|critique, estLue, dateDebut, dateFin)", auth: "jwt", tag: "Alertes" },
   { method: "GET", path: "/v1/alertes/{alerteId}", summary: "Détail d'une alerte", auth: "jwt", tag: "Alertes" },
   {
     method: "PATCH",
@@ -493,7 +493,12 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
 /* IDs disponibles via GET /v1/plans :
    plan-particulier-gratuit
    plan-particulier-standard
-   plan-particulier-premium */`,
+   plan-particulier-premium
+   plan-plateforme-gratuit
+   plan-plateforme-business
+   plan-plateforme-enterprise
+   Filtrer par type : GET /v1/plans?typePlan=plateforme
+   Les plans créés ou modifiés par l'administrateur s'appliquent immédiatement. */`,
   },
   { method: "GET", path: "/v1/plans", summary: "Catalogue des plans (public, filtre typePlan)", auth: "none", tag: "Abonnement" },
 
@@ -598,11 +603,11 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/rapports/generer",
-    summary: "Générer un rapport à la demande (portee + plageDate requis)",
+    summary: "Générer un rapport à la demande (portee + plageDate requis ; compte plateforme : portee = plateforme uniquement)",
     auth: "jwt",
     tag: "Export et rapports",
     body: `{
-  "portee": "objet",
+  "portee": "plateforme",
   "plageDate": { "debut": "2026-06-01T00:00:00Z", "fin": "2026-06-09T23:59:59Z" },
   "parametreIds": ["uuid-parametre"],
   "objetIds": ["uuid-objet"],
@@ -661,7 +666,6 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     {
       "nom": "Niveau carburant",
       "type": "NUMERIQUE",
-      "unite": "%",
       "regles": [
         { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20 },
         { "type": "TENDANCE", "direction": "BAISSE", "deltaValeur": 15, "fenetreSecondes": 600 }
@@ -670,7 +674,6 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     {
       "nom": "Température cargo",
       "type": "NUMERIQUE",
-      "unite": "°C",
       "regles": [
         {
           "type": "SEUIL_DYNAMIQUE",
@@ -1051,7 +1054,7 @@ export function buildMarkdown(options: OpenApiOptions): string {
     if (tag === "Plateforme") {
       lines.push("### Workflow B2B — séquence recommandée");
       lines.push("");
-      lines.push("1. `POST /v1/auth/register` avec `isPlateforme: true` → vérifier l'email");
+      lines.push("1. `POST /v1/auth/register` avec `nomPlateforme`, `secteurActivite`, `prenomAdmin`, `nomAdmin` (un compte est « plateforme » dès que `nomPlateforme` est renseigné) → vérifier l'email");
       lines.push("2. `POST /v1/auth/login` → JWT");
       lines.push("3. `POST /v1/plateforme/templates` → templateId (réutilisable)");
       lines.push("4. `POST /v1/plateforme/cles-api` → `cleComplete` (gf_org_…, visible une seule fois, stocker côté serveur)");
@@ -1068,7 +1071,7 @@ export function buildMarkdown(options: OpenApiOptions): string {
     // Résumé narratif pour la section Instanciation
     if (tag === "Instanciation") {
       lines.push("Les paramètres passés dans `parametres[]` sont créés sur l'objet à l'instanciation.");
-      lines.push("Si la liste est vide, l'objet est créé sans paramètre — appelez ensuite `POST /v1/objets/{id}/parametres`.");
+      lines.push("Si la liste est vide, l'objet hérite des paramètres et règles du template. Les paramètres fournis surchargent ceux du template portant le même nom.");
       lines.push("");
     }
     lines.push("| Méthode | Chemin | Description | Succès | Authentification |");

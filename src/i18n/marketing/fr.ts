@@ -496,8 +496,8 @@ export const marketingFr: MarketingContent = {
           {
             step: 1,
             title: "Inscription compte plateforme",
-            endpoint: "POST /v1/auth/register — isPlateforme: true",
-            detail: "Créez un compte développeur avec isPlateforme: true. Vérifiez l'email via POST /v1/auth/verify-email.",
+            endpoint: "POST /v1/auth/register — avec nomPlateforme",
+            detail: "Créez un compte développeur en renseignant nomPlateforme, secteurActivite, prenomAdmin et nomAdmin : un compte est de type plateforme dès que nomPlateforme est renseigné. Il démarre sur le plan plateforme gratuit (3 objets, 2 paramètres par objet). Vérifiez l'email via POST /v1/auth/verify-email.",
           },
           {
             step: 2,
@@ -569,9 +569,11 @@ export const marketingFr: MarketingContent = {
     "prenom": "Marie",
     "nom": "Dupont",
     "email": "utilisateur@example.com",
-    "role": "PARTICULIER"
+    "role": "PLATEFORME_ADMIN",
+    "plateformeId": "uuid",
+    "preferences": { "langue": "fr", "fuseauHoraire": "Europe/Paris", "notificationsEmail": true, "resumeJournalier": false, "theme": "system" }
   },
-  "plateformeId": "uuid"
+  "tokenExpireAt": "2026-06-10T10:30:00Z"
 }`,
           usage: "Incluez le token dans vos requêtes protégées :",
           usageExample: "Authorization: Bearer eyJhbGciOiJIUzI1NiIs...",
@@ -605,7 +607,7 @@ export const marketingFr: MarketingContent = {
       },
       register: {
         title: "Inscription",
-        description: "Créer un compte particulier (isPlateforme: false) ou plateforme développeur (isPlateforme: true). Un email de vérification est envoyé avant la première connexion.",
+        description: "Créer un compte particulier, ou un compte plateforme développeur si nomPlateforme est renseigné. Un email de vérification est envoyé avant la première connexion.",
         endpoint: "POST /v1/auth/register",
         requestBody: `{
   "prenom": "Marie",
@@ -613,7 +615,6 @@ export const marketingFr: MarketingContent = {
   "email": "marie.dupont@example.com",
   "motDePasse": "MotDePasseSecurise123!",
   "confirmationMotDePasse": "MotDePasseSecurise123!",
-  "isPlateforme": false,
   "acceptationCGU": true
 }`,
         responseBody: `{
@@ -621,7 +622,7 @@ export const marketingFr: MarketingContent = {
   "emailVerifie": false
 }`,
         notes: [
-          "isPlateforme: false → compte particulier ; true → compte plateforme (champs nomPlateforme, secteurActivite requis)",
+          "Pour un compte plateforme, ajoutez nomPlateforme, secteurActivite, prenomAdmin et nomAdmin au corps : la présence de nomPlateforme suffit à créer un compte plateforme (rôle PLATEFORME_ADMIN). Les champs isPlateforme et planId sont ignorés.",
           "acceptationCGU doit être true",
           "Les deux mots de passe doivent être identiques",
         ],
@@ -706,9 +707,8 @@ export const marketingFr: MarketingContent = {
         responseExample: `{
   "id": "uuid-parametre",
   "nom": "Température moteur",
-  "type": "NUMERIQUE",
+  "type": "NUMERIC",
   "derniereValeur": "28.5",
-  "unite": "°C",
   "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }]
 }`,
       },
@@ -718,6 +718,8 @@ export const marketingFr: MarketingContent = {
         endpoints: [
           { method: "GET", path: "/v1/objets/{objetId}/appareil", description: "Récupérer cleAPI et lienEnvoi", auth: "JWT" },
           { method: "POST", path: "/v1/objets/{objetId}/appareil/regenerer-cle", description: "Régénérer la clé (invalide l'ancienne)", auth: "JWT" },
+          { method: "POST", path: "/v1/objets/{objetId}/appareil/qr-token", description: "Générer un jeton de configuration mobile (jeton, urlConfiguration, expireLe)", auth: "JWT" },
+          { method: "GET", path: "/v1/config-mobile/{token}", description: "Lire la configuration mobile d'un jeton QR (404 inconnu, 410 expiré)", auth: "Aucune" },
         ],
         responseBody: `{
   "id": "uuid",
@@ -748,7 +750,7 @@ export const marketingFr: MarketingContent = {
           { name: "limite", type: "number", default: "10", description: "Alertes par page" },
           { name: "objetId", type: "UUID", optional: true, description: "Filtrer par objet" },
           { name: "parametreId", type: "UUID", optional: true, description: "Filtrer par paramètre" },
-          { name: "severite", type: "string", optional: true, description: "INFO, ATTENTION, CRITIQUE" },
+          { name: "severite", type: "string", optional: true, description: "info, avertissement ou critique (en minuscules)" },
           { name: "estLue", type: "boolean", optional: true, description: "true ou false" },
           { name: "dateDebut", type: "ISO 8601", optional: true, description: "Début de période" },
           { name: "dateFin", type: "ISO 8601", optional: true, description: "Fin de période" },
@@ -836,10 +838,14 @@ export const marketingFr: MarketingContent = {
           { method: "GET", path: "/v1/plans", description: "Catalogue des plans (public)", auth: "Aucune" },
         ],
         changePlanBody: `{
-  "planId": "uuid-du-plan",
-  "modePaiement": "CARTE"
+  "nouveauPlanId": "plan-plateforme-business"
 }`,
-        notes: ["Gestion du profil utilisateur : voir section Profil & compte"],
+        notes: [
+          "Le champ obligatoire est nouveauPlanId (identifiant texte du plan, par ex. plan-plateforme-gratuit, plan-plateforme-business, plan-plateforme-enterprise ou plan-particulier-…). Il n'existe pas de champ planId ni modePaiement.",
+          "GET /v1/plans?typePlan=plateforme liste les plans plateforme actifs. Un plan désactivé n'est plus souscriptible (400), mais ses abonnés actuels le conservent.",
+          "Les plans créés ou modifiés par le super administrateur s'appliquent immédiatement aux abonnés. Seules les limites maxObjets et maxParametresParObjet sont aujourd'hui contrôlées ; les autres limites sont informatives. Dépasser un quota renvoie 409 (OBJECT_LIMIT_EXCEEDED ou PARAMETER_LIMIT_EXCEEDED).",
+          "Gestion du profil utilisateur : voir section Profil & compte",
+        ],
       },
       profile: {
         title: "Profil & compte",
@@ -930,7 +936,7 @@ export const marketingFr: MarketingContent = {
             { method: "DELETE", path: "/v1/rapports/planifies/{reportId}", description: "Supprimer un rapport planifié", auth: "JWT" },
           ],
           generateBody: `{
-  "portee": "objet",
+  "portee": "plateforme",
   "plageDate": {
     "debut": "2026-06-01T00:00:00Z",
     "fin": "2026-06-09T23:59:59Z"
@@ -939,13 +945,13 @@ export const marketingFr: MarketingContent = {
   "objetIds": ["uuid-objet"]
 }`,
           scheduledBody: `{
-  "nom": "Rapport hebdomadaire",
-  "frequence": "HEBDOMADAIRE",
-  "format": "PDF",
-  "destinataires": ["ops@example.com"],
-  "parametreIds": ["uuid-param"]
+  "titre": "Résumé hebdomadaire plateforme",
+  "portee": "plateforme",
+  "frequence": "hebdomadaire",
+  "format": "csv",
+  "emailDestinataire": "ops@example.com"
 }`,
-          porteeValues: ["objet", "utilisateur", "plateforme", "global"],
+          porteeValues: ["plateforme (compte plateforme)", "objet / utilisateur (comptes particuliers)", "global (super administrateur uniquement)"],
         },
       },
       platform: {
@@ -1031,8 +1037,9 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
   "expireAt": "2027-12-31T23:59:59Z"
 }`,
         notes: [
-          "Ces endpoints nécessitent un compte plateforme (isPlateforme: true à l'inscription)",
-          "Les clés gf_org_… créées ici servent pour POST /v1/instances",
+          "Ces endpoints nécessitent un compte plateforme (nomPlateforme renseigné à l'inscription). Un développeur ne peut avoir qu'une plateforme.",
+          "Les clés gf_org_… créées ici servent pour POST /v1/instances et les autres routes /v1 de votre plateforme (objets, paramètres, alertes…)",
+          "PATCH /v1/plateforme/webhook est partiel : un secret omis est conservé, et nombreTentativesMax (1 à 10) ainsi que alerteEmailApresEchec gardent leur valeur si vous ne les envoyez pas. Une valeur hors plage renvoie 400.",
           "Configurez le webhook ici ; la vérification de signature est documentée dans la section Webhooks",
           "typeObjetId pour l'instanciation = id d'un template listé via GET /plateforme/templates",
           "Une clé API plateforme peut remplacer le JWT sur ces routes : voir le bloc « Créer et utiliser une clé API plateforme ».",
@@ -1081,7 +1088,9 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         notes: [
           "typeObjetId doit être l'UUID d'un template valide créé depuis votre tableau de bord.",
           "identifiantUtilisateur vous permet d'associer cet objet à un de vos propres utilisateurs.",
-          "Les configurations de paramètres surchargent les règles de base du template.",
+          "Si parametres est vide ou absent, l'objet hérite des paramètres et règles du template. Les paramètres fournis surchargent ceux du template portant le même nom.",
+          "Une même combinaison nom d'objet + identifiantUtilisateur ne peut être instanciée qu'une fois : sinon 409 (OBJECT_ALREADY_EXISTS).",
+          "Le nombre d'objets est limité par le plan de la plateforme : au-delà, 409 (OBJECT_LIMIT_EXCEEDED).",
           "configurationMobile contient le payload QR v1 à afficher à l'utilisateur final dans votre app (pas sur le dashboard admin).",
           "dispositif.lienEnvoi seul reste utilisable pour une configuration manuelle mobile.",
         ],
@@ -1187,6 +1196,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
   "echecs": [
     {
       "parametreId": "uuid-parametre-3",
+      "parametreNom": "Température",
       "message": "Paramètre introuvable pour cet objet"
     }
   ]
@@ -1194,7 +1204,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         responseFields: [
           { field: "accepte", description: "Nombre de mesures effectivement enregistrées" },
           { field: "alertesDeclenchees", description: "Nombre total d'alertes déclenchées par les mesures acceptées" },
-          { field: "echecs", description: "Liste des mesures rejetées : parametreId concerné et message d'erreur" },
+          { field: "echecs", description: "Liste des mesures rejetées : parametreId (null si le paramètre était désigné par son nom), parametreNom et message d'erreur" },
         ],
         benefits: [
           "Réduit le nombre de requêtes HTTP",
@@ -1220,8 +1230,10 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
   "objetId": "uuid",
   "identifiantUtilisateur": "client-123",
   "parametre": "Température cargo",
-  "message": "Température cargo dépasse le seuil critique",
-  "valeurDeclenchante": 28.5,
+  "typeRegle": "SIMPLE_THRESHOLD",
+  "severite": "critique",
+  "message": "Objet 'Camion 42' : la valeur 28.5 du paramètre 'Température cargo' dépasse le maximum 20",
+  "valeurDeclenchante": "28.5",
   "createdAt": "2026-06-09T10:30:00Z"
 }`,
         payloadFields: [
@@ -1229,7 +1241,9 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           { field: "objetId", description: "UUID de l'objet surveillé concerné" },
           { field: "identifiantUtilisateur", description: "identifiantUtilisateur fourni à l'instanciation B2B (externalUserId), pour router l'alerte vers le bon client" },
           { field: "parametre", description: "Nom du paramètre ayant déclenché l'alerte" },
-          { field: "message", description: "Message lisible décrivant le déclenchement" },
+          { field: "typeRegle", description: "Type de règle déclenchée (SIMPLE_THRESHOLD, …)" },
+          { field: "severite", description: "info ou critique" },
+          { field: "message", description: "Message en français décrivant le déclenchement et nommant l'objet" },
           { field: "valeurDeclenchante", description: "Valeur de la mesure responsable du déclenchement" },
           { field: "createdAt", description: "Horodatage de création de l'alerte (ISO 8601)" },
         ],
@@ -1292,12 +1306,12 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           { 
             code: "404", 
             meaning: "Ressource introuvable",
-            description: "Objet, paramètre ou alerte n'existe pas ou a été supprimé"
+            description: "Objet, paramètre, alerte ou clé API plateforme (API_KEY_NOT_FOUND) inexistant, supprimé ou appartenant à une autre plateforme"
           },
           { 
             code: "409", 
             meaning: "Conflit",
-            description: "Email déjà utilisé, identifiant externe en doublon"
+            description: "Email déjà utilisé, objet déjà instancié (OBJECT_ALREADY_EXISTS), quota du plan atteint (OBJECT_LIMIT_EXCEEDED, PARAMETER_LIMIT_EXCEEDED), conflit de données (DATA_CONFLICT)"
           },
           {
             code: "500",
@@ -1313,6 +1327,9 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
             { code: "VALIDATION_ERROR", description: "Erreur de binding Spring sur un corps de requête — details contient les champs fautifs" },
             { code: "AUTHENTICATION_ERROR", description: "Identifiants invalides, compte inactif ou suspendu" },
             { code: "INTERNAL_ERROR", description: "Exception non gérée côté serveur (HTTP 500)" },
+            { code: "VALUE_TOO_LONG", description: "Valeur texte trop longue (par ex. nom de plus de 255 caractères)" },
+            { code: "OBJECT_LIMIT_EXCEEDED / PARAMETER_LIMIT_EXCEEDED", description: "Quota d'objets ou de paramètres du plan atteint (HTTP 409)" },
+            { code: "OBJECT_NOT_FOUND / PARAMETER_NOT_FOUND / ALERT_NOT_FOUND / API_KEY_NOT_FOUND", description: "Ressource introuvable (HTTP 404)" },
             { code: "<NOM_DU_STATUT>", description: "Pour les ResponseStatusException : NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
           ],
         },

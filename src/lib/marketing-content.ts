@@ -84,7 +84,6 @@ HttpResponse<String> response = client.send(request,
       {
         "nom": "Niveau carburant",
         "type": "NUMERIC",
-        "unite": "%",
         "regles": [
           {
             "type": "SEUIL_SIMPLE",
@@ -131,7 +130,6 @@ HttpResponse<String> response = client.send(request,
       {
         nom: "Niveau carburant",
         type: "NUMERIC",
-        unite: "%",
         regles: [
           { type: "SEUIL_SIMPLE", direction: "min", valeur: 20.0 }
         ],
@@ -181,7 +179,6 @@ response = requests.post(
             {
                 "nom": "Niveau carburant",
                 "type": "NUMERIC",
-                "unite": "%",
                 "regles": [
                     {"type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0}
                 ],
@@ -228,7 +225,6 @@ print("Payload QR mobile :", data.get("configurationMobile"))`,
             {
               "nom": "Niveau carburant",
               "type": "NUMERIC",
-              "unite": "%",
               "regles": [
                 { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0 }
               ]
@@ -675,7 +671,6 @@ public class WebhookVerifier {
     "email": "marie.dupont@example.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": false,
     "acceptationCGU": true
   }'`,
     javascript: `const response = await fetch("${API_V1_BASE}/auth/register", {
@@ -687,7 +682,6 @@ public class WebhookVerifier {
     email: "marie.dupont@example.com",
     motDePasse: "MotDePasseSecurise123!",
     confirmationMotDePasse: "MotDePasseSecurise123!",
-    isPlateforme: false,
     acceptationCGU: true,
   }),
 });
@@ -702,7 +696,6 @@ response = requests.post(
         "email": "marie.dupont@example.com",
         "motDePasse": "MotDePasseSecurise123!",
         "confirmationMotDePasse": "MotDePasseSecurise123!",
-        "isPlateforme": False,
         "acceptationCGU": True,
     },
 )
@@ -717,7 +710,6 @@ print(response.status_code, response.json())`,
           "email": "marie.dupont@example.com",
           "motDePasse": "MotDePasseSecurise123!",
           "confirmationMotDePasse": "MotDePasseSecurise123!",
-          "isPlateforme": false,
           "acceptationCGU": true
         }
     """))
@@ -859,7 +851,7 @@ requests.post(
 
   // Parcours plateforme B2B — de l'inscription à la première mesure
   parcoursPlateforme: {
-    curl: `# 1. Inscription compte plateforme (isPlateforme: true)
+    curl: `# 1. Inscription compte plateforme (nomPlateforme renseigné)
 curl -X POST "${API_V1_BASE}/auth/register" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -868,7 +860,6 @@ curl -X POST "${API_V1_BASE}/auth/register" \\
     "email": "ops@votre-saas.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": true,
     "nomPlateforme": "MaFlotte SaaS",
     "secteurActivite": "Logistique",
     "prenomAdmin": "Marie",
@@ -949,7 +940,6 @@ await fetch(\`\${base}/auth/register\`, {
     email: "ops@votre-saas.com",
     motDePasse: "MotDePasseSecurise123!",
     confirmationMotDePasse: "MotDePasseSecurise123!",
-    isPlateforme: true,
     nomPlateforme: "MaFlotte SaaS",
     secteurActivite: "Logistique",
     prenomAdmin: "Marie",
@@ -1057,7 +1047,6 @@ requests.post(f"{base}/auth/register", json={
     "email": "ops@votre-saas.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": True,
     "nomPlateforme": "MaFlotte SaaS",
     "secteurActivite": "Logistique",
     "prenomAdmin": "Marie",
@@ -1138,7 +1127,7 @@ requests.patch(
         "nombreTentativesMax": 3,
     },
 ).raise_for_status()`,
-    java: `// 1. POST ${API_V1_BASE}/auth/register (isPlateforme=true)
+    java: `// 1. POST ${API_V1_BASE}/auth/register (avec nomPlateforme)
 //    → POST ${API_V1_BASE}/auth/verify-email { token }
 // 2. POST ${API_V1_BASE}/auth/login { email, motDePasse } → token
 // 3. POST ${API_V1_BASE}/plateforme/templates (Bearer JWT) → id

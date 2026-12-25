@@ -826,7 +826,6 @@ export function ApiDocumentationContent() {
                     <FieldTable fields={[
                       { field: "nom", type: "string", required: true, description: "Nom du paramètre (ex: \"Température moteur\", \"Statut porte\")." },
                       { field: "type", type: "NUMERIC | STRING | GEOSPATIAL", required: true, description: "Type du paramètre. Détermine le format attendu pour les mesures et la structure de configuration." },
-                      { field: "unite", type: "string", optional: true, description: "Unité de mesure — uniquement pour les paramètres NUMERIC (ex: \"°C\", \"%\", \"km/h\")." },
                       { field: "regles", type: "array", optional: true, description: "Règles d'alerte pour les paramètres NUMERIC. Accepte SEUIL_SIMPLE, SEUIL_DYNAMIQUE ou TENDANCE (voir onglet \"Configuration des Règles\")." },
                       { field: "configuration", type: "object", optional: true, description: "Configuration pour les paramètres STRING (valeursAutorisees, valeursDeclenchantes) ou GEOSPATIAL (zonesCercle, zonesPolygone, trajetPredefini)." },
                     ]} />
