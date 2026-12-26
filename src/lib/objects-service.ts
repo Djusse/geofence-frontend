@@ -318,12 +318,14 @@ const objectsService = {
   // ---- Parameters ----------------------------------------------------------
 
   /**
-   * List all parameters attached to a given object.
+   * List all parameters attached to a given object. With `complet`, each one
+   * comes with its alert rules.
    * Requirements: 4.1
    */
-  async listerParametres(objetId: string): Promise<Parametre[]> {
-    const { data } = await apiClient.get<Parametre[]>(
+  async listerParametres(objetId: string, complet = false): Promise<Parametre[]> {
+    const { data } = await apiClient.get<ParametreBackend[]>(
       `/objets/${objetId}/parametres`,
+      { params: complet ? { complet } : undefined },
     );
     return data.map(mapParameterFromBackend);
   },

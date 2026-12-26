@@ -11,6 +11,7 @@ export type AppRouteKey =
   | "/statistiques"
   | "/plateformes"
   | "/particuliers"
+  | "/capteurs"
   | "/abonnements"
   | "/chiffre-affaires"
   | "/parametres";

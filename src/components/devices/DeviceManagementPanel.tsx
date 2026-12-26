@@ -1,24 +1,10 @@
 "use client";
 
 /**
- * DeviceManagementPanel — full device management UI for an object.
- * Requirements: 7.1–7.7, 13.1–13.3
+ * DeviceManagementPanel — appareil d'un objet.
  *
- * L9 — deux niveaux de lecture, pas deux composants :
- *
- *  - **Particulier** : la page ne sert qu'à une chose, appairer son téléphone.
- *    Elle se limite donc au diagnostic d'inactivité, à l'état du dispositif et
- *    au QR d'appairage. La clé API, l'URL de mesure et les exemples
- *    d'intégration sont du vocabulaire d'intégrateur : ils n'ont pas leur
- *    place ici et sont retirés, pas seulement repliés.
- *  - **Opérateur** (admin plateforme, super-admin) : tout ce qui précède, plus
- *    un bloc « Avancé » repliable et fermé par défaut qui regroupe la clé API,
- *    l'URL de mesure et les exemples d'intégration. Ces informations restent
- *    accessibles mais ne saturent plus la page à l'ouverture.
- *
- * La régénération de la clé API suit la même logique : elle est portée par
- * `MobileSetupQrCard` (L9.3), donc disponible dans les deux vues, y compris
- * pour un Particulier qui n'a plus le panneau « Clé API ».
+ * Un particulier a son propre écran (`PersonalDevicePanel`). Ici, la vue des opérateurs : état,
+ * type d'appareil, et un bloc « Avancé » replié (clé API, URL de mesure, exemples d'intégration).
  */
 
 import { tr } from "@/i18n/tr";
@@ -35,6 +21,9 @@ import { PlatformEndUserQrNotice } from "./PlatformEndUserQrNotice";
 import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "./DeviceModePicker";
 import { HardwareDeviceForm } from "./HardwareDeviceForm";
 import { deviceSupportsQrCode, getDeviceProfile } from "@/lib/device-profiles";
+import { messageErreur } from "@/lib/device-manager-service";
+import { MessageErreur } from "@/components/device-manager/shared";
+import { PersonalDevicePanel } from "./PersonalDevicePanel";
 import objectsService from "@/lib/objects-service";
 import type { Appareil, Parametre } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
@@ -47,10 +36,6 @@ export interface DeviceManagementPanelProps {
   appareil?: Appareil | null;
   seuilInactiviteMinutes?: number;
   onAppareilUpdate?: (appareil: Appareil) => void;
-  /** Masque le DeviceModePicker (utilisé dans le wizard qui l'affiche lui-même). */
-  hidePicker?: boolean;
-  /** Intervalle imposé depuis le parent (wizard) — ignore l'état local. */
-  transmissionIntervalOverride?: number;
 }
 
 export function DeviceManagementPanel({
@@ -60,12 +45,10 @@ export function DeviceManagementPanel({
   appareil,
   seuilInactiviteMinutes = 60,
   onAppareilUpdate,
-  hidePicker = false,
-  transmissionIntervalOverride,
 }: DeviceManagementPanelProps) {
   const d = useAppContent().devices;
   const { isOrgAdmin, isParticulier } = usePermissions();
-  const showMobileSetupQr = isParticulier || !isOrgAdmin;
+  const showMobileSetupQr = !isOrgAdmin;
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [localAppareil, setLocalAppareil] = useState(appareil);
@@ -80,13 +63,13 @@ export function DeviceManagementPanel({
   // appliedMode = mode réellement en vigueur (synchronisé avec localAppareil après PATCH)
   const [appliedMode, setAppliedMode] = useState<DeviceMode | null>(currentMode);
   const [transmissionInterval, setTransmissionInterval] = useState(
-    transmissionIntervalOverride ?? current?.transmissionIntervalSeconds ?? INTERVAL_DEFAULT
+    current?.transmissionIntervalSeconds ?? INTERVAL_DEFAULT
   );
+  const [erreur, setErreur] = useState<string | null>(null);
   const [isSavingMode, setIsSavingMode] = useState(false);
 
   const supports_qr_code = deviceSupportsQrCode(current?.typeAppareil);
   const device_profile = getDeviceProfile(current?.typeAppareil);
-  const showIntegrationDetails = !isParticulier || !supports_qr_code;
 
   function updateLocal(updated: Appareil) {
     setLocalAppareil(updated);
@@ -95,14 +78,11 @@ export function DeviceManagementPanel({
 
   async function handleRegenerate() {
     setIsRegenerating(true);
+    setErreur(null);
     try {
-      const updated = await objectsService.regenererCleApi(objetId);
-      updateLocal(updated);
-    } catch {
-      if (current) {
-        const mockKey = `gf_${Math.random().toString(36).slice(2, 18)}`;
-        updateLocal({ ...current, cleApi: mockKey, updatedAt: new Date().toISOString() });
-      }
+      updateLocal(await objectsService.regenererCleApi(objetId));
+    } catch (e) {
+      setErreur(messageErreur(e, tr("La clé n'a pas été régénérée : l'ancienne reste valable. Réessayez.")));
     } finally {
       setIsRegenerating(false);
     }
@@ -112,6 +92,7 @@ export function DeviceManagementPanel({
   async function handleApplyModeChange() {
     if (!deviceMode) return;
     setIsSavingMode(true);
+    setErreur(null);
     try {
       const updated = await objectsService.modifierAppareil(objetId, {
         typeAppareil: deviceMode === "hardware" ? "hardware_sensor" : "mobile_app",
@@ -119,8 +100,8 @@ export function DeviceManagementPanel({
       });
       updateLocal(updated);
       setAppliedMode(deviceMode); // synchronise le contenu affiché
-    } catch {
-      // keep current state on error
+    } catch (e) {
+      setErreur(messageErreur(e, tr("Le changement n'a pas été enregistré. Réessayez.")));
     } finally {
       setIsSavingMode(false);
     }
@@ -140,8 +121,16 @@ export function DeviceManagementPanel({
     );
   }
 
+  if (isParticulier) {
+    return (
+      <PersonalDevicePanel objetId={objetId} objetNom={objetNom} parametres={parametres} appareil={current}
+        onUpdate={updateLocal} />
+    );
+  }
+
   return (
     <div className="space-y-4">
+      {erreur && <MessageErreur>{erreur}</MessageErreur>}
       <InactiveDeviceAlert
         appareil={current}
         seuilMinutes={seuilInactiviteMinutes}
@@ -151,8 +140,6 @@ export function DeviceManagementPanel({
         seuilInactiviteMinutes={seuilInactiviteMinutes}
       />
 
-      {/* Sélecteur de mode — masqué dans le wizard (hidePicker) */}
-      {!hidePicker && (
         <div className="space-y-3">
           <DeviceModePicker
             value={deviceMode}
@@ -184,15 +171,12 @@ export function DeviceManagementPanel({
             </div>
           )}
         </div>
-      )}
 
       {/* Contenu conditionnel basé sur appliedMode (synchronisé après PATCH) */}
       {appliedMode === "hardware" ? (
         <HardwareDeviceForm
           objetId={objetId}
-          appareil={current}
           onSuccess={updateLocal}
-          onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
         />
       ) : appliedMode === "mobile" ? (
         showMobileSetupQr ? (
@@ -202,7 +186,7 @@ export function DeviceManagementPanel({
             cleApi={current.cleApi}
             parametres={parametres}
             typeAppareil={current.typeAppareil}
-            transmissionIntervalSeconds={transmissionIntervalOverride ?? current.transmissionIntervalSeconds}
+            transmissionIntervalSeconds={current.transmissionIntervalSeconds}
             onRegenerateApiKey={handleRegenerate}
             isRegeneratingApiKey={isRegenerating}
           />
@@ -217,7 +201,7 @@ export function DeviceManagementPanel({
             cleApi={current.cleApi}
             parametres={parametres}
             typeAppareil={current.typeAppareil}
-            transmissionIntervalSeconds={transmissionIntervalOverride ?? current.transmissionIntervalSeconds}
+            transmissionIntervalSeconds={current.transmissionIntervalSeconds}
             onRegenerateApiKey={handleRegenerate}
             isRegeneratingApiKey={isRegenerating}
           />
@@ -233,7 +217,6 @@ export function DeviceManagementPanel({
         </Card>
       )}
 
-      {showIntegrationDetails ? (
         <section className="rounded-lg border">
           <button
             type="button"
@@ -268,7 +251,6 @@ export function DeviceManagementPanel({
             </div>
           ) : null}
         </section>
-      ) : null}
     </div>
   );
 }

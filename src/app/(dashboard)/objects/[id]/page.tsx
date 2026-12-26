@@ -32,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePermissions } from "@/hooks/usePermissions";
 import { ObjectDetailTabs } from "@/components/objects/ObjectDetailTabs";
 import { ObjectForm } from "@/components/objects/ObjectForm";
 import { useObjectPhotos } from "@/hooks/useObjectPhotos";
@@ -78,6 +79,7 @@ interface ObjectDetailPageProps {
 
 export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const o = useAppContent().objects;
+  const { isParticulier } = usePermissions();
   const { locale } = useI18n();
   const { id } = use(params);
   const router = useRouter();
@@ -189,15 +191,18 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
 
   const statusCfg = STATUS_MAP[object.status];
   const StatusIcon = statusCfg.icon;
+  const appareil = object.appareils?.[0];
 
   // ---- Render ----
   return (
     <div className="space-y-6">
-      {setupSuccess && (
+      {setupSuccess && !(isParticulier && appareil?.derniereMesureAt) && (
         <Alert className="border-gf-success/30 bg-gf-success-muted text-gf-success">
           <CheckCircle2 aria-hidden />
           <AlertDescription>
-            {o.setupSuccess}
+            {!isParticulier ? o.setupSuccess
+              : appareil?.typeAppareil !== "hardware_sensor" ? tr("Objet créé. Dernière étape : connectez votre téléphone.")
+              : tr("Objet créé. Les mesures du capteur arriveront ici automatiquement.")}
           </AlertDescription>
         </Alert>
       )}
@@ -225,7 +230,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
                 <StatusIcon className="size-3" />
                 {getObjectStatusLabel(locale, object.status)}
               </Badge>
-              <span className="text-xs text-muted-foreground">{object.type}</span>
+              {!isParticulier && <span className="text-xs text-muted-foreground">{object.type}</span>}
             </div>
           </div>
 

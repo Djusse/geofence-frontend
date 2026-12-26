@@ -8,8 +8,9 @@ import { tr } from "@/i18n/tr";
 import Link from "next/link";
 import { Clock, Cpu, Layers } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { OBJECT_STATUS_DOT, OBJECT_STATUS_LABEL } from "@/lib/object-status-ui";
+import { OBJECT_STATUS_DOT, getObjectStatusLabel } from "@/lib/object-status-ui";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/contexts/I18nProvider";
 import { ObjectCardMedia } from "./ObjectCardMedia";
 import type { ObjectPhoto } from "@/types/object-photo";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
@@ -37,9 +38,8 @@ export function ObjectCard({
   photos = [],
   tone = "color",
 }: ObjectCardProps) {
+  const { locale } = useI18n();
   const neutral = tone === "neutral";
-  const paramCount = object.parametres?.length ?? 0;
-  const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
 
   return (
     <Link
@@ -73,7 +73,7 @@ export function ObjectCard({
             >
               {object.name}
             </h3>
-            {object.type && (
+            {object.type && !neutral && (
               <p className="mt-0.5 text-xs text-muted-foreground">{object.type}</p>
             )}
           </div>
@@ -99,19 +99,11 @@ export function ObjectCard({
                 )}
                 aria-hidden
               />
-              {OBJECT_STATUS_LABEL[object.status]}
+              {getObjectStatusLabel(locale, object.status)}
             </span>
             <span className="inline-flex items-center gap-1">
               <Clock className="size-3" aria-hidden />
-              {formatRelativeTime(object.lastMeasurementAt)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Layers className="size-3" aria-hidden />
-              {paramCount} param.
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Cpu className="size-3" aria-hidden />
-              {deviceActive ? tr("En ligne") : tr("Hors ligne")}
+              {object.lastMeasurementAt ? formatRelativeTime(object.lastMeasurementAt) : tr("Aucune mesure reçue")}
             </span>
           </div>
         </CardContent>

@@ -521,7 +521,8 @@ export function validerTendance(
 }
 
 /**
- * Validates a string parameter value format (letters, digits, underscore, hyphen, space).
+ * Validates a string parameter value format (letters, accents included, digits, underscore, hyphen, space).
+ * Same rule as `PossibleValue` on the server.
  */
 export function validerFormatValeurChaine(valeur: string): string | null {
   if (!valeur || valeur.trim().length === 0) {
@@ -530,7 +531,7 @@ export function validerFormatValeurChaine(valeur: string): string | null {
   if (valeur.length > 100) {
     return tr("La valeur ne doit pas dépasser 100 caractères.");
   }
-  if (!/^[a-zA-Z0-9_\-\s]+$/.test(valeur)) {
+  if (!/^[\p{L}\p{Nd}_\- ]+$/u.test(valeur)) {
     return tr("Caractères autorisés : lettres, chiffres, underscore, tiret et espace.");
   }
   return null;

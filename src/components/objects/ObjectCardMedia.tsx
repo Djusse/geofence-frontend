@@ -29,7 +29,9 @@ export function ObjectCardMedia({
   return (
     <div
       className={cn(
-        "relative aspect-[4/3] w-full overflow-hidden bg-slate-100",
+        "relative w-full overflow-hidden bg-slate-100",
+        // Sur téléphone, une photo absente ne doit pas occuper l'écran.
+        cover ? "aspect-[4/3]" : "h-24 sm:aspect-[4/3] sm:h-auto",
         className
       )}
     >
@@ -44,7 +46,7 @@ export function ObjectCardMedia({
         />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
-          <Box className="size-10 stroke-[1.25]" aria-hidden />
+          <Box className="size-8 stroke-[1.25] sm:size-10" aria-hidden />
           <span className="text-[10px] font-medium uppercase tracking-wide">
             {tr("Aucune photo")}
           </span>

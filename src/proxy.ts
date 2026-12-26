@@ -65,6 +65,7 @@ const ORG_ADMIN_PREFIXES = [
 const SUPERADMIN_PREFIXES = [
   "/plateformes",
   "/particuliers",
+  "/capteurs",
   "/abonnements",
   "/chiffre-affaires",
   "/parametres",

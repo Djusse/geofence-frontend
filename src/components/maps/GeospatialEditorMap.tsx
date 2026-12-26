@@ -10,6 +10,7 @@ import {
   Circle,
   Polygon,
   Polyline,
+  useMap,
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
@@ -40,6 +41,16 @@ function MapClickHandler({
       onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
     },
   });
+  return null;
+}
+
+/** Cadre la carte sur le cercle, pour que la zone reste visible quel que soit son rayon. */
+function CadrerCercle({ centre, rayon }: { centre: LatLng; rayon: number }) {
+  const map = useMap();
+  const { lat, lng } = centre;
+  useEffect(() => {
+    map.fitBounds(L.latLng(lat, lng).toBounds(rayon * 2.4), { maxZoom: 17, animate: false });
+  }, [map, lat, lng, rayon]);
   return null;
 }
 
@@ -86,13 +97,14 @@ export function GeospatialEditorMap({
 
         {centre && mode === "cercle" && (
           <>
+            <CadrerCercle centre={centre} rayon={rayonMetres} />
             <Marker position={[centre.lat, centre.lng]} />
             <Circle
               center={[centre.lat, centre.lng]}
               radius={rayonMetres}
               pathOptions={{
-                color: "#ef4444",
-                fillColor: "#ef4444",
+                color: "#f35704",
+                fillColor: "#f35704",
                 fillOpacity: 0.15,
                 weight: 2,
               }}
@@ -108,15 +120,15 @@ export function GeospatialEditorMap({
             {polygonePoints.length >= 2 && (
               <Polyline
                 positions={polygonePoints.map((p) => [p.lat, p.lng])}
-                pathOptions={{ color: "#ef4444", weight: 2, dashArray: "4 4" }}
+                pathOptions={{ color: "#f35704", weight: 2, dashArray: "4 4" }}
               />
             )}
             {polygonePoints.length >= 3 && (
               <Polygon
                 positions={polygonePoints.map((p) => [p.lat, p.lng])}
                 pathOptions={{
-                  color: "#ef4444",
-                  fillColor: "#ef4444",
+                  color: "#f35704",
+                  fillColor: "#f35704",
                   fillOpacity: 0.12,
                   weight: 2,
                 }}
@@ -133,7 +145,7 @@ export function GeospatialEditorMap({
             {trajetPoints.length >= 2 && (
               <Polyline
                 positions={trajetPoints.map((p) => [p.lat, p.lng])}
-                pathOptions={{ color: "#6366f1", weight: 4, opacity: 0.85 }}
+                pathOptions={{ color: "#f35704", weight: 4, opacity: 0.85 }}
               />
             )}
           </>
