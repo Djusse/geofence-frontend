@@ -26,14 +26,15 @@ export function MarketingFooter() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-[#f35704]/20 bg-[#061939]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <footer className="mt-auto bg-[#061939]">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <GeofenceLogo
-              textClassName="text-white"
+              className="-ml-1.5"
+              textClassName="gf-display text-[1.6rem] font-bold text-white"
               iconTint="orange"
-              iconClassName="size-[2.1rem]"
+              iconClassName="size-14"
             />
             <p className="mt-3 text-sm text-[#eaeaec]/70 max-w-xs leading-relaxed">
               {m.footer.tagline}
@@ -41,7 +42,7 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+            <p className="mb-4 text-sm font-semibold text-white">
               {m.footer.product}
             </p>
             <ul className="space-y-2.5">
@@ -49,7 +50,7 @@ export function MarketingFooter() {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
+                    className="text-sm text-[#eaeaec]/70 hover:text-[#ff8a4c] transition-colors duration-150"
                   >
                     {l.label}
                   </Link>
@@ -59,7 +60,7 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+            <p className="mb-4 text-sm font-semibold text-white">
               {m.footer.account}
             </p>
             <ul className="space-y-2.5">
@@ -67,7 +68,7 @@ export function MarketingFooter() {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
+                    className="text-sm text-[#eaeaec]/70 hover:text-[#ff8a4c] transition-colors duration-150"
                   >
                     {l.label}
                   </Link>
@@ -77,14 +78,14 @@ export function MarketingFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#eaeaec]/50 mb-4">
+            <p className="mb-4 text-sm font-semibold text-white">
               {m.footer.contact}
             </p>
             <ul className="space-y-2.5">
               <li>
                 <a
                   href="mailto:contact@geofence.io"
-                  className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
+                  className="text-sm text-[#eaeaec]/70 hover:text-[#ff8a4c] transition-colors duration-150"
                 >
                   contact@geofence.io
                 </a>
@@ -92,7 +93,7 @@ export function MarketingFooter() {
               <li>
                 <a
                   href="mailto:support@geofence.io"
-                  className="text-sm text-[#eaeaec]/70 hover:text-[#f35704] transition-colors duration-150"
+                  className="text-sm text-[#eaeaec]/70 hover:text-[#ff8a4c] transition-colors duration-150"
                 >
                   support@geofence.io
                 </a>
@@ -104,7 +105,7 @@ export function MarketingFooter() {
         <div className="my-8 h-px bg-[#eaeaec]/10" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[#eaeaec]/45">
+          <p className="text-xs text-[#eaeaec]/65">
             &copy; {annee} Yeofencer. {m.footer.copyright}
           </p>
           <div className="flex gap-5">
@@ -112,7 +113,7 @@ export function MarketingFooter() {
               <Link
                 key={l.href}
                 href={l.href}
-                className="text-xs text-[#eaeaec]/45 hover:text-[#f35704] transition-colors duration-150"
+                className="text-xs text-[#eaeaec]/65 hover:text-[#ff8a4c] transition-colors duration-150"
               >
                 {l.label}
               </Link>

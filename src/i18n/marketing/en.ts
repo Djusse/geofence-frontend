@@ -29,7 +29,7 @@ export const marketingEn: MarketingContent = {
   hero: {
     badge: "Connected monitoring, finally simple",
     monitor: "Monitor",
-    any: "Any",
+    any: "any",
     realtime: "in real time",
     spacerWord: "parameter",
     rotatingWords: ["object", "parameter", "location"],
@@ -41,6 +41,18 @@ export const marketingEn: MarketingContent = {
     ctaStart: "Start for free",
     ctaHowItWorks: "See how it works",
     usedByTeams: "Trusted by teams at",
+    demo: {
+      ariaLabel: "Demo: a truck leaves its authorised zone and an alert is sent.",
+      object: "Truck B-480",
+      inside: "Inside the Depot zone",
+      outside: "Outside the Depot zone",
+      alert: "Truck B-480 left the Depot zone",
+      notified: "Alert sent by email",
+      sensors: [
+        { name: "Cold room", value: "3.8 °C" },
+        { name: "Pump 2", value: "Running" },
+      ],
+    },
   },
   howItWorks: {
     title: "How it works",
@@ -67,6 +79,17 @@ export const marketingEn: MarketingContent = {
     ],
   },
   features: {
+    visuals: {
+      live: "8.4 °C",
+      rule: "Temperature > 8 °C",
+      sent: "Email sent",
+      objects: [
+        { name: "Truck B-480", value: "Outside zone", alert: true },
+        { name: "Cold room", value: "3.8 °C" },
+        { name: "Pump 2", value: "Running" },
+      ],
+      roles: ["Individual", "Platform", "Administrator"],
+    },
     badge: "Features",
     title: "Key features",
     description:
@@ -418,6 +441,11 @@ export const marketingEn: MarketingContent = {
       description:
         "Complete reference for Yeofencer integration: individual workflow (JWT), measurements (device key) and B2B instantiation (platform key). cURL, JavaScript, Python and Java examples.",
       navLabel: "Documentation sections",
+      navGroups: { start: "Get started", resources: "Resources", platform: "Platform (B2B)", reference: "Reference" },
+      navSelect: "Choose a section",
+      previous: "Previous",
+      next: "Next",
+      heroExample: "Send a measurement",
       badge: "REST API v1",
       baseUrl: "/v1",
       exportButtons: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { API_CODE_EXAMPLES } from "@/lib/marketing-content";
 import {
   API_DOC_ENDPOINTS,
@@ -8,7 +8,8 @@ import {
   buildOpenApiJson,
   downloadTextFile,
 } from "@/lib/api-doc-export";
-import { Button } from "@/components/ui/button";
+import { MarketingPageBanner } from "@/components/marketing/MarketingPageBanner";
+import { MARKETING_CTA_LG } from "@/lib/marketing-theme";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -28,18 +29,10 @@ import {
   Zap,
   UserPlus,
   ChevronRight,
-  Box,
-  Gauge,
-  Bell,
   History,
-  CreditCard,
   Route,
   Workflow,
-  MapPin,
-  User,
-  Image,
   FileDown,
-  Building2,
 } from "lucide-react";
 
 const LANGAGES = [
@@ -55,12 +48,12 @@ type LangageId = (typeof LANGAGES)[number]["id"];
 
 function InfoBox({ children, variant = "default" }: { children: React.ReactNode; variant?: "default" | "warning" | "tip" }) {
   const styles = {
-    default: "bg-primary/5 border-primary/30 text-foreground",
-    warning: "bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200",
-    tip: "bg-green-50 border-green-300 text-green-900 dark:bg-green-950/30 dark:border-green-800 dark:text-green-200",
+    default: "border-[#061939]/20 bg-[#eef1f5]",
+    warning: "border-[#f35704]/60 bg-white",
+    tip: "border-[#061939]/12 bg-[#f6f7f9]",
   };
   return (
-    <div className={cn("rounded-lg border px-4 py-3 text-sm", styles[variant])}>
+    <div className={cn("rounded-2xl border px-5 py-4 text-[15px] leading-relaxed", styles[variant])}>
       {children}
     </div>
   );
@@ -68,18 +61,18 @@ function InfoBox({ children, variant = "default" }: { children: React.ReactNode;
 
 function SectionIcon({ icon: Icon }: { icon: React.ElementType }) {
   return (
-    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 shrink-0">
-      <Icon className="w-5 h-5 text-primary" />
+    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#f1f3f7] text-[#f35704]">
+      <Icon className="size-6" strokeWidth={1.75} />
     </div>
   );
 }
 
 function FieldTable({ fields }: { fields: Array<{ field: string; type?: string; required?: boolean; optional?: boolean; default?: string; description: string }> }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border/50">
+    <div className="overflow-x-auto rounded-lg border border-[#061939]/12">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b bg-muted/50">
+          <tr className="border-b bg-[#eef1f5]">
             <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Champ</th>
             <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Type</th>
             <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Description</th>
@@ -87,7 +80,7 @@ function FieldTable({ fields }: { fields: Array<{ field: string; type?: string; 
         </thead>
         <tbody>
           {fields.map((f, i) => (
-            <tr key={i} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+            <tr key={i} className="border-b last:border-0 hover:bg-[#eef1f5] transition-colors">
               <td className="p-3 font-mono text-xs text-foreground">{f.field}</td>
               <td className="p-3">
                 {f.type && <span className="font-mono text-xs text-primary">{f.type}</span>}
@@ -106,11 +99,11 @@ function FieldTable({ fields }: { fields: Array<{ field: string; type?: string; 
 
 function SectionHeader({ icon: Icon, title, subtitle }: { icon: React.ElementType; title: string; subtitle?: string }) {
   return (
-    <div className="flex items-start gap-4 pb-6 border-b border-border/50 mb-6">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
       <SectionIcon icon={Icon} />
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-        {subtitle && <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>}
+        <h2 className="gf-display text-3xl font-semibold">{title}</h2>
+        {subtitle && <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{subtitle}</p>}
       </div>
     </div>
   );
@@ -119,15 +112,37 @@ function SectionHeader({ icon: Icon, title, subtitle }: { icon: React.ElementTyp
 function LangageTabs({ value, onChange, children }: { value: LangageId; onChange: (v: LangageId) => void; children: React.ReactNode }) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as LangageId)}>
-      <TabsList className="bg-muted/60">
+      <TabsList className="gap-1 group-data-horizontal/tabs:h-auto rounded-full bg-white p-1 ring-1 ring-[#061939]/12">
         {LANGAGES.map((l) => (
-          <TabsTrigger key={l.id} value={l.id} className="text-xs font-medium">{l.label}</TabsTrigger>
+          <TabsTrigger key={l.id} value={l.id} className="h-auto rounded-full px-4 py-1.5 text-sm font-semibold after:hidden data-active:bg-[#061939] data-active:text-white">{l.label}</TabsTrigger>
         ))}
       </TabsList>
       {children}
     </Tabs>
   );
 }
+
+/** « POST /v1/… » → « /v1/… » : la méthode est déjà affichée par son badge. */
+const withoutMethod = (endpoint: string) => endpoint.replace(/^(GET|POST|PUT|PATCH|DELETE) /, "");
+
+const NAV_GROUPS = [
+  { id: "start", sections: ["introduction", "parcours-particulier", "parcours-plateforme", "authentification", "inscription"] },
+  { id: "resources", sections: ["objets", "parametres", "appareil", "mesures", "mesures-batch", "historique-mesures", "geospatial", "alertes", "abonnement", "profil", "photos", "export-rapports"] },
+  { id: "platform", sections: ["instanciation", "plateforme", "webhooks"] },
+  { id: "reference", sections: ["erreurs"] },
+] as const satisfies readonly { id: string; sections: readonly string[] }[];
+
+const STEP =
+  "flex cursor-pointer flex-col items-start gap-1 rounded-2xl border border-[#061939]/15 px-5 py-4 text-left transition-colors hover:border-[#061939] focus-visible:outline-2 focus-visible:outline-[#f35704]";
+
+const heroExample = (baseUrl: string) => `curl -X POST \\
+  ${baseUrl}/mesures/{objetId} \\
+  -H "X-Api-Key: dev_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "parametreId": "param-uuid-temperature",
+    "valeur": 24.5
+  }'`;
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -174,103 +189,107 @@ export function ApiDocumentationContent() {
     );
   };
 
-  const SECTION_ICONS: Record<string, React.ElementType> = {
-    introduction: Code2,
-    "parcours-particulier": Route,
-    "parcours-plateforme": Workflow,
-    authentification: Key,
-    inscription: UserPlus,
-    objets: Box,
-    parametres: Gauge,
-    appareil: Key,
-    mesures: Send,
-    "mesures-batch": Layers,
-    "historique-mesures": History,
-    geospatial: MapPin,
-    alertes: Bell,
-    abonnement: CreditCard,
-    profil: User,
-    photos: Image,
-    "export-rapports": FileDown,
-    instanciation: Zap,
-    plateforme: Building2,
-    webhooks: Webhook,
-    erreurs: AlertTriangle,
+  const contentRef = useRef<HTMLDivElement>(null);
+  const openSection = (id: string) => {
+    setSectionActive(id);
+    // Ramène en tête de section si le lecteur était plus bas dans la page
+    const top = contentRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) contentRef.current?.scrollIntoView();
   };
 
+  const groups = NAV_GROUPS.map(({ id, sections }) => ({
+    id,
+    label: api.navGroups[id],
+    sections: api.sections.filter((section) => (sections as readonly string[]).includes(section.id)),
+  }));
+  const ordered = groups.flatMap((group) => group.sections);
+  const position = ordered.findIndex((section) => section.id === sectionActive);
+  const previous = ordered[position - 1];
+  const next = ordered[position + 1];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      {/* ── Page header ───────────────────────────────────────────── */}
-      <div className="mb-12">
-        <Badge variant="secondary" className="mb-3 text-xs">{api.badge}</Badge>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">{api.title}</h1>
-        <p className="text-lg text-muted-foreground max-w-3xl leading-relaxed">{api.description}</p>
-
-        <div className="mt-6 inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-primary/5 border border-primary/20 text-sm">
-          <Code2 className="w-4 h-4 text-primary shrink-0" />
-          <span className="text-muted-foreground">URL de base :</span>
-          <code className="font-mono text-foreground font-medium">{baseUrl}</code>
-        </div>
-
-        {/* Téléchargement de la documentation complète */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button
-            variant="default"
-            size="lg"
-            onClick={() => telechargerDocumentation("openapi")}
-          >
-            <Download className="w-4 h-4" />
-            {exportLabels.openapi}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => telechargerDocumentation("markdown")}
-          >
-            <FileDown className="w-4 h-4" />
-            {exportLabels.markdown}
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            {exportLabels.hint(API_DOC_ENDPOINTS.length)}
-          </span>
-        </div>
-      </div>
-
-      {/* ── Layout: sidebar + content ──────────────────────────────── */}
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-
-        {/* Sidebar */}
-        <nav className="lg:sticky lg:top-20 lg:self-start" aria-label={api.navLabel}>
-          <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-            <div className="px-4 py-3 border-b border-border/50 bg-muted/30">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{api.navLabel}</p>
-            </div>
-            <div className="p-2 space-y-0.5">
-              {api.sections.map((s: { id: string; titre: string }) => {
-                const Icon = SECTION_ICONS[s.id] ?? Code2;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSectionActive(s.id)}
-                    className={cn(
-                      "w-full text-left text-sm px-3 py-2 rounded-lg flex items-center gap-2.5 transition-all duration-150",
-                      sectionActive === s.id
-                        ? "bg-primary text-primary-foreground font-medium"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    {s.titre}
-                  </button>
-                );
-              })}
+    <>
+      <MarketingPageBanner
+        title={api.title}
+        description={api.description}
+        aside={
+          <div>
+            <p className="mb-3 text-sm font-semibold text-white/75">{api.heroExample}</p>
+            <div className="rounded-3xl bg-[#0d2a52] p-1.5 *:bg-[#040f24]">
+              <CodeBlock code={heroExample(baseUrl)} />
             </div>
           </div>
+        }
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <button type="button" className={cn(MARKETING_CTA_LG, "cursor-pointer whitespace-nowrap")} onClick={() => telechargerDocumentation("openapi")}>
+            <Download className="size-4" aria-hidden />
+            {exportLabels.openapi}
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/30 px-7 text-base font-semibold transition-colors hover:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
+            onClick={() => telechargerDocumentation("markdown")}
+          >
+            <FileDown className="size-4" aria-hidden />
+            {exportLabels.markdown}
+          </button>
+        </div>
+        <p className="mt-4 text-sm text-white/70">{exportLabels.hint(API_DOC_ENDPOINTS.length)}</p>
+      </MarketingPageBanner>
+
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[230px_1fr] lg:gap-14">
+        {/* Mobile : une liste déroulante plutôt que 21 boutons à faire défiler */}
+        <label className="block lg:hidden">
+          <span className="mb-2 block text-sm font-semibold">{api.navSelect}</span>
+          <select
+            value={sectionActive}
+            onChange={(e) => openSection(e.target.value)}
+            className="h-13 w-full rounded-2xl border border-[#061939]/25 bg-white px-4 text-base font-semibold"
+          >
+            {groups.map((group) => (
+              <optgroup key={group.id} label={group.label}>
+                {group.sections.map((section) => (
+                  <option key={section.id} value={section.id}>
+                    {section.titre}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+
+        <nav
+          className="hidden lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto"
+          aria-label={api.navLabel}
+        >
+          {groups.map((group) => (
+            <div key={group.id} className="mb-7">
+              <p className="mb-2 text-sm font-semibold">{group.label}</p>
+              <div className="border-l-2 border-[#061939]/10">
+                {group.sections.map((section) => (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => openSection(section.id)}
+                    aria-current={sectionActive === section.id ? "true" : undefined}
+                    className={cn(
+                      "-ml-0.5 block w-full cursor-pointer border-l-2 py-1.5 pl-4 text-left text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-[#f35704]",
+                      sectionActive === section.id
+                        ? "border-[#f35704] font-semibold text-[#061939]"
+                        : "border-transparent text-muted-foreground hover:border-[#061939]/40 hover:text-foreground"
+                    )}
+                  >
+                    {section.titre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </nav>
 
         {/* Content */}
-        <div className="min-w-0">
+        <div ref={contentRef} className="min-w-0 scroll-mt-28">
 
           {/* ── INTRODUCTION ──────────────────────────────────────── */}
           {sectionActive === "introduction" && (
@@ -278,12 +297,12 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={Code2} title={api.introduction.title} subtitle={api.introduction.body} />
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-border/50 bg-card p-4 space-y-2">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.baseUrl}</p>
                   <code className="block text-sm font-mono text-foreground">{baseUrl}</code>
                   <p className="text-xs text-muted-foreground">Configurée via la variable d&apos;environnement <code className="font-mono">NEXT_PUBLIC_API_URL</code>.</p>
                 </div>
-                <div className="rounded-xl border border-border/50 bg-card p-4 space-y-2">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.format}</p>
                   <code className="block text-sm font-mono text-foreground">{api.introduction.formatValue}</code>
                 </div>
@@ -295,11 +314,11 @@ export function ApiDocumentationContent() {
               </div>
 
               {api.introduction.authModes && (
-                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                   <p className="text-sm font-semibold">Modes d&apos;authentification</p>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {api.introduction.authModes.map((mode: { label: string; usage: string }) => (
-                      <div key={mode.label} className="rounded-lg bg-muted/30 p-3 space-y-1">
+                      <div key={mode.label} className="rounded-lg bg-[#eef1f5] p-3 space-y-1">
                         <p className="text-xs font-semibold font-mono">{mode.label}</p>
                         <p className="text-xs text-muted-foreground">{mode.usage}</p>
                       </div>
@@ -322,7 +341,7 @@ export function ApiDocumentationContent() {
                 {api.particulierWorkflow.steps.map((s: { step: number; title: string; endpoint: string }) => (
                   <li
                     key={s.step}
-                    className="flex items-start gap-4 rounded-xl border border-border/50 bg-card p-4"
+                    className="flex items-start gap-4 rounded-2xl border border-[#061939]/12 bg-card p-4"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                       {s.step}
@@ -358,7 +377,7 @@ export function ApiDocumentationContent() {
                   (s: { step: number; title: string; endpoint: string; detail?: string }) => (
                     <li
                       key={s.step}
-                      className="flex items-start gap-4 rounded-xl border border-border/50 bg-card p-4"
+                      className="flex items-start gap-4 rounded-2xl border border-[#061939]/12 bg-card p-4"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                         {s.step}
@@ -382,7 +401,7 @@ export function ApiDocumentationContent() {
               )}
 
               {api.plateformeWorkflow.notes && (
-                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-2">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-2">
                   {api.plateformeWorkflow.notes.map((note: string, i: number) => (
                     <p key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                       <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -406,8 +425,8 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={Key} title={api.auth.title} subtitle={api.auth.intro} />
 
               {/* JWT */}
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="flex items-center gap-3 p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                   <Shield className="w-5 h-5 text-primary" />
                   <div>
                     <h3 className="font-semibold">{api.auth.jwt.title}</h3>
@@ -417,7 +436,7 @@ export function ApiDocumentationContent() {
                 <div className="p-5 space-y-5">
                   <div className="flex items-center gap-2">
                     <MethodBadge method="POST" />
-                    <code className="text-sm font-mono text-foreground">{api.auth.jwt.endpoint}</code>
+                    <code className="text-sm font-mono text-foreground">{withoutMethod(api.auth.jwt.endpoint)}</code>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
@@ -439,10 +458,10 @@ export function ApiDocumentationContent() {
                     </TabsContent>
                   </LangageTabs>
                   {api.auth.jwt.otherEndpoints && (
-                    <div className="overflow-x-auto rounded-lg border border-border/50">
+                    <div className="overflow-x-auto rounded-lg border border-[#061939]/12">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b bg-muted/50">
+                          <tr className="border-b bg-[#eef1f5]">
                             <th className="text-left p-3 text-xs text-muted-foreground w-24">Méthode</th>
                             <th className="text-left p-3 text-xs text-muted-foreground">Endpoint</th>
                             <th className="text-left p-3 text-xs text-muted-foreground">Description</th>
@@ -465,8 +484,8 @@ export function ApiDocumentationContent() {
 
               {/* Clé plateforme B2B */}
               {api.auth.platformKey && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                  <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                  <div className="flex items-center gap-3 p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                     <Zap className="w-5 h-5 text-primary" />
                     <div>
                       <h3 className="font-semibold">{api.auth.platformKey.title}</h3>
@@ -476,7 +495,7 @@ export function ApiDocumentationContent() {
                   <div className="p-5 space-y-3">
                     <div className="flex items-center gap-2">
                       <MethodBadge method="POST" />
-                      <code className="text-sm font-mono">{api.auth.platformKey.endpoint}</code>
+                      <code className="text-sm font-mono">{withoutMethod(api.auth.platformKey.endpoint)}</code>
                     </div>
                     <InfoBox>
                       <p className="font-medium mb-1">{api.auth.platformKey.usage}</p>
@@ -487,8 +506,8 @@ export function ApiDocumentationContent() {
               )}
 
               {/* Clé dispositif */}
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="flex items-center gap-3 p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                   <Key className="w-5 h-5 text-primary" />
                   <div>
                     <h3 className="font-semibold">{api.auth.deviceKey.title}</h3>
@@ -519,11 +538,11 @@ export function ApiDocumentationContent() {
           {sectionActive === "inscription" && api.register && (
             <section className="space-y-6">
               <SectionHeader icon={UserPlus} title={api.register.title} subtitle={api.register.description} />
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="p-5 border-b border-border/50 bg-muted/20">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                   <div className="flex items-center gap-2">
                     <MethodBadge method="POST" />
-                    <code className="text-sm font-mono">{api.register.endpoint}</code>
+                    <code className="text-sm font-mono">{withoutMethod(api.register.endpoint)}</code>
                   </div>
                 </div>
                 <div className="p-5 grid gap-4 sm:grid-cols-2">
@@ -541,7 +560,7 @@ export function ApiDocumentationContent() {
                 <ul className="space-y-2">
                   {api.register.notes.map((note: string) => (
                     <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
                       {note}
                     </li>
                   ))}
@@ -553,11 +572,11 @@ export function ApiDocumentationContent() {
                 </TabsContent>
               </LangageTabs>
               {api.register.verifyEmail && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                     <div className="flex items-center gap-2">
                       <MethodBadge method="POST" />
-                      <code className="text-sm font-mono">{api.register.verifyEmail.endpoint}</code>
+                      <code className="text-sm font-mono">{withoutMethod(api.register.verifyEmail.endpoint)}</code>
                     </div>
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
@@ -573,11 +592,11 @@ export function ApiDocumentationContent() {
                 </div>
               )}
               {api.register.resendVerification && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                     <div className="flex items-center gap-2">
                       <MethodBadge method="POST" />
-                      <code className="text-sm font-mono">{api.register.resendVerification.endpoint}</code>
+                      <code className="text-sm font-mono">{withoutMethod(api.register.resendVerification.endpoint)}</code>
                     </div>
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
@@ -690,7 +709,7 @@ export function ApiDocumentationContent() {
             <section className="space-y-6">
               <SectionHeader icon={Zap} title="Instanciation B2B & Règles d'Alertes" subtitle="Création dynamique de dispositifs à partir de templates et configuration fine des règles d'évaluation." />
               
-              <div className="flex flex-wrap items-center gap-4 bg-muted/30 p-3 rounded-lg border border-border/50 mb-6">
+              <div className="flex flex-wrap items-center gap-4 bg-[#eef1f5] p-3 rounded-lg border border-[#061939]/12 mb-6">
                 <div className="flex items-center gap-2">
                   <MethodBadge method="POST" />
                   <code className="text-sm font-mono text-foreground font-semibold">/v1/instances</code>
@@ -789,7 +808,7 @@ export function ApiDocumentationContent() {
                     </p>
                   </InfoBox>
 
-                  <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                  <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                     <h4 className="font-semibold text-sm">Générer un QR PNG à partir de configurationMobile</h4>
                     <p className="text-xs text-muted-foreground">
                       Choisissez la librairie QR de votre stack (qrcode, segno, ZXing…). Le contenu encodé est le JSON sérialisé de <code className="font-mono bg-muted px-1 rounded">configurationMobile</code>.
@@ -797,7 +816,7 @@ export function ApiDocumentationContent() {
                     <CodeBlock code={codeFor("configurationMobileQr")} />
                   </div>
 
-                  <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+                  <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                     <h4 className="font-semibold text-sm">Champs du payload racine</h4>
                     <FieldTable fields={[
                       { field: "typeObjetId", type: "UUID", required: true, description: "UUID du template défini dans le dashboard. Détermine la structure de base des paramètres." },
@@ -853,8 +872,8 @@ export function ApiDocumentationContent() {
                       </InfoBox>
 
                       {/* SEUIL_SIMPLE */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">SEUIL_SIMPLE</span>
                           <span className="text-sm font-semibold">Seuil fixe permanent</span>
                         </div>
@@ -888,8 +907,8 @@ export function ApiDocumentationContent() {
                       </div>
 
                       {/* SEUIL_DYNAMIQUE */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">SEUIL_DYNAMIQUE</span>
                           <span className="text-sm font-semibold">Seuils variables selon l&apos;heure</span>
                         </div>
@@ -925,8 +944,8 @@ export function ApiDocumentationContent() {
                       </div>
 
                       {/* TENDANCE */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">TENDANCE</span>
                           <span className="text-sm font-semibold">Détection de variation anormale</span>
                         </div>
@@ -976,8 +995,8 @@ export function ApiDocumentationContent() {
                       </InfoBox>
 
                       {/* Zone Cercle */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">zonesCercle[]</span>
                           <span className="text-sm font-semibold">Zone circulaire (geofence ronde)</span>
                         </div>
@@ -1020,8 +1039,8 @@ export function ApiDocumentationContent() {
                       </div>
 
                       {/* Zone Polygone */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">zonesPolygone[]</span>
                           <span className="text-sm font-semibold">Zone polygonale (périmètre précis)</span>
                         </div>
@@ -1051,8 +1070,8 @@ export function ApiDocumentationContent() {
                       </div>
 
                       {/* Trajet */}
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">trajetPredefini</span>
                           <span className="text-sm font-semibold">Suivi d&apos;itinéraire (déviation de trajet)</span>
                         </div>
@@ -1093,8 +1112,8 @@ export function ApiDocumentationContent() {
                         <p className="text-xs">Pour un paramètre STRING, les règles s&apos;expriment dans <code className="font-mono bg-muted px-1 rounded">configuration{"{}"}</code> (pas dans <code className="font-mono bg-muted px-1 rounded">regles[]</code>). Deux listes définissent le comportement : les valeurs autorisées, et parmi celles-ci, celles qui déclenchent une alerte.</p>
                       </InfoBox>
 
-                      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                        <div className="px-5 py-3 bg-muted/40 border-b border-border/50 flex items-center gap-2">
+                      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                        <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">configuration</span>
                           <span className="text-sm font-semibold">Valeurs discrètes et alertes sur états critiques</span>
                         </div>
@@ -1152,8 +1171,8 @@ export function ApiDocumentationContent() {
                   </p>
 
                   <div className="space-y-6">
-                    <div className="border border-border/50 rounded-xl overflow-hidden bg-card">
-                      <div className="p-4 bg-muted/20 border-b border-border/50">
+                    <div className="border border-[#061939]/12 rounded-xl overflow-hidden bg-card">
+                      <div className="p-4 bg-[#f6f7f9] border-b border-[#061939]/12">
                         <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Comment formater le champ &quot;valeur&quot;</h4>
                       </div>
                       <div className="divide-y divide-border/50">
@@ -1163,11 +1182,11 @@ export function ApiDocumentationContent() {
                             <span className="text-xs text-muted-foreground">Valeur numérique brute ou chaîne convertible en décimal.</span>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                            <div className="bg-muted/30 p-2 rounded">
+                            <div className="bg-[#eef1f5] p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Nombre</span>
                               &quot;valeur&quot;: 24.5
                             </div>
-                            <div className="bg-muted/30 p-2 rounded">
+                            <div className="bg-[#eef1f5] p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Texte</span>
                               &quot;valeur&quot;: &quot;24.5&quot;
                             </div>
@@ -1179,26 +1198,26 @@ export function ApiDocumentationContent() {
                             <Badge className="bg-amber-500/10 text-amber-500 hover:bg-amber-500/10 text-xs">STRING</Badge>
                             <span className="text-xs text-muted-foreground">Une simple chaîne de caractères représentant l&apos;état ou le code.</span>
                           </div>
-                          <div className="bg-muted/30 p-2 rounded text-xs font-mono w-fit">
+                          <div className="bg-[#eef1f5] p-2 rounded text-xs font-mono w-fit">
                             &quot;valeur&quot;: &quot;EN_PANNE&quot;
                           </div>
                         </div>
 
                         <div className="p-4 space-y-2">
                           <div className="flex items-center gap-2">
-                            <Badge className="bg-green-500/10 text-green-500 hover:bg-green-500/10 text-xs">GEOSPATIAL</Badge>
+                            <Badge className="bg-green-500/10 text-[#f35704] hover:bg-green-500/10 text-xs">GEOSPATIAL</Badge>
                             <span className="text-xs text-muted-foreground">Coordonnées GPS. Yeofencer supporte 3 formats pour une intégration IoT flexible :</span>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs font-mono">
-                            <div className="bg-muted/30 p-2 rounded">
+                            <div className="bg-[#eef1f5] p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">1. Objet JSON (Recommandé)</span>
                               &quot;valeur&quot;: &#123; &quot;lat&quot;: 3.864, &quot;lng&quot;: 11.518 &#125;
                             </div>
-                            <div className="bg-muted/30 p-2 rounded">
+                            <div className="bg-[#eef1f5] p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">2. String JSON (Flexible)</span>
                               &quot;valeur&quot;: &quot;&#123;\&quot;lat\&quot;: 3.864, \&quot;lng\&quot;: 11.518&#125;&quot;
                             </div>
-                            <div className="bg-muted/30 p-2 rounded">
+                            <div className="bg-[#eef1f5] p-2 rounded">
                               <span className="text-muted-foreground block text-[10px] uppercase font-sans">3. Chaîne &quot;lat,lng&quot; (Compact)</span>
                               &quot;valeur&quot;: &quot;3.864,11.518&quot;
                             </div>
@@ -1210,7 +1229,7 @@ export function ApiDocumentationContent() {
                 </TabsContent>
               </Tabs>
 
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-2">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-2">
                 <p className="text-sm font-semibold">Génération des alertes</p>
                 <p className="text-xs text-muted-foreground">
                   Chaque fois qu&apos;une mesure est ingérée, Yeofencer exécute le moteur de règles transactionnel. Si une règle est enfreinte, une alerte est enregistrée et immédiatement distribuée par webhook sous forme de payload JSON complet (détaillé dans la section Webhooks).
@@ -1230,11 +1249,11 @@ export function ApiDocumentationContent() {
             <section className="space-y-6">
               <SectionHeader icon={Send} title={api.measurements.title} subtitle={api.measurements.description} />
 
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="p-5 border-b border-border/50 bg-muted/20 space-y-2">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9] space-y-2">
                   <div className="flex items-center gap-2">
                     <MethodBadge method="POST" />
-                    <code className="text-sm font-mono">{api.measurements.endpoint}</code>
+                    <code className="text-sm font-mono">{withoutMethod(api.measurements.endpoint)}</code>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Key className="w-3.5 h-3.5" />
@@ -1257,15 +1276,15 @@ export function ApiDocumentationContent() {
               </div>
 
               {/* Ping */}
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                  <CheckCircle2 className="w-4 h-4 text-[#f35704]" />
                   <h3 className="font-semibold text-sm">{api.measurements.ping.title}</h3>
                 </div>
                 <p className="text-sm text-muted-foreground">{api.measurements.ping.description}</p>
                 <div className="flex items-center gap-2">
                   <MethodBadge method="GET" />
-                  <code className="text-sm font-mono">{api.measurements.ping.endpoint}</code>
+                  <code className="text-sm font-mono">{withoutMethod(api.measurements.ping.endpoint)}</code>
                 </div>
                 <JsonBlock code={api.measurements.ping.response} />
               </div>
@@ -1287,11 +1306,11 @@ export function ApiDocumentationContent() {
                 <span className="font-medium"> Limite : </span>{api.measurementsBatch.limit}
               </InfoBox>
 
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="p-5 border-b border-border/50 bg-muted/20 space-y-2">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9] space-y-2">
                   <div className="flex items-center gap-2">
                     <MethodBadge method="POST" />
-                    <code className="text-sm font-mono">{api.measurementsBatch.endpoint}</code>
+                    <code className="text-sm font-mono">{withoutMethod(api.measurementsBatch.endpoint)}</code>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Key className="w-3.5 h-3.5" />
@@ -1312,12 +1331,12 @@ export function ApiDocumentationContent() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                 <p className="text-sm font-semibold">Avantages du mode batch</p>
                 <ul className="space-y-2">
                   {api.measurementsBatch.benefits.map((b: string, i: number) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
                       {b}
                     </li>
                   ))}
@@ -1336,14 +1355,14 @@ export function ApiDocumentationContent() {
           {sectionActive === "historique-mesures" && api.history && (
             <section className="space-y-6">
               <SectionHeader icon={History} title={api.history.title} subtitle={api.history.description} />
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                 <div className="flex items-center gap-2">
                   <MethodBadge method="GET" />
-                  <code className="text-sm font-mono">{api.history.endpoint}</code>
+                  <code className="text-sm font-mono">{withoutMethod(api.history.endpoint)}</code>
                 </div>
                 <p className="text-xs text-muted-foreground">{api.history.auth}</p>
               </div>
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
                 <p className="text-sm font-semibold">Paramètres de requête (tous requis)</p>
                 <FieldTable fields={api.history.queryParams.map((p: { name: string; type: string; description: string; required?: boolean }) => ({
                   field: p.name,
@@ -1360,7 +1379,7 @@ export function ApiDocumentationContent() {
                 <ul className="space-y-2">
                   {api.history.notes.map((note: string) => (
                     <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
                       {note}
                     </li>
                   ))}
@@ -1499,12 +1518,12 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={FileDown} title={api.exportReports.title} subtitle={api.exportReports.description} />
 
               {api.exportReports.export && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden space-y-0">
-                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden space-y-0">
+                  <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                     <h3 className="font-semibold">{api.exportReports.export.title}</h3>
                     <div className="flex items-center gap-2 mt-2">
                       <MethodBadge method="POST" />
-                      <code className="text-sm font-mono">{api.exportReports.export.endpoint}</code>
+                      <code className="text-sm font-mono">{withoutMethod(api.exportReports.export.endpoint)}</code>
                     </div>
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
@@ -1569,7 +1588,7 @@ export function ApiDocumentationContent() {
                 <p className="text-xs text-muted-foreground leading-relaxed">{api.platform.authNote}</p>
               )}
               {api.platform.apiKeyFlow && (
-                <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-4">
                   <h4 className="font-semibold text-sm">{api.platform.apiKeyFlow.title}</h4>
                   <ol className="space-y-2">
                     {api.platform.apiKeyFlow.steps.map((step: string) => (
@@ -1594,7 +1613,7 @@ export function ApiDocumentationContent() {
                     <ul className="space-y-2">
                       {api.platform.apiKeyFlow.notes.map((note: string) => (
                         <li key={note} className="flex items-start gap-2 text-xs text-muted-foreground">
-                          <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
                           {note}
                         </li>
                       ))}
@@ -1620,7 +1639,7 @@ export function ApiDocumentationContent() {
                 <ul className="space-y-2">
                   {api.platform.notes.map((note: string) => (
                     <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
                       {note}
                     </li>
                   ))}
@@ -1662,20 +1681,20 @@ export function ApiDocumentationContent() {
               )}
 
               {api.webhooks.headers && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                  <div className="p-5 border-b border-border/50 bg-muted/20">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                     <h3 className="font-semibold text-sm">{api.webhooks.headers.title}</h3>
                   </div>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b bg-muted/50">
+                      <tr className="border-b bg-[#eef1f5]">
                         <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Header</th>
                         <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Value</th>
                       </tr>
                     </thead>
                     <tbody>
                       {api.webhooks.headers.rows.map((row: { header: string; value: string }) => (
-                        <tr key={row.header} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                        <tr key={row.header} className="border-b last:border-0 hover:bg-[#eef1f5] transition-colors">
                           <td className="p-3"><code className="text-xs font-mono">{row.header}</code></td>
                           <td className="p-3 text-muted-foreground text-xs">{row.value}</td>
                         </tr>
@@ -1685,8 +1704,8 @@ export function ApiDocumentationContent() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                <div className="flex items-center gap-3 p-5 border-b border-border/50 bg-muted/20">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                <div className="flex items-center gap-3 p-5 border-b border-[#061939]/12 bg-[#f6f7f9]">
                   <Shield className="w-5 h-5 text-primary" />
                   <div>
                     <h3 className="font-semibold">{api.webhooks.security.title}</h3>
@@ -1710,7 +1729,7 @@ export function ApiDocumentationContent() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-2">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-2">
                 <h3 className="font-semibold text-sm">{api.webhooks.retry.title}</h3>
                 <p className="text-sm text-muted-foreground">{api.webhooks.retry.description}</p>
               </div>
@@ -1746,10 +1765,10 @@ export function ApiDocumentationContent() {
                 )}
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-border/50">
+              <div className="overflow-x-auto rounded-2xl border border-[#061939]/12">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/50">
+                    <tr className="border-b bg-[#eef1f5]">
                       <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-20">{api.errors.codeColumn}</th>
                       <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-40">{api.errors.meaningColumn}</th>
                       <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">{api.errors.descriptionColumn}</th>
@@ -1763,7 +1782,7 @@ export function ApiDocumentationContent() {
                         codeNum < 500 ? "text-amber-600 dark:text-amber-400" :
                         "text-red-600 dark:text-red-400";
                       return (
-                        <tr key={row.code} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                        <tr key={row.code} className="border-b last:border-0 hover:bg-[#eef1f5] transition-colors">
                           <td className={`p-3 font-mono font-bold text-base ${color}`}>{row.code}</td>
                           <td className="p-3 font-medium text-foreground">{row.meaning}</td>
                           <td className="p-3 text-muted-foreground">{row.description}</td>
@@ -1775,21 +1794,21 @@ export function ApiDocumentationContent() {
               </div>
 
               {api.errors.codeField && (
-                <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-                  <div className="p-5 border-b border-border/50 bg-muted/20 space-y-1">
+                <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+                  <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9] space-y-1">
                     <h3 className="font-semibold">{api.errors.codeField.title}</h3>
                     <p className="text-sm text-muted-foreground">{api.errors.codeField.description}</p>
                   </div>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b bg-muted/50">
+                      <tr className="border-b bg-[#eef1f5]">
                         <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-56">code</th>
                         <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">When this occurs</th>
                       </tr>
                     </thead>
                     <tbody>
                       {api.errors.codeField.rows.map((row: { code: string; description: string }) => (
-                        <tr key={row.code} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                        <tr key={row.code} className="border-b last:border-0 hover:bg-[#eef1f5] transition-colors">
                           <td className="p-3"><code className="text-xs font-mono text-primary">{row.code}</code></td>
                           <td className="p-3 text-muted-foreground">{row.description}</td>
                         </tr>
@@ -1799,15 +1818,29 @@ export function ApiDocumentationContent() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
+              <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-4">
                 <h3 className="font-semibold">{api.errors.rateLimiting.title}</h3>
                 <p className="text-sm text-muted-foreground">{api.errors.rateLimiting.description}</p>
               </div>
             </section>
           )}
 
-        </div>{/* end content */}
-      </div>{/* end grid */}
-    </div>
+          <div className="mt-14 grid gap-4 border-t border-[#061939]/12 pt-8 sm:grid-cols-2">
+            {previous && (
+              <button type="button" onClick={() => openSection(previous.id)} className={STEP}>
+                <span className="text-sm text-muted-foreground">{api.previous}</span>
+                <span className="font-semibold">{previous.titre}</span>
+              </button>
+            )}
+            {next && (
+              <button type="button" onClick={() => openSection(next.id)} className={cn(STEP, "sm:col-start-2 sm:items-end sm:text-right")}>
+                <span className="text-sm text-muted-foreground">{api.next}</span>
+                <span className="font-semibold">{next.titre}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

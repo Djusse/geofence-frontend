@@ -4,10 +4,40 @@ import { useState } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/** Groupes, dans l'ordre : commentaire, clé JSON, chaîne, mot-clé, nombre. */
+const TOKEN =
+  /(\/\/ [^\n]*|# [^\n]*)|("[^"\n]*"(?=\s*:))|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(\b(?:const|await|async|import|from|return|new|public|static|void|class|def|if|else|try|except|catch|for|true|false|null|None|True|False|curl|GET|POST|PUT|PATCH|DELETE)\b)|(\b\d+(?:\.\d+)?\b)/g;
+
+const TOKEN_CLASS = [
+  "text-white/55",
+  "text-[#ff9d66]",
+  "text-[#b5d0ff]",
+  "font-semibold text-[#ff8a4c]",
+  "text-[#ffd0b3]",
+];
+
+/** Coloration légère, commune au JSON et aux langages des exemples. */
+function Highlighted({ code }: { code: string }) {
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const match of code.matchAll(TOKEN)) {
+    const kind = match.slice(1).findIndex((group) => group !== undefined);
+    parts.push(
+      code.slice(last, match.index),
+      <span key={match.index} className={TOKEN_CLASS[kind]}>
+        {match[0]}
+      </span>,
+    );
+    last = match.index + match[0].length;
+  }
+  parts.push(code.slice(last));
+  return <code>{parts}</code>;
+}
+
 export function JsonBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-lg bg-muted/50 border border-border/50 p-4 text-xs leading-relaxed text-foreground font-mono">
-      <code>{code}</code>
+    <pre className="overflow-x-auto rounded-2xl bg-[#061939] p-5 font-mono text-[13px] leading-relaxed text-white/90">
+      <Highlighted code={code} />
     </pre>
   );
 }
@@ -40,22 +70,17 @@ export function CodeBlock({ code }: { code: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <div className="relative group rounded-xl overflow-hidden border border-border/50">
-      <div className="flex items-center justify-between bg-muted/60 px-4 py-2 border-b border-border/50">
-        <div className="flex gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-          <span className="w-3 h-3 rounded-full bg-muted-foreground/30" />
-        </div>
+    <div className="overflow-hidden rounded-2xl bg-[#061939]">
+      <div className="flex items-center justify-end border-b border-white/10 px-4 py-2.5">
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-white/75 transition-colors hover:text-white"
         >
           {copied ? (
             <>
-              <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
-              <span className="text-green-500">Copié</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#ff8a4c]" />
+              <span className="text-[#ff8a4c]">Copié</span>
             </>
           ) : (
             <>
@@ -65,8 +90,8 @@ export function CodeBlock({ code }: { code: string }) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto bg-slate-950 dark:bg-slate-900 p-4 text-xs sm:text-sm leading-relaxed text-slate-100">
-        <code>{code}</code>
+      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-white/90">
+        <Highlighted code={code} />
       </pre>
     </div>
   );

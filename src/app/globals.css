@@ -272,18 +272,6 @@
     font-size: 16px; /* évite le zoom auto sur iOS */
   }
 
-  .font-impact {
-    font-family:
-      Impact,
-      Haettenschweiler,
-      "Franklin Gothic Bold",
-      Charcoal,
-      var(--font-hero-fallback),
-      "Arial Black",
-      sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-  }
 
   /** Horizontal scroll for tables on small screens */
   .gf-table-scroll {
@@ -455,9 +443,15 @@
   text-shadow: 0 0 20px rgba(243, 87, 4, 0.35);
 }
 
+.gf-marketing .gf-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Sections alternées : gris neutre, l'orange reste réservé aux détails */
 .gf-marketing-section-alt {
-  background-color: #ffffff;
-  background-image: linear-gradient(180deg, #ffffff 0%, rgba(234, 234, 236, 0.22) 100%);
+  background-color: #f6f7f9;
 }
 
 .gf-marketing-section-white {

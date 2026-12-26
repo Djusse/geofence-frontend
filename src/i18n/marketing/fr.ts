@@ -29,7 +29,7 @@ export const marketingFr: MarketingContent = {
   hero: {
     badge: "La surveillance connectée, enfin simple",
     monitor: "Surveillez",
-    any: "N'importe quel",
+    any: "n'importe quel",
     realtime: "en temps réel",
     spacerWord: "paramètre",
     rotatingWords: ["objet", "paramètre", "endroit"],
@@ -41,6 +41,18 @@ export const marketingFr: MarketingContent = {
     ctaStart: "Commencer gratuitement",
     ctaHowItWorks: "Voir comment ça marche",
     usedByTeams: "Utilisé par des équipes dans",
+    demo: {
+      ariaLabel: "Démonstration : un camion quitte sa zone autorisée et une alerte est envoyée.",
+      object: "Camion B-480",
+      inside: "Dans la zone Dépôt",
+      outside: "Hors de la zone Dépôt",
+      alert: "Camion B-480 a quitté la zone Dépôt",
+      notified: "Alerte envoyée par e-mail",
+      sensors: [
+        { name: "Chambre froide", value: "3,8 °C" },
+        { name: "Pompe 2", value: "En marche" },
+      ],
+    },
   },
   howItWorks: {
     title: "Comment ça fonctionne",
@@ -67,6 +79,17 @@ export const marketingFr: MarketingContent = {
     ],
   },
   features: {
+    visuals: {
+      live: "8,4 °C",
+      rule: "Température > 8 °C",
+      sent: "E-mail envoyé",
+      objects: [
+        { name: "Camion B-480", value: "Hors zone", alert: true },
+        { name: "Chambre froide", value: "3,8 °C" },
+        { name: "Pompe 2", value: "En marche" },
+      ],
+      roles: ["Particulier", "Plateforme", "Administrateur"],
+    },
     badge: "Fonctionnalités",
     title: "Fonctionnalités clés",
     description:
@@ -418,6 +441,11 @@ export const marketingFr: MarketingContent = {
       description:
         "Référence complète pour intégrer Yeofencer : parcours particulier (JWT), envoi de mesures (clé dispositif) et instanciation B2B (clé plateforme). Exemples cURL, JavaScript, Python et Java.",
       navLabel: "Sections de la documentation",
+      navGroups: { start: "Démarrer", resources: "Ressources", platform: "Plateforme (B2B)", reference: "Référence" },
+      navSelect: "Choisir une section",
+      previous: "Précédent",
+      next: "Suivant",
+      heroExample: "Envoyer une mesure",
       badge: "API REST v1",
       baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "/v1",
       exportButtons: {

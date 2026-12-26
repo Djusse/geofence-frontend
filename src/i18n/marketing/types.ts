@@ -118,6 +118,15 @@ export interface MarketingContent {
     ctaStart: string;
     ctaHowItWorks: string;
     usedByTeams: string;
+    demo: {
+      ariaLabel: string;
+      object: string;
+      inside: string;
+      outside: string;
+      alert: string;
+      notified: string;
+      sensors: { name: string; value: string }[];
+    };
   };
   howItWorks: {
     title: string;
@@ -129,6 +138,13 @@ export interface MarketingContent {
     title: string;
     description: string;
     items: MarketingFeature[];
+    visuals: {
+      live: string;
+      rule: string;
+      sent: string;
+      objects: { name: string; value: string; alert?: boolean }[];
+      roles: string[];
+    };
   };
   parameterTypes: {
     badge: string;
@@ -206,6 +222,11 @@ export interface MarketingContent {
       title: string;
       description: string;
       navLabel: string;
+      navGroups: { start: string; resources: string; platform: string; reference: string };
+      navSelect: string;
+      previous: string;
+      next: string;
+      heroExample: string;
       badge: string;
       baseUrl: string;
       exportButtons?: {

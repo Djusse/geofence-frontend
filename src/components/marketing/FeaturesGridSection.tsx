@@ -1,9 +1,8 @@
 "use client";
 
-import { FEATURE_ICONS } from "@/lib/marketing-content";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RevealSection } from "@/components/marketing/RevealSection";
+import { FeatureVisual } from "@/components/marketing/FeatureVisual";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
+import { cn } from "@/lib/utils";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
 
 interface FeaturesGridSectionProps {
@@ -11,49 +10,47 @@ interface FeaturesGridSectionProps {
   id?: string;
 }
 
+const NIGHT = "bg-[#061939] text-white";
+const GREY = "bg-[#f1f3f7]";
+
+/** Largeur (sur 6 colonnes) et fond de chaque carte. */
+const LAYOUT: Record<string, string> = {
+  monitoring: `lg:col-span-4 ${NIGHT}`,
+  alerts: `lg:col-span-2 ${GREY}`,
+  geolocation: `lg:col-span-3 ${GREY}`,
+  "multi-objects": `lg:col-span-3 ${GREY}`,
+  api: `lg:col-span-3 ${NIGHT}`,
+  security: `lg:col-span-3 ${GREY}`,
+};
+
 export function FeaturesGridSection({
   showTitle = true,
   id = "fonctionnalites",
 }: FeaturesGridSectionProps) {
-  const m = useMarketingContent();
+  const { features } = useMarketingContent();
 
   return (
-    <div className={showTitle ? "py-16 sm:py-24 gf-marketing-section-white" : "pb-4"} id={id || undefined}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section className="py-20 sm:py-24" id={id || undefined}>
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {showTitle && (
-          <SectionHeader
-            badge={m.features.badge}
-            title={m.features.title}
-            description={m.features.description}
-          />
+          <SectionHeader title={features.title} description={features.description} />
         )}
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {m.features.items.map((f, i) => {
-            const Icon = FEATURE_ICONS[f.id];
-            const delay = [0, 100, 200, 300, 400, 500][i % 6];
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          {features.items.map((f) => {
+            const layout = LAYOUT[f.id] ?? `lg:col-span-3 ${GREY}`;
+            const muted = layout.includes(NIGHT) ? "text-white/75" : "text-[#061939]/75";
             return (
-              <RevealSection key={f.id} delay={delay}>
-                <Card className="h-full border-border/80 hover:border-[#f35704]/30 hover:shadow-md hover:shadow-[#f35704]/5 transition-all duration-300">
-                  <CardHeader>
-                    {Icon && (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f35704]/10 text-[#f35704] mb-2">
-                        <Icon className="size-5" aria-hidden />
-                      </div>
-                    )}
-                    <CardTitle className="text-lg">{f.titre}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-sm leading-relaxed">
-                      {f.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </RevealSection>
+              <li key={f.id} className={cn("flex min-w-0 flex-col rounded-3xl p-7 sm:p-8", layout)}>
+                <h3 className="gf-display text-2xl font-semibold">{f.titre}</h3>
+                <p className={cn("mt-2.5 max-w-lg leading-relaxed", muted)}>{f.description}</p>
+                <div className="mt-8 flex flex-1 flex-col justify-end" aria-hidden>
+                  <FeatureVisual id={f.id} />
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
-    </div>
+    </section>
   );
 }

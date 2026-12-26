@@ -42,14 +42,14 @@ export function EndpointListSection({
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+        <h2 className="gf-display text-3xl font-semibold">{title}</h2>
         <p className="text-muted-foreground mt-2 leading-relaxed">{subtitle}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/50">
+      <div className="overflow-x-auto rounded-2xl border border-[#061939]/12">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/50">
+            <tr className="border-b bg-[#eef1f5]">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-24">
                 Méthode
               </th>
@@ -66,7 +66,7 @@ export function EndpointListSection({
           </thead>
           <tbody>
             {endpoints.map((row) => (
-              <tr key={`${row.method}-${row.path}`} className="border-b last:border-0 hover:bg-muted/20">
+              <tr key={`${row.method}-${row.path}`} className="border-b last:border-0 hover:bg-[#f6f7f9]">
                 <td className="p-3">
                   <MethodBadge method={row.method} />
                 </td>
@@ -80,7 +80,7 @@ export function EndpointListSection({
       </div>
 
       {queryParams && queryParams.length > 0 && (
-        <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
+        <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
           <p className="text-sm font-semibold">Paramètres de requête</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -122,7 +122,7 @@ export function EndpointListSection({
         <ul className="space-y-2">
           {notes.map((note) => (
             <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
               {note}
             </li>
           ))}
@@ -156,12 +156,12 @@ export function SimpleDocSection({
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+        <h2 className="gf-display text-3xl font-semibold">{title}</h2>
         <p className="text-muted-foreground mt-2 leading-relaxed">{subtitle}</p>
       </div>
 
-      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-5 border-b border-border/50 bg-muted/20 space-y-2">
+      <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
+        <div className="p-5 border-b border-[#061939]/12 bg-[#f6f7f9] space-y-2">
           <div className="flex items-center gap-2">
             <MethodBadge method={method} />
             <code className="text-sm font-mono">{endpoint}</code>
@@ -194,7 +194,7 @@ export function SimpleDocSection({
         <ul className="space-y-2">
           {notes.map((note) => (
             <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
               {note}
             </li>
           ))}

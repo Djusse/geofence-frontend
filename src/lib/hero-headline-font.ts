@@ -1,9 +1,8 @@
-import { Anton } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 
-/** Repli web proche d'Impact lorsque la police système est absente (Linux, etc.) */
-export const heroHeadlineFont = Anton({
-  weight: "400",
+/** Police des titres marketing (classe `gf-display`). */
+export const displayFont = Schibsted_Grotesk({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-hero-fallback",
+  variable: "--font-display",
 });

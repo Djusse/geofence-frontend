@@ -1,7 +1,6 @@
 import { PricingSection } from "@/components/marketing/PricingSection";
 import { FAQSection } from "@/components/marketing/FAQSection";
 import { FinalCTASection } from "@/components/marketing/FinalCTASection";
-import { MarketingPageBanner } from "@/components/marketing/MarketingPageBanner";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
@@ -14,7 +13,6 @@ export const metadata = createPageMetadata({
 export default function TarifsPage() {
   return (
     <>
-      <MarketingPageBanner page="pricing" />
       <PricingSection />
       <FAQSection />
       <FinalCTASection />

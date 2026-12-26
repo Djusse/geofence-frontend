@@ -29,8 +29,8 @@ export default function AuthLayout({
         href="/"
         className="relative z-10 mb-8"
         iconTint="night"
-        iconClassName="size-[2.1rem]"
-        textClassName="text-[#061939]"
+        iconClassName="size-14"
+        textClassName="text-[1.75rem] text-[#061939]"
       />
       <div className="relative z-10 w-full max-w-lg">{children}</div>
     </div>
