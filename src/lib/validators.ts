@@ -6,6 +6,7 @@
  * Requirements: 4.8, 16.2, 18.3
  */
 
+import { tr } from "@/i18n/tr";
 import type {
   ObjetSurveille,
   ParametreNumerique,
@@ -41,10 +42,10 @@ export function validateMotDePasse(mdp: string): string | undefined {
  */
 export function validateNomObjet(nom: string): string | undefined {
   if (!nom || nom.trim().length === 0) {
-    return "Le nom de l'objet est requis.";
+    return tr("Le nom de l'objet est requis.");
   }
   if (nom.trim().length > 100) {
-    return "Le nom de l'objet ne doit pas dépasser 100 caractères.";
+    return tr("Le nom de l'objet ne doit pas dépasser 100 caractères.");
   }
   return undefined;
 }
@@ -55,13 +56,13 @@ export function validateNomObjet(nom: string): string | undefined {
  */
 export function validateNomParametre(nom: string): string | undefined {
   if (!nom || nom.trim().length === 0) {
-    return "Le nom du paramètre est requis.";
+    return tr("Le nom du paramètre est requis.");
   }
   if (nom.trim().length < 2) {
-    return "Le nom du paramètre doit contenir au moins 2 caractères.";
+    return tr("Le nom du paramètre doit contenir au moins 2 caractères.");
   }
   if (nom.trim().length > 100) {
-    return "Le nom du paramètre ne doit pas dépasser 100 caractères.";
+    return tr("Le nom du paramètre ne doit pas dépasser 100 caractères.");
   }
   return undefined;
 }
@@ -73,7 +74,7 @@ export function validateNomParametre(nom: string): string | undefined {
  */
 export function validateSeuilNumerique(valeur: unknown): string | undefined {
   if (typeof valeur !== "number" || isNaN(valeur) || !isFinite(valeur)) {
-    return "Le seuil doit être un nombre valide.";
+    return tr("Le seuil doit être un nombre valide.");
   }
   return undefined;
 }
@@ -85,20 +86,20 @@ export function validateSeuilNumerique(valeur: unknown): string | undefined {
  */
 export function validateCoordonnees(coords: unknown): string | undefined {
   if (!Array.isArray(coords) || coords.length < 2) {
-    return "Les coordonnées doivent être un tableau [longitude, latitude].";
+    return tr("Les coordonnées doivent être un tableau [longitude, latitude].");
   }
   const [longitude, latitude] = coords as unknown[];
   if (typeof longitude !== "number" || isNaN(longitude)) {
-    return "La longitude doit être un nombre valide.";
+    return tr("La longitude doit être un nombre valide.");
   }
   if (typeof latitude !== "number" || isNaN(latitude)) {
-    return "La latitude doit être un nombre valide.";
+    return tr("La latitude doit être un nombre valide.");
   }
   if (longitude < -180 || longitude > 180) {
-    return "La longitude doit être comprise entre -180 et 180.";
+    return tr("La longitude doit être comprise entre -180 et 180.");
   }
   if (latitude < -90 || latitude > 90) {
-    return "La latitude doit être comprise entre -90 et 90.";
+    return tr("La latitude doit être comprise entre -90 et 90.");
   }
   return undefined;
 }
@@ -109,10 +110,10 @@ export function validateCoordonnees(coords: unknown): string | undefined {
  */
 export function validateRayonMetres(rayon: unknown): string | undefined {
   if (typeof rayon !== "number" || isNaN(rayon) || !isFinite(rayon)) {
-    return "Le rayon doit être un nombre valide.";
+    return tr("Le rayon doit être un nombre valide.");
   }
   if (rayon <= 0) {
-    return "Le rayon doit être supérieur à 0 mètre.";
+    return tr("Le rayon doit être supérieur à 0 mètre.");
   }
   return undefined;
 }
@@ -123,10 +124,10 @@ export function validateRayonMetres(rayon: unknown): string | undefined {
  */
 export function validateToleranceMetres(tolerance: unknown): string | undefined {
   if (typeof tolerance !== "number" || isNaN(tolerance) || !isFinite(tolerance)) {
-    return "La tolérance doit être un nombre valide.";
+    return tr("La tolérance doit être un nombre valide.");
   }
   if (tolerance <= 0) {
-    return "La tolérance doit être supérieure à 0 mètre.";
+    return tr("La tolérance doit être supérieure à 0 mètre.");
   }
   return undefined;
 }
@@ -145,10 +146,10 @@ export function validateUrl(url: string): string | undefined {
  */
 export function validatePourcentage(val: unknown): string | undefined {
   if (typeof val !== "number" || isNaN(val) || !isFinite(val)) {
-    return "Le pourcentage doit être un nombre valide.";
+    return tr("Le pourcentage doit être un nombre valide.");
   }
   if (val < 0 || val > 100) {
-    return "Le pourcentage doit être compris entre 0 et 100.";
+    return tr("Le pourcentage doit être compris entre 0 et 100.");
   }
   return undefined;
 }
@@ -163,15 +164,15 @@ export function validatePourcentage(val: unknown): string | undefined {
  */
 export function validerEmail(email: string): string | null {
   if (!email || email.trim().length === 0) {
-    return "L'adresse e-mail est requise.";
+    return tr("L'adresse e-mail est requise.");
   }
   // RFC 5322 simplified pattern
   const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!pattern.test(email.trim())) {
-    return "L'adresse e-mail n'est pas valide.";
+    return tr("L'adresse e-mail n'est pas valide.");
   }
   if (email.length > 254) {
-    return "L'adresse e-mail ne doit pas dépasser 254 caractères.";
+    return tr("L'adresse e-mail ne doit pas dépasser 254 caractères.");
   }
   return null;
 }
@@ -183,19 +184,19 @@ export function validerEmail(email: string): string | null {
  */
 export function validerMotDePasse(mdp: string): string | null {
   if (!mdp || mdp.length === 0) {
-    return "Le mot de passe est requis.";
+    return tr("Le mot de passe est requis.");
   }
   if (mdp.length < 8) {
-    return "Le mot de passe doit contenir au moins 8 caractères.";
+    return tr("Le mot de passe doit contenir au moins 8 caractères.");
   }
   if (!/[A-Z]/.test(mdp)) {
-    return "Le mot de passe doit contenir au moins une lettre majuscule.";
+    return tr("Le mot de passe doit contenir au moins une lettre majuscule.");
   }
   if (!/[a-z]/.test(mdp)) {
-    return "Le mot de passe doit contenir au moins une lettre minuscule.";
+    return tr("Le mot de passe doit contenir au moins une lettre minuscule.");
   }
   if (!/[0-9]/.test(mdp)) {
-    return "Le mot de passe doit contenir au moins un chiffre.";
+    return tr("Le mot de passe doit contenir au moins un chiffre.");
   }
   return null;
 }
@@ -207,13 +208,13 @@ export function validerMotDePasse(mdp: string): string | null {
  */
 export function validerNom(nom: string, champ: string): string | null {
   if (!nom || nom.trim().length === 0) {
-    return `${champ} est requis(e).`;
+    return tr("{0} est requis(e).", champ);
   }
   if (nom.trim().length < 2) {
-    return `${champ} doit contenir au moins 2 caractères.`;
+    return tr("{0} doit contenir au moins 2 caractères.", champ);
   }
   if (nom.trim().length > 100) {
-    return `${champ} ne doit pas dépasser 100 caractères.`;
+    return tr("{0} ne doit pas dépasser 100 caractères.", champ);
   }
   return null;
 }
@@ -224,15 +225,15 @@ export function validerNom(nom: string, champ: string): string | null {
  */
 export function validerUrl(url: string): string | null {
   if (!url || url.trim().length === 0) {
-    return "L'URL est requise.";
+    return tr("L'URL est requise.");
   }
   try {
     const parsed = new URL(url.trim());
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return "L'URL doit utiliser le protocole HTTP ou HTTPS.";
+      return tr("L'URL doit utiliser le protocole HTTP ou HTTPS.");
     }
   } catch {
-    return "L'URL n'est pas valide.";
+    return tr("L'URL n'est pas valide.");
   }
   return null;
 }
@@ -244,16 +245,16 @@ export function validerUrl(url: string): string | null {
 export function validerCoordonnees(coords: [number, number]): string | null {
   const [longitude, latitude] = coords;
   if (typeof longitude !== "number" || isNaN(longitude)) {
-    return "La longitude doit être un nombre valide.";
+    return tr("La longitude doit être un nombre valide.");
   }
   if (typeof latitude !== "number" || isNaN(latitude)) {
-    return "La latitude doit être un nombre valide.";
+    return tr("La latitude doit être un nombre valide.");
   }
   if (longitude < -180 || longitude > 180) {
-    return "La longitude doit être comprise entre -180 et 180.";
+    return tr("La longitude doit être comprise entre -180 et 180.");
   }
   if (latitude < -90 || latitude > 90) {
-    return "La latitude doit être comprise entre -90 et 90.";
+    return tr("La latitude doit être comprise entre -90 et 90.");
   }
   return null;
 }
@@ -263,13 +264,13 @@ export function validerCoordonnees(coords: [number, number]): string | null {
  */
 export function validerRayon(rayon: number): string | null {
   if (typeof rayon !== "number" || isNaN(rayon)) {
-    return "Le rayon doit être un nombre valide.";
+    return tr("Le rayon doit être un nombre valide.");
   }
   if (!isFinite(rayon)) {
-    return "Le rayon doit être un nombre fini.";
+    return tr("Le rayon doit être un nombre fini.");
   }
   if (rayon <= 0) {
-    return "Le rayon doit être supérieur à 0 mètre.";
+    return tr("Le rayon doit être supérieur à 0 mètre.");
   }
   return null;
 }
@@ -279,13 +280,13 @@ export function validerRayon(rayon: number): string | null {
  */
 export function validerTolerance(tolerance: number): string | null {
   if (typeof tolerance !== "number" || isNaN(tolerance)) {
-    return "La tolérance doit être un nombre valide.";
+    return tr("La tolérance doit être un nombre valide.");
   }
   if (!isFinite(tolerance)) {
-    return "La tolérance doit être un nombre fini.";
+    return tr("La tolérance doit être un nombre fini.");
   }
   if (tolerance <= 0) {
-    return "La tolérance doit être supérieure à 0 mètre.";
+    return tr("La tolérance doit être supérieure à 0 mètre.");
   }
   return null;
 }
@@ -299,16 +300,16 @@ export function validerSeuilNumerique(
   max?: number
 ): string | null {
   if (min === undefined && max === undefined) {
-    return "Au moins un seuil (minimum ou maximum) doit être défini.";
+    return tr("Au moins un seuil (minimum ou maximum) doit être défini.");
   }
   if (min !== undefined && (typeof min !== "number" || isNaN(min))) {
-    return "Le seuil minimum doit être un nombre valide.";
+    return tr("Le seuil minimum doit être un nombre valide.");
   }
   if (max !== undefined && (typeof max !== "number" || isNaN(max))) {
-    return "Le seuil maximum doit être un nombre valide.";
+    return tr("Le seuil maximum doit être un nombre valide.");
   }
   if (min !== undefined && max !== undefined && min >= max) {
-    return "Le seuil minimum doit être strictement inférieur au seuil maximum.";
+    return tr("Le seuil minimum doit être strictement inférieur au seuil maximum.");
   }
   return null;
 }
@@ -321,10 +322,10 @@ export function validerPlageHoraire(debut: string, fin: string): string | null {
   const pattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
   if (!debut || !pattern.test(debut)) {
-    return "L'heure de début doit être au format HH:mm (ex. 08:30).";
+    return tr("L'heure de début doit être au format HH:mm (ex. 08:30).");
   }
   if (!fin || !pattern.test(fin)) {
-    return "L'heure de fin doit être au format HH:mm (ex. 17:00).";
+    return tr("L'heure de fin doit être au format HH:mm (ex. 17:00).");
   }
 
   const [debutH, debutM] = debut.split(":").map(Number);
@@ -333,7 +334,7 @@ export function validerPlageHoraire(debut: string, fin: string): string | null {
   const finMinutes = finH * 60 + finM;
 
   if (debutMinutes >= finMinutes) {
-    return "L'heure de début doit être antérieure à l'heure de fin.";
+    return tr("L'heure de début doit être antérieure à l'heure de fin.");
   }
   return null;
 }
@@ -412,7 +413,7 @@ function plagesSeChevauchent(
  */
 export function validerPlagesHoraires(plages: PlageHoraireForm[]): string | null {
   if (!plages || plages.length === 0) {
-    return "Au moins une plage horaire doit être configurée.";
+    return tr("Au moins une plage horaire doit être configurée.");
   }
 
   // Convertir les plages en minutes et valider chaque plage individuellement
@@ -425,22 +426,22 @@ export function validerPlagesHoraires(plages: PlageHoraireForm[]): string | null
     // Valider le format des heures
     const debut = heureEnMinutes(plage.heureDebut);
     if (debut === null) {
-      return `Plage ${num} : l'heure de début doit être au format HH:mm (ex. 08:30).`;
+      return tr("Plage {0} : l'heure de début doit être au format HH:mm (ex. 08:30).", num);
     }
 
     const fin = heureEnMinutes(plage.heureFin);
     if (fin === null) {
-      return `Plage ${num} : l'heure de fin doit être au format HH:mm (ex. 17:00).`;
+      return tr("Plage {0} : l'heure de fin doit être au format HH:mm (ex. 17:00).", num);
     }
 
     // Rejeter les plages où debut === fin (durée nulle)
     if (debut === fin) {
-      return `Plage ${num} : l'heure de début et l'heure de fin ne peuvent pas être identiques.`;
+      return tr("Plage {0} : l'heure de début et l'heure de fin ne peuvent pas être identiques.", num);
     }
 
     // Au moins un toggle doit être actif
     if (!plage.minActif && !plage.maxActif) {
-      return `Plage ${num} : au moins un seuil (minimum ou maximum) doit être activé.`;
+      return tr("Plage {0} : au moins un seuil (minimum ou maximum) doit être activé.", num);
     }
 
     // Si les deux seuils sont renseignés, min < max
@@ -448,7 +449,7 @@ export function validerPlagesHoraires(plages: PlageHoraireForm[]): string | null
       const min = parseFloat(plage.minValeur);
       const max = parseFloat(plage.maxValeur);
       if (!isNaN(min) && !isNaN(max) && min >= max) {
-        return `Plage ${num} : le seuil minimum doit être strictement inférieur au seuil maximum.`;
+        return tr("Plage {0} : le seuil minimum doit être strictement inférieur au seuil maximum.", num);
       }
     }
 
@@ -461,7 +462,7 @@ export function validerPlagesHoraires(plages: PlageHoraireForm[]): string | null
       const a = plagesEnMinutes[i];
       const b = plagesEnMinutes[j];
       if (plagesSeChevauchent(a.debut, a.fin, b.debut, b.fin)) {
-        return `Les plages ${i + 1} et ${j + 1} se chevauchent.`;
+        return tr("Les plages {0} et {1} se chevauchent.", i + 1, j + 1);
       }
     }
   }
@@ -493,15 +494,15 @@ export function validerTendance(
   const typesValides = ["BAISSE", "HAUSSE", "VARIATION"];
   if (!typeTendance || !typesValides.includes(typeTendance)) {
     erreurs.typeTendance =
-      "Le type de tendance est requis. Choisissez parmi : BAISSE, HAUSSE, VARIATION.";
+      tr("Le type de tendance est requis. Choisissez parmi : BAISSE, HAUSSE, VARIATION.");
   }
 
   // Validation du pourcentage
   const pct = parseFloat(pourcentage);
   if (pourcentage.trim() === "" || isNaN(pct)) {
-    erreurs.pourcentage = "Le pourcentage doit être un nombre valide.";
+    erreurs.pourcentage = tr("Le pourcentage doit être un nombre valide.");
   } else if (pct < 0.1 || pct > 100) {
-    erreurs.pourcentage = "Le pourcentage doit être compris entre 0.1 et 100.";
+    erreurs.pourcentage = tr("Le pourcentage doit être compris entre 0.1 et 100.");
   }
 
   // Validation de la durée
@@ -511,9 +512,9 @@ export function validerTendance(
     isNaN(duree) ||
     !Number.isInteger(duree)
   ) {
-    erreurs.dureeMinutes = "La durée doit être un nombre entier valide.";
+    erreurs.dureeMinutes = tr("La durée doit être un nombre entier valide.");
   } else if (duree < 1) {
-    erreurs.dureeMinutes = "La durée doit être d'au moins 1 minute.";
+    erreurs.dureeMinutes = tr("La durée doit être d'au moins 1 minute.");
   }
 
   return erreurs;
@@ -524,13 +525,13 @@ export function validerTendance(
  */
 export function validerFormatValeurChaine(valeur: string): string | null {
   if (!valeur || valeur.trim().length === 0) {
-    return "La valeur est requise.";
+    return tr("La valeur est requise.");
   }
   if (valeur.length > 100) {
-    return "La valeur ne doit pas dépasser 100 caractères.";
+    return tr("La valeur ne doit pas dépasser 100 caractères.");
   }
   if (!/^[a-zA-Z0-9_\-\s]+$/.test(valeur)) {
-    return "Caractères autorisés : lettres, chiffres, underscore, tiret et espace.";
+    return tr("Caractères autorisés : lettres, chiffres, underscore, tiret et espace.");
   }
   return null;
 }
@@ -545,7 +546,7 @@ export function validerValeurChaine(
   const formatErr = validerFormatValeurChaine(valeur);
   if (formatErr) return formatErr;
   if (valeursAutorisees.length > 0 && !valeursAutorisees.includes(valeur)) {
-    return `La valeur "${valeur}" n'est pas autorisée. Valeurs acceptées : ${valeursAutorisees.join(", ")}.`;
+    return tr("La valeur \"{0}\" n'est pas autorisée. Valeurs acceptées : {1}.", valeur, valeursAutorisees.join(", "));
   }
   return null;
 }
@@ -564,16 +565,16 @@ export function validerObjet(
 ): Record<string, string> {
   const erreurs: Record<string, string> = {};
 
-  const erreurNom = validerNom(objet.nom ?? "", "Le nom de l'objet");
+  const erreurNom = validerNom(objet.nom ?? "", tr("Le nom de l'objet"));
   if (erreurNom) erreurs.nom = erreurNom;
 
   if (objet.description !== undefined && objet.description.length > 500) {
     erreurs.description =
-      "La description ne doit pas dépasser 500 caractères.";
+      tr("La description ne doit pas dépasser 500 caractères.");
   }
 
   if (!objet.type || objet.type.trim().length === 0) {
-    erreurs.type = "Le type de l'objet est requis.";
+    erreurs.type = tr("Le type de l'objet est requis.");
   }
 
   return erreurs;
@@ -588,34 +589,34 @@ export function validerParametreNumerique(
 ): Record<string, string> {
   const erreurs: Record<string, string> = {};
 
-  const erreurNom = validerNom(config.nom ?? "", "Le nom du paramètre");
+  const erreurNom = validerNom(config.nom ?? "", tr("Le nom du paramètre"));
   if (erreurNom) erreurs.nom = erreurNom;
 
   if (config.unite !== undefined && config.unite.length > 20) {
-    erreurs.unite = "L'unité ne doit pas dépasser 20 caractères.";
+    erreurs.unite = tr("L'unité ne doit pas dépasser 20 caractères.");
   }
 
   if (!config.unite || config.unite.trim().length === 0) {
-    erreurs.unite = "L'unité de mesure est requise pour un paramètre numérique.";
+    erreurs.unite = tr("L'unité de mesure est requise pour un paramètre numérique.");
   }
 
   if (config.regles !== undefined && config.regles.length === 0) {
-    erreurs.regles = "Au moins une règle d'alerte doit être configurée.";
+    erreurs.regles = tr("Au moins une règle d'alerte doit être configurée.");
   }
 
   if (config.regles !== undefined) {
     config.regles.forEach((regle, index) => {
       if ("valeur" in regle && typeof regle.valeur !== "number") {
         erreurs[`regles[${index}].valeur`] =
-          "La valeur du seuil doit être un nombre.";
+          tr("La valeur du seuil doit être un nombre.");
       }
       if ("deltaValeur" in regle && regle.deltaValeur <= 0) {
         erreurs[`regles[${index}].deltaValeur`] =
-          "Le delta de valeur doit être supérieur à 0.";
+          tr("Le delta de valeur doit être supérieur à 0.");
       }
       if ("fenetreSecondes" in regle && regle.fenetreSecondes <= 0) {
         erreurs[`regles[${index}].fenetreSecondes`] =
-          "La fenêtre temporelle doit être supérieure à 0 seconde.";
+          tr("La fenêtre temporelle doit être supérieure à 0 seconde.");
       }
       if ("plagesHoraires" in regle) {
         regle.plagesHoraires.forEach((plage, j) => {
@@ -651,7 +652,7 @@ export function validerParametreGeospatial(
 ): Record<string, string> {
   const erreurs: Record<string, string> = {};
 
-  const erreurNom = validerNom(config.nom ?? "", "Le nom du paramètre");
+  const erreurNom = validerNom(config.nom ?? "", tr("Le nom du paramètre"));
   if (erreurNom) erreurs.nom = erreurNom;
 
   if (config.configuration) {
@@ -664,11 +665,11 @@ export function validerParametreGeospatial(
 
     if (!hasZone && !hasTrajet) {
       erreurs.sections =
-        "Au moins une section (zone géographique ou trajet) doit être configurée.";
+        tr("Au moins une section (zone géographique ou trajet) doit être configurée.");
     }
 
     zonesCercle?.forEach((zone, i) => {
-      const erreurNomZone = validerNom(zone.nom, `La zone cercle ${i + 1}`);
+      const erreurNomZone = validerNom(zone.nom, tr("La zone cercle {0}", i + 1));
       if (erreurNomZone) erreurs[`zonesCercle[${i}].nom`] = erreurNomZone;
 
       const erreurRayon = validerRayon(zone.rayonMetres);
@@ -683,13 +684,13 @@ export function validerParametreGeospatial(
     });
 
     zonesPolygone?.forEach((zone, i) => {
-      const erreurNomZone = validerNom(zone.nom, `La zone polygone ${i + 1}`);
+      const erreurNomZone = validerNom(zone.nom, tr("La zone polygone {0}", i + 1));
       if (erreurNomZone) erreurs[`zonesPolygone[${i}].nom`] = erreurNomZone;
 
       const anneauExterieur = zone.polygone.coordinates[0];
       if (!anneauExterieur || anneauExterieur.length < 4) {
         erreurs[`zonesPolygone[${i}].polygone`] =
-          "Le polygone doit avoir au moins 3 sommets (4 points avec la fermeture).";
+          tr("Le polygone doit avoir au moins 3 sommets (4 points avec la fermeture).");
       }
     });
 
@@ -701,7 +702,7 @@ export function validerParametreGeospatial(
 
       if (trajetPredefini.pointsPassage.length < 2) {
         erreurs["trajetPredefini.pointsPassage"] =
-          "Le trajet doit comporter au moins 2 points de passage.";
+          tr("Le trajet doit comporter au moins 2 points de passage.");
       }
     }
   }
@@ -718,7 +719,7 @@ export function validerParametreChaine(
 ): Record<string, string> {
   const erreurs: Record<string, string> = {};
 
-  const erreurNom = validerNom(config.nom ?? "", "Le nom du paramètre");
+  const erreurNom = validerNom(config.nom ?? "", tr("Le nom du paramètre"));
   if (erreurNom) erreurs.nom = erreurNom;
 
   if (config.configuration) {
@@ -726,7 +727,7 @@ export function validerParametreChaine(
 
     if (valeursAutorisees.length === 0) {
       erreurs.valeursAutorisees =
-        "Au moins une valeur doit être configurée pour ce paramètre.";
+        tr("Au moins une valeur doit être configurée pour ce paramètre.");
     }
 
     // Each triggering value must be in the allowed values list (if the list is non-empty)
@@ -734,7 +735,7 @@ export function validerParametreChaine(
       valeursDeclenchantes.forEach((valeur, i) => {
         if (!valeursAutorisees.includes(valeur)) {
           erreurs[`valeursDeclenchantes[${i}]`] =
-            `La valeur déclenchante "${valeur}" doit faire partie des valeurs autorisées.`;
+            tr("La valeur déclenchante \"{0}\" doit faire partie des valeurs autorisées.", valeur);
         }
       });
     }
@@ -745,7 +746,7 @@ export function validerParametreChaine(
       (v, idx) => normalisees.indexOf(v.toLowerCase()) !== idx
     );
     if (doublons.length > 0) {
-      erreurs.valeursAutorisees = `Les valeurs autorisées contiennent des doublons : ${[...new Set(doublons)].join(", ")}.`;
+      erreurs.valeursAutorisees = tr("Les valeurs autorisées contiennent des doublons : {0}.", [...new Set(doublons)].join(", "));
     }
   }
 

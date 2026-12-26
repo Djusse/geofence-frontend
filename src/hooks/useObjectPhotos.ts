@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useCallback, useState } from "react";
 import objectPhotosService from "@/lib/object-photos-service";
 import type { ObjectPhoto, ObjectPhotosManifest } from "@/types/object-photo";
@@ -16,7 +17,7 @@ export function useObjectPhotos() {
       const photos = await objectPhotosService.listPhotos(objectId);
       setPhotosByObjectId((current) => ({ ...current, [objectId]: photos }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur inconnue");
+      setError(e instanceof Error ? e.message : tr("Erreur inconnue"));
     } finally {
       setLoadingObjectIds((current) => {
         const next = new Set(current);

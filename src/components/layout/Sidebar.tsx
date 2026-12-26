@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,34 +48,34 @@ interface NavItem {
 // ---------------------------------------------------------------------------
 
 const NAV_PARTICULIER: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Mes Objets", href: "/objects", icon: Box },
-  { label: "Mes Alertes", href: "/alerts", icon: Bell },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Mon Abonnement", href: "/abonnement", icon: CreditCard },
-  { label: "Mon Profil", href: "/profil", icon: User },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Mes Objets"); }, href: "/objects", icon: Box },
+  { get label() { return tr("Mes Alertes"); }, href: "/alerts", icon: Bell },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Mon Abonnement"); }, href: "/abonnement", icon: CreditCard },
+  { get label() { return tr("Mon Profil"); }, href: "/profil", icon: User },
 ];
 
 const NAV_PLATEFORME_ADMIN: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Templates", href: "/templates", icon: Globe },
-  { label: "Clés API", href: "/cles-api", icon: Key },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Templates"); }, href: "/templates", icon: Globe },
+  { get label() { return tr("Clés API"); }, href: "/cles-api", icon: Key },
   { label: "Webhook", href: "/webhook", icon: Webhook },
-  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Abonnement", href: "/abonnement", icon: CreditCard },
-  { label: "Profil", href: "/profil", icon: User },
+  { get label() { return tr("Statistiques"); }, href: "/statistiques", icon: BarChart3 },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Abonnement"); }, href: "/abonnement", icon: CreditCard },
+  { get label() { return tr("Profil"); }, href: "/profil", icon: User },
 ];
 
 const NAV_SUPERADMIN: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Plateformes", href: "/plateformes", icon: Building2 },
-  { label: "Particuliers", href: "/particuliers", icon: Users },
-  { label: "Abonnements", href: "/abonnements", icon: CreditCard },
-  { label: "Chiffre d'affaires", href: "/chiffre-affaires", icon: Banknote },
-  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Paramètres", href: "/parametres", icon: Settings },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Plateformes"); }, href: "/plateformes", icon: Building2 },
+  { get label() { return tr("Particuliers"); }, href: "/particuliers", icon: Users },
+  { get label() { return tr("Abonnements"); }, href: "/abonnements", icon: CreditCard },
+  { get label() { return tr("Chiffre d'affaires"); }, href: "/chiffre-affaires", icon: Banknote },
+  { get label() { return tr("Statistiques"); }, href: "/statistiques", icon: BarChart3 },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Paramètres"); }, href: "/parametres", icon: Settings },
 ];
 
 function navItemsForRole(role: RoleUtilisateur): NavItem[] {
@@ -175,7 +176,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       <Separator />
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={tr("Navigation principale")}>
         <ul className="flex flex-col gap-1" role="list">
           {navItems.map((item) => (
             <li key={item.href}>
@@ -255,7 +256,7 @@ function DefaultSidebar() {
           "hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40",
           asideClass
         )}
-        aria-label="Barre latérale"
+        aria-label={tr("Barre latérale")}
       >
         <SidebarContent />
       </aside>
@@ -276,7 +277,7 @@ function DefaultSidebar() {
               "fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex flex-col shadow-xl lg:hidden animate-in slide-in-from-left duration-200",
               asideClass
             )}
-            aria-label="Barre latérale"
+            aria-label={tr("Barre latérale")}
             role="dialog"
             aria-modal="true"
           >
@@ -286,7 +287,7 @@ function DefaultSidebar() {
                 variant="ghost"
                 size="icon-sm"
                 onClick={closeSidebar}
-                aria-label="Fermer le menu"
+                aria-label={tr("Fermer le menu")}
               >
                 <X className="size-4" />
               </Button>

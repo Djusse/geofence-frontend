@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import Image from "next/image";
 import { Box, Images } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function ObjectCardMedia({
         <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
           <Box className="size-10 stroke-[1.25]" aria-hidden />
           <span className="text-[10px] font-medium uppercase tracking-wide">
-            Aucune photo
+            {tr("Aucune photo")}
           </span>
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -63,13 +64,13 @@ export function PasswordResetForm() {
     const nouvellesErreurs: FormErrors = {};
 
     if (!nouveauMotDePasse.trim()) {
-      nouvellesErreurs.password = "Le mot de passe est requis";
+      nouvellesErreurs.password = tr("Le mot de passe est requis");
     } else if (nouveauMotDePasse.length < 8) {
-      nouvellesErreurs.password = "Le mot de passe doit contenir au moins 8 caractères";
+      nouvellesErreurs.password = tr("Le mot de passe doit contenir au moins 8 caractères");
     }
 
     if (nouveauMotDePasse !== confirmationMotDePasse) {
-      nouvellesErreurs.confirmPassword = "Les mots de passe ne correspondent pas";
+      nouvellesErreurs.confirmPassword = tr("Les mots de passe ne correspondent pas");
     }
 
     setErrors(nouvellesErreurs);
@@ -130,7 +131,7 @@ export function PasswordResetForm() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.details || errorData.message || "Erreur lors de la réinitialisation");
+        throw new Error(errorData.details || errorData.message || tr("Erreur lors de la réinitialisation"));
       }
 
       setResetSuccess(true);
@@ -141,7 +142,7 @@ export function PasswordResetForm() {
     } catch (error) {
       console.error("Erreur lors de la réinitialisation:", error);
       setErrors({ 
-        global: error instanceof Error ? error.message : "Une erreur est survenue" 
+        global: error instanceof Error ? error.message : tr("Une erreur est survenue") 
       });
     } finally {
       setIsLoading(false);
@@ -164,8 +165,8 @@ export function PasswordResetForm() {
           >
             <CheckCircle2 className="size-6" />
           </div>
-          <CardTitle className="text-xl">Mot de passe réinitialisé</CardTitle>
-          <CardDescription>Votre mot de passe a été modifié avec succès. Redirection vers la connexion...</CardDescription>
+          <CardTitle className="text-xl">{tr("Mot de passe réinitialisé")}</CardTitle>
+          <CardDescription>{tr("Votre mot de passe a été modifié avec succès. Redirection vers la connexion...")}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -210,8 +211,8 @@ export function PasswordResetForm() {
     return (
       <Card className={cn(AUTH_CARD, "border-0 shadow-none p-0")}>
         <CardHeader className="text-center px-0">
-          <CardTitle className="text-xl text-[#061939]">Nouveau mot de passe</CardTitle>
-          <CardDescription>Choisissez un nouveau mot de passe pour votre compte.</CardDescription>
+          <CardTitle className="text-xl text-[#061939]">{tr("Nouveau mot de passe")}</CardTitle>
+          <CardDescription>{tr("Choisissez un nouveau mot de passe pour votre compte.")}</CardDescription>
         </CardHeader>
 
         <CardContent className="px-0">
@@ -226,7 +227,7 @@ export function PasswordResetForm() {
             )}
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="nouveau-mot-de-passe">Nouveau mot de passe</Label>
+              <Label htmlFor="nouveau-mot-de-passe">{tr("Nouveau mot de passe")}</Label>
               <div className="relative">
                 <Input
                   id="nouveau-mot-de-passe"
@@ -244,7 +245,7 @@ export function PasswordResetForm() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-label={showPassword ? tr("Masquer le mot de passe") : tr("Afficher le mot de passe")}
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -257,7 +258,7 @@ export function PasswordResetForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="confirmation-mot-de-passe">Confirmer le mot de passe</Label>
+              <Label htmlFor="confirmation-mot-de-passe">{tr("Confirmer le mot de passe")}</Label>
               <div className="relative">
                 <Input
                   id="confirmation-mot-de-passe"
@@ -275,7 +276,7 @@ export function PasswordResetForm() {
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                  aria-label={showConfirmPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-label={showConfirmPassword ? tr("Masquer le mot de passe") : tr("Afficher le mot de passe")}
                 >
                   {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -291,10 +292,10 @@ export function PasswordResetForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Réinitialisation...
+                  {tr("Réinitialisation...")}
                 </>
               ) : (
-                "Réinitialiser le mot de passe"
+                tr("Réinitialiser le mot de passe")
               )}
             </button>
           </form>

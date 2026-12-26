@@ -2,6 +2,7 @@
  * Centralized error handling — Requirements 16.1, 16.3
  */
 
+import { tr } from "@/i18n/tr";
 import type { Messages } from "@/i18n/locales/fr";
 
 export interface UserFriendlyError {
@@ -31,7 +32,7 @@ export function normalizeError(
 
     if (status === 401) {
       return {
-        message: m?.unauthorized ?? "Session expirée.",
+        message: m?.unauthorized ?? tr("Session expirée."),
         status: 401,
         action: "redirectToLogin",
         severity: "warning",
@@ -39,7 +40,7 @@ export function normalizeError(
     }
     if (status === 403) {
       return {
-        message: m?.forbidden ?? "Accès refusé.",
+        message: m?.forbidden ?? tr("Accès refusé."),
         status: 403,
         action: "none",
         severity: "error",
@@ -47,7 +48,7 @@ export function normalizeError(
     }
     if (status === 404) {
       return {
-        message: m?.notFound ?? "Ressource introuvable.",
+        message: m?.notFound ?? tr("Ressource introuvable."),
         status: 404,
         action: "none",
         severity: "error",
@@ -55,7 +56,7 @@ export function normalizeError(
     }
     if (status === 429) {
       return {
-        message: m?.rateLimit ?? "Trop de requêtes.",
+        message: m?.rateLimit ?? tr("Trop de requêtes."),
         status: 429,
         action: "retry",
         severity: "warning",
@@ -68,14 +69,14 @@ export function normalizeError(
 
   if (err instanceof TypeError && String(err).includes("fetch")) {
     return {
-      message: m?.network ?? "Erreur réseau.",
+      message: m?.network ?? tr("Erreur réseau."),
       action: "retry",
       severity: "warning",
     };
   }
 
   return {
-    message: m?.generic ?? "Une erreur inattendue s'est produite.",
+    message: m?.generic ?? tr("Une erreur inattendue s'est produite."),
     action: "retry",
     severity: "error",
   };

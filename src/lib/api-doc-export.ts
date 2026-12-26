@@ -14,6 +14,8 @@
  * ou un champ ignoré à l'ingestion.
  */
 
+import { tr } from "@/i18n/tr";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Schémas des règles d'alerte — exportés dans OpenAPI (components/schemas)
 // et dans la section Markdown dédiée.
@@ -23,38 +25,34 @@ export const RULE_SCHEMAS = {
   // ── Paramètres NUMERIQUE ──────────────────────────────────────────────────
 
   SeuilSimple: {
-    description:
-      "Seuil fixe permanent. Déclenche une alerte dès qu'une valeur franchit le seuil. " +
-      "Cas d'usage : niveau carburant < 20 %, température > 90 °C.",
+    get description() { return tr("Seuil fixe permanent. Déclenche une alerte dès qu'une valeur franchit le seuil. Cas d'usage : niveau carburant < 20 %, température > 90 °C."); },
     type: "object" as const,
     required: ["type", "direction", "valeur"],
     properties: {
-      type:      { type: "string", enum: ["SEUIL_SIMPLE"], description: "Discriminant de la règle." },
-      direction: { type: "string", enum: ["min", "max"], description: '"min" → alerte si valeur < seuil. "max" → alerte si valeur > seuil.' },
-      valeur:    { type: "number", description: "Valeur numérique du seuil (dans l\'unité du paramètre)." },
+      type:      { type: "string", enum: ["SEUIL_SIMPLE"], get description() { return tr("Discriminant de la règle."); } },
+      direction: { type: "string", enum: ["min", "max"], get description() { return tr("\"min\" → alerte si valeur < seuil. \"max\" → alerte si valeur > seuil."); } },
+      valeur:    { type: "number", get description() { return tr("Valeur numérique du seuil (dans l'unité du paramètre)."); } },
     },
     example: { type: "SEUIL_SIMPLE", direction: "max", valeur: 90 },
   },
 
   SeuilDynamique: {
-    description:
-      "Seuils variables selon l'heure. Chaque plage horaire définit ses propres min/max. " +
-      "Cas d'usage : tolérance élargie la nuit, seuil strict en heures de production.",
+    get description() { return tr("Seuils variables selon l'heure. Chaque plage horaire définit ses propres min/max. Cas d'usage : tolérance élargie la nuit, seuil strict en heures de production."); },
     type: "object" as const,
     required: ["type", "plagesHoraires"],
     properties: {
       type: { type: "string", enum: ["SEUIL_DYNAMIQUE"] },
       plagesHoraires: {
         type: "array",
-        description: "Liste de plages. Les heures doivent couvrir les 24 h sans chevauchement.",
+        get description() { return tr("Liste de plages. Les heures doivent couvrir les 24 h sans chevauchement."); },
         items: {
           type: "object",
           required: ["heureDebut", "heureFin"],
           properties: {
-            heureDebut: { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "08:00", description: "Heure de début HH:mm." },
-            heureFin:   { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "18:00", description: "Heure de fin HH:mm. Si heureFin < heureDebut, la plage passe minuit." },
-            valeurMin:  { type: "number", description: "Alerte si valeur < valeurMin pendant cette plage." },
-            valeurMax:  { type: "number", description: "Alerte si valeur > valeurMax pendant cette plage." },
+            heureDebut: { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "08:00", get description() { return tr("Heure de début HH:mm."); } },
+            heureFin:   { type: "string", pattern: "^\\d{2}:\\d{2}$", example: "18:00", get description() { return tr("Heure de fin HH:mm. Si heureFin < heureDebut, la plage passe minuit."); } },
+            valeurMin:  { type: "number", get description() { return tr("Alerte si valeur < valeurMin pendant cette plage."); } },
+            valeurMax:  { type: "number", get description() { return tr("Alerte si valeur > valeurMax pendant cette plage."); } },
           },
         },
       },
@@ -69,16 +67,14 @@ export const RULE_SCHEMAS = {
   },
 
   Tendance: {
-    description:
-      "Détection de variation anormale dans une fenêtre glissante. " +
-      "Cas d'usage : chute rapide du carburant (fuite), montée brusque de température (surchauffe).",
+    get description() { return tr("Détection de variation anormale dans une fenêtre glissante. Cas d'usage : chute rapide du carburant (fuite), montée brusque de température (surchauffe)."); },
     type: "object" as const,
     required: ["type", "direction", "deltaValeur", "fenetreSecondes"],
     properties: {
       type:             { type: "string", enum: ["TENDANCE"] },
-      direction:        { type: "string", enum: ["HAUSSE", "BAISSE", "VARIATION"], description: '"HAUSSE" : montée trop rapide. "BAISSE" : descente trop rapide. "VARIATION" : les deux.' },
-      deltaValeur:      { type: "number", description: "Pourcentage de variation déclencheur (ex: 15 = 15 %)." },
-      fenetreSecondes:  { type: "number", description: "Durée de la fenêtre d\'analyse en secondes (ex: 600 = 10 min)." },
+      direction:        { type: "string", enum: ["HAUSSE", "BAISSE", "VARIATION"], get description() { return tr("\"HAUSSE\" : montée trop rapide. \"BAISSE\" : descente trop rapide. \"VARIATION\" : les deux."); } },
+      deltaValeur:      { type: "number", get description() { return tr("Pourcentage de variation déclencheur (ex: 15 = 15 %)."); } },
+      fenetreSecondes:  { type: "number", get description() { return tr("Durée de la fenêtre d'analyse en secondes (ex: 600 = 10 min)."); } },
     },
     example: { type: "TENDANCE", direction: "BAISSE", deltaValeur: 15, fenetreSecondes: 600 },
   },
@@ -86,19 +82,17 @@ export const RULE_SCHEMAS = {
   // ── Paramètres GEOSPATIAL ─────────────────────────────────────────────────
 
   ZoneCercle: {
-    description:
-      "Zone circulaire (geofence ronde). Déclenche si l'objet entre ou sort du cercle. " +
-      "Cas d'usage : surveiller qu'un camion ne quitte pas la zone du dépôt.",
+    get description() { return tr("Zone circulaire (geofence ronde). Déclenche si l'objet entre ou sort du cercle. Cas d'usage : surveiller qu'un camion ne quitte pas la zone du dépôt."); },
     type: "object" as const,
     required: ["nom", "centre", "rayonMetres", "regles"],
     properties: {
-      nom:         { type: "string", description: "Nom lisible (affiché dans les alertes)." },
-      centre:      { type: "object", description: "GeoJSON Point. coordinates = [longitude, latitude].", properties: { type: { type: "string", enum: ["Point"] }, coordinates: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 } } },
-      rayonMetres: { type: "number", description: "Rayon du cercle en mètres." },
-      regles:      { type: "array", items: { type: "object", properties: { type: { type: "string", enum: ["ENTREE", "SORTIE"] } } }, description: '"SORTIE" → alerte si l\'objet quitte le cercle. "ENTREE" → alerte si l\'objet entre (zone interdite).' },
+      nom:         { type: "string", get description() { return tr("Nom lisible (affiché dans les alertes)."); } },
+      centre:      { type: "object", get description() { return tr("GeoJSON Point. coordinates = [longitude, latitude]."); }, properties: { type: { type: "string", enum: ["Point"] }, coordinates: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 } } },
+      rayonMetres: { type: "number", get description() { return tr("Rayon du cercle en mètres."); } },
+      regles:      { type: "array", items: { type: "object", properties: { type: { type: "string", enum: ["ENTREE", "SORTIE"] } } }, get description() { return tr("\"SORTIE\" → alerte si l'objet quitte le cercle. \"ENTREE\" → alerte si l'objet entre (zone interdite)."); } },
     },
     example: {
-      nom: "Dépôt Principal",
+      get nom() { return tr("Dépôt Principal"); },
       centre: { type: "Point", coordinates: [11.518, 3.864] },
       rayonMetres: 500,
       regles: [{ type: "SORTIE" }],
@@ -106,36 +100,32 @@ export const RULE_SCHEMAS = {
   },
 
   ZonePolygone: {
-    description:
-      "Zone polygonale (périmètre précis). Plus adapté que le cercle pour les zones aux contours irréguliers. " +
-      "Le premier et le dernier point du tableau doivent être identiques (polygone fermé GeoJSON).",
+    get description() { return tr("Zone polygonale (périmètre précis). Plus adapté que le cercle pour les zones aux contours irréguliers. Le premier et le dernier point du tableau doivent être identiques (polygone fermé GeoJSON)."); },
     type: "object" as const,
     required: ["nom", "polygone", "regles"],
     properties: {
-      nom:     { type: "string", description: "Nom lisible de la zone." },
-      polygone: { type: "object", description: "GeoJSON Polygon. coordinates[0] = tableau de points [lng, lat], fermé.", properties: { type: { type: "string", enum: ["Polygon"] }, coordinates: { type: "array" } } },
+      nom:     { type: "string", get description() { return tr("Nom lisible de la zone."); } },
+      polygone: { type: "object", get description() { return tr("GeoJSON Polygon. coordinates[0] = tableau de points [lng, lat], fermé."); }, properties: { type: { type: "string", enum: ["Polygon"] }, coordinates: { type: "array" } } },
       regles:  { type: "array", items: { type: "object", properties: { type: { type: "string", enum: ["ENTREE", "SORTIE"] } } } },
     },
     example: {
-      nom: "Zone Industrielle Ouest",
+      get nom() { return tr("Zone Industrielle Ouest"); },
       polygone: { type: "Polygon", coordinates: [[[11.500, 3.850], [11.550, 3.850], [11.550, 3.900], [11.500, 3.900], [11.500, 3.850]]] },
       regles: [{ type: "SORTIE" }],
     },
   },
 
   TrajetPredefini: {
-    description:
-      "Suivi d'itinéraire. Déclenche si l'objet s'éloigne de la ligne de plus de toleranceMetres. " +
-      "Cas d'usage : tournées de livraison, convois, transport scolaire.",
+    get description() { return tr("Suivi d'itinéraire. Déclenche si l'objet s'éloigne de la ligne de plus de toleranceMetres. Cas d'usage : tournées de livraison, convois, transport scolaire."); },
     type: "object" as const,
     required: ["nom", "toleranceMetres", "ligne"],
     properties: {
-      nom:              { type: "string", description: "Nom du trajet (affiché dans les alertes)." },
-      toleranceMetres:  { type: "number", description: "Distance maximale autorisée par rapport à la ligne en mètres." },
-      ligne:            { type: "object", description: "GeoJSON LineString. coordinates = suite de points [longitude, latitude].", properties: { type: { type: "string", enum: ["LineString"] }, coordinates: { type: "array" } } },
+      nom:              { type: "string", get description() { return tr("Nom du trajet (affiché dans les alertes)."); } },
+      toleranceMetres:  { type: "number", get description() { return tr("Distance maximale autorisée par rapport à la ligne en mètres."); } },
+      ligne:            { type: "object", get description() { return tr("GeoJSON LineString. coordinates = suite de points [longitude, latitude]."); }, properties: { type: { type: "string", enum: ["LineString"] }, coordinates: { type: "array" } } },
     },
     example: {
-      nom: "Tournée Centre-Ville A",
+      get nom() { return tr("Tournée Centre-Ville A"); },
       toleranceMetres: 150,
       ligne: { type: "LineString", coordinates: [[11.500, 3.850], [11.510, 3.860], [11.525, 3.872], [11.540, 3.885]] },
     },
@@ -144,15 +134,12 @@ export const RULE_SCHEMAS = {
   // ── Paramètres STRING ─────────────────────────────────────────────────────
 
   ConfigurationString: {
-    description:
-      "Valeurs discrètes et alertes sur états critiques. " +
-      "Toute valeur hors de valeursAutorisees est rejetée (400). " +
-      "Cas d'usage : statut machine (EN_MARCHE/ARRET/EN_PANNE), état porte (OUVERTE/FERMEE/FORCEE).",
+    get description() { return tr("Valeurs discrètes et alertes sur états critiques. Toute valeur hors de valeursAutorisees est rejetée (400). Cas d'usage : statut machine (EN_MARCHE/ARRET/EN_PANNE), état porte (OUVERTE/FERMEE/FORCEE)."); },
     type: "object" as const,
     required: ["valeursAutorisees"],
     properties: {
-      valeursAutorisees:    { type: "array", items: { type: "string" }, description: "Liste exhaustive des valeurs acceptées." },
-      valeursDeclenchantes: { type: "array", items: { type: "string" }, description: "Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive, aucune alerte." },
+      valeursAutorisees:    { type: "array", items: { type: "string" }, get description() { return tr("Liste exhaustive des valeurs acceptées."); } },
+      valeursDeclenchantes: { type: "array", items: { type: "string" }, get description() { return tr("Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive, aucune alerte."); } },
     },
     example: {
       valeursAutorisees: ["EN_MARCHE", "ARRET", "EN_PANNE"],
@@ -180,8 +167,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/register",
-    summary:
-      "Créer un compte. Particulier : prenom + nom ; plateforme : nomPlateforme + prenomAdmin/nomAdmin",
+    get summary() { return tr("Créer un compte. Particulier : prenom + nom ; plateforme : nomPlateforme + prenomAdmin/nomAdmin"); },
     auth: "none",
     tag: "Authentification",
     successStatus: "201",
@@ -199,7 +185,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/verify-email",
-    summary: "Valider l'adresse email avec le jeton reçu",
+    get summary() { return tr("Valider l'adresse email avec le jeton reçu"); },
     auth: "none",
     tag: "Authentification",
     body: '{ "token": "jeton-recu-par-email" }',
@@ -207,7 +193,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/resend-verification",
-    summary: "Renvoyer l'email de vérification",
+    get summary() { return tr("Renvoyer l'email de vérification"); },
     auth: "none",
     tag: "Authentification",
     body: '{ "email": "marie.dupont@example.com" }',
@@ -215,7 +201,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/login",
-    summary: "Obtenir un jeton JWT (réponse : token, tokenExpireAt, utilisateur { id, email, role, plateformeId, preferences… })",
+    get summary() { return tr("Obtenir un jeton JWT (réponse : token, tokenExpireAt, utilisateur { id, email, role, plateformeId, preferences… })"); },
     auth: "none",
     tag: "Authentification",
     body: '{ "email": "marie.dupont@example.com", "motDePasse": "motdepasse" }',
@@ -223,7 +209,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/mot-de-passe-oublie",
-    summary: "Demander la réinitialisation du mot de passe",
+    get summary() { return tr("Demander la réinitialisation du mot de passe"); },
     auth: "none",
     tag: "Authentification",
     body: '{ "email": "marie.dupont@example.com" }',
@@ -231,29 +217,29 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/auth/reinitialiser-mot-de-passe",
-    summary: "Définir un nouveau mot de passe avec le jeton",
+    get summary() { return tr("Définir un nouveau mot de passe avec le jeton"); },
     auth: "none",
     tag: "Authentification",
     successStatus: "204",
     body: '{ "token": "jeton-recu-par-email", "nouveauMotDePasse": "nouveau-mot-de-passe" }',
   },
-  { method: "GET", path: "/v1/auth/me", summary: "Profil de la session courante", auth: "jwt", tag: "Authentification" },
-  { method: "POST", path: "/v1/auth/refresh", summary: "Renouveler le jeton JWT", auth: "jwt", tag: "Authentification" },
+  { method: "GET", path: "/v1/auth/me", get summary() { return tr("Profil de la session courante"); }, auth: "jwt", tag: "Authentification" },
+  { method: "POST", path: "/v1/auth/refresh", get summary() { return tr("Renouveler le jeton JWT"); }, auth: "jwt", tag: "Authentification" },
   {
     method: "POST",
     path: "/v1/auth/logout",
-    summary: "Révoquer le jeton courant",
+    get summary() { return tr("Révoquer le jeton courant"); },
     auth: "jwt",
     tag: "Authentification",
     successStatus: "204",
   },
 
   // ── Objets ────────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/objets", summary: "Lister les objets (paginé, filtres recherche/statut)", auth: "jwt", tag: "Objets" },
+  { method: "GET", path: "/v1/objets", get summary() { return tr("Lister les objets (paginé, filtres recherche/statut)"); }, auth: "jwt", tag: "Objets" },
   {
     method: "POST",
     path: "/v1/objets",
-    summary: "Créer un objet et son dispositif (nom requis)",
+    get summary() { return tr("Créer un objet et son dispositif (nom requis)"); },
     auth: "jwt",
     tag: "Objets",
     successStatus: "201",
@@ -273,11 +259,11 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "cleActivation": "GF-XXXX-XXXX-XXXX"
 }`,
   },
-  { method: "GET", path: "/v1/objets/{objetId}", summary: "Détail d'un objet", auth: "jwt", tag: "Objets" },
+  { method: "GET", path: "/v1/objets/{objetId}", get summary() { return tr("Détail d'un objet"); }, auth: "jwt", tag: "Objets" },
   {
     method: "PUT",
     path: "/v1/objets/{objetId}",
-    summary: "Mettre à jour nom, description, type (nom requis)",
+    get summary() { return tr("Mettre à jour nom, description, type (nom requis)"); },
     auth: "jwt",
     tag: "Objets",
     body: '{ "nom": "Camion 102 — Lyon", "description": "Affecté au dépôt de Lyon", "type": "Camion" }',
@@ -285,21 +271,21 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/objets/{objetId}",
-    summary: "Supprimer un objet",
+    get summary() { return tr("Supprimer un objet"); },
     auth: "jwt",
     tag: "Objets",
     successStatus: "204",
   },
 
   // ── Paramètres ────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/objets/{objetId}/parametres", summary: "Lister les paramètres", auth: "jwt", tag: "Paramètres" },
-  { method: "GET", path: "/v1/objets/{objetId}/parametres/{parametreId}", summary: "Détail d'un paramètre", auth: "jwt", tag: "Paramètres" },
+  { method: "GET", path: "/v1/objets/{objetId}/parametres", get summary() { return tr("Lister les paramètres"); }, auth: "jwt", get tag() { return tr("Paramètres"); } },
+  { method: "GET", path: "/v1/objets/{objetId}/parametres/{parametreId}", get summary() { return tr("Détail d'un paramètre"); }, auth: "jwt", get tag() { return tr("Paramètres"); } },
   {
     method: "POST",
     path: "/v1/objets/{objetId}/parametres",
-    summary: "Créer un paramètre (nom, type, derniereValeur, regles|configuration)",
+    get summary() { return tr("Créer un paramètre (nom, type, derniereValeur, regles|configuration)"); },
     auth: "jwt",
-    tag: "Paramètres",
+    get tag() { return tr("Paramètres"); },
     successStatus: "201",
     body: `{
   "nom": "Niveau carburant",
@@ -361,29 +347,29 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "PUT",
     path: "/v1/objets/{objetId}/parametres/{parametreId}",
-    summary: "Mettre à jour le nom, la valeur ou les règles d'un paramètre",
+    get summary() { return tr("Mettre à jour le nom, la valeur ou les règles d'un paramètre"); },
     auth: "jwt",
-    tag: "Paramètres",
+    get tag() { return tr("Paramètres"); },
     body: '{ "nom": "Température moteur", "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 32 }] }',
   },
   {
     method: "DELETE",
     path: "/v1/objets/{objetId}/parametres/{parametreId}",
-    summary: "Supprimer un paramètre",
+    get summary() { return tr("Supprimer un paramètre"); },
     auth: "jwt",
-    tag: "Paramètres",
+    get tag() { return tr("Paramètres"); },
     successStatus: "204",
   },
 
   // ── Appareil ──────────────────────────────────────────────────────────────
-  { method: "GET",   path: "/v1/objets/{objetId}/appareil", summary: "Récupérer cleAPI, lienEnvoi, typeAppareil et intervalle d'envoi", auth: "jwt", tag: "Appareil" },
-  { method: "POST",  path: "/v1/objets/{objetId}/appareil/regenerer-cle", summary: "Régénérer la clé dispositif (invalide l'ancienne)", auth: "jwt", tag: "Appareil" },
-  { method: "POST",  path: "/v1/objets/{objetId}/appareil/qr-token", summary: "Générer un jeton de configuration mobile (QR code) : jeton, urlConfiguration, expireLe", auth: "jwt", tag: "Appareil" },
-  { method: "GET",   path: "/v1/config-mobile/{token}", summary: "Récupérer la configuration mobile à partir du jeton du QR (public, 404 si inconnu, 410 si expiré)", auth: "none", tag: "Appareil" },
+  { method: "GET",   path: "/v1/objets/{objetId}/appareil", get summary() { return tr("Récupérer cleAPI, lienEnvoi, typeAppareil et intervalle d'envoi"); }, auth: "jwt", tag: "Appareil" },
+  { method: "POST",  path: "/v1/objets/{objetId}/appareil/regenerer-cle", get summary() { return tr("Régénérer la clé dispositif (invalide l'ancienne)"); }, auth: "jwt", tag: "Appareil" },
+  { method: "POST",  path: "/v1/objets/{objetId}/appareil/qr-token", get summary() { return tr("Générer un jeton de configuration mobile (QR code) : jeton, urlConfiguration, expireLe"); }, auth: "jwt", tag: "Appareil" },
+  { method: "GET",   path: "/v1/config-mobile/{token}", get summary() { return tr("Récupérer la configuration mobile à partir du jeton du QR (public, 404 si inconnu, 410 si expiré)"); }, auth: "none", tag: "Appareil" },
   {
     method: "PATCH",
     path: "/v1/objets/{objetId}/appareil",
-    summary: "Changer le type de dispositif (mobile_app / hardware_sensor), l'intervalle d'envoi ou la clé d'activation du boîtier",
+    get summary() { return tr("Changer le type de dispositif (mobile_app / hardware_sensor), l'intervalle d'envoi ou la clé d'activation du boîtier"); },
     auth: "jwt",
     tag: "Appareil",
     body: `{
@@ -403,7 +389,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/mesures/{objetId}",
-    summary: "Envoyer une mesure unique (timestamp, pas horodatage)",
+    get summary() { return tr("Envoyer une mesure unique (timestamp, pas horodatage)"); },
     auth: "device",
     tag: "Mesures",
     body: `{
@@ -417,7 +403,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/mesures/{objetId}/lot",
-    summary: "Envoyer un lot (50 mesures max, traitement mesure par mesure)",
+    get summary() { return tr("Envoyer un lot (50 mesures max, traitement mesure par mesure)"); },
     auth: "device",
     tag: "Mesures",
     body: `{
@@ -430,40 +416,40 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "GET",
     path: "/v1/mesures/{objetId}/ping",
-    summary: "Tester la connexion sans enregistrer (réponse : { ok: true })",
+    get summary() { return tr("Tester la connexion sans enregistrer (réponse : { ok: true })"); },
     auth: "device",
     tag: "Mesures",
   },
   {
     method: "GET",
     path: "/v1/objets/{objetId}/mesures",
-    summary: "Historique des mesures (parametreId, dateDebut, dateFin requis ; limite max 1000)",
+    get summary() { return tr("Historique des mesures (parametreId, dateDebut, dateFin requis ; limite max 1000)"); },
     auth: "jwt",
     tag: "Mesures",
   },
 
   // ── Géospatial ────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/objets/{objetId}/position", summary: "Dernière position GPS", auth: "jwt", tag: "Géospatial" },
-  { method: "GET", path: "/v1/objets/{objetId}/historique", summary: "Trajet GPS horodaté", auth: "jwt", tag: "Géospatial" },
-  { method: "GET", path: "/v1/objets/{objetId}/eta", summary: "ETA vers la fin du trajet prédéfini", auth: "jwt", tag: "Géospatial" },
+  { method: "GET", path: "/v1/objets/{objetId}/position", get summary() { return tr("Dernière position GPS"); }, auth: "jwt", get tag() { return tr("Géospatial"); } },
+  { method: "GET", path: "/v1/objets/{objetId}/historique", get summary() { return tr("Trajet GPS horodaté"); }, auth: "jwt", get tag() { return tr("Géospatial"); } },
+  { method: "GET", path: "/v1/objets/{objetId}/eta", get summary() { return tr("ETA vers la fin du trajet prédéfini"); }, auth: "jwt", get tag() { return tr("Géospatial"); } },
 
   // ── Alertes ───────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/alertes", summary: "Lister les alertes (paginées ; filtres objetId, parametreId, severite = info|avertissement|critique, estLue, dateDebut, dateFin)", auth: "jwt", tag: "Alertes" },
-  { method: "GET", path: "/v1/alertes/{alerteId}", summary: "Détail d'une alerte", auth: "jwt", tag: "Alertes" },
+  { method: "GET", path: "/v1/alertes", get summary() { return tr("Lister les alertes (paginées ; filtres objetId, parametreId, severite = info|avertissement|critique, estLue, dateDebut, dateFin)"); }, auth: "jwt", tag: "Alertes" },
+  { method: "GET", path: "/v1/alertes/{alerteId}", get summary() { return tr("Détail d'une alerte"); }, auth: "jwt", tag: "Alertes" },
   {
     method: "PATCH",
     path: "/v1/alertes/{alerteId}",
-    summary: "Mettre à jour le statut de lecture (estLue requis)",
+    get summary() { return tr("Mettre à jour le statut de lecture (estLue requis)"); },
     auth: "jwt",
     tag: "Alertes",
     body: '{ "estLue": true }',
   },
-  { method: "POST", path: "/v1/alertes/{alerteId}/marquer-lue", summary: "Marquer comme lue", auth: "jwt", tag: "Alertes" },
-  { method: "POST", path: "/v1/alertes/{alerteId}/marquer-non-lue", summary: "Marquer comme non lue", auth: "jwt", tag: "Alertes" },
+  { method: "POST", path: "/v1/alertes/{alerteId}/marquer-lue", get summary() { return tr("Marquer comme lue"); }, auth: "jwt", tag: "Alertes" },
+  { method: "POST", path: "/v1/alertes/{alerteId}/marquer-non-lue", get summary() { return tr("Marquer comme non lue"); }, auth: "jwt", tag: "Alertes" },
   {
     method: "POST",
     path: "/v1/alertes/marquer-toutes-lues",
-    summary: "Tout marquer comme lu",
+    get summary() { return tr("Tout marquer comme lu"); },
     auth: "jwt",
     tag: "Alertes",
     successStatus: "204",
@@ -471,19 +457,19 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/alertes/{alerteId}",
-    summary: "Supprimer une alerte",
+    get summary() { return tr("Supprimer une alerte"); },
     auth: "jwt",
     tag: "Alertes",
     successStatus: "204",
   },
 
   // ── Abonnement ────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/abonnement", summary: "Abonnement courant", auth: "jwt", tag: "Abonnement" },
-  { method: "GET", path: "/v1/abonnement/historique", summary: "Historique des changements de plan", auth: "jwt", tag: "Abonnement" },
+  { method: "GET", path: "/v1/abonnement", get summary() { return tr("Abonnement courant"); }, auth: "jwt", tag: "Abonnement" },
+  { method: "GET", path: "/v1/abonnement/historique", get summary() { return tr("Historique des changements de plan"); }, auth: "jwt", tag: "Abonnement" },
   {
     method: "POST",
     path: "/v1/abonnement/changer-plan",
-    summary: "Changer de formule (nouveauPlanId requis)",
+    get summary() { return tr("Changer de formule (nouveauPlanId requis)"); },
     auth: "jwt",
     tag: "Abonnement",
     body: `{
@@ -500,13 +486,13 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
    Filtrer par type : GET /v1/plans?typePlan=plateforme
    Les plans créés ou modifiés par l'administrateur s'appliquent immédiatement. */`,
   },
-  { method: "GET", path: "/v1/plans", summary: "Catalogue des plans (public, filtre typePlan)", auth: "none", tag: "Abonnement" },
+  { method: "GET", path: "/v1/plans", get summary() { return tr("Catalogue des plans (public, filtre typePlan)"); }, auth: "none", tag: "Abonnement" },
 
   // ── Profil ────────────────────────────────────────────────────────────────
   {
     method: "PATCH",
     path: "/v1/profil",
-    summary: "Mettre à jour prénom et nom",
+    get summary() { return tr("Mettre à jour prénom et nom"); },
     auth: "jwt",
     tag: "Profil",
     body: '{ "prenom": "Marie", "nom": "Dupont" }',
@@ -514,7 +500,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "PATCH",
     path: "/v1/profil/preferences",
-    summary: "Langue, fuseau, notifications, thème",
+    get summary() { return tr("Langue, fuseau, notifications, thème"); },
     auth: "jwt",
     tag: "Profil",
     body: `{
@@ -528,7 +514,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/profil/changer-mot-de-passe",
-    summary: "Changer le mot de passe (confirmation obligatoire)",
+    get summary() { return tr("Changer le mot de passe (confirmation obligatoire)"); },
     auth: "jwt",
     tag: "Profil",
     successStatus: "204",
@@ -541,17 +527,17 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/profil/changer-email",
-    summary: "Changer l'adresse email (mot de passe requis)",
+    get summary() { return tr("Changer l'adresse email (mot de passe requis)"); },
     auth: "jwt",
     tag: "Profil",
     successStatus: "204",
     body: '{ "motDePasse": "mot-de-passe-actuel", "nouvelEmail": "nouvelle.adresse@example.com" }',
   },
-  { method: "GET", path: "/v1/profil/sessions", summary: "Sessions et historique de connexion", auth: "jwt", tag: "Profil" },
+  { method: "GET", path: "/v1/profil/sessions", get summary() { return tr("Sessions et historique de connexion"); }, auth: "jwt", tag: "Profil" },
   {
     method: "POST",
     path: "/v1/profil/sessions/deconnecter-autres",
-    summary: "Révoquer les autres sessions",
+    get summary() { return tr("Révoquer les autres sessions"); },
     auth: "jwt",
     tag: "Profil",
     successStatus: "204",
@@ -559,7 +545,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/profil",
-    summary: "Supprimer le compte (mot de passe requis)",
+    get summary() { return tr("Supprimer le compte (mot de passe requis)"); },
     auth: "jwt",
     tag: "Profil",
     successStatus: "204",
@@ -567,11 +553,11 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   },
 
   // ── Photos ────────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/objets/{objetId}/photos", summary: "Lister les photos d'un objet", auth: "jwt", tag: "Photos" },
+  { method: "GET", path: "/v1/objets/{objetId}/photos", get summary() { return tr("Lister les photos d'un objet"); }, auth: "jwt", tag: "Photos" },
   {
     method: "POST",
     path: "/v1/objets/{objetId}/photos",
-    summary: "Uploader une photo (multipart/form-data, champ file)",
+    get summary() { return tr("Uploader une photo (multipart/form-data, champ file)"); },
     auth: "jwt",
     tag: "Photos",
     successStatus: "201",
@@ -580,7 +566,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/objets/{objetId}/photos/{photoId}",
-    summary: "Supprimer une photo",
+    get summary() { return tr("Supprimer une photo"); },
     auth: "jwt",
     tag: "Photos",
     successStatus: "204",
@@ -590,9 +576,9 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/export/mesures",
-    summary: "Exporter des mesures (parametreIds + plageDate requis)",
+    get summary() { return tr("Exporter des mesures (parametreIds + plageDate requis)"); },
     auth: "jwt",
-    tag: "Export et rapports",
+    get tag() { return tr("Export et rapports"); },
     body: `{
   "parametreIds": ["uuid-parametre"],
   "plageDate": { "debut": "2026-06-01T00:00:00Z", "fin": "2026-06-09T23:59:59Z" },
@@ -603,9 +589,9 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/rapports/generer",
-    summary: "Générer un rapport à la demande (portee + plageDate requis ; compte plateforme : portee = plateforme uniquement)",
+    get summary() { return tr("Générer un rapport à la demande (portee + plageDate requis ; compte plateforme : portee = plateforme uniquement)"); },
     auth: "jwt",
-    tag: "Export et rapports",
+    get tag() { return tr("Export et rapports"); },
     body: `{
   "portee": "plateforme",
   "plageDate": { "debut": "2026-06-01T00:00:00Z", "fin": "2026-06-09T23:59:59Z" },
@@ -616,13 +602,13 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "inclureAlertes": true
 }`,
   },
-  { method: "GET", path: "/v1/rapports/planifies", summary: "Lister les rapports planifiés", auth: "jwt", tag: "Export et rapports" },
+  { method: "GET", path: "/v1/rapports/planifies", get summary() { return tr("Lister les rapports planifiés"); }, auth: "jwt", get tag() { return tr("Export et rapports"); } },
   {
     method: "POST",
     path: "/v1/rapports/planifies",
-    summary: "Créer un rapport planifié (titre, portee, frequence, format, emailDestinataire)",
+    get summary() { return tr("Créer un rapport planifié (titre, portee, frequence, format, emailDestinataire)"); },
     auth: "jwt",
-    tag: "Export et rapports",
+    get tag() { return tr("Export et rapports"); },
     successStatus: "201",
     body: `{
   "titre": "Résumé hebdomadaire plateforme",
@@ -635,17 +621,17 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "PATCH",
     path: "/v1/rapports/planifies/{reportId}",
-    summary: "Modifier ou suspendre un rapport planifié (estActif)",
+    get summary() { return tr("Modifier ou suspendre un rapport planifié (estActif)"); },
     auth: "jwt",
-    tag: "Export et rapports",
+    get tag() { return tr("Export et rapports"); },
     body: '{ "estActif": false }',
   },
   {
     method: "DELETE",
     path: "/v1/rapports/planifies/{reportId}",
-    summary: "Supprimer un rapport planifié",
+    get summary() { return tr("Supprimer un rapport planifié"); },
     auth: "jwt",
-    tag: "Export et rapports",
+    get tag() { return tr("Export et rapports"); },
     successStatus: "204",
   },
 
@@ -653,8 +639,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "POST",
     path: "/v1/instances",
-    summary:
-      "Instancier un objet depuis un template (rôle DEVELOPER requis ; renvoie objetId, cleAPI, configurationMobile)",
+    get summary() { return tr("Instancier un objet depuis un template (rôle DEVELOPER requis ; renvoie objetId, cleAPI, configurationMobile)"); },
     auth: "platform",
     tag: "Instanciation",
     successStatus: "201",
@@ -729,14 +714,14 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   },
 
   // ── Plateforme ────────────────────────────────────────────────────────────
-  { method: "GET", path: "/v1/plateforme", summary: "Informations de la plateforme", auth: "jwt", tag: "Plateforme" },
-  { method: "GET", path: "/v1/plateforme/statistiques", summary: "Statistiques de l'organisation", auth: "jwt", tag: "Plateforme" },
-  { method: "GET", path: "/v1/plateforme/appareils-inactifs", summary: "Dispositifs sans mesure récente", auth: "jwt", tag: "Plateforme" },
-  { method: "GET", path: "/v1/plateforme/templates", summary: "Lister les templates", auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme", get summary() { return tr("Informations de la plateforme"); }, auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/statistiques", get summary() { return tr("Statistiques de l'organisation"); }, auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/appareils-inactifs", get summary() { return tr("Dispositifs sans mesure récente"); }, auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/templates", get summary() { return tr("Lister les templates"); }, auth: "jwt", tag: "Plateforme" },
   {
     method: "POST",
     path: "/v1/plateforme/templates",
-    summary: "Créer un template (nom, description, typesParametres)",
+    get summary() { return tr("Créer un template (nom, description, typesParametres)"); },
     auth: "jwt",
     tag: "Plateforme",
     successStatus: "201",
@@ -752,7 +737,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "PATCH",
     path: "/v1/plateforme/templates/{templateId}",
-    summary: "Modifier un template (champs partiels acceptés)",
+    get summary() { return tr("Modifier un template (champs partiels acceptés)"); },
     auth: "jwt",
     tag: "Plateforme",
     body: '{ "nom": "Véhicule flotte v2", "description": "Ajout capteur humidité" }',
@@ -760,16 +745,16 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/plateforme/templates/{templateId}",
-    summary: "Supprimer un template",
+    get summary() { return tr("Supprimer un template"); },
     auth: "jwt",
     tag: "Plateforme",
     successStatus: "204",
   },
-  { method: "GET", path: "/v1/plateforme/webhook", summary: "Configuration webhook actuelle", auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/webhook", get summary() { return tr("Configuration webhook actuelle"); }, auth: "jwt", tag: "Plateforme" },
   {
     method: "PATCH",
     path: "/v1/plateforme/webhook",
-    summary: "Configurer URL, secret, activation, relances et alerte email",
+    get summary() { return tr("Configurer URL, secret, activation, relances et alerte email"); },
     auth: "jwt",
     tag: "Plateforme",
     body: `{
@@ -780,13 +765,13 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   "alerteEmailApresEchec": true
 }`,
   },
-  { method: "POST", path: "/v1/plateforme/webhook/test", summary: "Tester l'URL webhook (succes/codeHttp/message)", auth: "jwt", tag: "Plateforme" },
-  { method: "GET", path: "/v1/plateforme/webhook/livraisons", summary: "Historique des livraisons", auth: "jwt", tag: "Plateforme" },
-  { method: "GET", path: "/v1/plateforme/cles-api", summary: "Lister les clés API (gf_org_…, valeur masquée)", auth: "jwt", tag: "Plateforme" },
+  { method: "POST", path: "/v1/plateforme/webhook/test", get summary() { return tr("Tester l'URL webhook (succes/codeHttp/message)"); }, auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/webhook/livraisons", get summary() { return tr("Historique des livraisons"); }, auth: "jwt", tag: "Plateforme" },
+  { method: "GET", path: "/v1/plateforme/cles-api", get summary() { return tr("Lister les clés API (gf_org_…, valeur masquée)"); }, auth: "jwt", tag: "Plateforme" },
   {
     method: "POST",
     path: "/v1/plateforme/cles-api",
-    summary: "Créer une clé API (nom requis ; cleComplete visible une seule fois)",
+    get summary() { return tr("Créer une clé API (nom requis ; cleComplete visible une seule fois)"); },
     auth: "jwt",
     tag: "Plateforme",
     successStatus: "201",
@@ -795,7 +780,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "DELETE",
     path: "/v1/plateforme/cles-api/{keyId}",
-    summary: "Révoquer une clé API",
+    get summary() { return tr("Révoquer une clé API"); },
     auth: "jwt",
     tag: "Plateforme",
     successStatus: "204",
@@ -807,31 +792,30 @@ const SECURITY_SCHEMES = {
     type: "http",
     scheme: "bearer",
     bearerFormat: "JWT",
-    description: "Jeton obtenu via POST /v1/auth/login.",
+    get description() { return tr("Jeton obtenu via POST /v1/auth/login."); },
   },
   platformApiKey: {
     type: "apiKey",
     in: "header",
     name: "X-Platform-Api-Key",
-    description:
-      "Clé de plateforme (préfixe gf_org_) créée via POST /v1/plateforme/cles-api. Le filtre ne l'honore que si la valeur commence par gf_org_.",
+    get description() { return tr("Clé de plateforme (préfixe gf_org_) créée via POST /v1/plateforme/cles-api. Le filtre ne l'honore que si la valeur commence par gf_org_."); },
   },
   platformBearer: {
     type: "http",
     scheme: "bearer",
-    description: "Variante : Authorization: Bearer gf_org_… (même clé de plateforme).",
+    get description() { return tr("Variante : Authorization: Bearer gf_org_… (même clé de plateforme)."); },
   },
   deviceApiKey: {
     type: "apiKey",
     in: "header",
     name: "X-Api-Key",
-    description: "Clé dispositif (préfixe dev_), fournie par GET /v1/objets/{objetId}/appareil.",
+    get description() { return tr("Clé dispositif (préfixe dev_), fournie par GET /v1/objets/{objetId}/appareil."); },
   },
   deviceApiKeyQuery: {
     type: "apiKey",
     in: "query",
     name: "apiKey",
-    description: "Variante : ?apiKey=dev_… pour les clients qui ne peuvent pas définir d'en-tête.",
+    get description() { return tr("Variante : ?apiKey=dev_… pour les clients qui ne peuvent pas définir d'en-tête."); },
   },
 } as const;
 
@@ -893,18 +877,18 @@ export function buildOpenApiDocument({ baseUrl, title, version }: OpenApiOptions
     const success = endpoint.successStatus ?? "200";
     const responses: Record<string, unknown> = {
       [success]: {
-        description: success === "204" ? "Succès, sans contenu" : "Succès",
+        description: success === "204" ? tr("Succès, sans contenu") : tr("Succès"),
       },
     };
     // Un DELETE en 204 n'a ni corps ni erreurs de validation de corps.
     if (success !== "204") {
-      responses["400"] = { description: "Requête invalide (corps ou paramètres)" };
+      responses["400"] = { description: tr("Requête invalide (corps ou paramètres)") };
     }
-    responses["401"] = { description: "Jeton ou clé absent, invalide ou expiré" };
-    responses["403"] = { description: "Droits insuffisants" };
-    responses["404"] = { description: "Ressource introuvable" };
-    responses["409"] = { description: "Conflit (doublon)" };
-    responses["500"] = { description: "Erreur serveur" };
+    responses["401"] = { description: tr("Jeton ou clé absent, invalide ou expiré") };
+    responses["403"] = { description: tr("Droits insuffisants") };
+    responses["404"] = { description: tr("Ressource introuvable") };
+    responses["409"] = { description: tr("Conflit (doublon)") };
+    responses["500"] = { description: tr("Erreur serveur") };
 
     const operation: Record<string, unknown> = {
       summary: endpoint.summary,
@@ -958,14 +942,14 @@ export function buildOpenApiDocument({ baseUrl, title, version }: OpenApiOptions
   return {
     openapi: "3.1.0",
     info: {
-      title: title ?? "Yowfencer API",
+      title: title ?? tr("Yowfencer API"),
       version: version ?? "1.0.0",
       description:
-        "API REST de supervision temps réel : objets connectés, paramètres, règles d'alerte, mesures et webhooks. Les erreurs /v1 suivent l'enveloppe { message, code, statut, details }.",
-      license: { name: "Propriétaire" },
+        tr("API REST de supervision temps réel : objets connectés, paramètres, règles d'alerte, mesures et webhooks. Les erreurs /v1 suivent l'enveloppe { message, code, statut, details }."),
+      license: { name: tr("Propriétaire") },
     },
     // Les chemins incluent déjà `/v1`, donc l'URL de serveur doit être la racine.
-    servers: [{ url: toServerUrl(baseUrl), description: "Serveur Yowfencer (les chemins incluent /v1)" }],
+    servers: [{ url: toServerUrl(baseUrl), description: tr("Serveur Yowfencer (les chemins incluent /v1)") }],
     tags,
     paths,
     components: {
@@ -983,24 +967,24 @@ export function buildOpenApiDocument({ baseUrl, title, version }: OpenApiOptions
         ConfigurationString: RULE_SCHEMAS.ConfigurationString,
         // ── Enveloppe d'erreur ──────────────────────────────────────────────
         ErrorEnvelope: {
-          description: "Enveloppe commune à toutes les erreurs /v1.",
+          description: tr("Enveloppe commune à toutes les erreurs /v1."),
           type: "object",
           properties: {
-            message: { type: "string", description: "Description lisible." },
-            code:    { type: "string", description: "BAD_REQUEST | VALIDATION_ERROR | AUTHENTICATION_ERROR | INTERNAL_ERROR | <NOM_STATUT_HTTP>" },
-            statut:  { type: "integer", description: "Code HTTP." },
-            details: { type: "object", additionalProperties: { type: "array", items: { type: "string" } }, description: "Champs en erreur → liste de messages (validation uniquement)." },
+            message: { type: "string", description: tr("Description lisible.") },
+            code:    { type: "string", description: tr("BAD_REQUEST | VALIDATION_ERROR | AUTHENTICATION_ERROR | INTERNAL_ERROR | <NOM_STATUT_HTTP>") },
+            statut:  { type: "integer", description: tr("Code HTTP.") },
+            details: { type: "object", additionalProperties: { type: "array", items: { type: "string" } }, description: tr("Champs en erreur → liste de messages (validation uniquement).") },
           },
-          example: { message: "Le champ email est invalide.", code: "VALIDATION_ERROR", statut: 400, details: { email: ["format invalide"] } },
+          example: { message: tr("Le champ email est invalide."), code: "VALIDATION_ERROR", statut: 400, details: { email: [tr("format invalide")] } },
         },
         // ── Réponse mesure ──────────────────────────────────────────────────
         MeasurementResponse: {
-          description: "Réponse à POST /v1/mesures/{objetId}.",
+          description: tr("Réponse à POST /v1/mesures/{objetId}."),
           type: "object",
           properties: {
             accepte:              { type: "boolean" },
             mesureId:             { type: "string", format: "uuid" },
-            alertesDeclenchees:   { type: "integer", description: "Nombre d'alertes créées par le moteur de règles." },
+            alertesDeclenchees:   { type: "integer", description: tr("Nombre d'alertes créées par le moteur de règles.") },
           },
         },
       },
@@ -1016,8 +1000,8 @@ export function buildOpenApiJson(options: OpenApiOptions): string {
 const AUTH_LABEL: Record<DocEndpoint["auth"], string> = {
   none: "Aucune",
   jwt: "JWT (Bearer)",
-  platform: "Clé plateforme (X-Platform-Api-Key ou Bearer gf_org_…)",
-  device: "Clé dispositif (X-Api-Key ou ?apiKey=)",
+  get platform() { return tr("Clé plateforme (X-Platform-Api-Key ou Bearer gf_org_…)"); },
+  get device() { return tr("Clé dispositif (X-Api-Key ou ?apiKey=)"); },
 };
 
 /** Produit la documentation en Markdown, groupée par domaine fonctionnel. */
@@ -1026,23 +1010,23 @@ export function buildMarkdown(options: OpenApiOptions): string {
   const now = new Date().toISOString().slice(0, 10);
   const lines: string[] = [];
 
-  lines.push(`# ${title ?? "Yowfencer API"} — Référence`);
+  lines.push(`# ${title ?? tr("Yowfencer API")} — Référence`);
   lines.push("");
   lines.push(`Version : ${version ?? "1.0.0"}  `);
-  lines.push(`Exportée le : ${now}  `);
-  lines.push(`URL de base : \`${toServerUrl(baseUrl)}\` (les chemins ci-dessous incluent le préfixe \`/v1\`)`);
+  lines.push(tr("Exportée le : {0}  ", now));
+  lines.push(tr("URL de base : `{0}` (les chemins ci-dessous incluent le préfixe `/v1`)", toServerUrl(baseUrl)));
   lines.push("");
   // Les schémas sont présentés une seule fois, en préambule. La section
   // fonctionnelle « Authentification » qui suit ne liste que les routes.
   lines.push("## Schémas d'authentification");
   lines.push("");
-  lines.push("| Type | Mécanisme |");
+  lines.push(tr("| Type | Mécanisme |"));
   lines.push("|---|---|");
-  lines.push("| JWT utilisateur | `Authorization: Bearer <jwt>` — obtenu via `POST /v1/auth/login` |");
-  lines.push("| Clé plateforme | `X-Platform-Api-Key: gf_org_…` ou `Authorization: Bearer gf_org_…` — créée via `POST /v1/plateforme/cles-api` (valeur complète visible une seule fois) |");
-  lines.push("| Clé dispositif | `X-Api-Key: dev_…` ou `?apiKey=dev_…` — fournie par `GET /v1/objets/{objetId}/appareil` |");
+  lines.push(tr("| JWT utilisateur | `Authorization: Bearer <jwt>` — obtenu via `POST /v1/auth/login` |"));
+  lines.push(tr("| Clé plateforme | `X-Platform-Api-Key: gf_org_…` ou `Authorization: Bearer gf_org_…` — créée via `POST /v1/plateforme/cles-api` (valeur complète visible une seule fois) |"));
+  lines.push(tr("| Clé dispositif | `X-Api-Key: dev_…` ou `?apiKey=dev_…` — fournie par `GET /v1/objets/{objetId}/appareil` |"));
   lines.push("");
-  lines.push("Les erreurs de la façade `/v1` renvoient `{ \"message\", \"code\", \"statut\", \"details\" }`.");
+  lines.push(tr("Les erreurs de la façade `/v1` renvoient `{ \"message\", \"code\", \"statut\", \"details\" }`."));
   lines.push("");
 
   const tags = Array.from(new Set(API_DOC_ENDPOINTS.map((e) => e.tag)));
@@ -1054,27 +1038,27 @@ export function buildMarkdown(options: OpenApiOptions): string {
     if (tag === "Plateforme") {
       lines.push("### Workflow B2B — séquence recommandée");
       lines.push("");
-      lines.push("1. `POST /v1/auth/register` avec `nomPlateforme`, `secteurActivite`, `prenomAdmin`, `nomAdmin` (un compte est « plateforme » dès que `nomPlateforme` est renseigné) → vérifier l'email");
+      lines.push(tr("1. `POST /v1/auth/register` avec `nomPlateforme`, `secteurActivite`, `prenomAdmin`, `nomAdmin` (un compte est « plateforme » dès que `nomPlateforme` est renseigné) → vérifier l'email"));
       lines.push("2. `POST /v1/auth/login` → JWT");
-      lines.push("3. `POST /v1/plateforme/templates` → templateId (réutilisable)");
-      lines.push("4. `POST /v1/plateforme/cles-api` → `cleComplete` (gf_org_…, visible une seule fois, stocker côté serveur)");
+      lines.push(tr("3. `POST /v1/plateforme/templates` → templateId (réutilisable)"));
+      lines.push(tr("4. `POST /v1/plateforme/cles-api` → `cleComplete` (gf_org_…, visible une seule fois, stocker côté serveur)"));
       lines.push("5. `POST /v1/instances` avec `X-Platform-Api-Key: gf_org_…` → `objetId` + `dispositif.cleAPI` (dev_…)");
-      lines.push("6. `GET /v1/objets/{objetId}/parametres` avec JWT → `parametreId` pour chaque paramètre");
-      lines.push("7. `PATCH /v1/objets/{objetId}/appareil` → modifier `transmissionIntervalSeconds` si besoin");
-      lines.push("8. `POST /v1/mesures/{objetId}` avec `X-Api-Key: dev_…` → envoyer des mesures");
-      lines.push("9. `PATCH /v1/plateforme/webhook` → recevoir les alertes en temps réel");
+      lines.push(tr("6. `GET /v1/objets/{objetId}/parametres` avec JWT → `parametreId` pour chaque paramètre"));
+      lines.push(tr("7. `PATCH /v1/objets/{objetId}/appareil` → modifier `transmissionIntervalSeconds` si besoin"));
+      lines.push(tr("8. `POST /v1/mesures/{objetId}` avec `X-Api-Key: dev_…` → envoyer des mesures"));
+      lines.push(tr("9. `PATCH /v1/plateforme/webhook` → recevoir les alertes en temps réel"));
       lines.push("");
-      lines.push("> **Sécurité** : ne jamais exposer `gf_org_…` côté client. `dev_…` est destiné aux capteurs/apps mobiles.");
+      lines.push(tr("> **Sécurité** : ne jamais exposer `gf_org_…` côté client. `dev_…` est destiné aux capteurs/apps mobiles."));
       lines.push("");
     }
 
     // Résumé narratif pour la section Instanciation
     if (tag === "Instanciation") {
-      lines.push("Les paramètres passés dans `parametres[]` sont créés sur l'objet à l'instanciation.");
-      lines.push("Si la liste est vide, l'objet hérite des paramètres et règles du template. Les paramètres fournis surchargent ceux du template portant le même nom.");
+      lines.push(tr("Les paramètres passés dans `parametres[]` sont créés sur l'objet à l'instanciation."));
+      lines.push(tr("Si la liste est vide, l'objet hérite des paramètres et règles du template. Les paramètres fournis surchargent ceux du template portant le même nom."));
       lines.push("");
     }
-    lines.push("| Méthode | Chemin | Description | Succès | Authentification |");
+    lines.push(tr("| Méthode | Chemin | Description | Succès | Authentification |"));
     lines.push("|---|---|---|---|---|");
     for (const endpoint of API_DOC_ENDPOINTS.filter((e) => e.tag === tag)) {
       lines.push(
@@ -1101,28 +1085,25 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("");
   lines.push("| Code | Signification |");
   lines.push("|---|---|");
-  lines.push("| 200 | Succès |");
-  lines.push("| 201 | Ressource créée |");
-  lines.push("| 204 | Succès sans contenu |");
-  lines.push("| 400 | Requête invalide (corps ou paramètres) |");
-  lines.push("| 401 | Jeton ou clé absent, invalide ou expiré |");
-  lines.push("| 403 | Droits insuffisants ou appareil inactif |");
-  lines.push("| 404 | Ressource introuvable |");
+  lines.push(tr("| 200 | Succès |"));
+  lines.push(tr("| 201 | Ressource créée |"));
+  lines.push(tr("| 204 | Succès sans contenu |"));
+  lines.push(tr("| 400 | Requête invalide (corps ou paramètres) |"));
+  lines.push(tr("| 401 | Jeton ou clé absent, invalide ou expiré |"));
+  lines.push(tr("| 403 | Droits insuffisants ou appareil inactif |"));
+  lines.push(tr("| 404 | Ressource introuvable |"));
   lines.push("| 409 | Conflit (doublon) |");
-  lines.push("| 413 | Fichier trop volumineux |");
-  lines.push("| 500 | Erreur serveur |");
+  lines.push(tr("| 413 | Fichier trop volumineux |"));
+  lines.push(tr("| 500 | Erreur serveur |"));
   lines.push("");
-  lines.push(`Total : ${API_DOC_ENDPOINTS.length} endpoints documentés.`);
+  lines.push(tr("Total : {0} endpoints documentés.", API_DOC_ENDPOINTS.length));
   lines.push("");
 
   // ── Section règles d'alerte ─────────────────────────────────────────────
   lines.push("## Règles d'alerte — référence des schémas");
   lines.push("");
   lines.push(
-    "Les règles sont passées dans le champ `regles[]` (NUMERIQUE) ou `configuration{}` " +
-    "(GEOSPATIAL, STRING) de chaque paramètre, à la création (`POST /v1/objets/{objetId}/parametres`) " +
-    "ou à l'instanciation (`POST /v1/instances` → `parametres[].regles`). " +
-    "Plusieurs règles peuvent coexister sur un même paramètre : chacune est évaluée indépendamment."
+    tr("Les règles sont passées dans le champ `regles[]` (NUMERIQUE) ou `configuration{}` (GEOSPATIAL, STRING) de chaque paramètre, à la création (`POST /v1/objets/{objetId}/parametres`) ou à l'instanciation (`POST /v1/instances` → `parametres[].regles`). Plusieurs règles peuvent coexister sur un même paramètre : chacune est évaluée indépendamment.")
   );
   lines.push("");
 
@@ -1134,8 +1115,8 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
   lines.push("| `type` | `\"SEUIL_SIMPLE\"` | ✓ | Discriminant. |");
-  lines.push("| `direction` | `\"min\" \\| \"max\"` | ✓ | `min` → alerte si valeur < seuil. `max` → alerte si valeur > seuil. |");
-  lines.push("| `valeur` | `number` | ✓ | Valeur numérique du seuil. |");
+  lines.push(tr("| `direction` | `\"min\" \\| \"max\"` | ✓ | `min` → alerte si valeur < seuil. `max` → alerte si valeur > seuil. |"));
+  lines.push(tr("| `valeur` | `number` | ✓ | Valeur numérique du seuil. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.SeuilSimple.example, null, 2));
@@ -1149,10 +1130,10 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
   lines.push("| `type` | `\"SEUIL_DYNAMIQUE\"` | ✓ | Discriminant. |");
-  lines.push("| `plagesHoraires[].heureDebut` | `\"HH:mm\"` | ✓ | Heure de début. |");
-  lines.push("| `plagesHoraires[].heureFin` | `\"HH:mm\"` | ✓ | Heure de fin. Si heureFin < heureDebut, la plage passe minuit. |");
-  lines.push("| `plagesHoraires[].valeurMin` | `number` | — | Alerte si valeur < valeurMin pendant cette plage. |");
-  lines.push("| `plagesHoraires[].valeurMax` | `number` | — | Alerte si valeur > valeurMax pendant cette plage. |");
+  lines.push(tr("| `plagesHoraires[].heureDebut` | `\"HH:mm\"` | ✓ | Heure de début. |"));
+  lines.push(tr("| `plagesHoraires[].heureFin` | `\"HH:mm\"` | ✓ | Heure de fin. Si heureFin < heureDebut, la plage passe minuit. |"));
+  lines.push(tr("| `plagesHoraires[].valeurMin` | `number` | — | Alerte si valeur < valeurMin pendant cette plage. |"));
+  lines.push(tr("| `plagesHoraires[].valeurMax` | `number` | — | Alerte si valeur > valeurMax pendant cette plage. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.SeuilDynamique.example, null, 2));
@@ -1166,9 +1147,9 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
   lines.push("| `type` | `\"TENDANCE\"` | ✓ | Discriminant. |");
-  lines.push("| `direction` | `\"HAUSSE\" \\| \"BAISSE\" \\| \"VARIATION\"` | ✓ | Sens de la variation surveillée. |");
-  lines.push("| `deltaValeur` | `number` | ✓ | Pourcentage de variation déclencheur (ex : 15 = 15 %). |");
-  lines.push("| `fenetreSecondes` | `number` | ✓ | Durée de la fenêtre glissante en secondes. |");
+  lines.push(tr("| `direction` | `\"HAUSSE\" \\| \"BAISSE\" \\| \"VARIATION\"` | ✓ | Sens de la variation surveillée. |"));
+  lines.push(tr("| `deltaValeur` | `number` | ✓ | Pourcentage de variation déclencheur (ex : 15 = 15 %). |"));
+  lines.push(tr("| `fenetreSecondes` | `number` | ✓ | Durée de la fenêtre glissante en secondes. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.Tendance.example, null, 2));
@@ -1182,10 +1163,10 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("");
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
-  lines.push("| `nom` | `string` | ✓ | Nom lisible (affiché dans les alertes). |");
-  lines.push("| `centre` | GeoJSON Point | ✓ | `coordinates = [longitude, latitude]`. |");
-  lines.push("| `rayonMetres` | `number` | ✓ | Rayon en mètres. |");
-  lines.push("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | `SORTIE` : alerte si l'objet quitte. `ENTREE` : alerte si l'objet entre. |");
+  lines.push(tr("| `nom` | `string` | ✓ | Nom lisible (affiché dans les alertes). |"));
+  lines.push(tr("| `centre` | GeoJSON Point | ✓ | `coordinates = [longitude, latitude]`. |"));
+  lines.push(tr("| `rayonMetres` | `number` | ✓ | Rayon en mètres. |"));
+  lines.push(tr("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | `SORTIE` : alerte si l'objet quitte. `ENTREE` : alerte si l'objet entre. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.ZoneCercle.example, null, 2));
@@ -1198,9 +1179,9 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("");
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
-  lines.push("| `nom` | `string` | ✓ | Nom lisible. |");
-  lines.push("| `polygone` | GeoJSON Polygon | ✓ | `coordinates[0]` = tableau de points `[lng, lat]`, fermé (premier = dernier). |");
-  lines.push("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | Même logique que zonesCercle. |");
+  lines.push(tr("| `nom` | `string` | ✓ | Nom lisible. |"));
+  lines.push(tr("| `polygone` | GeoJSON Polygon | ✓ | `coordinates[0]` = tableau de points `[lng, lat]`, fermé (premier = dernier). |"));
+  lines.push(tr("| `regles[].type` | `\"ENTREE\" \\| \"SORTIE\"` | ✓ | Même logique que zonesCercle. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.ZonePolygone.example, null, 2));
@@ -1213,9 +1194,9 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("");
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
-  lines.push("| `nom` | `string` | ✓ | Nom du trajet. |");
-  lines.push("| `toleranceMetres` | `number` | ✓ | Distance maximale autorisée par rapport à la ligne. |");
-  lines.push("| `ligne` | GeoJSON LineString | ✓ | Suite de points `[longitude, latitude]` définissant l'itinéraire. |");
+  lines.push(tr("| `nom` | `string` | ✓ | Nom du trajet. |"));
+  lines.push(tr("| `toleranceMetres` | `number` | ✓ | Distance maximale autorisée par rapport à la ligne. |"));
+  lines.push(tr("| `ligne` | GeoJSON LineString | ✓ | Suite de points `[longitude, latitude]` définissant l'itinéraire. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.TrajetPredefini.example, null, 2));
@@ -1229,8 +1210,8 @@ export function buildMarkdown(options: OpenApiOptions): string {
   lines.push("");
   lines.push("| Champ | Type | Requis | Description |");
   lines.push("|---|---|---|---|");
-  lines.push("| `valeursAutorisees` | `string[]` | ✓ | Liste exhaustive des valeurs acceptées. Toute valeur absente → 400. |");
-  lines.push("| `valeursDeclenchantes` | `string[]` | — | Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive. |");
+  lines.push(tr("| `valeursAutorisees` | `string[]` | ✓ | Liste exhaustive des valeurs acceptées. Toute valeur absente → 400. |"));
+  lines.push(tr("| `valeursDeclenchantes` | `string[]` | — | Sous-ensemble qui déclenche une alerte immédiate. Si absent : surveillance passive. |"));
   lines.push("");
   lines.push("```json");
   lines.push(JSON.stringify(RULE_SCHEMAS.ConfigurationString.example, null, 2));

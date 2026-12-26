@@ -7,6 +7,7 @@
  * Requirements: 1.1, 1.2, 1.6, 18.1, 18.4
  */
 
+import { tr } from "@/i18n/tr";
 import apiClient from "./api-client";
 import { authenticateTestAccount, getTestUserFromToken } from "./test-accounts";
 import type {
@@ -84,13 +85,13 @@ function normaliserErreur(err: unknown): ErreurApi {
       message:
         typeof e.message === "string"
           ? e.message
-          : "Une erreur inattendue s'est produite.",
+          : tr("Une erreur inattendue s'est produite."),
       code: typeof e.code === "string" ? e.code : undefined,
       statut: typeof e.status === "number" ? e.status : undefined,
       details: e.details as ErreurApi["details"],
     };
   }
-  return { message: "Une erreur inattendue s'est produite." };
+  return { message: tr("Une erreur inattendue s'est produite.") };
 }
 
 // ---------------------------------------------------------------------------

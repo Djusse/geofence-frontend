@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useState, useMemo, useEffect } from "react";
 import { Activity, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import {
@@ -85,7 +86,7 @@ export function MeasurementHistoryPanel({
   const isLoading = selectedParamId !== "" && settled?.key !== requestKey;
   const error =
     settled?.key === requestKey && settled.failed
-      ? (mh.loadError ?? "Impossible de charger l'historique.")
+      ? (mh.loadError ?? tr("Impossible de charger l'historique."))
       : null;
   const loadMeasurements = () => setReloadId((id) => id + 1);
 
@@ -371,7 +372,7 @@ export function MeasurementHistoryPanel({
                 className="h-8 w-8 p-0"
                 onClick={loadMeasurements}
                 disabled={isLoading}
-                aria-label="Actualiser"
+                aria-label={tr("Actualiser")}
               >
                 <RefreshCw
                   className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
@@ -410,7 +411,7 @@ export function MeasurementHistoryPanel({
             <div className="mt-3 p-3 rounded-lg border bg-muted/20 text-xs space-y-2">
               <div className="font-semibold text-muted-foreground flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                Règles de surveillance configurées :
+                {tr("Règles de surveillance configurées :")}
               </div>
               
               {/* String parameter configuration */}
@@ -418,7 +419,7 @@ export function MeasurementHistoryPanel({
                 <div className="flex flex-col gap-1.5">
                   {fullParam.configuration.valeursAutorisees && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-muted-foreground">Valeurs normales :</span>
+                      <span className="text-muted-foreground">{tr("Valeurs normales :")}</span>
                       {fullParam.configuration.valeursAutorisees
                         .filter((val: string) => !fullParam.configuration.valeursDeclenchantes?.includes(val))
                         .map((val: string) => (
@@ -434,7 +435,7 @@ export function MeasurementHistoryPanel({
                   )}
                   {fullParam.configuration.valeursDeclenchantes && fullParam.configuration.valeursDeclenchantes.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-muted-foreground">Valeurs d&apos;alerte :</span>
+                      <span className="text-muted-foreground">{tr("Valeurs d'alerte :")}</span>
                       {fullParam.configuration.valeursDeclenchantes.map((val: string) => (
                         <Badge
                           key={val}
@@ -453,11 +454,11 @@ export function MeasurementHistoryPanel({
               {fullParam.type === TypeParametre.NUMERIQUE && Array.isArray(fullParam.regles) && (
                 <div className="flex flex-wrap gap-3">
                   {fullParam.regles.length === 0 ? (
-                    <span className="text-muted-foreground italic">Aucun seuil défini pour ce paramètre.</span>
+                    <span className="text-muted-foreground italic">{tr("Aucun seuil défini pour ce paramètre.")}</span>
                   ) : (
                     fullParam.regles.map((r, idx) => {
                       if (r.type === "SEUIL_SIMPLE") {
-                        const directionLabel = r.direction === "min" ? "inférieur à" : "supérieur à";
+                        const directionLabel = r.direction === "min" ? tr("inférieur à") : tr("supérieur à");
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
                             <span className="text-muted-foreground capitalize">{r.direction} :</span>
@@ -469,7 +470,7 @@ export function MeasurementHistoryPanel({
                                   : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
                               }`}
                             >
-                              Alerte si {directionLabel} {r.valeur} ({r.severite})
+                              {tr("Alerte si ")}{directionLabel} {r.valeur} ({r.severite})
                             </Badge>
                           </div>
                         );
@@ -477,9 +478,9 @@ export function MeasurementHistoryPanel({
                       if (r.type === "SEUIL_DYNAMIQUE") {
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Seuils dynamiques :</span>
+                            <span className="text-muted-foreground">{tr("Seuils dynamiques :")}</span>
                             <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20">
-                              {r.plagesHoraires?.length || 0} plages horaires définies
+                              {r.plagesHoraires?.length || 0}{tr(" plages horaires définies")}
                             </Badge>
                           </div>
                         );
@@ -487,9 +488,9 @@ export function MeasurementHistoryPanel({
                       if (r.type === "TENDANCE") {
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Tendance :</span>
+                            <span className="text-muted-foreground">{tr("Tendance :")}</span>
                             <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20">
-                              {r.direction === "hausse" ? "Hausse" : r.direction === "baisse" ? "Baisse" : "Variation"} de {r.deltaValeur}% sur {r.fenetreSecondes / 60} min
+                              {tr("{0} de {1} % sur {2} min", r.direction === "hausse" ? tr("Hausse") : r.direction === "baisse" ? tr("Baisse") : tr("Variation"), r.deltaValeur, r.fenetreSecondes / 60)}
                             </Badge>
                           </div>
                         );
@@ -508,7 +509,7 @@ export function MeasurementHistoryPanel({
           {isLoading && (
             <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
               <Loader2 className="size-5 animate-spin" />
-              <span className="text-sm">{mh.loading ?? "Chargement..."}</span>
+              <span className="text-sm">{mh.loading ?? tr("Chargement…")}</span>
             </div>
           )}
 
@@ -523,7 +524,7 @@ export function MeasurementHistoryPanel({
                 onClick={loadMeasurements}
               >
                 <RefreshCw className="size-3.5 mr-1.5" />
-                Réessayer
+                {tr("Réessayer")}
               </Button>
             </div>
           )}
@@ -536,7 +537,7 @@ export function MeasurementHistoryPanel({
               <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                 <Activity className="size-8 opacity-30" />
                 <p className="text-sm">
-                  {mh.noData ?? "Aucune mesure sur cette période."}
+                  {mh.noData ?? tr("Aucune mesure sur cette période.")}
                 </p>
               </div>
             )}
@@ -579,7 +580,7 @@ export function MeasurementHistoryPanel({
                   <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                     <Activity className="size-8 opacity-30" />
                     <p className="text-sm">
-                      {mh.noData ?? "Aucune mesure sur cette période."}
+                      {mh.noData ?? tr("Aucune mesure sur cette période.")}
                     </p>
                   </div>
                 ) : (
@@ -622,7 +623,7 @@ export function MeasurementHistoryPanel({
                                       variant="outline"
                                       className="text-[10px] bg-destructive/10 text-destructive border-destructive/20"
                                     >
-                                      Alerte
+                                      {tr("Alerte")}
                                     </Badge>
                                   ) : (
                                     <Badge

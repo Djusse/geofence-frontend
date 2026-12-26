@@ -6,7 +6,32 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/**
+ * Base UI affiche la valeur brute (« all », un identifiant...) tant qu'il ne connaît pas les
+ * libellés : on les lit dans les `SelectItem` fournis en enfants.
+ */
+function itemsFrom(children: React.ReactNode): { value: unknown; label: React.ReactNode }[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<{ value?: unknown; children?: React.ReactNode }>(child)) return []
+    if (child.type === SelectItem) return [{ value: child.props.value, label: child.props.children }]
+    return itemsFrom(child.props.children)
+  })
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>({
+  items,
+  children,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  return (
+    <SelectPrimitive.Root
+      items={items ?? (itemsFrom(children) as SelectPrimitive.Root.Props<Value, Multiple>["items"])}
+      {...props}
+    >
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

@@ -8,6 +8,7 @@
  * Elle est envoyée au backend via PATCH /v1/objets/{objetId}/appareil.
  */
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { Cpu, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export function HardwareDeviceForm({
     e.preventDefault();
     const trimmed = cleActivation.trim();
     if (!trimmed) {
-      setError("La clé d'activation est requise.");
+      setError(tr("La clé d'activation est requise."));
       return;
     }
 
@@ -70,7 +71,7 @@ export function HardwareDeviceForm({
       const apiErr = err as { response?: { data?: { message?: string } } };
       setError(
         apiErr?.response?.data?.message ??
-          "Impossible d'associer le dispositif. Vérifiez la clé et réessayez."
+          tr("Impossible d'associer le dispositif. Vérifiez la clé et réessayez.")
       );
     } finally {
       setIsLoading(false);
@@ -86,10 +87,10 @@ export function HardwareDeviceForm({
           </div>
           <div>
             <CardTitle className="text-sm">
-              {isAssociated ? "Modifier le dispositif physique" : "Associer un dispositif physique"}
+              {isAssociated ? tr("Modifier le dispositif physique") : tr("Associer un dispositif physique")}
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              Saisissez la clé d&apos;activation imprimée sur l&apos;étiquette de votre boîtier.
+              {tr("Saisissez la clé d'activation imprimée sur l'étiquette de votre boîtier.")}
             </CardDescription>
           </div>
         </div>
@@ -101,7 +102,7 @@ export function HardwareDeviceForm({
           {isAssociated && currentKey && (
             <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
               <CheckCircle2 className="size-3.5 text-green-600 shrink-0" aria-hidden />
-              <span className="text-muted-foreground">Dispositif actuel :</span>
+              <span className="text-muted-foreground">{tr("Dispositif actuel :")}</span>
               <code className="font-mono font-medium">{currentKey}</code>
             </div>
           )}
@@ -109,11 +110,11 @@ export function HardwareDeviceForm({
           {/* Champ de saisie */}
           <div className="space-y-1.5">
             <Label htmlFor="cle-activation" className="text-sm">
-              Clé d&apos;activation <span className="text-destructive">*</span>
+              {tr("Clé d'activation ")}<span className="text-destructive">*</span>
             </Label>
             <Input
               id="cle-activation"
-              placeholder="Ex : GF-XXXX-XXXX-XXXX"
+              placeholder={tr("Ex : GF-XXXX-XXXX-XXXX")}
               value={cleActivation}
               onChange={(e) => {
                 setCleActivation(e.target.value);
@@ -129,7 +130,7 @@ export function HardwareDeviceForm({
               spellCheck={false}
             />
             <p className="text-xs text-muted-foreground">
-              Clé unique imprimée sur l&apos;étiquette de votre boîtier ou sonde.
+              {tr("Clé unique imprimée sur l'étiquette de votre boîtier ou sonde.")}
             </p>
           </div>
 
@@ -146,7 +147,7 @@ export function HardwareDeviceForm({
             <Alert className="border-green-500/40 bg-green-500/5 py-2">
               <CheckCircle2 className="size-4 text-green-600" aria-hidden />
               <AlertDescription className="text-xs text-green-700 dark:text-green-400">
-                Dispositif associé avec succès.
+                {tr("Dispositif associé avec succès.")}
               </AlertDescription>
             </Alert>
           )}
@@ -160,12 +161,12 @@ export function HardwareDeviceForm({
             {isLoading ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden />
-                Association en cours…
+                {tr("Association en cours…")}
               </>
             ) : (
               <>
                 <Cpu className="size-4" aria-hidden />
-                {isAssociated ? "Modifier le dispositif" : "Associer le dispositif"}
+                {isAssociated ? tr("Modifier le dispositif") : tr("Associer le dispositif")}
               </>
             )}
           </Button>

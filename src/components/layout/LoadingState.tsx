@@ -9,6 +9,7 @@
  * Requirements: 13.1, 13.5, 13.6
  */
 
+import { tr } from "@/i18n/tr";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -33,7 +34,7 @@ export function DashboardSkeleton({
         className
       )}
       aria-busy="true"
-      aria-label="Chargement des statistiques…"
+      aria-label={tr("Chargement des statistiques…")}
     >
       {Array.from({ length: count }).map((_, i) => (
         <div
@@ -76,7 +77,7 @@ export function ListSkeleton({
     <div
       className={cn("w-full overflow-hidden rounded-lg border border-border", className)}
       aria-busy="true"
-      aria-label="Chargement de la liste…"
+      aria-label={tr("Chargement de la liste…")}
     >
       {/* Header row */}
       <div className="flex gap-4 border-b border-border bg-muted/50 px-4 py-3">
@@ -114,7 +115,7 @@ interface PageSpinnerProps {
 }
 
 export function PageSpinner({
-  label = "Chargement…",
+  label = tr("Chargement…"),
   className,
 }: PageSpinnerProps) {
   return (

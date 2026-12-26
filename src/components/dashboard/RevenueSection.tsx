@@ -8,6 +8,7 @@
  * Quand plusieurs devises coexistent, chaque devise a son propre bloc indépendant.
  */
 
+import { tr } from "@/i18n/tr";
 import { useMemo } from "react";
 import { Banknote, TrendingUp, type LucideIcon } from "lucide-react";
 import {
@@ -228,7 +229,7 @@ function TrancheSection({ tranche, locale, showCurrencyLabel }: TrancheSectionPr
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Répartition par plan
+              {tr("Répartition par plan")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -240,8 +241,9 @@ function TrancheSection({ tranche, locale, showCurrencyLabel }: TrancheSectionPr
                   </p>
                   <p className="text-sm font-medium">{plan.plan}</p>
                   <p className="text-xs text-muted-foreground">
-                    {plan.abonnementsActifs} abonnement
-                    {plan.abonnementsActifs !== 1 ? "s" : ""}
+                    {plan.abonnementsActifs !== 1
+                      ? tr("{0} abonnements", plan.abonnementsActifs)
+                      : tr("{0} abonnement", plan.abonnementsActifs)}
                   </p>
                 </div>
               ))}

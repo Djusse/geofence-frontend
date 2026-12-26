@@ -5,6 +5,7 @@
  * Étapes : Objet → Paramètres → Dispositif
  */
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -127,8 +128,8 @@ export function ObjectSetupWizard() {
         const limit = limitMatch ? limitMatch[1] : null;
         setErreurGlobale(
           limit
-            ? `Votre plan d'abonnement ne vous permet pas d'avoir plus de ${limit} objet(s). Veuillez mettre à niveau votre abonnement.`
-            : "Vous avez atteint la limite d'objets autorisés par votre plan d'abonnement."
+            ? tr("Votre plan d'abonnement ne vous permet pas d'avoir plus de {0} objet(s). Veuillez mettre à niveau votre abonnement.", limit)
+            : tr("Vous avez atteint la limite d'objets autorisés par votre plan d'abonnement.")
         );
       } else {
         setErreurGlobale(w.errors.createFailed);
@@ -449,11 +450,9 @@ export function ObjectSetupWizard() {
                   pour que le QR les intègre correctement. */}
               {deviceMode === "mobile" && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-1.5">
-                  <p className="text-sm font-medium text-primary">Application mobile sélectionnée</p>
+                  <p className="text-sm font-medium text-primary">{tr("Application mobile sélectionnée")}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    L&apos;intervalle d&apos;envoi de <strong>{transmissionInterval} s</strong> sera appliqué au dispositif.
-                    Le QR code d&apos;appairage sera disponible dans l&apos;onglet <strong>Appareil</strong> de votre objet,
-                    une fois les paramètres configurés — il les intégrera automatiquement.
+                    {tr("L'intervalle d'envoi de ")}<strong>{transmissionInterval} s</strong>{tr(" sera appliqué au dispositif. Le QR code d'appairage sera disponible dans l'onglet ")}<strong>{tr("Appareil")}</strong>{tr(" de votre objet, une fois les paramètres configurés — il les intégrera automatiquement.")}
                   </p>
                 </div>
               )}
@@ -480,7 +479,7 @@ export function ObjectSetupWizard() {
               onClick={terminerConfiguration}
               className="gap-1.5"
               disabled={deviceMode === null}
-              title={deviceMode === null ? "Choisissez d'abord un mode de dispositif" : undefined}
+              title={deviceMode === null ? tr("Choisissez d'abord un mode de dispositif") : undefined}
             >
               {w.step3.finish}
               <ArrowRight className="size-4" aria-hidden />

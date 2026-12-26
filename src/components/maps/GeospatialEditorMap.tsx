@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useEffect } from "react";
 import "leaflet/dist/leaflet.css";
 import {
@@ -142,11 +143,11 @@ export function GeospatialEditorMap({
       {mode !== "view" && (
         <div className="pointer-events-none absolute bottom-2 left-2 right-2 z-[1000] rounded-lg bg-background/90 px-3 py-2 text-center text-xs text-muted-foreground backdrop-blur">
           {mode === "cercle" &&
-            "Cliquez sur la carte pour placer le centre du cercle."}
+            tr("Cliquez sur la carte pour placer le centre du cercle.")}
           {mode === "polygone" &&
-            "Cliquez pour ajouter des points au polygone (minimum 3)."}
+            tr("Cliquez pour ajouter des points au polygone (minimum 3).")}
           {mode === "trajet" &&
-            "Cliquez pour ajouter des points de passage dans l'ordre du trajet."}
+            tr("Cliquez pour ajouter des points de passage dans l'ordre du trajet.")}
         </div>
       )}
     </div>

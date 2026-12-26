@@ -5,6 +5,7 @@
  * Requirements: 4.8, 16.2, 18.3
  */
 
+import { intlLocale, tr } from "@/i18n/tr";
 import type {
   ValeurMesure,
   RegleAlerteNumerique,
@@ -35,9 +36,9 @@ export function formatValeurMesure(valeur: ValeurMesure, unite?: string): string
  * @param dateStr ISO 8601 date string.
  * @param locale  Locale string (default: "fr-FR").
  */
-export function formatDate(dateStr: string, locale: string = "fr-FR"): string {
+export function formatDate(dateStr: string, locale: string = intlLocale()): string {
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return "Date invalide";
+  if (isNaN(d.getTime())) return tr("Date invalide");
   return d.toLocaleDateString(locale, {
     day: "numeric",
     month: "long",
@@ -100,34 +101,34 @@ export function alerteToDisplayMessage(alerte: Alerte): string {
   switch (type) {
     case TypeAlerte.SEUIL: {
       const d = donnees as { valeurMesuree: number; valeurSeuil: number; direction: "min" | "max" };
-      const direction = d.direction === "min" ? "en dessous du seuil minimum" : "au-dessus du seuil maximum";
-      return `Valeur mesurée (${d.valeurMesuree}) ${direction} (${d.valeurSeuil}).`;
+      const direction = d.direction === "min" ? tr("en dessous du seuil minimum") : tr("au-dessus du seuil maximum");
+      return tr("Valeur mesurée ({0}) {1} ({2}).", d.valeurMesuree, direction, d.valeurSeuil);
     }
     case TypeAlerte.ZONE: {
       const d = donnees as { evenement: string; nomZone: string };
       const evenements: Record<string, string> = {
-        entree: "Entrée dans la zone",
-        sortie: "Sortie de la zone",
-        interieur: "Présence à l'intérieur de la zone",
-        exterieur: "Présence à l'extérieur de la zone",
+        entree: tr("Entrée dans la zone"),
+        sortie: tr("Sortie de la zone"),
+        interieur: tr("Présence à l'intérieur de la zone"),
+        exterieur: tr("Présence à l'extérieur de la zone"),
       };
       const label = evenements[d.evenement] ?? d.evenement;
       return `${label} « ${d.nomZone} ».`;
     }
     case TypeAlerte.VALEUR: {
       const d = donnees as { valeurMesuree: ValeurMesure };
-      return `Valeur inattendue détectée : ${formaterValeurMesure(d.valeurMesuree)}.`;
+      return tr("Valeur inattendue détectée : {0}.", formaterValeurMesure(d.valeurMesuree));
     }
     case TypeAlerte.APPAREIL: {
       const d = donnees as { statutAppareil: string; dureeInactiviteSecondes?: number };
       if (d.dureeInactiviteSecondes !== undefined) {
-        return `Appareil ${d.statutAppareil} depuis ${formaterDuree(d.dureeInactiviteSecondes)}.`;
+        return tr("Appareil {0} depuis {1}.", d.statutAppareil, formaterDuree(d.dureeInactiviteSecondes));
       }
-      return `Appareil ${d.statutAppareil}.`;
+      return tr("Appareil {0}.", d.statutAppareil);
     }
     case TypeAlerte.TRAJET: {
       const d = donnees as { deviationMetres: number; toleranceMetres: number; nomTrajet: string };
-      return `Déviation de ${formaterDistance(d.deviationMetres)} du trajet « ${d.nomTrajet} » (tolérance : ${formaterDistance(d.toleranceMetres)}).`;
+      return tr("Déviation de {0} du trajet « {1} » (tolérance : {2}).", formaterDistance(d.deviationMetres), d.nomTrajet, formaterDistance(d.toleranceMetres));
     }
     default:
       return message;
@@ -181,11 +182,11 @@ export function formaterDate(
 ): string {
   const d = new Date(date);
   if (isNaN(d.getTime())) {
-    return "Date invalide";
+    return tr("Date invalide");
   }
 
   if (format === "court") {
-    return d.toLocaleDateString("fr-FR", {
+    return d.toLocaleDateString(intlLocale(), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -193,7 +194,7 @@ export function formaterDate(
   }
 
   if (format === "long") {
-    return d.toLocaleDateString("fr-FR", {
+    return d.toLocaleDateString(intlLocale(), {
       day: "numeric",
       month: "long",
       year: "numeric",
@@ -207,24 +208,24 @@ export function formaterDate(
   const diffMs = maintenant - d.getTime();
   const diffSec = Math.floor(diffMs / 1000);
 
-  if (diffSec < 60) return "à l'instant";
+  if (diffSec < 60) return tr("à l'instant");
   if (diffSec < 3600) {
     const min = Math.floor(diffSec / 60);
-    return `il y a ${min} min`;
+    return tr("il y a {0} min", min);
   }
   if (diffSec < 86400) {
     const h = Math.floor(diffSec / 3600);
-    return `il y a ${h} h`;
+    return tr("il y a {0} h", h);
   }
   const jours = Math.floor(diffSec / 86400);
-  if (jours === 1) return "hier";
-  if (jours < 30) return `il y a ${jours} jours`;
+  if (jours === 1) return tr("hier");
+  if (jours < 30) return tr("il y a {0} jours", jours);
   if (jours < 365) {
     const mois = Math.floor(jours / 30);
-    return `il y a ${mois} mois`;
+    return tr("il y a {0} mois", mois);
   }
   const ans = Math.floor(jours / 365);
-  return `il y a ${ans} an${ans > 1 ? "s" : ""}`;
+  return ans > 1 ? tr("il y a {0} ans", ans) : tr("il y a {0} an", ans);
 }
 
 /**

@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeCode } from "@/i18n/code-en";
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { copyText } from "@/lib/clipboard";
@@ -35,7 +37,8 @@ function Highlighted({ code }: { code: string }) {
   return <code>{parts}</code>;
 }
 
-export function JsonBlock({ code }: { code: string }) {
+export function JsonBlock({ code: source }: { code: string }) {
+  const code = localizeCode(source);
   return (
     <pre className="overflow-x-auto rounded-2xl bg-[#061939] p-5 font-mono text-[13px] leading-relaxed text-white/90">
       <Highlighted code={code} />
@@ -63,7 +66,8 @@ export function MethodBadge({ method }: { method: string }) {
   );
 }
 
-export function CodeBlock({ code }: { code: string }) {
+export function CodeBlock({ code: source }: { code: string }) {
+  const code = localizeCode(source);
   const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
     if (!(await copyText(code))) return;
@@ -81,12 +85,12 @@ export function CodeBlock({ code }: { code: string }) {
           {copied ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-[#ff8a4c]" />
-              <span className="text-[#ff8a4c]">Copié</span>
+              <span className="text-[#ff8a4c]">{tr("Copié")}</span>
             </>
           ) : (
             <>
               <Copy className="w-3.5 h-3.5" />
-              Copier
+              {tr("Copier")}
             </>
           )}
         </button>

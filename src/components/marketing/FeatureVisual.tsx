@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { Bell, Check, KeyRound, Mail } from "lucide-react";
 import { ParameterReadout } from "@/components/marketing/ParameterReadout";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
@@ -64,7 +65,7 @@ export function FeatureVisual({ id }: { id: string }) {
       return (
         <pre className="overflow-x-auto font-mono text-[13px] leading-7 text-white/85">
           <span className="font-semibold text-[#ff8a4c]">POST</span> /v1/mesures/&#123;objetId&#125;{"\n"}
-          X-Api-Key: dev_…{"\n"}
+          {tr("X-Api-Key: dev_…")}{"\n"}
           &#123; <span className="text-[#ff8a4c]">&quot;valeur&quot;</span>: 24.5 &#125;
         </pre>
       );

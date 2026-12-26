@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { CheckCircle2 } from "lucide-react";
 
 import { JsonBlock, MethodBadge } from "@/components/marketing/api-doc-ui";
@@ -51,16 +52,16 @@ export function EndpointListSection({
           <thead>
             <tr className="border-b bg-[#eef1f5]">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-24">
-                Méthode
+                {tr("Méthode")}
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">
                 Endpoint
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">
-                Description
+                {tr("Description")}
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-36">
-                Auth
+                {tr("Auth")}
               </th>
             </tr>
           </thead>
@@ -81,14 +82,14 @@ export function EndpointListSection({
 
       {queryParams && queryParams.length > 0 && (
         <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-          <p className="text-sm font-semibold">Paramètres de requête</p>
+          <p className="text-sm font-semibold">{tr("Paramètres de requête")}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">Nom</th>
-                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">Type</th>
-                  <th className="text-left py-2 text-xs text-muted-foreground">Description</th>
+                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">{tr("Nom")}</th>
+                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">{tr("Type")}</th>
+                  <th className="text-left py-2 text-xs text-muted-foreground">{tr("Description")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,7 +98,7 @@ export function EndpointListSection({
                     <td className="py-2 pr-3 font-mono text-xs">{param.name}</td>
                     <td className="py-2 pr-3 text-xs text-muted-foreground">
                       {param.type}
-                      {param.default ? ` (déf. ${param.default})` : ""}
+                      {param.default ? tr(" (déf. {0})", param.default) : ""}
                       {param.optional ? " · optionnel" : param.required ? " · requis" : ""}
                     </td>
                     <td className="py-2 text-xs text-muted-foreground">{param.description}</td>
@@ -112,7 +113,7 @@ export function EndpointListSection({
       {exampleBody && (
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {exampleLabel ?? "Exemple de corps JSON"}
+            {exampleLabel ?? tr("Exemple de corps JSON")}
           </p>
           <JsonBlock code={exampleBody} />
         </div>
@@ -173,7 +174,7 @@ export function SimpleDocSection({
             {requestBody && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Requête
+                  {tr("Requête")}
                 </p>
                 <JsonBlock code={requestBody} />
               </div>
@@ -181,7 +182,7 @@ export function SimpleDocSection({
             {responseBody && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Réponse
+                  {tr("Réponse")}
                 </p>
                 <JsonBlock code={responseBody} />
               </div>

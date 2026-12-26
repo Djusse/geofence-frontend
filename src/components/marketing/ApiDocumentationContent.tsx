@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useRef, useState } from "react";
 import { API_CODE_EXAMPLES } from "@/lib/marketing-content";
 import {
@@ -73,9 +74,9 @@ function FieldTable({ fields }: { fields: Array<{ field: string; type?: string; 
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b bg-[#eef1f5]">
-            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Champ</th>
-            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Type</th>
-            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">Description</th>
+            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">{tr("Champ")}</th>
+            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">{tr("Type")}</th>
+            <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">{tr("Description")}</th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +87,7 @@ function FieldTable({ fields }: { fields: Array<{ field: string; type?: string; 
                 {f.type && <span className="font-mono text-xs text-primary">{f.type}</span>}
                 {f.required && <Badge variant="secondary" className="ml-1 text-xs py-0">requis</Badge>}
                 {f.optional && <Badge variant="outline" className="ml-1 text-xs py-0">optionnel</Badge>}
-                {f.default && <span className="ml-1 text-xs text-muted-foreground">défaut: {f.default}</span>}
+                {f.default && <span className="ml-1 text-xs text-muted-foreground">{tr("défaut: ")}{f.default}</span>}
               </td>
               <td className="p-3 text-sm text-muted-foreground">{f.description}</td>
             </tr>
@@ -152,10 +153,10 @@ export function ApiDocumentationContent() {
   // Libellés des boutons d'export : traduits via l'i18n, avec repli littéral si
   // une locale ne fournit pas encore la clé (évite un bouton vide à l'écran).
   const exportLabels = api.exportButtons ?? {
-    openapi: "Télécharger OpenAPI (JSON)",
-    markdown: "Télécharger en Markdown",
+    openapi: tr("Télécharger OpenAPI (JSON)"),
+    markdown: tr("Télécharger en Markdown"),
     hint: (count: number) =>
-      `${count} endpoints · importable dans Postman, Insomnia, Swagger UI`,
+      tr("{0} endpoints · importable dans Postman, Insomnia, Swagger UI", count),
   };
   const [sectionActive, setSectionActive] = useState<string>("introduction");
   const [langage, setLangage] = useState<LangageId>("javascript");
@@ -171,7 +172,7 @@ export function ApiDocumentationContent() {
    * Aucun appel réseau : le catalogue est embarqué, l'export fonctionne hors ligne.
    */
   const telechargerDocumentation = (format: "openapi" | "markdown") => {
-    const options = { baseUrl, title: "Yowfencer API", version: "1.0.0" };
+    const options = { baseUrl, title: tr("Yowfencer API"), version: "1.0.0" };
     const date = new Date().toISOString().slice(0, 10);
 
     if (format === "openapi") {
@@ -300,7 +301,7 @@ export function ApiDocumentationContent() {
                 <div className="rounded-2xl border border-[#061939]/12 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.baseUrl}</p>
                   <code className="block text-sm font-mono text-foreground">{baseUrl}</code>
-                  <p className="text-xs text-muted-foreground">Configurée via la variable d&apos;environnement <code className="font-mono">NEXT_PUBLIC_API_URL</code>.</p>
+                  <p className="text-xs text-muted-foreground">{tr("Configurée via la variable d'environnement ")}<code className="font-mono">NEXT_PUBLIC_API_URL</code>.</p>
                 </div>
                 <div className="rounded-2xl border border-[#061939]/12 bg-card p-4 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{api.introduction.format}</p>
@@ -315,7 +316,7 @@ export function ApiDocumentationContent() {
 
               {api.introduction.authModes && (
                 <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-                  <p className="text-sm font-semibold">Modes d&apos;authentification</p>
+                  <p className="text-sm font-semibold">{tr("Modes d'authentification")}</p>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {api.introduction.authModes.map((mode: { label: string; usage: string }) => (
                       <div key={mode.label} className="rounded-lg bg-[#eef1f5] p-3 space-y-1">
@@ -440,11 +441,11 @@ export function ApiDocumentationContent() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Corps de la requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Corps de la requête")}</p>
                       <JsonBlock code={api.auth.jwt.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse (200 OK)</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse (200 OK)")}</p>
                       <JsonBlock code={api.auth.jwt.responseBody} />
                     </div>
                   </div>
@@ -462,9 +463,9 @@ export function ApiDocumentationContent() {
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b bg-[#eef1f5]">
-                            <th className="text-left p-3 text-xs text-muted-foreground w-24">Méthode</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground w-24">{tr("Méthode")}</th>
                             <th className="text-left p-3 text-xs text-muted-foreground">Endpoint</th>
-                            <th className="text-left p-3 text-xs text-muted-foreground">Description</th>
+                            <th className="text-left p-3 text-xs text-muted-foreground">{tr("Description")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -516,7 +517,7 @@ export function ApiDocumentationContent() {
                 </div>
                 <div className="p-5 space-y-4">
                   <InfoBox variant="tip">
-                    <span className="font-medium"> Où trouver votre clé ? </span>{api.auth.deviceKey.where}
+                    <span className="font-medium">{tr(" Où trouver votre clé ? ")}</span>{api.auth.deviceKey.where}
                   </InfoBox>
                   <p className="text-sm font-medium">{api.auth.deviceKey.usage}</p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -547,11 +548,11 @@ export function ApiDocumentationContent() {
                 </div>
                 <div className="p-5 grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Requête")}</p>
                     <JsonBlock code={api.register.requestBody} />
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse (201)</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse (201)")}</p>
                     <JsonBlock code={api.register.responseBody} />
                   </div>
                 </div>
@@ -581,11 +582,11 @@ export function ApiDocumentationContent() {
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Requête")}</p>
                       <JsonBlock code={api.register.verifyEmail.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse")}</p>
                       <JsonBlock code={api.register.verifyEmail.responseBody} />
                     </div>
                   </div>
@@ -601,11 +602,11 @@ export function ApiDocumentationContent() {
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Requête")}</p>
                       <JsonBlock code={api.register.resendVerification.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse")}</p>
                       <JsonBlock code={api.register.resendVerification.responseBody} />
                     </div>
                   </div>
@@ -632,7 +633,7 @@ export function ApiDocumentationContent() {
                 exampleBody={api.objects.createBody}
               />
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Structure objet (réponse)</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Structure objet (réponse)")}</p>
                 <JsonBlock code={api.objects.objectStructure} />
               </div>
               <LangageTabs value={langage} onChange={setLangage}>
@@ -654,18 +655,18 @@ export function ApiDocumentationContent() {
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple NUMERIQUE</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Exemple NUMERIQUE")}</p>
                   <JsonBlock code={api.parameters.createBodyNumeric} />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple CHAINE</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Exemple CHAINE")}</p>
                   <JsonBlock code={api.parameters.createBodyString} />
                 </div>
               </div>
               {api.parameters.responseExample && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Réponse GET (avec derniereValeur)
+                    {tr("Réponse GET (avec derniereValeur)")}
                   </p>
                   <JsonBlock code={api.parameters.responseExample} />
                 </div>
@@ -676,7 +677,7 @@ export function ApiDocumentationContent() {
                 </TabsContent>
               </LangageTabs>
               <div className="space-y-2">
-                <p className="text-sm font-semibold">Lire la dernière valeur (tous types)</p>
+                <p className="text-sm font-semibold">{tr("Lire la dernière valeur (tous types)")}</p>
                 <LangageTabs value={langage} onChange={setLangage}>
                   <TabsContent value={langage} className="mt-3">
                     <CodeBlock code={codeFor("geoPosition")} />
@@ -707,7 +708,7 @@ export function ApiDocumentationContent() {
           {/* ── INSTANCIATION ───────────────────────────────────────── */}
           {sectionActive === "instanciation" && (
             <section className="space-y-6">
-              <SectionHeader icon={Zap} title="Instanciation B2B & Règles d'Alertes" subtitle="Création dynamique de dispositifs à partir de templates et configuration fine des règles d'évaluation." />
+              <SectionHeader icon={Zap} title={tr("Instanciation B2B & Règles d'Alertes")} subtitle={tr("Création dynamique de dispositifs à partir de templates et configuration fine des règles d'évaluation.")} />
               
               <div className="flex flex-wrap items-center gap-4 bg-[#eef1f5] p-3 rounded-lg border border-[#061939]/12 mb-6">
                 <div className="flex items-center gap-2">
@@ -716,26 +717,26 @@ export function ApiDocumentationContent() {
                 </div>
                 <div className="text-xs text-muted-foreground flex items-center gap-1">
                   <Key className="w-3.5 h-3.5" />
-                  Authentification : Clé API Plateforme (Bearer <code className="font-mono bg-muted px-1 py-0.5 rounded text-[10px]">gf_org_...</code>)
+                  {tr("Authentification : Clé API Plateforme (Bearer ")}<code className="font-mono bg-muted px-1 py-0.5 rounded text-[10px]">gf_org_...</code>)
                 </div>
               </div>
 
               <Tabs defaultValue="global" className="w-full space-y-6">
                 <TabsList className="grid w-full grid-cols-3 bg-muted/60 rounded-lg p-1">
-                  <TabsTrigger value="global" className="text-xs font-semibold py-2">1. Payload Global</TabsTrigger>
-                  <TabsTrigger value="rules" className="text-xs font-semibold py-2">2. Configuration des Règles</TabsTrigger>
-                  <TabsTrigger value="measures" className="text-xs font-semibold py-2">3. Formatage des Mesures</TabsTrigger>
+                  <TabsTrigger value="global" className="text-xs font-semibold py-2">{tr("1. Payload Global")}</TabsTrigger>
+                  <TabsTrigger value="rules" className="text-xs font-semibold py-2">{tr("2. Configuration des Règles")}</TabsTrigger>
+                  <TabsTrigger value="measures" className="text-xs font-semibold py-2">{tr("3. Formatage des Mesures")}</TabsTrigger>
                 </TabsList>
 
                 {/* TAB 1: PAYLOAD GLOBAL */}
                 <TabsContent value="global" className="space-y-6 focus-visible:outline-none">
                   <p className="text-sm text-muted-foreground">
-                    L&apos;instanciation permet à vos applications métiers d&apos;enregistrer programmatiquement un nouvel objet dans Yowfencer sans passer par le dashboard. Elle associe l&apos;objet à l&apos;un de vos templates et génère une clé de dispositif unique.
+                    {tr("L'instanciation permet à vos applications métiers d'enregistrer programmatiquement un nouvel objet dans Yowfencer sans passer par le dashboard. Elle associe l'objet à l'un de vos templates et génère une clé de dispositif unique.")}
                   </p>
 
                   <div className="grid gap-6 lg:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-primary">Payload d&apos;Instanciation (JSON)</p>
+                      <p className="text-xs font-bold uppercase tracking-wide text-primary">{tr("Payload d'Instanciation (JSON)")}</p>
                       <JsonBlock code={`{
   "typeObjetId": "81148ec2-f563-4646-b838-d0c05a66fb75", // UUID du template
   "nom": "Camion de Livraison 102", // Nom de l'objet créé
@@ -757,7 +758,7 @@ export function ApiDocumentationContent() {
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-primary">Réponse retournée (201 Created)</p>
+                      <p className="text-xs font-bold uppercase tracking-wide text-primary">{tr("Réponse retournée (201 Created)")}</p>
                       <JsonBlock code={`{
   "objetId": "39adce46-86f4-4520-819c-d82ea7dfecae",
   "dispositif": {
@@ -802,51 +803,51 @@ export function ApiDocumentationContent() {
                   </div>
 
                   <InfoBox>
-                    <p className="font-medium mb-1">QR pour l&apos;utilisateur final (B2B2C)</p>
+                    <p className="font-medium mb-1">{tr("QR pour l'utilisateur final (B2B2C)")}</p>
                     <p className="text-xs">
-                      Encodez <code className="font-mono bg-muted px-1 rounded">configurationMobile</code> en QR code dans <strong>votre application</strong> (portail client, app mobile métier). L&apos;utilisateur final scanne avec l&apos;app Yowfencer mobile — pas depuis le dashboard admin Yowfencer. Le champ <code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code> seul reste disponible pour une saisie manuelle.
+                      {tr("Encodez ")}<code className="font-mono bg-muted px-1 rounded">configurationMobile</code>{tr(" en QR code dans ")}<strong>{tr("votre application")}</strong>{tr(" (portail client, app mobile métier). L'utilisateur final scanne avec l'app Yowfencer mobile — pas depuis le dashboard admin Yowfencer. Le champ ")}<code className="font-mono bg-muted px-1 rounded">dispositif.lienEnvoi</code>{tr(" seul reste disponible pour une saisie manuelle.")}
                     </p>
                   </InfoBox>
 
                   <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-                    <h4 className="font-semibold text-sm">Générer un QR PNG à partir de configurationMobile</h4>
+                    <h4 className="font-semibold text-sm">{tr("Générer un QR PNG à partir de configurationMobile")}</h4>
                     <p className="text-xs text-muted-foreground">
-                      Choisissez la librairie QR de votre stack (qrcode, segno, ZXing…). Le contenu encodé est le JSON sérialisé de <code className="font-mono bg-muted px-1 rounded">configurationMobile</code>.
+                      {tr("Choisissez la librairie QR de votre stack (qrcode, segno, ZXing…). Le contenu encodé est le JSON sérialisé de ")}<code className="font-mono bg-muted px-1 rounded">configurationMobile</code>.
                     </p>
                     <CodeBlock code={codeFor("configurationMobileQr")} />
                   </div>
 
                   <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-                    <h4 className="font-semibold text-sm">Champs du payload racine</h4>
+                    <h4 className="font-semibold text-sm">{tr("Champs du payload racine")}</h4>
                     <FieldTable fields={[
-                      { field: "typeObjetId", type: "UUID", required: true, description: "UUID du template défini dans le dashboard. Détermine la structure de base des paramètres." },
-                      { field: "nom", type: "string", required: true, description: "Nom convivial de l'objet instancié, visible dans le dashboard." },
-                      { field: "identifiantUtilisateur", type: "string", required: true, description: "Votre identifiant externe (ex: ID de votre propre base). Permet d'isoler les objets et alertes par client final." },
-                      { field: "parametres", type: "array", optional: true, description: "Liste de paramètres à créer ou surcharger sur le template. Chaque entrée peut définir des règles d'alerte spécifiques à cet objet." },
+                      { field: "typeObjetId", type: "UUID", required: true, description: tr("UUID du template défini dans le dashboard. Détermine la structure de base des paramètres.") },
+                      { field: "nom", type: "string", required: true, description: tr("Nom convivial de l'objet instancié, visible dans le dashboard.") },
+                      { field: "identifiantUtilisateur", type: "string", required: true, description: tr("Votre identifiant externe (ex: ID de votre propre base). Permet d'isoler les objets et alertes par client final.") },
+                      { field: "parametres", type: "array", optional: true, description: tr("Liste de paramètres à créer ou surcharger sur le template. Chaque entrée peut définir des règles d'alerte spécifiques à cet objet.") },
                     ]} />
 
-                    <h4 className="font-semibold text-sm pt-2">Structure de configurationMobile (payload QR)</h4>
+                    <h4 className="font-semibold text-sm pt-2">{tr("Structure de configurationMobile (payload QR)")}</h4>
                     <FieldTable fields={[
-                      { field: "v / schema", type: "number / string", description: "Version du payload (1) et identifiant de schéma (geofence-mobile-config). Vérifiez-les côté app mobile avant lecture." },
-                      { field: "generatedAt", type: "ISO 8601", description: "Date de génération du payload." },
-                      { field: "objet.id / objet.nom", type: "UUID / string", description: "Objet instancié. objet.nom vaut les 8 premiers caractères de l'UUID si aucun nom n'est fourni." },
-                      { field: "lienEnvoi", type: "string", description: "URL d'ingestion complète (apiKey incluse) — utilisable telle quelle par un dispositif simple." },
-                      { field: "capteursCatalogue[]", type: "array", description: "Paramètres rattachés à un capteur natif de l'app mobile. Le champ capteurId (gps_position, batterie, accelerometre…) n'existe que dans ce tableau." },
-                      { field: "capteursCatalogue[].parametreId", type: "UUID", description: "⚠️ C'est cet identifiant qu'il faut envoyer dans POST /v1/mesures. Conservez-le : c'est la seule source pour les objets instanciés côté plateforme." },
-                      { field: "capteursCatalogue[].parametreNom", type: "string", description: "Nom du paramètre, utilisable comme alternative à parametreId dans le corps de la mesure (parametreNom)." },
-                      { field: "capteursCatalogue[].type", type: "NUMERIQUE | CHAINE | GEOSPATIAL", description: "Type mobile du paramètre (dérivé du type backend NUMERIC/STRING/GEOSPATIAL)." },
-                      { field: "capteursCatalogue[].activer", type: "boolean", description: "Toujours true : le capteur doit être activé au moment de la configuration." },
-                      { field: "capteursCatalogue[].unite", type: "string", description: "Présent uniquement si le paramètre NUMERIC possède une unité (ex: \"%\", \"°C\")." },
-                      { field: "capteursFictifs[]", type: "array", description: "Paramètres sans capteur natif : l'app mobile doit demander la valeur à l'utilisateur ou la recevoir d'un dispositif externe. Aucun capteurId n'est fourni." },
-                      { field: "capteursFictifs[].valeursPossibles", type: "array<string>", description: "Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées." },
+                      { field: "v / schema", type: "number / string", description: tr("Version du payload (1) et identifiant de schéma (geofence-mobile-config). Vérifiez-les côté app mobile avant lecture.") },
+                      { field: "generatedAt", type: "ISO 8601", description: tr("Date de génération du payload.") },
+                      { field: "objet.id / objet.nom", type: "UUID / string", description: tr("Objet instancié. objet.nom vaut les 8 premiers caractères de l'UUID si aucun nom n'est fourni.") },
+                      { field: "lienEnvoi", type: "string", description: tr("URL d'ingestion complète (apiKey incluse) — utilisable telle quelle par un dispositif simple.") },
+                      { field: "capteursCatalogue[]", type: "array", description: tr("Paramètres rattachés à un capteur natif de l'app mobile. Le champ capteurId (gps_position, batterie, accelerometre…) n'existe que dans ce tableau.") },
+                      { field: "capteursCatalogue[].parametreId", type: "UUID", description: tr("⚠️ C'est cet identifiant qu'il faut envoyer dans POST /v1/mesures. Conservez-le : c'est la seule source pour les objets instanciés côté plateforme.") },
+                      { field: "capteursCatalogue[].parametreNom", type: "string", description: tr("Nom du paramètre, utilisable comme alternative à parametreId dans le corps de la mesure (parametreNom).") },
+                      { field: "capteursCatalogue[].type", type: "NUMERIQUE | CHAINE | GEOSPATIAL", description: tr("Type mobile du paramètre (dérivé du type backend NUMERIC/STRING/GEOSPATIAL).") },
+                      { field: "capteursCatalogue[].activer", type: "boolean", description: tr("Toujours true : le capteur doit être activé au moment de la configuration.") },
+                      { field: "capteursCatalogue[].unite", type: "string", description: tr("Présent uniquement si le paramètre NUMERIC possède une unité (ex: \"%\", \"°C\").") },
+                      { field: "capteursFictifs[]", type: "array", description: tr("Paramètres sans capteur natif : l'app mobile doit demander la valeur à l'utilisateur ou la recevoir d'un dispositif externe. Aucun capteurId n'est fourni.") },
+                      { field: "capteursFictifs[].valeursPossibles", type: "array<string>", description: tr("Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées.") },
                     ]} />
 
-                    <h4 className="font-semibold text-sm pt-2">Structure d&apos;un objet dans parametres[]</h4>
+                    <h4 className="font-semibold text-sm pt-2">{tr("Structure d'un objet dans parametres[]")}</h4>
                     <FieldTable fields={[
-                      { field: "nom", type: "string", required: true, description: "Nom du paramètre (ex: \"Température moteur\", \"Statut porte\")." },
-                      { field: "type", type: "NUMERIC | STRING | GEOSPATIAL", required: true, description: "Type du paramètre. Détermine le format attendu pour les mesures et la structure de configuration." },
-                      { field: "regles", type: "array", optional: true, description: "Règles d'alerte pour les paramètres NUMERIC. Accepte SEUIL_SIMPLE, SEUIL_DYNAMIQUE ou TENDANCE (voir onglet \"Configuration des Règles\")." },
-                      { field: "configuration", type: "object", optional: true, description: "Configuration pour les paramètres STRING (valeursAutorisees, valeursDeclenchantes) ou GEOSPATIAL (zonesCercle, zonesPolygone, trajetPredefini)." },
+                      { field: "nom", type: "string", required: true, description: tr("Nom du paramètre (ex: \"Température moteur\", \"Statut porte\").") },
+                      { field: "type", type: "NUMERIC | STRING | GEOSPATIAL", required: true, description: tr("Type du paramètre. Détermine le format attendu pour les mesures et la structure de configuration.") },
+                      { field: "regles", type: "array", optional: true, description: tr("Règles d'alerte pour les paramètres NUMERIC. Accepte SEUIL_SIMPLE, SEUIL_DYNAMIQUE ou TENDANCE (voir onglet \"Configuration des Règles\").") },
+                      { field: "configuration", type: "object", optional: true, description: tr("Configuration pour les paramètres STRING (valeursAutorisees, valeursDeclenchantes) ou GEOSPATIAL (zonesCercle, zonesPolygone, trajetPredefini).") },
                     ]} />
                   </div>
                 </TabsContent>
@@ -854,7 +855,7 @@ export function ApiDocumentationContent() {
                 {/* TAB 2: CONFIGURATION DES REGLES */}
                 <TabsContent value="rules" className="space-y-6 focus-visible:outline-none">
                   <p className="text-sm text-muted-foreground">
-                    Lors de l&apos;instanciation, vous pouvez définir ou surcharger les règles d&apos;alertes. Voici le schéma JSON attendu pour chaque type de paramètre :
+                    {tr("Lors de l'instanciation, vous pouvez définir ou surcharger les règles d'alertes. Voici le schéma JSON attendu pour chaque type de paramètre :")}
                   </p>
 
                   <Tabs defaultValue="rule-numeric" className="w-full">
@@ -867,27 +868,27 @@ export function ApiDocumentationContent() {
                     {/* RULES - NUMERIC */}
                     <TabsContent value="rule-numeric" className="space-y-6 focus-visible:outline-none">
                       <InfoBox>
-                        <p className="font-medium mb-1">Comment fonctionne le moteur d&apos;évaluation ?</p>
-                        <p className="text-xs">À chaque mesure reçue, Yowfencer évalue <strong>toutes les règles</strong> du paramètre dans l&apos;ordre. Si au moins une règle est violée, une alerte est créée et envoyée en temps réel par webhook. Vous pouvez combiner plusieurs règles sur un même paramètre (ex : seuil simple + tendance).</p>
+                        <p className="font-medium mb-1">{tr("Comment fonctionne le moteur d'évaluation ?")}</p>
+                        <p className="text-xs">{tr("À chaque mesure reçue, Yowfencer évalue ")}<strong>{tr("toutes les règles")}</strong>{tr(" du paramètre dans l'ordre. Si au moins une règle est violée, une alerte est créée et envoyée en temps réel par webhook. Vous pouvez combiner plusieurs règles sur un même paramètre (ex : seuil simple + tendance).")}</p>
                       </InfoBox>
 
                       {/* SEUIL_SIMPLE */}
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">SEUIL_SIMPLE</span>
-                          <span className="text-sm font-semibold">Seuil fixe permanent</span>
+                          <span className="text-sm font-semibold">{tr("Seuil fixe permanent")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Déclenche une alerte dès qu&apos;une valeur franchit un seuil fixe. C&apos;est la règle la plus simple et la plus courante.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Niveau carburant sous 20 %, température moteur au-dessus de 90 °C, batterie sous 15 %.</p>
+                          <p className="text-sm text-muted-foreground">{tr("Déclenche une alerte dès qu'une valeur franchit un seuil fixe. C'est la règle la plus simple et la plus courante.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Niveau carburant sous 20 %, température moteur au-dessus de 90 °C, batterie sous 15 %.")}</p>
                           <FieldTable fields={[
-                            { field: "type", type: "string", required: true, description: 'Valeur fixe : "SEUIL_SIMPLE"' },
-                            { field: "direction", type: '"min" | "max"', required: true, description: '"min" → alerte si valeur < seuil. "max" → alerte si valeur > seuil.' },
-                            { field: "valeur", type: "number", required: true, description: "Valeur numérique du seuil (dans l'unité du paramètre)." },
+                            { field: "type", type: "string", required: true, description: tr("Valeur fixe : \"SEUIL_SIMPLE\"") },
+                            { field: "direction", type: '"min" | "max"', required: true, description: tr("\"min\" → alerte si valeur < seuil. \"max\" → alerte si valeur > seuil.") },
+                            { field: "valeur", type: "number", required: true, description: tr("Valeur numérique du seuil (dans l'unité du paramètre).") },
                           ]} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si carburant &lt; 20 %</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si carburant < 20 %")}</p>
                               <JsonBlock code={`{
   "type": "SEUIL_SIMPLE",
   "direction": "min",
@@ -895,7 +896,7 @@ export function ApiDocumentationContent() {
 }`} />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si température &gt; 90 °C</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si température > 90 °C")}</p>
                               <JsonBlock code={`{
   "type": "SEUIL_SIMPLE",
   "direction": "max",
@@ -910,18 +911,18 @@ export function ApiDocumentationContent() {
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">SEUIL_DYNAMIQUE</span>
-                          <span className="text-sm font-semibold">Seuils variables selon l&apos;heure</span>
+                          <span className="text-sm font-semibold">{tr("Seuils variables selon l'heure")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit des plages horaires avec des seuils min/max différents. À chaque mesure, Yowfencer identifie la plage active et applique ses seuils. Idéal quand les conditions normales varient dans la journée.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Température d&apos;entrepôt plus stricte le jour qu&apos;en nuit, vibration machine acceptée uniquement en heures de production.</p>
+                          <p className="text-sm text-muted-foreground">{tr("Définit des plages horaires avec des seuils min/max différents. À chaque mesure, Yowfencer identifie la plage active et applique ses seuils. Idéal quand les conditions normales varient dans la journée.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Température d'entrepôt plus stricte le jour qu'en nuit, vibration machine acceptée uniquement en heures de production.")}</p>
                           <FieldTable fields={[
-                            { field: "type", type: "string", required: true, description: 'Valeur fixe : "SEUIL_DYNAMIQUE"' },
-                            { field: "plagesHoraires", type: "array", required: true, description: "Liste de plages. Les heures doivent couvrir les 24h sans chevauchement. Toute heure non couverte est ignorée." },
-                            { field: "plagesHoraires[].heureDebut", type: "string HH:mm", required: true, description: 'Heure de début de la plage (ex: "08:00").' },
-                            { field: "plagesHoraires[].heureFin", type: "string HH:mm", required: true, description: 'Heure de fin de la plage (ex: "18:00"). Si heureFin < heureDebut, la plage passe minuit.' },
-                            { field: "plagesHoraires[].valeurMin", type: "number", optional: true, description: "Seuil minimum pour cette plage. Alerte si valeur < valeurMin." },
-                            { field: "plagesHoraires[].valeurMax", type: "number", optional: true, description: "Seuil maximum pour cette plage. Alerte si valeur > valeurMax." },
+                            { field: "type", type: "string", required: true, description: tr("Valeur fixe : \"SEUIL_DYNAMIQUE\"") },
+                            { field: "plagesHoraires", type: "array", required: true, description: tr("Liste de plages. Les heures doivent couvrir les 24h sans chevauchement. Toute heure non couverte est ignorée.") },
+                            { field: "plagesHoraires[].heureDebut", type: tr("string HH:mm"), required: true, description: tr("Heure de début de la plage (ex: \"08:00\").") },
+                            { field: "plagesHoraires[].heureFin", type: tr("string HH:mm"), required: true, description: tr("Heure de fin de la plage (ex: \"18:00\"). Si heureFin < heureDebut, la plage passe minuit.") },
+                            { field: "plagesHoraires[].valeurMin", type: "number", optional: true, description: tr("Seuil minimum pour cette plage. Alerte si valeur < valeurMin.") },
+                            { field: "plagesHoraires[].valeurMax", type: "number", optional: true, description: tr("Seuil maximum pour cette plage. Alerte si valeur > valeurMax.") },
                           ]} />
                           <JsonBlock code={`{
   "type": "SEUIL_DYNAMIQUE",
@@ -947,20 +948,20 @@ export function ApiDocumentationContent() {
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">TENDANCE</span>
-                          <span className="text-sm font-semibold">Détection de variation anormale</span>
+                          <span className="text-sm font-semibold">{tr("Détection de variation anormale")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Surveille la vitesse de variation d&apos;une valeur dans une fenêtre de temps glissante. Déclenche une alerte si le taux de variation dépasse le delta configuré. Utile pour détecter des chutes ou montées anormales même si la valeur reste dans les seuils normaux.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Chute rapide du niveau de carburant (fuite), montée brusque de température (surchauffe), variation soudaine de pression.</p>
+                          <p className="text-sm text-muted-foreground">{tr("Surveille la vitesse de variation d'une valeur dans une fenêtre de temps glissante. Déclenche une alerte si le taux de variation dépasse le delta configuré. Utile pour détecter des chutes ou montées anormales même si la valeur reste dans les seuils normaux.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Chute rapide du niveau de carburant (fuite), montée brusque de température (surchauffe), variation soudaine de pression.")}</p>
                           <FieldTable fields={[
-                            { field: "type", type: "string", required: true, description: 'Valeur fixe : "TENDANCE"' },
-                            { field: "direction", type: '"HAUSSE" | "BAISSE" | "VARIATION"', required: true, description: '"HAUSSE" : alerte si montée trop rapide. "BAISSE" : alerte si descente trop rapide. "VARIATION" : alerte dans les deux sens.' },
-                            { field: "deltaValeur", type: "number", required: true, description: "Pourcentage de variation qui déclenche l'alerte (ex: 30 = 30 %). Calculé sur la fenêtre de temps." },
-                            { field: "fenetreSecondes", type: "number", required: true, description: "Durée de la fenêtre d'analyse en secondes (ex: 300 = 5 minutes). Yowfencer compare la valeur actuelle à la valeur il y a N secondes." },
+                            { field: "type", type: "string", required: true, description: tr("Valeur fixe : \"TENDANCE\"") },
+                            { field: "direction", type: '"HAUSSE" | "BAISSE" | "VARIATION"', required: true, description: tr("\"HAUSSE\" : alerte si montée trop rapide. \"BAISSE\" : alerte si descente trop rapide. \"VARIATION\" : alerte dans les deux sens.") },
+                            { field: "deltaValeur", type: "number", required: true, description: tr("Pourcentage de variation qui déclenche l'alerte (ex: 30 = 30 %). Calculé sur la fenêtre de temps.") },
+                            { field: "fenetreSecondes", type: "number", required: true, description: tr("Durée de la fenêtre d'analyse en secondes (ex: 300 = 5 minutes). Yowfencer compare la valeur actuelle à la valeur il y a N secondes.") },
                           ]} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si carburant baisse de 15 % en 10 min (fuite probable)</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si carburant baisse de 15 % en 10 min (fuite probable)")}</p>
                               <JsonBlock code={`{
   "type": "TENDANCE",
   "direction": "BAISSE",
@@ -969,7 +970,7 @@ export function ApiDocumentationContent() {
 }`} />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si température varie de ±30 % en 5 min</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si température varie de ±30 % en 5 min")}</p>
                               <JsonBlock code={`{
   "type": "TENDANCE",
   "direction": "VARIATION",
@@ -982,36 +983,36 @@ export function ApiDocumentationContent() {
                       </div>
 
                       <InfoBox variant="tip">
-                        <p className="font-medium mb-1">Combiner plusieurs règles</p>
-                        <p className="text-xs">Vous pouvez placer plusieurs règles dans le tableau <code className="font-mono bg-muted px-1 rounded">regles[]</code> d&apos;un même paramètre. Chaque règle est évaluée indépendamment — une seule violation suffit à créer une alerte. Exemple : SEUIL_SIMPLE (max 90°C) + TENDANCE (HAUSSE &gt;20% en 2 min) sur le même paramètre Température.</p>
+                        <p className="font-medium mb-1">{tr("Combiner plusieurs règles")}</p>
+                        <p className="text-xs">{tr("Vous pouvez placer plusieurs règles dans le tableau ")}<code className="font-mono bg-muted px-1 rounded">regles[]</code>{tr(" d'un même paramètre. Chaque règle est évaluée indépendamment — une seule violation suffit à créer une alerte. Exemple : SEUIL_SIMPLE (max 90°C) + TENDANCE (HAUSSE >20% en 2 min) sur le même paramètre Température.")}</p>
                       </InfoBox>
                     </TabsContent>
 
                     {/* RULES - GEOSPATIAL */}
                     <TabsContent value="rule-geospatial" className="space-y-6 focus-visible:outline-none">
                       <InfoBox>
-                        <p className="font-medium mb-1">Principe des règles géospatiales</p>
-                        <p className="text-xs">Pour un paramètre GEOSPATIAL, la configuration ne s&apos;appelle pas <code className="font-mono bg-muted px-1 rounded">regles[]</code> mais <code className="font-mono bg-muted px-1 rounded">configuration{"{}"}</code>. Elle peut contenir trois types de contraintes géographiques, combinables sur un même paramètre. Les coordonnées suivent la convention GeoJSON : <strong>[longitude, latitude]</strong>.</p>
+                        <p className="font-medium mb-1">{tr("Principe des règles géospatiales")}</p>
+                        <p className="text-xs">{tr("Pour un paramètre GEOSPATIAL, la configuration ne s'appelle pas ")}<code className="font-mono bg-muted px-1 rounded">regles[]</code> mais <code className="font-mono bg-muted px-1 rounded">configuration{"{}"}</code>{tr(". Elle peut contenir trois types de contraintes géographiques, combinables sur un même paramètre. Les coordonnées suivent la convention GeoJSON : ")}<strong>{tr("[longitude, latitude]")}</strong>.</p>
                       </InfoBox>
 
                       {/* Zone Cercle */}
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">zonesCercle[]</span>
-                          <span className="text-sm font-semibold">Zone circulaire (geofence ronde)</span>
+                          <span className="text-sm font-semibold">{tr("Zone circulaire (geofence ronde)")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit un cercle autour d&apos;un point central. Déclenche une alerte quand l&apos;objet entre ou sort du cercle selon la règle choisie.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Surveiller qu&apos;un camion ne quitte pas la zone du dépôt, alerter si un objet entre dans une zone restreinte.</p>
+                          <p className="text-sm text-muted-foreground">{tr("Définit un cercle autour d'un point central. Déclenche une alerte quand l'objet entre ou sort du cercle selon la règle choisie.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Surveiller qu'un camion ne quitte pas la zone du dépôt, alerter si un objet entre dans une zone restreinte.")}</p>
                           <FieldTable fields={[
-                            { field: "nom", type: "string", required: true, description: "Nom lisible de la zone (affiché dans les alertes)." },
-                            { field: "centre", type: "GeoJSON Point", required: true, description: 'Objet GeoJSON Point. coordinates = [longitude, latitude].' },
-                            { field: "rayonMetres", type: "number", required: true, description: "Rayon du cercle en mètres." },
-                            { field: "regles[].type", type: '"ENTREE" | "SORTIE"', required: true, description: '"SORTIE" → alerte si l\'objet sort du cercle. "ENTREE" → alerte si l\'objet entre dans le cercle (zone interdite).' },
+                            { field: "nom", type: "string", required: true, description: tr("Nom lisible de la zone (affiché dans les alertes).") },
+                            { field: "centre", type: tr("GeoJSON Point"), required: true, description: tr("Objet GeoJSON Point. coordinates = [longitude, latitude].") },
+                            { field: "rayonMetres", type: "number", required: true, description: tr("Rayon du cercle en mètres.") },
+                            { field: "regles[].type", type: '"ENTREE" | "SORTIE"', required: true, description: tr("\"SORTIE\" → alerte si l'objet sort du cercle. \"ENTREE\" → alerte si l'objet entre dans le cercle (zone interdite).") },
                           ]} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si l&apos;objet quitte le dépôt (rayon 500 m)</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si l'objet quitte le dépôt (rayon 500 m)")}</p>
                               <JsonBlock code={`"zonesCercle": [{
   "nom": "Dépôt Principal",
   "centre": {
@@ -1023,7 +1024,7 @@ export function ApiDocumentationContent() {
 }]`} />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Alerte si l&apos;objet entre dans une zone restreinte</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Alerte si l'objet entre dans une zone restreinte")}</p>
                               <JsonBlock code={`"zonesCercle": [{
   "nom": "Zone Interdite",
   "centre": {
@@ -1042,15 +1043,15 @@ export function ApiDocumentationContent() {
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">zonesPolygone[]</span>
-                          <span className="text-sm font-semibold">Zone polygonale (périmètre précis)</span>
+                          <span className="text-sm font-semibold">{tr("Zone polygonale (périmètre précis)")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit un périmètre de forme libre via un polygone GeoJSON. Plus précis qu&apos;un cercle pour des zones aux contours irréguliers.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Important :</strong> Le premier et le dernier point du tableau doivent être identiques pour fermer le polygone (exigence GeoJSON).</p>
+                          <p className="text-sm text-muted-foreground">{tr("Définit un périmètre de forme libre via un polygone GeoJSON. Plus précis qu'un cercle pour des zones aux contours irréguliers.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Important :")}</strong>{tr(" Le premier et le dernier point du tableau doivent être identiques pour fermer le polygone (exigence GeoJSON).")}</p>
                           <FieldTable fields={[
-                            { field: "nom", type: "string", required: true, description: "Nom lisible de la zone." },
-                            { field: "polygone", type: "GeoJSON Polygon", required: true, description: 'Objet GeoJSON Polygon. coordinates[0] = tableau de points [lng, lat], fermé (premier = dernier point).' },
-                            { field: "regles[].type", type: '"ENTREE" | "SORTIE"', required: true, description: "Même logique que pour les zones cercle." },
+                            { field: "nom", type: "string", required: true, description: tr("Nom lisible de la zone.") },
+                            { field: "polygone", type: tr("GeoJSON Polygon"), required: true, description: tr("Objet GeoJSON Polygon. coordinates[0] = tableau de points [lng, lat], fermé (premier = dernier point).") },
+                            { field: "regles[].type", type: '"ENTREE" | "SORTIE"', required: true, description: tr("Même logique que pour les zones cercle.") },
                           ]} />
                           <JsonBlock code={`"zonesPolygone": [{
   "nom": "Zone Industrielle Ouest",
@@ -1073,15 +1074,15 @@ export function ApiDocumentationContent() {
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">trajetPredefini</span>
-                          <span className="text-sm font-semibold">Suivi d&apos;itinéraire (déviation de trajet)</span>
+                          <span className="text-sm font-semibold">{tr("Suivi d'itinéraire (déviation de trajet)")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit un itinéraire attendu sous forme de LineString GeoJSON. Déclenche une alerte si l&apos;objet s&apos;éloigne de la ligne de plus de la tolérance configurée.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Tournées de livraison, convois, véhicules de transport scolaire qui doivent suivre un itinéraire précis.</p>
+                          <p className="text-sm text-muted-foreground">{tr("Définit un itinéraire attendu sous forme de LineString GeoJSON. Déclenche une alerte si l'objet s'éloigne de la ligne de plus de la tolérance configurée.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Tournées de livraison, convois, véhicules de transport scolaire qui doivent suivre un itinéraire précis.")}</p>
                           <FieldTable fields={[
-                            { field: "nom", type: "string", required: true, description: "Nom du trajet (affiché dans les alertes)." },
-                            { field: "toleranceMetres", type: "number", required: true, description: "Distance maximale autorisée par rapport à la ligne en mètres. Au-delà → alerte déviation." },
-                            { field: "ligne", type: "GeoJSON LineString", required: true, description: "Suite de points [longitude, latitude] définissant l'itinéraire attendu." },
+                            { field: "nom", type: "string", required: true, description: tr("Nom du trajet (affiché dans les alertes).") },
+                            { field: "toleranceMetres", type: "number", required: true, description: tr("Distance maximale autorisée par rapport à la ligne en mètres. Au-delà → alerte déviation.") },
+                            { field: "ligne", type: tr("GeoJSON LineString"), required: true, description: tr("Suite de points [longitude, latitude] définissant l'itinéraire attendu.") },
                           ]} />
                           <JsonBlock code={`"trajetPredefini": {
   "nom": "Tournée Centre-Ville A",
@@ -1100,33 +1101,33 @@ export function ApiDocumentationContent() {
                       </div>
 
                       <InfoBox variant="tip">
-                        <p className="font-medium mb-1">Combiner les trois types</p>
-                        <p className="text-xs">Un même paramètre GEOSPATIAL peut avoir simultanément des <code className="font-mono bg-muted px-1 rounded">zonesCercle</code>, des <code className="font-mono bg-muted px-1 rounded">zonesPolygone</code>, et un <code className="font-mono bg-muted px-1 rounded">trajetPredefini</code>. Chaque contrainte est évaluée indépendamment à chaque mesure GPS reçue.</p>
+                        <p className="font-medium mb-1">{tr("Combiner les trois types")}</p>
+                        <p className="text-xs">{tr("Un même paramètre GEOSPATIAL peut avoir simultanément des ")}<code className="font-mono bg-muted px-1 rounded">zonesCercle</code>{tr(", des ")}<code className="font-mono bg-muted px-1 rounded">zonesPolygone</code>{tr(", et un ")}<code className="font-mono bg-muted px-1 rounded">trajetPredefini</code>{tr(". Chaque contrainte est évaluée indépendamment à chaque mesure GPS reçue.")}</p>
                       </InfoBox>
                     </TabsContent>
 
                     {/* RULES - STRING */}
                     <TabsContent value="rule-string" className="space-y-6 focus-visible:outline-none">
                       <InfoBox>
-                        <p className="font-medium mb-1">Principe des règles STRING</p>
-                        <p className="text-xs">Pour un paramètre STRING, les règles s&apos;expriment dans <code className="font-mono bg-muted px-1 rounded">configuration{"{}"}</code> (pas dans <code className="font-mono bg-muted px-1 rounded">regles[]</code>). Deux listes définissent le comportement : les valeurs autorisées, et parmi celles-ci, celles qui déclenchent une alerte.</p>
+                        <p className="font-medium mb-1">{tr("Principe des règles STRING")}</p>
+                        <p className="text-xs">{tr("Pour un paramètre STRING, les règles s'expriment dans ")}<code className="font-mono bg-muted px-1 rounded">configuration{"{}"}</code>{tr(" (pas dans ")}<code className="font-mono bg-muted px-1 rounded">regles[]</code>{tr("). Deux listes définissent le comportement : les valeurs autorisées, et parmi celles-ci, celles qui déclenchent une alerte.")}</p>
                       </InfoBox>
 
                       <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
                         <div className="px-5 py-3 bg-muted/40 border-b border-[#061939]/12 flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">configuration</span>
-                          <span className="text-sm font-semibold">Valeurs discrètes et alertes sur états critiques</span>
+                          <span className="text-sm font-semibold">{tr("Valeurs discrètes et alertes sur états critiques")}</span>
                         </div>
                         <div className="p-5 space-y-4">
-                          <p className="text-sm text-muted-foreground">Définit une liste fermée d&apos;états valides et identifie ceux qui doivent immédiatement créer une alerte. Toute valeur reçue hors de <code className="font-mono text-xs bg-muted px-1 rounded">valeursAutorisees</code> est rejetée avec une erreur de validation.</p>
-                          <p className="text-xs text-muted-foreground"><strong>Cas d&apos;usage :</strong> Statut d&apos;une machine (EN_MARCHE / ARRET / EN_PANNE), état d&apos;une porte (OUVERTE / FERMEE / FORCEE), niveau d&apos;urgence (NORMAL / ATTENTION / CRITIQUE).</p>
+                          <p className="text-sm text-muted-foreground">{tr("Définit une liste fermée d'états valides et identifie ceux qui doivent immédiatement créer une alerte. Toute valeur reçue hors de ")}<code className="font-mono text-xs bg-muted px-1 rounded">valeursAutorisees</code>{tr(" est rejetée avec une erreur de validation.")}</p>
+                          <p className="text-xs text-muted-foreground"><strong>{tr("Cas d'usage :")}</strong>{tr(" Statut d'une machine (EN_MARCHE / ARRET / EN_PANNE), état d'une porte (OUVERTE / FERMEE / FORCEE), niveau d'urgence (NORMAL / ATTENTION / CRITIQUE).")}</p>
                           <FieldTable fields={[
-                            { field: "valeursAutorisees", type: "string[]", required: true, description: "Liste exhaustive des valeurs que ce paramètre peut recevoir. Toute valeur absente de cette liste sera rejetée (400)." },
-                            { field: "valeursDeclenchantes", type: "string[]", optional: true, description: "Sous-ensemble de valeursAutorisees. Quand une mesure contient l'une de ces valeurs, une alerte est créée immédiatement. Si absent ou vide : surveillance passive, aucune alerte." },
+                            { field: "valeursAutorisees", type: "string[]", required: true, description: tr("Liste exhaustive des valeurs que ce paramètre peut recevoir. Toute valeur absente de cette liste sera rejetée (400).") },
+                            { field: "valeursDeclenchantes", type: "string[]", optional: true, description: tr("Sous-ensemble de valeursAutorisees. Quand une mesure contient l'une de ces valeurs, une alerte est créée immédiatement. Si absent ou vide : surveillance passive, aucune alerte.") },
                           ]} />
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Machine : alerte sur panne ou surchauffe</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Machine : alerte sur panne ou surchauffe")}</p>
                               <JsonBlock code={`"configuration": {
   "valeursAutorisees": [
     "EN_MARCHE",
@@ -1141,7 +1142,7 @@ export function ApiDocumentationContent() {
 }`} />
                             </div>
                             <div className="space-y-1">
-                              <p className="text-xs text-muted-foreground font-medium">Porte : alerte si forcée ou laissée ouverte</p>
+                              <p className="text-xs text-muted-foreground font-medium">{tr("Porte : alerte si forcée ou laissée ouverte")}</p>
                               <JsonBlock code={`"configuration": {
   "valeursAutorisees": [
     "OUVERTE",
@@ -1155,8 +1156,8 @@ export function ApiDocumentationContent() {
                             </div>
                           </div>
                           <InfoBox variant="tip">
-                            <p className="font-medium mb-1">Surveillance passive</p>
-                            <p className="text-xs">Si <code className="font-mono bg-muted px-1 rounded">valeursDeclenchantes</code> est absent ou vide, aucune alerte n&apos;est créée automatiquement. Les mesures sont quand même enregistrées et consultables dans l&apos;historique. Utile pour un suivi purement informatif.</p>
+                            <p className="font-medium mb-1">{tr("Surveillance passive")}</p>
+                            <p className="text-xs">{tr("Si ")}<code className="font-mono bg-muted px-1 rounded">valeursDeclenchantes</code>{tr(" est absent ou vide, aucune alerte n'est créée automatiquement. Les mesures sont quand même enregistrées et consultables dans l'historique. Utile pour un suivi purement informatif.")}</p>
                           </InfoBox>
                         </div>
                       </div>
@@ -1167,27 +1168,27 @@ export function ApiDocumentationContent() {
                 {/* TAB 3: FORMATAGE DES MESURES */}
                 <TabsContent value="measures" className="space-y-6 focus-visible:outline-none">
                   <p className="text-sm text-muted-foreground">
-                    Lorsque vos dispositifs IoT envoient des données via <code className="font-mono text-xs bg-muted px-1 rounded">POST /v1/mesures/{"{objetId}"}</code>, le type du champ <code className="font-mono text-xs bg-muted px-1 rounded text-primary">valeur</code> dépend du type de paramètre :
+                    {tr("Lorsque vos dispositifs IoT envoient des données via ")}<code className="font-mono text-xs bg-muted px-1 rounded">POST /v1/mesures/{"{objetId}"}</code>{tr(", le type du champ ")}<code className="font-mono text-xs bg-muted px-1 rounded text-primary">valeur</code>{tr(" dépend du type de paramètre :")}
                   </p>
 
                   <div className="space-y-6">
                     <div className="border border-[#061939]/12 rounded-xl overflow-hidden bg-card">
                       <div className="p-4 bg-[#f6f7f9] border-b border-[#061939]/12">
-                        <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Comment formater le champ &quot;valeur&quot;</h4>
+                        <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">{tr("Comment formater le champ \"valeur\"")}</h4>
                       </div>
                       <div className="divide-y divide-border/50">
                         <div className="p-4 space-y-2">
                           <div className="flex items-center gap-2">
                             <Badge className="bg-blue-500/10 text-blue-500 hover:bg-blue-500/10 text-xs">NUMERIC</Badge>
-                            <span className="text-xs text-muted-foreground">Valeur numérique brute ou chaîne convertible en décimal.</span>
+                            <span className="text-xs text-muted-foreground">{tr("Valeur numérique brute ou chaîne convertible en décimal.")}</span>
                           </div>
                           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                             <div className="bg-[#eef1f5] p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Nombre</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">{tr("Format Nombre")}</span>
                               &quot;valeur&quot;: 24.5
                             </div>
                             <div className="bg-[#eef1f5] p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">Format Texte</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">{tr("Format Texte")}</span>
                               &quot;valeur&quot;: &quot;24.5&quot;
                             </div>
                           </div>
@@ -1196,7 +1197,7 @@ export function ApiDocumentationContent() {
                         <div className="p-4 space-y-2">
                           <div className="flex items-center gap-2">
                             <Badge className="bg-amber-500/10 text-amber-500 hover:bg-amber-500/10 text-xs">STRING</Badge>
-                            <span className="text-xs text-muted-foreground">Une simple chaîne de caractères représentant l&apos;état ou le code.</span>
+                            <span className="text-xs text-muted-foreground">{tr("Une simple chaîne de caractères représentant l'état ou le code.")}</span>
                           </div>
                           <div className="bg-[#eef1f5] p-2 rounded text-xs font-mono w-fit">
                             &quot;valeur&quot;: &quot;EN_PANNE&quot;
@@ -1210,15 +1211,15 @@ export function ApiDocumentationContent() {
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs font-mono">
                             <div className="bg-[#eef1f5] p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">1. Objet JSON (Recommandé)</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">{tr("1. Objet JSON (Recommandé)")}</span>
                               &quot;valeur&quot;: &#123; &quot;lat&quot;: 3.864, &quot;lng&quot;: 11.518 &#125;
                             </div>
                             <div className="bg-[#eef1f5] p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">2. String JSON (Flexible)</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">{tr("2. String JSON (Flexible)")}</span>
                               &quot;valeur&quot;: &quot;&#123;\&quot;lat\&quot;: 3.864, \&quot;lng\&quot;: 11.518&#125;&quot;
                             </div>
                             <div className="bg-[#eef1f5] p-2 rounded">
-                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">3. Chaîne &quot;lat,lng&quot; (Compact)</span>
+                              <span className="text-muted-foreground block text-[10px] uppercase font-sans">{tr("3. Chaîne \"lat,lng\" (Compact)")}</span>
                               &quot;valeur&quot;: &quot;3.864,11.518&quot;
                             </div>
                           </div>
@@ -1230,9 +1231,9 @@ export function ApiDocumentationContent() {
               </Tabs>
 
               <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-2">
-                <p className="text-sm font-semibold">Génération des alertes</p>
+                <p className="text-sm font-semibold">{tr("Génération des alertes")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Chaque fois qu&apos;une mesure est ingérée, Yowfencer exécute le moteur de règles transactionnel. Si une règle est enfreinte, une alerte est enregistrée et immédiatement distribuée par webhook sous forme de payload JSON complet (détaillé dans la section Webhooks).
+                  {tr("Chaque fois qu'une mesure est ingérée, Yowfencer exécute le moteur de règles transactionnel. Si une règle est enfreinte, une alerte est enregistrée et immédiatement distribuée par webhook sous forme de payload JSON complet (détaillé dans la section Webhooks).")}
                 </p>
               </div>
 
@@ -1263,11 +1264,11 @@ export function ApiDocumentationContent() {
                 <div className="p-5 space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Corps de la requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Corps de la requête")}</p>
                       <JsonBlock code={api.measurements.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse (200 OK)</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse (200 OK)")}</p>
                       <JsonBlock code={api.measurements.responseBody} />
                     </div>
                   </div>
@@ -1303,7 +1304,7 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={Layers} title={api.measurementsBatch.title} subtitle={api.measurementsBatch.description} />
 
               <InfoBox variant="tip">
-                <span className="font-medium"> Limite : </span>{api.measurementsBatch.limit}
+                <span className="font-medium">{tr(" Limite : ")}</span>{api.measurementsBatch.limit}
               </InfoBox>
 
               <div className="rounded-2xl border border-[#061939]/12 bg-card overflow-hidden">
@@ -1320,11 +1321,11 @@ export function ApiDocumentationContent() {
                 <div className="p-5 space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Corps de la requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Corps de la requête")}</p>
                       <JsonBlock code={api.measurementsBatch.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse (200 OK)</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse (200 OK)")}</p>
                       <JsonBlock code={api.measurementsBatch.responseBody} />
                     </div>
                   </div>
@@ -1332,7 +1333,7 @@ export function ApiDocumentationContent() {
               </div>
 
               <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-                <p className="text-sm font-semibold">Avantages du mode batch</p>
+                <p className="text-sm font-semibold">{tr("Avantages du mode batch")}</p>
                 <ul className="space-y-2">
                   {api.measurementsBatch.benefits.map((b: string, i: number) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -1363,7 +1364,7 @@ export function ApiDocumentationContent() {
                 <p className="text-xs text-muted-foreground">{api.history.auth}</p>
               </div>
               <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
-                <p className="text-sm font-semibold">Paramètres de requête (tous requis)</p>
+                <p className="text-sm font-semibold">{tr("Paramètres de requête (tous requis)")}</p>
                 <FieldTable fields={api.history.queryParams.map((p: { name: string; type: string; description: string; required?: boolean }) => ({
                   field: p.name,
                   type: p.type,
@@ -1372,7 +1373,7 @@ export function ApiDocumentationContent() {
                 }))} />
               </div>
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple de réponse</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Exemple de réponse")}</p>
                 <JsonBlock code={api.history.responseExample} />
               </div>
               {api.history.notes && (
@@ -1501,7 +1502,7 @@ export function ApiDocumentationContent() {
                 <InfoBox variant="tip">{api.photos.uploadNote}</InfoBox>
               )}
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Exemple de réponse</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Exemple de réponse")}</p>
                 <JsonBlock code={api.photos.responseExample} />
               </div>
               <LangageTabs value={langage} onChange={setLangage}>
@@ -1528,11 +1529,11 @@ export function ApiDocumentationContent() {
                   </div>
                   <div className="p-5 grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Requête</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Requête")}</p>
                       <JsonBlock code={api.exportReports.export.requestBody} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Réponse</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Réponse")}</p>
                       <JsonBlock code={api.exportReports.export.responseBody} />
                     </div>
                   </div>
@@ -1558,7 +1559,7 @@ export function ApiDocumentationContent() {
                   </div>
                   {api.exportReports.reports.porteeValues && (
                     <InfoBox>
-                      <span className="font-medium">portee : </span>
+                      <span className="font-medium">{tr("portee : ")}</span>
                       {api.exportReports.reports.porteeValues.join(" · ")}
                     </InfoBox>
                   )}
@@ -1601,12 +1602,12 @@ export function ApiDocumentationContent() {
                       <JsonBlock code={api.platform.apiKeyFlow.createBodyExample} />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">201 Created — clé affichée une seule fois</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("201 Created — clé affichée une seule fois")}</p>
                       <JsonBlock code={api.platform.apiKeyFlow.responseExample} />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Utilisation de la clé</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("Utilisation de la clé")}</p>
                     <CodeBlock code={api.platform.apiKeyFlow.usageExample} />
                   </div>
                   {api.platform.apiKeyFlow.notes && (
@@ -1667,7 +1668,7 @@ export function ApiDocumentationContent() {
               )}
 
               <div className="space-y-3">
-                <p className="text-sm font-semibold">Exemple de payload reçu</p>
+                <p className="text-sm font-semibold">{tr("Exemple de payload reçu")}</p>
                 <JsonBlock code={api.webhooks.payloadExample} />
               </div>
 
@@ -1715,11 +1716,11 @@ export function ApiDocumentationContent() {
                 <div className="p-5 space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <p className="text-xs text-muted-foreground font-medium">En-tête de signature</p>
+                      <p className="text-xs text-muted-foreground font-medium">{tr("En-tête de signature")}</p>
                       <JsonBlock code={api.webhooks.security.header} />
                     </div>
                     <div className="space-y-1.5">
-                      <p className="text-xs text-muted-foreground font-medium">Algorithme</p>
+                      <p className="text-xs text-muted-foreground font-medium">{tr("Algorithme")}</p>
                       <JsonBlock code={api.webhooks.security.algorithm} />
                     </div>
                   </div>
@@ -1742,7 +1743,7 @@ export function ApiDocumentationContent() {
               )}
 
               <div>
-                <p className="text-sm font-semibold mb-3">Vérification de la signature</p>
+                <p className="text-sm font-semibold mb-3">{tr("Vérification de la signature")}</p>
                 <LangageTabs value={langage} onChange={setLangage}>
                   <TabsContent value={langage} className="mt-3">
                     <CodeBlock code={codeFor("webhookVerify")} />
@@ -1758,7 +1759,7 @@ export function ApiDocumentationContent() {
               <SectionHeader icon={AlertTriangle} title={api.errors.title} subtitle={api.errors.description} />
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold">Format des erreurs</p>
+                <p className="text-sm font-semibold">{tr("Format des erreurs")}</p>
                 <JsonBlock code={api.errors.errorFormat} />
                 {api.errors.errorFormatNote && (
                   <p className="text-xs text-muted-foreground leading-relaxed">{api.errors.errorFormatNote}</p>
@@ -1803,7 +1804,7 @@ export function ApiDocumentationContent() {
                     <thead>
                       <tr className="border-b bg-[#eef1f5]">
                         <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-56">code</th>
-                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">When this occurs</th>
+                        <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">{tr("Quand elle se produit")}</th>
                       </tr>
                     </thead>
                     <tbody>

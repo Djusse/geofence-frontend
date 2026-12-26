@@ -8,6 +8,7 @@
  * @see plans/plan-plateforme-mobile-qr-envoi-parametres.md §4
  */
 
+import { tr } from "@/i18n/tr";
 import type { DeviceProfile, DeviceSensorDefinition } from "@/types/devices";
 import { DeviceKind, TypeParametre } from "@/types/objects";
 
@@ -21,55 +22,55 @@ import { DeviceKind, TypeParametre } from "@/types/objects";
 export const MOBILE_APP_SENSORS: readonly DeviceSensorDefinition[] = [
   {
     id: "gps_position",
-    label: "Position GPS",
+    get label() { return tr("Position GPS"); },
     type: TypeParametre.GEOSPATIAL,
     icon: "location",
   },
   {
     id: "gps_vitesse",
-    label: "Vitesse",
+    get label() { return tr("Vitesse"); },
     type: TypeParametre.NUMERIQUE,
     unit: "km/h",
     icon: "speedometer",
   },
   {
     id: "gps_altitude",
-    label: "Altitude",
+    get label() { return tr("Altitude"); },
     type: TypeParametre.NUMERIQUE,
     unit: "m",
     icon: "trending-up",
   },
   {
     id: "gps_cap",
-    label: "Cap / Direction",
+    get label() { return tr("Cap / Direction"); },
     type: TypeParametre.NUMERIQUE,
     unit: "°",
     icon: "compass",
   },
   {
     id: "accelerometre",
-    label: "Accélération",
+    get label() { return tr("Accélération"); },
     type: TypeParametre.NUMERIQUE,
     unit: "m/s²",
     icon: "pulse",
   },
   {
     id: "batterie",
-    label: "Niveau de batterie",
+    get label() { return tr("Niveau de batterie"); },
     type: TypeParametre.NUMERIQUE,
     unit: "%",
     icon: "battery-charging",
   },
   {
     id: "batterie_etat",
-    label: "État de charge",
+    get label() { return tr("État de charge"); },
     type: TypeParametre.CHAINE,
     icon: "battery-half",
     valeursPossibles: ["EN_CHARGE", "SUR_BATTERIE", "PLEINE", "FAIBLE"],
   },
   {
     id: "reseau_type",
-    label: "Type de connexion",
+    get label() { return tr("Type de connexion"); },
     type: TypeParametre.CHAINE,
     icon: "wifi",
     valeursPossibles: ["WIFI", "MOBILE_4G", "MOBILE_3G", "HORS_LIGNE"],
@@ -79,9 +80,8 @@ export const MOBILE_APP_SENSORS: readonly DeviceSensorDefinition[] = [
 /** Profil de l'application mobile Yowfencer (appairage par QR code). */
 export const MOBILE_APP_PROFILE: DeviceProfile = {
   kind: DeviceKind.MOBILE_APP,
-  label: "Application mobile",
-  description:
-    "Smartphone équipé de l'application Yowfencer. Appairage par QR code, capteurs physiques du téléphone.",
+  get label() { return tr("Application mobile"); },
+  get description() { return tr("Smartphone équipé de l'application Yowfencer. Appairage par QR code, capteurs physiques du téléphone."); },
   pairingMethod: "qr_code",
   sensors: [...MOBILE_APP_SENSORS],
   allowsCustomSimulatedSensors: true,
@@ -96,9 +96,8 @@ export const MOBILE_APP_PROFILE: DeviceProfile = {
  */
 export const HARDWARE_SENSOR_PROFILE: DeviceProfile = {
   kind: DeviceKind.HARDWARE_SENSOR,
-  label: "Capteur matériel",
-  description:
-    "Boîtier ou sonde dédiée, appairée par provisioning physique (numéro de série). Aucun QR code.",
+  get label() { return tr("Capteur matériel"); },
+  get description() { return tr("Boîtier ou sonde dédiée, appairée par provisioning physique (numéro de série). Aucun QR code."); },
   pairingMethod: "hardware_provisioning",
   sensors: [],
   allowsCustomSimulatedSensors: false,

@@ -5,6 +5,7 @@
  * Requirements: 7.6, 13.2
  */
 
+import { localizeCode } from "@/i18n/code-en";
 import { useState } from "react";
 import { Code2, Terminal } from "lucide-react";
 import {
@@ -24,7 +25,7 @@ export interface IntegrationExamplesProps {
 }
 
 function buildExamples(cleApi: string, endpointUrl: string) {
-  const body = `{"parametreId": "VOTRE_PARAMETRE_ID", "valeur": 23.5, "timestamp": "2026-05-26T12:00:00Z"}`;
+  const body = localizeCode(`{"parametreId": "VOTRE_PARAMETRE_ID", "valeur": 23.5, "timestamp": "2026-05-26T12:00:00Z"}`);
 
   return {
     curl: `curl -X POST "${endpointUrl}" \\

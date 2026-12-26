@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, CheckCircle2, Building2, User } from "lucide-react";
@@ -327,7 +328,7 @@ function EtapeFormulaireParticulier({
             id="prenom"
             type="text"
             autoComplete="given-name"
-            placeholder="Jean"
+            placeholder={tr("Jean")}
             value={data.prenom}
             onChange={(e) => onChange({ prenom: e.target.value })}
             aria-invalid={!!errors.prenom}
@@ -344,7 +345,7 @@ function EtapeFormulaireParticulier({
             id="nom"
             type="text"
             autoComplete="family-name"
-            placeholder="Dupont"
+            placeholder={tr("Dupont")}
             value={data.nom}
             onChange={(e) => onChange({ nom: e.target.value })}
             aria-invalid={!!errors.nom}
@@ -498,7 +499,7 @@ function EtapeFormulairePlateforme({
             id="prenomAdmin"
             type="text"
             autoComplete="given-name"
-            placeholder="Jean"
+            placeholder={tr("Jean")}
             value={data.prenomAdmin}
             onChange={(e) => onChange({ prenomAdmin: e.target.value })}
             aria-invalid={!!errors.prenomAdmin}
@@ -514,7 +515,7 @@ function EtapeFormulairePlateforme({
             id="nomAdmin"
             type="text"
             autoComplete="family-name"
-            placeholder="Dupont"
+            placeholder={tr("Dupont")}
             value={data.nomAdmin}
             onChange={(e) => onChange({ nomAdmin: e.target.value })}
             aria-invalid={!!errors.nomAdmin}

@@ -15,6 +15,7 @@
  * Requirements: 5.2, 5.5, 5.6, 5.8
  */
 
+import { intlLocale, tr } from "@/i18n/tr";
 import { useState, useEffect } from "react";
 import "leaflet/dist/leaflet.css";
 import {
@@ -142,14 +143,14 @@ export function GeospatialMap({
         distanceRestante: distanceKm,
         vitesseMoyenne: parseFloat(eta.vitesseMoyenneKmh.toFixed(1)),
         tempsEstime: h > 0 ? `${h} h ${m} min` : `${m} min`,
-        arriveeEstimee: new Date(eta.heureArriveeEstimee).toLocaleTimeString("fr-FR", {
+        arriveeEstimee: new Date(eta.heureArriveeEstimee).toLocaleTimeString(intlLocale(), {
           hour: "2-digit",
           minute: "2-digit",
         }),
         confiance: Math.round(eta.niveauConfiance * 100),
       });
     } catch {
-      setEtaError("Impossible de calculer l'ETA. Vérifiez qu'une position récente existe et qu'un trajet prédéfini est actif.");
+      setEtaError(tr("Impossible de calculer l'ETA. Vérifiez qu'une position récente existe et qu'un trajet prédéfini est actif."));
       setEtaResult(null);
     } finally {
       setCalculatingEta(false);
@@ -182,11 +183,11 @@ export function GeospatialMap({
             <div className="p-1 space-y-1.5 min-w-[150px]">
               <p className="font-semibold text-sm flex items-center gap-1">
                 <MapPin className="size-3.5 text-primary" />
-                Position Actuelle
+                {tr("Position Actuelle")}
               </p>
               <div className="text-xs text-muted-foreground space-y-0.5">
-                <p>Latitude : {position.lat.toFixed(6)}</p>
-                <p>Longitude : {position.lng.toFixed(6)}</p>
+                <p>{tr("Latitude : ")}{position.lat.toFixed(6)}</p>
+                <p>{tr("Longitude : ")}{position.lng.toFixed(6)}</p>
               </div>
             </div>
           </Popup>
@@ -212,7 +213,7 @@ export function GeospatialMap({
               >
                 <Popup>
                   <div className="text-xs font-semibold">
-                    {zone.nom} {zone.interdite ? "(Zone Interdite)" : "(Zone Autorisée)"}
+                    {zone.nom} {zone.interdite ? tr("(Zone Interdite)") : tr("(Zone Autorisée)")}
                   </div>
                 </Popup>
               </Circle>
@@ -232,7 +233,7 @@ export function GeospatialMap({
               >
                 <Popup>
                   <div className="text-xs font-semibold">
-                    {zone.nom} {zone.interdite ? "(Zone Interdite)" : "(Zone Autorisée)"}
+                    {zone.nom} {zone.interdite ? tr("(Zone Interdite)") : tr("(Zone Autorisée)")}
                   </div>
                 </Popup>
               </Polygon>
@@ -257,7 +258,7 @@ export function GeospatialMap({
             >
               <Popup>
                 <div className="text-xs font-semibold">
-                  Trajet Prédéfini : {route.nom} (Tolérance : {route.tolerance}m)
+                  {tr("Trajet Prédéfini : ")}{route.nom}{tr(" (Tolérance : ")}{route.tolerance}m)
                 </div>
               </Popup>
             </Polyline>
@@ -283,10 +284,10 @@ export function GeospatialMap({
         <div className="space-y-1">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
             <Compass className="size-3.5" />
-            Navigation & ETA
+            {tr("Navigation & ETA")}
           </h4>
           <p className="text-xs text-muted-foreground">
-            Distance restante jusqu&apos;à la fin du trajet{" "}
+            {tr("Distance restante jusqu'à la fin du trajet")}{" "}
             <span className="font-medium text-foreground">{routes[0]?.nom}</span>.
           </p>
         </div>
@@ -303,26 +304,26 @@ export function GeospatialMap({
             disabled={calculatingEta || !objetId || !parametreId}
           >
             <Navigation className="size-3.5" />
-            {calculatingEta ? "Calcul en cours..." : "Calculer l'ETA"}
+            {calculatingEta ? tr("Calcul en cours...") : tr("Calculer l'ETA")}
           </Button>
         ) : (
           <div className="text-xs space-y-2 border-t pt-2.5">
             <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 font-medium">
-              <div className="text-muted-foreground">Destination</div>
+              <div className="text-muted-foreground">{tr("Destination")}</div>
               <div className="text-right truncate">{etaResult.destination}</div>
-              <div className="text-muted-foreground">Dist. restante</div>
+              <div className="text-muted-foreground">{tr("Dist. restante")}</div>
               <div className="text-right">{etaResult.distanceRestante} km</div>
-              <div className="text-muted-foreground">Vit. moyenne</div>
+              <div className="text-muted-foreground">{tr("Vit. moyenne")}</div>
               <div className="text-right">{etaResult.vitesseMoyenne} km/h</div>
-              <div className="text-muted-foreground font-semibold">Temps estimé</div>
+              <div className="text-muted-foreground font-semibold">{tr("Temps estimé")}</div>
               <div className="text-right text-primary font-semibold">
                 {etaResult.tempsEstime}
               </div>
-              <div className="text-muted-foreground font-semibold">H. d&apos;arrivée</div>
+              <div className="text-muted-foreground font-semibold">{tr("H. d'arrivée")}</div>
               <div className="text-right text-primary font-semibold">
                 {etaResult.arriveeEstimee}
               </div>
-              <div className="text-muted-foreground">Confiance</div>
+              <div className="text-muted-foreground">{tr("Confiance")}</div>
               <div className="text-right">{etaResult.confiance} %</div>
             </div>
             <Button
@@ -334,7 +335,7 @@ export function GeospatialMap({
                 setEtaError(null);
               }}
             >
-              Réinitialiser
+              {tr("Réinitialiser")}
             </Button>
           </div>
         )}

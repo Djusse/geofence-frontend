@@ -589,6 +589,7 @@ export const marketingFr: MarketingContent = {
       },
       auth: {
         title: "Authentification",
+        intro: "Choisissez le mode selon l'action : session utilisateur (JWT), envoi capteur (clé dispositif) ou instanciation programmatique (clé plateforme).",
         jwt: {
           title: "JWT — Connexion utilisateur",
           description: "Pour gérer objets, paramètres, alertes, profil et abonnement depuis votre application ou des scripts d'administration.",
@@ -1279,7 +1280,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           { field: "parametre", description: "Nom du paramètre ayant déclenché l'alerte" },
           { field: "typeRegle", description: "Type de règle déclenchée (SIMPLE_THRESHOLD, …)" },
           { field: "severite", description: "info ou critique" },
-          { field: "message", description: "Message en français décrivant le déclenchement et nommant l'objet" },
+          { field: "message", description: "Message décrivant le déclenchement et nommant l'objet, dans la langue du compte plateforme" },
           { field: "valeurDeclenchante", description: "Valeur de la mesure responsable du déclenchement" },
           { field: "createdAt", description: "Horodatage de création de l'alerte (ISO 8601)" },
         ],

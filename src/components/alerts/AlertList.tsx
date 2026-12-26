@@ -12,6 +12,7 @@
  * Requirements: 6.1, 6.2, 6.7, 6.8, 6.9
  */
 
+import { tr } from "@/i18n/tr";
 import { useState, useMemo } from "react";
 import {
   Bell,
@@ -409,7 +410,7 @@ export function AlertList() {
         {alertsLoading ? (
           <div className="rounded-xl border border-dashed py-16 flex flex-col items-center gap-3 text-center text-muted-foreground">
             <Bell className={cn("size-10 opacity-30 animate-pulse", neutral && "text-[#f35704]")} />
-            <p className="text-sm font-medium">{a.loading ?? "Chargement des alertes…"}</p>
+            <p className="text-sm font-medium">{a.loading ?? tr("Chargement des alertes…")}</p>
           </div>
         ) : alertsError ? (
           <div className={cn(
@@ -417,7 +418,7 @@ export function AlertList() {
             neutral ? "gf-empty-state text-muted-foreground" : "text-destructive"
           )}>
             <Bell className={cn("size-10 opacity-30", neutral ? "text-[#f35704]" : "text-destructive")} />
-            <p className="text-sm font-medium">{a.loadError ?? "Impossible de charger les alertes."}</p>
+            <p className="text-sm font-medium">{a.loadError ?? tr("Impossible de charger les alertes.")}</p>
             <p className="text-xs text-muted-foreground">{alertsError}</p>
           </div>
         ) : paginated.length === 0 ? (

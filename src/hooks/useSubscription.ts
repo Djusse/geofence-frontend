@@ -3,6 +3,7 @@
  * Requirements: 8.1, 8.2, 8.8
  */
 
+import { tr } from "@/i18n/tr";
 import { useCallback, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import {
@@ -41,7 +42,7 @@ export function useSubscription() {
           ressource,
           utilise: 0,
           maximum: 0,
-          message: "Abonnement non chargé.",
+          message: tr("Abonnement non chargé."),
         };
       }
       return verifierLimite(abonnement, ressource, increment);

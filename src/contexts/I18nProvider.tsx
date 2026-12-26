@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -17,6 +18,7 @@ import {
   isValidLocale,
 } from "@/i18n";
 import type { Messages } from "@/i18n/locales/fr";
+import { setActiveLocale } from "@/i18n/tr";
 
 interface I18nContextValue {
   locale: Locale;
@@ -59,6 +61,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     getServerLocale,
   );
 
+  // Posé pendant le rendu : `tr()` doit déjà être dans la bonne langue quand les enfants s'affichent.
+  setActiveLocale(locale);
+
   const setLocale = useCallback((next: Locale) => {
     currentLocale = next;
     localeListeners.forEach((listener) => listener());
@@ -84,7 +89,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     [locale, messages, dir, setLocale]
   );
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  // La clé remonte l'arbre au changement de langue : les textes de `tr()` sont ainsi recalculés
+  // même dans les composants qui ne lisent pas ce contexte.
+  return (
+    <I18nContext.Provider value={value}>
+      <Fragment key={locale}>{children}</Fragment>
+    </I18nContext.Provider>
+  );
 }
 
 export function useI18n(): I18nContextValue {

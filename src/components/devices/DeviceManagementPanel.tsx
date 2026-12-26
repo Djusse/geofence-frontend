@@ -21,6 +21,7 @@
  * pour un Particulier qui n'a plus le panneau « Clé API ».
  */
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { ChevronDown, Cpu, Settings2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -174,10 +175,10 @@ export function DeviceManagementPanel({
                 {isSavingMode ? (
                   <>
                     <span className="size-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" aria-hidden />
-                    Enregistrement…
+                    {tr("Enregistrement…")}
                   </>
                 ) : (
-                  "Appliquer les modifications"
+                  tr("Appliquer les modifications")
                 )}
               </button>
             </div>

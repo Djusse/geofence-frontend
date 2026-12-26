@@ -5,6 +5,7 @@
  * Requirements: 8.6, 8.7, 14.3
  */
 
+import { intlLocale, tr } from "@/i18n/tr";
 import { History } from "lucide-react";
 import {
   Card,
@@ -37,7 +38,7 @@ export function SubscriptionHistory() {
     return (
       <Card>
         <CardContent className="py-8 text-center text-sm text-muted-foreground">
-          Aucun historique disponible.
+          {tr("Aucun historique disponible.")}
         </CardContent>
       </Card>
     );
@@ -48,10 +49,10 @@ export function SubscriptionHistory() {
       <CardHeader>
         <CardTitle className="text-sm flex items-center gap-2">
           <History className="size-4" aria-hidden />
-          Historique des abonnements
+          {tr("Historique des abonnements")}
         </CardTitle>
         <CardDescription className="text-xs">
-          Changements de plan et facturation passés.
+          {tr("Changements de plan et facturation passés.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-0 sm:p-0">
@@ -59,17 +60,17 @@ export function SubscriptionHistory() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Ancien plan</TableHead>
-                <TableHead>Nouveau plan</TableHead>
-                <TableHead className="hidden sm:table-cell">Raison</TableHead>
+                <TableHead>{tr("Date")}</TableHead>
+                <TableHead>{tr("Ancien plan")}</TableHead>
+                <TableHead>{tr("Nouveau plan")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{tr("Raison")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {historique.map((entry) => (
                 <TableRow key={entry.id}>
                   <TableCell className="text-xs whitespace-nowrap">
-                    {new Date(entry.changedAt).toLocaleDateString("fr-FR", {
+                    {new Date(entry.changedAt).toLocaleDateString(intlLocale(), {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",

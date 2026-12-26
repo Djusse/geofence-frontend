@@ -5,6 +5,7 @@
  * Optionally filtered by objetId to load only alerts for a specific object.
  */
 
+import { tr } from "@/i18n/tr";
 import { useCallback, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import alertsService from "@/lib/alerts-service";
@@ -42,7 +43,7 @@ export function useAlertsLoader(enabled = true, objetId?: string) {
       const message =
         err && typeof err === "object" && "message" in err
           ? String((err as { message: string }).message)
-          : "Impossible de charger les alertes.";
+          : tr("Impossible de charger les alertes.");
       dispatch(setAlertsError(message));
     } finally {
       dispatch(setAlertsLoading(false));

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useEffect, useState } from "react";
 import { Check, Loader2, Star, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function PlanSelectionStep({
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10">
         <Loader2 className={cn("size-7 animate-spin", AUTH_ACCENT_TEXT)} />
-        <p className="text-sm text-[#061939]/55">Chargement des plans…</p>
+        <p className="text-sm text-[#061939]/55">{tr("Chargement des plans…")}</p>
       </div>
     );
   }
@@ -59,7 +60,7 @@ export function PlanSelectionStep({
   if (plans.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-[#061939]/55">
-        Aucun plan disponible pour le moment.
+        {tr("Aucun plan disponible pour le moment.")}
       </p>
     );
   }
@@ -67,7 +68,7 @@ export function PlanSelectionStep({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-center text-sm text-[#061939]/65">
-        Choisissez le plan adapté à vos besoins. Vous pourrez le modifier plus tard.
+        {tr("Choisissez le plan adapté à vos besoins. Vous pourrez le modifier plus tard.")}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -107,7 +108,7 @@ export function PlanSelectionStep({
                     )}
                   >
                     <Star className="size-2.5 fill-current" aria-hidden />
-                    Recommandé
+                    {tr("Recommandé")}
                   </span>
                 )}
 
@@ -135,10 +136,10 @@ export function PlanSelectionStep({
                   </div>
                   <div className="mt-2 flex items-baseline gap-1">
                     <span className="text-2xl font-bold tracking-tight text-[#061939]">
-                      {plan.prix === 0 ? "Gratuit" : formaterSeulPrixPlan(plan.prix, plan.devise)}
+                      {plan.prix === 0 ? tr("Gratuit") : formaterSeulPrixPlan(plan.prix, plan.devise)}
                     </span>
                     {plan.prix > 0 && (
-                      <span className="text-xs text-[#061939]/50">/mois</span>
+                      <span className="text-xs text-[#061939]/50">{tr("/mois")}</span>
                     )}
                   </div>
                   {plan.description && (
@@ -163,19 +164,19 @@ export function PlanSelectionStep({
                   ))}
                   {plan.fonctionnalites.length > 4 && (
                     <li className="pl-5 text-xs text-[#061939]/40">
-                      +{plan.fonctionnalites.length - 4} autres…
+                      {tr("+{0} autres…", plan.fonctionnalites.length - 4)}
                     </li>
                   )}
                 </ul>
 
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   <span className="inline-flex items-center rounded-md bg-[#f5f5f6] px-2 py-0.5 text-[10px] font-medium text-[#061939]/60">
-                    {plan.limites.maxObjets === -1 ? "∞ objets" : `${plan.limites.maxObjets} objets`}
+                    {plan.limites.maxObjets === -1 ? tr("∞ objets") : tr("{0} objets", plan.limites.maxObjets)}
                   </span>
                   <span className="inline-flex items-center rounded-md bg-[#f5f5f6] px-2 py-0.5 text-[10px] font-medium text-[#061939]/60">
                     {plan.limites.retentionDonneeJours === -1
-                      ? "∞ historique"
-                      : `${plan.limites.retentionDonneeJours}j historique`}
+                      ? tr("∞ historique")
+                      : tr("{0}j historique", plan.limites.retentionDonneeJours)}
                   </span>
                 </div>
               </button>

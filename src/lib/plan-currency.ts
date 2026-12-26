@@ -1,3 +1,5 @@
+
+import { intlLocale } from "@/i18n/tr";
 import { DeviseAbonnement } from "@/types/subscriptions";
 
 export const DEVISES_PLAN_DISPONIBLES: DeviseAbonnement[] = [
@@ -23,7 +25,7 @@ export function formaterPrixPlan(
   if (prix === 0) return options.freeLabel;
 
   const d = normaliserDevisePlan(devise);
-  const locale = options.locale ?? "fr-FR";
+  const locale = options.locale ?? intlLocale();
 
   if (d === DeviseAbonnement.FCFA) {
     return `${Math.round(prix).toLocaleString(locale)} FCFA${options.perMonthSuffix}`;
@@ -37,7 +39,7 @@ export function formaterPrixPlan(
 export function formaterSeulPrixPlan(
   prix: number,
   devise: string,
-  locale = "fr-FR"
+  locale = intlLocale()
 ): string {
   const d = normaliserDevisePlan(devise);
   if (d === DeviseAbonnement.FCFA) {

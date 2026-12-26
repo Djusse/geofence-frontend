@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale, tr } from "@/i18n/tr";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -15,8 +16,8 @@ const TYPE_LABEL: Record<AlerteSysteme["type"], string> = {
   webhook_echec: "Webhook",
   appareil_inactif: "Appareil",
   erreur_api: "API",
-  seuil_mesures_minute: "Seuil mesures/min",
-  seuil_alertes_jour: "Seuil alertes/jour",
+  get seuil_mesures_minute() { return tr("Seuil mesures/min"); },
+  get seuil_alertes_jour() { return tr("Seuil alertes/jour"); },
 };
 
 export function SystemAlertsTable({ alertes }: { alertes: AlerteSysteme[] }) {
@@ -25,18 +26,18 @@ export function SystemAlertsTable({ alertes }: { alertes: AlerteSysteme[] }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Type</TableHead>
-            <TableHead>Message</TableHead>
-            <TableHead className="hidden sm:table-cell">Cible</TableHead>
-            <TableHead>Statut</TableHead>
-            <TableHead className="hidden md:table-cell">Date</TableHead>
+            <TableHead>{tr("Type")}</TableHead>
+            <TableHead>{tr("Message")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{tr("Cible")}</TableHead>
+            <TableHead>{tr("Statut")}</TableHead>
+            <TableHead className="hidden md:table-cell">{tr("Date")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {alertes.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
-                Aucune alerte système pour le moment.
+                {tr("Aucune alerte système pour le moment.")}
               </TableCell>
             </TableRow>
           ) : (
@@ -49,11 +50,11 @@ export function SystemAlertsTable({ alertes }: { alertes: AlerteSysteme[] }) {
                 </TableCell>
                 <TableCell>
                   <Badge variant={a.statut === "ouvert" ? "destructive" : "secondary"}>
-                    {a.statut === "ouvert" ? "Ouvert" : "Résolu"}
+                    {a.statut === "ouvert" ? tr("Ouvert") : tr("Résolu")}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground hidden md:table-cell whitespace-nowrap">
-                  {new Date(a.createdAt).toLocaleString("fr-FR")}
+                  {new Date(a.createdAt).toLocaleString(intlLocale())}
                 </TableCell>
               </TableRow>
             ))

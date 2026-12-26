@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { Globe, Pencil, Plus, Trash2, Copy, CheckCircle2, Webhook, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
               </CardHeader>
               <CardContent>
                 <div className="mb-4 flex items-center gap-2 bg-muted/30 p-2 rounded-md border border-border/50">
-                  <span className="text-xs font-mono text-muted-foreground truncate" title="UUID du template">
+                  <span className="text-xs font-mono text-muted-foreground truncate" title={tr("UUID du template")}>
                     ID: {tpl.id}
                   </span>
                   <Button 
@@ -146,7 +147,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
                     size="icon-sm" 
                     className="ml-auto shrink-0 h-6 w-6" 
                     onClick={() => void handleCopyId(tpl.id)}
-                    title="Copier l'ID"
+                    title={tr("Copier l'ID")}
                   >
                     {copiedId === tpl.id ? (
                       <CheckCircle2 className="size-3 text-green-500" />

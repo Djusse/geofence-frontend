@@ -8,6 +8,7 @@
  * Requirements: 3.5, 3.6, 4.1, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6
  */
 
+import { tr } from "@/i18n/tr";
 import { Fragment, useState, useEffect, useCallback } from "react";
 import {
   Activity,
@@ -188,7 +189,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
       {(object.photos ?? []).length > 0 && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold">Galerie photos</CardTitle>
+            <CardTitle className="text-sm font-semibold">{tr("Galerie photos")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -216,14 +217,14 @@ function TabOverview({ object }: { object: MonitoredObject }) {
       {/* Popup de visualisation (Lightbox) */}
       <Dialog open={selectedPhotoIndex !== null} onOpenChange={(open) => !open && setSelectedPhotoIndex(null)}>
         <DialogContent className="max-w-5xl p-0 bg-transparent border-none shadow-none focus-visible:outline-none">
-          <DialogTitle className="sr-only">Visualisation de la photo</DialogTitle>
-          <DialogDescription className="sr-only">Vue agrandie de la photo de l&apos;objet</DialogDescription>
+          <DialogTitle className="sr-only">{tr("Visualisation de la photo")}</DialogTitle>
+          <DialogDescription className="sr-only">{tr("Vue agrandie de la photo de l'objet")}</DialogDescription>
           {currentPhoto && (
             <div className="relative w-full h-[85vh] flex items-center justify-center group/lightbox">
               <button 
                 onClick={() => setSelectedPhotoIndex(null)}
                 className="absolute top-0 right-0 z-50 p-2 text-white bg-black/50 hover:bg-black/80 rounded-full m-2 transition-colors"
-                aria-label="Fermer"
+                aria-label={tr("Fermer")}
               >
                 <X className="size-5" />
               </button>
@@ -233,7 +234,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
                   <button
                     onClick={handlePrevious}
                     className="absolute left-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
-                    aria-label="Photo précédente"
+                    aria-label={tr("Photo précédente")}
                   >
                     <ChevronLeft className="size-8" />
                   </button>
@@ -241,7 +242,7 @@ function TabOverview({ object }: { object: MonitoredObject }) {
                   <button
                     onClick={handleNext}
                     className="absolute right-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
-                    aria-label="Photo suivante"
+                    aria-label={tr("Photo suivante")}
                   >
                     <ChevronRight className="size-8" />
                   </button>
@@ -485,7 +486,7 @@ function TabParameters({
                     {/* ID complet */}
                     <span
                       className="ml-auto font-mono text-[10px] text-muted-foreground/50 select-all cursor-text"
-                      title="ID du paramètre"
+                      title={tr("ID du paramètre")}
                     >
                       {param.id}
                     </span>

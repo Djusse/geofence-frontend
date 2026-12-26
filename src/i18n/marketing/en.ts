@@ -650,7 +650,7 @@ export const marketingEn: MarketingContent = {
           { field: "parametreId", type: "UUID", required: true, description: "Target parameter id (from POST /v1/objets/{id}/parametres or configurationMobile.capteursCatalogue[].parametreId for B2B)" },
           { field: "parametreNom", type: "string", required: false, description: "Alternative to parametreId: exact parameter name. The server resolves the UUID. Provide one or the other." },
           { field: "valeur", type: "number | string", required: true, description: "Measurement value (numeric, text or GPS coordinates)" },
-          { field: "timestamp", type: "ISO 8601", required: false, description: "Measurement date/time (default: now). The field is timestamp — horodatage is silently ignored." },
+          { field: "timestamp", type: "ISO 8601", required: false, default: "now()", description: "Measurement date/time (default: now). The field is timestamp — horodatage is silently ignored." },
           { field: "metadonnees", type: "object", required: false, description: "Free-form metadata attached to the measurement (e.g. { \"battery\": 87 })" },
         ],
         responseBody: `{\n  "accepte": true,\n  "mesureId": "uuid",\n  "alertesDeclenchees": 2\n}`,
@@ -724,8 +724,7 @@ export const marketingEn: MarketingContent = {
           "Returned id is the parametreId for POST /v1/mesures/{objetId}",
           "derniereValeur holds the latest known value (all types) — ideal for light polling",
           "GET /v1/objets/{objetId}/parametres/{parametreId} returns full config + derniereValeur",
-          "For structured GPS position, prefer GET /v1/objets/{objetId}/position?parametreId=…",
-        ],
+          "For structured GPS position, prefer GET /v1/objets/{objetId}/position?parametreId=…", "Geospatial rules are set through the configuration field (zonesCercle, zonesPolygone, trajetPredefini)"],
         responseExample: `{\n  "id": "uuid",\n  "nom": "Engine temperature",\n  "type": "NUMERIC",\n  "derniereValeur": "28.5",\n  "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }]\n}`,
       },
       device: {
@@ -738,7 +737,7 @@ export const marketingEn: MarketingContent = {
           { method: "GET", path: "/v1/config-mobile/{token}", description: "Read the mobile configuration of a QR token (404 unknown, 410 expired)", auth: "None" },
         ],
         responseBody: `{\n  "id": "uuid",\n  "nom": "Device — Truck 42",\n  "cleAPI": "dev_...",\n  "lienEnvoi": "https://{your-domain}/v1/mesures/uuid?apiKey=dev_...",\n  "actif": true\n}`,
-        notes: ["Use cleAPI in X-Api-Key header for POST /v1/mesures/{objetId}"],
+        notes: ["Use cleAPI in X-Api-Key header for POST /v1/mesures/{objetId}", "lienEnvoi can be shown in an individual QR code (dashboard) or typed manually in the mobile app"],
       },
       alerts: {
         title: "Alerts",
@@ -746,14 +745,21 @@ export const marketingEn: MarketingContent = {
         endpoints: [
           { method: "GET", path: "/v1/alertes", description: "Paginated list with filters", auth: "JWT" },
           { method: "GET", path: "/v1/alertes/{alerteId}", description: "Alert detail", auth: "JWT" },
+          { method: "PATCH", path: "/v1/alertes/{alerteId}", description: "Update the status", auth: "JWT" },
           { method: "POST", path: "/v1/alertes/{alerteId}/marquer-lue", description: "Mark as read", auth: "JWT" },
+          { method: "POST", path: "/v1/alertes/{alerteId}/marquer-non-lue", description: "Mark as unread", auth: "JWT" },
           { method: "POST", path: "/v1/alertes/marquer-toutes-lues", description: "Mark all as read", auth: "JWT" },
+          { method: "DELETE", path: "/v1/alertes/{alerteId}", description: "Delete an alert", auth: "JWT" },
         ],
         queryParams: [
           { name: "page", type: "number", default: "1", description: "Page" },
           { name: "limite", type: "number", default: "10", description: "Alerts per page" },
           { name: "objetId", type: "UUID", optional: true, description: "Filter by object" },
+          { name: "parametreId", type: "UUID", optional: true, description: "Filter by parameter" },
+          { name: "severite", type: "string", optional: true, description: "info, avertissement or critique (lower case)" },
           { name: "estLue", type: "boolean", optional: true, description: "true or false" },
+          { name: "dateDebut", type: "ISO 8601", optional: true, description: "Start of the period" },
+          { name: "dateFin", type: "ISO 8601", optional: true, description: "End of the period" },
         ],
       },
       history: {
@@ -788,7 +794,8 @@ export const marketingEn: MarketingContent = {
         notes: [
           "parametreId is recommended when the object has multiple geospatial parameters",
           "GET /position returns 404 if no GPS measurement received yet",
-          "GET /eta requires an active trajetPredefini — distance is along the route polyline",
+          "GET /eta requires an active trajetPredefini — otherwise 404 (no active predefined route)",
+          "The ETA distance is computed along the route polyline, not as the crow flies",
           "For latest text/numeric value (any type), use GET /v1/objets/{id}/parametres/{parametreId} → derniereValeur",
         ],
       },
@@ -905,8 +912,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           notes: [
             "A platform API key inherits the DEVELOPER role and the platform id of its owner: it cannot call end-user-only routes.",
             "The gf_org_ prefix is mandatory: a value without it in X-Platform-Api-Key is ignored and the call is evaluated as a JWT, hence rejected with 401.",
-            "The key has no dashboard access: it only serves server-to-server API calls.",
-          ],
+            "The key has no dashboard access: it only serves server-to-server API calls.",],
         },
         endpoints: [
           { method: "GET", path: "/v1/plateforme", description: "Platform info", auth: "Platform JWT" },
@@ -928,6 +934,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         webhookPatchBody: `{ "url": "https://your-app.com/webhooks/geofence", "secret": "hmac-secret", "estActive": true }`,
         apiKeyCreateBody: `{ "nom": "Production ERP" }`,
         notes: [
+          "A platform API key can replace the JWT on these routes: see the block \"Create and use a platform API key\".",
           "Requires a platform account (nomPlateforme provided at registration). A developer can only have one platform.",
           "PATCH /v1/plateforme/webhook is partial: an omitted secret is kept, and nombreTentativesMax (1 to 10) and alerteEmailApresEchec keep their value when not sent. An out-of-range value returns 400.",
           "gf_org_ keys are used for POST /v1/instances and the other /v1 routes of your platform (objects, parameters, alerts…)",
@@ -935,11 +942,67 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           "A platform API key can replace the JWT on these routes: see the “Create and use a platform API key” block.",
         ],
       },
+      instanciation: {
+        title: "B2B instantiation",
+        description: "Create a new object dynamically from an existing template. The API immediately returns the object identifier and the API key of the generated device.",
+        endpoint: "POST /v1/instances",
+        auth: "Platform API key (Authorization: Bearer gf_org_...)",
+        requestBody: `{
+  "typeObjetId": "template-uuid",
+  "nom": "Truck 42",
+  "identifiantUtilisateur": "ext_user_123",
+  "parametres": [
+    {
+      "nom": "Position",
+      "type": "GEOSPATIAL",
+      "configuration": {
+        "zonesPolygone": [{
+          "polygone": {
+            "type": "Polygon",
+            "coordinates": [[[11.5, 3.8], [11.6, 3.8], [11.6, 3.9], [11.5, 3.9], [11.5, 3.8]]]
+          },
+          "regles": [{"type": "SORTIE"}]
+        }]
+      }
+    }
+  ]
+}`,
+        responseBody: `{
+  "objetId": "uuid",
+  "dispositif": {
+    "cleAPI": "dev_abc123def456",
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456"
+  },
+  "configurationMobile": {
+    "v": 1,
+    "schema": "geofence-mobile-config",
+    "objet": { "id": "uuid", "nom": "Truck 42" },
+    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456",
+    "capteursCatalogue": [],
+    "capteursFictifs": []
+  }
+}`,
+        notes: [
+          "typeObjetId must be the UUID of a valid template created from your dashboard.",
+          "identifiantUtilisateur lets you link this object to one of your own users.",
+          "If parametres is empty or missing, the object inherits the parameters and rules of the template. Parameters you provide override template parameters with the same name.",
+          "A given object name + identifiantUtilisateur pair can only be instantiated once: otherwise 409 (OBJECT_ALREADY_EXISTS).",
+          "The number of objects is limited by the platform plan: beyond it, 409 (OBJECT_LIMIT_EXCEEDED).",
+          "configurationMobile holds the QR v1 payload to display to the end user in your app (not in the admin dashboard).",
+          "dispositif.lienEnvoi alone remains usable for a manual mobile configuration.",
+        ],
+      },
       webhooks: {
         title: "Webhooks",
         description: "Webhooks allow platform accounts to receive real-time notifications when events occur (triggered alerts, received measurements).",
         availability: "Available only for platform accounts (developers)",
         configNote: "Configure URL and secret via PATCH /v1/plateforme/webhook (Platform API section).",
+        configuration: "Configuration",
+        configurationSteps: [
+          "Open your platform dashboard",
+          "In Settings > Webhooks, set your receiving URL",
+          "Store your webhook secret to verify signatures",
+        ],
         payloadExample: `{\n  "alertId": "uuid",\n  "objetId": "uuid",\n  "identifiantUtilisateur": "customer-123",\n  "parametre": "Cargo temperature",\n  "typeRegle": "SIMPLE_THRESHOLD",\n  "severite": "critique",\n  "message": "Objet 'Truck 42' : la valeur 28.5 du paramètre 'Cargo temperature' dépasse le maximum 20",\n  "valeurDeclenchante": "28.5",\n  "createdAt": "2026-06-09T10:30:00Z"\n}`,
         payloadFields: [
           { field: "alertId", description: "Alert UUID — also sent in the X-Geofence-Alert-Id header" },
@@ -948,7 +1011,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           { field: "parametre", description: "Name of the parameter that triggered the alert" },
           { field: "typeRegle", description: "Type of rule that fired (SIMPLE_THRESHOLD, …)" },
           { field: "severite", description: "info or critique" },
-          { field: "message", description: "French description of the trigger, naming the object" },
+          { field: "message", description: "Description of the trigger naming the object, in the language of the platform account" },
           { field: "valeurDeclenchante", description: "Measurement value that caused the trigger" },
           { field: "createdAt", description: "Alert creation timestamp (ISO 8601)" },
         ],
@@ -1003,6 +1066,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
             { code: "INTERNAL_ERROR", description: "Unhandled server-side exception (HTTP 500)" },
             { code: "VALUE_TOO_LONG", description: "Text value too long (e.g. a name over 255 characters)" },
             { code: "OBJECT_LIMIT_EXCEEDED / PARAMETER_LIMIT_EXCEEDED", description: "Plan quota for objects or parameters reached (HTTP 409)" },
+            { code: "<STATUS_NAME>", description: "For ResponseStatusException: NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
             { code: "<STATUS_NAME>", description: "For ResponseStatusException: NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
           ],
         },

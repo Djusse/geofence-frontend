@@ -5,6 +5,7 @@
  * Requirements: 8.1, 8.2, 8.3, 8.4, 8.5
  */
 
+import { tr } from "@/i18n/tr";
 import { CreditCard, Loader2 } from "lucide-react";
 import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Badge } from "@/components/ui/badge";
@@ -175,7 +176,7 @@ export function SubscriptionManager() {
             titre={sub.usageWidgets.objects}
             utilise={abonnement.utilisation.objets}
             maximum={abonnement.limites.maxObjets}
-            unite="objets"
+            unite={tr("objets")}
           />
           <UsageWidget
             titre={sub.usageWidgets.parameters}
@@ -187,7 +188,7 @@ export function SubscriptionManager() {
             titre={sub.usageWidgets.devices}
             utilise={abonnement.utilisation.appareils}
             maximum={abonnement.limites.maxAppareils}
-            unite="appareils"
+            unite={tr("appareils")}
           />
           <UsageWidget
             titre={sub.usageWidgets.alertsToday}
@@ -202,7 +203,7 @@ export function SubscriptionManager() {
           />
         </div>
         <p className="text-xs text-muted-foreground mt-2" aria-hidden>
-          Objets : {pourcentageUtilisation(abonnement, "objets")}% utilisés
+          {tr("Objets : ")}{pourcentageUtilisation(abonnement, "objets")}{tr("% utilisés")}
         </p>
       </div>
 

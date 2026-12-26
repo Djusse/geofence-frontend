@@ -1,3 +1,4 @@
+import { tr } from "@/i18n/tr";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,10 +14,10 @@ interface FeatureUnavailableProps {
 
 /** Explains why a feature is unavailable — Requirements 16.6 */
 export function FeatureUnavailable({
-  title = "Fonctionnalité non disponible",
+  title = tr("Fonctionnalité non disponible"),
   description,
   upgradeHref,
-  upgradeLabel = "Voir les plans",
+  upgradeLabel = tr("Voir les plans"),
 }: FeatureUnavailableProps) {
   return (
     <Alert>

@@ -9,6 +9,7 @@
  * Requirements: 3.5, 3.6, 3.7
  */
 
+import { tr } from "@/i18n/tr";
 import { use, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -165,7 +166,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   if (!loaded || (isLoading && !object)) {
     return (
       <div className="flex items-center justify-center py-20 text-muted-foreground">
-        Chargement…
+        {tr("Chargement…")}
       </div>
     );
   }

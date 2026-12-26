@@ -1,5 +1,6 @@
 "use client";
 
+import { LOCALE_LABELS, type Locale } from "@/i18n";
 import { Building2, Calendar, Mail, Shield } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -97,8 +98,8 @@ export function ProfileSummary() {
         >
           <div className="rounded-lg bg-background/60 px-3 py-2.5 ring-1 ring-border/60">
             <p className="text-xs text-muted-foreground">{p.summary.language}</p>
-            <p className="text-sm font-medium capitalize">
-              {utilisateur.preferences.langue}
+            <p className="text-sm font-medium">
+              {LOCALE_LABELS[utilisateur.preferences.langue as Locale] ?? utilisateur.preferences.langue}
             </p>
           </div>
           <div className="rounded-lg bg-background/60 px-3 py-2.5 ring-1 ring-border/60">

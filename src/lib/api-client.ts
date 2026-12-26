@@ -10,6 +10,7 @@
  * Requirements: 1.6, 18.1, 18.4, 19.4
  */
 
+import { tr } from "@/i18n/tr";
 import { LOCALE_STORAGE_KEY } from "@/i18n";
 import axios, {
   AxiosError,
@@ -52,7 +53,7 @@ export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 /** Thrown to abort a request in mock mode; services fall back to mock data. */
 export class MockModeError extends Error {
   constructor() {
-    super("Mode mock actif — données fictives utilisées (aucun appel réseau).");
+    super(tr("Mode mock actif — données fictives utilisées (aucun appel réseau)."));
     this.name = "MockModeError";
   }
 }
@@ -141,7 +142,7 @@ apiClient.interceptors.response.use(
     // ---- Build a structured error object ----------------------------------
     // Une vraie `Error` : les écrans affichent `err.message` après `instanceof Error`.
     const apiError: ApiError = Object.assign(
-      new Error("Une erreur inattendue s'est produite."),
+      new Error(tr("Une erreur inattendue s'est produite.")),
       { status: error.response?.status },
     );
 
@@ -154,7 +155,7 @@ apiClient.interceptors.response.use(
       }
     } else if (error.request) {
       apiError.message =
-        "Aucune réponse reçue du serveur. Vérifiez votre connexion réseau.";
+        tr("Aucune réponse reçue du serveur. Vérifiez votre connexion réseau.");
     } else {
       apiError.message = error.message;
     }

@@ -7,6 +7,7 @@
 
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useCallback, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import objectsService from "@/lib/objects-service";
@@ -121,7 +122,7 @@ export function useObjects() {
       const message =
         err && typeof err === "object" && "message" in err
           ? String((err as { message: string }).message)
-          : "Impossible de charger les objets.";
+          : tr("Impossible de charger les objets.");
       dispatch(setError(message));
     } finally {
       dispatch(setLoading(false));
@@ -146,7 +147,7 @@ export function useObjects() {
         const message =
           err && typeof err === "object" && "message" in err
             ? String((err as { message: string }).message)
-            : "Objet introuvable.";
+            : tr("Objet introuvable.");
         dispatch(setError(message));
         return null;
       } finally {
