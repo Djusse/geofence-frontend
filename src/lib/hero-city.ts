@@ -7,7 +7,7 @@
  */
 import {
   AdditiveBlending, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry,
-  CanvasTexture, Color, DirectionalLight, DoubleSide, Fog, Group, IcosahedronGeometry,
+  CanvasTexture, Color, DirectionalLight, DoubleSide, EdgesGeometry, Fog, Group, IcosahedronGeometry,
   InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial,
   MeshLambertMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight,
   Points, PointsMaterial, Quaternion, RepeatWrapping, Scene, ShaderMaterial, Shape,
@@ -34,17 +34,42 @@ const FENCE_HEIGHT = 2.3;
 
 /** Le camion quitte le dépôt par z = 1, fait le tour d'un pâté de maisons et revient. */
 const TRUCK_LOOP: Point[] = [[-5.5, -2.7], [-5.5, 1], [15.5, 1], [15.5, -5], [9.6, -5], [9.6, -2.7]];
-const TRUCK_START = 6;
-const TRUCK_SPEED = 3;
+/** Départ choisi pour que le camion sorte environ 4 s après l'ouverture de la page. */
+const TRUCK_START = 10;
+/** Il roule au pas dans le dépôt : le temps de jouer les deux autres scénarios. */
+const SPEED_INSIDE = 1.95;
+const SPEED_OUTSIDE = 3.1;
+const LOOP_LENGTH = TRUCK_LOOP.reduce((sum, [x, z], i) => {
+  const [nx, nz] = TRUCK_LOOP[(i + 1) % TRUCK_LOOP.length];
+  return sum + Math.hypot(nx - x, nz - z);
+}, 0);
+/** Distance parcourue, sur un tour, quand le camion repasse la clôture. */
+const TRUCK_RETURN = 39.8;
 /** Position figée quand les animations sont désactivées : le camion vient de sortir. */
 const TRUCK_STILL = 22.5;
 
 /** Objets suivis dans le dépôt : chambre froide, puis pompe. */
 const SENSORS: [number, number, number][] = [[1.4, 1.75, 5.2], [6.9, 2.1, -8.4]];
 
+/** Volumes mis en évidence quand le capteur correspondant déclenche une alerte. */
+const HIGHLIGHTS: { center: Vec; size: Vec }[] = [
+  { center: [1, 0.95, 5.25], size: [6.8, 1.75, 4.1] },
+  { center: [7.2, 1.1, -8.6], size: [1.9, 2.1, 1.9] },
+];
+
+/** Alerte en cours : camion hors zone, chambre froide trop chaude, pompe arrêtée. */
+export type HeroScenario = "truck" | "cold" | "pump";
+const SENSOR_SCENARIOS: HeroScenario[] = ["cold", "pump"];
+
+/** Températures de la chambre froide ; la règle se déclenche au-dessus de 8 °C. */
+const COLD_NORMAL = 3.8;
+const COLD_PEAK = 9.2;
+
 export interface HeroCityFrame {
-  /** Vrai tant que le camion est hors de la zone. */
-  breached: boolean;
+  /** Alerte en cours, ou `null` quand tout va bien. */
+  scenario: HeroScenario | null;
+  /** Température affichée pour la chambre froide (°C). */
+  temperature: number;
   /** Positions à l'écran (px) des étiquettes HTML. */
   truck: { x: number; y: number };
   sensors: { x: number; y: number }[];
@@ -82,6 +107,22 @@ function alongLoop(loop: Point[], distance: number): [number, number] {
     d -= l;
   }
   return [loop[0][0], loop[0][1]];
+}
+
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+/**
+ * Scénarios des capteurs, calés sur la distance parcourue par le camion depuis
+ * son retour au dépôt : ils ne chevauchent donc jamais sa sortie de zone.
+ */
+function sensorState(distance: number): { scenario: HeroScenario | null; temperature: number } {
+  const laps = distance - TRUCK_RETURN;
+  if (laps < 0) return { scenario: null, temperature: COLD_NORMAL };
+  const u = laps % LOOP_LENGTH;
+  const rise = clamp01((u - 1) / 4) - clamp01((u - 13.5) / 3);
+  const temperature = COLD_NORMAL + (COLD_PEAK - COLD_NORMAL) * rise;
+  const scenario = temperature > 8 ? "cold" : u > 18 && u < 28.5 ? "pump" : null;
+  return { scenario, temperature };
 }
 
 function insideFence(x: number, z: number) {
@@ -643,6 +684,18 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
   zoneMesh.position.y = 0.1;
   scene.add(zoneMesh);
 
+  // Halo autour du bâtiment dont le capteur déclenche une alerte
+  const highlights = HIGHLIGHTS.map(({ center, size }) => {
+    const box = new BoxGeometry(...size);
+    const fill = new MeshBasicMaterial({ color: ALERT, transparent: true, opacity: 0, depthWrite: false });
+    const line = new LineBasicMaterial({ color: ALERT, transparent: true, opacity: 0 });
+    const group = new Group();
+    group.add(new Mesh(box, fill), new LineSegments(new EdgesGeometry(box), line));
+    group.position.set(...center);
+    scene.add(group);
+    return { group, fill, line, heat: 0 };
+  });
+
   // Mâts des capteurs
   const masts = new BufferGeometry();
   masts.setAttribute("position", new BufferAttribute(new Float32Array(SENSORS.flatMap(([x, y, z]) => [x, y - 0.4, z, x, y + 0.9, z])), 3));
@@ -651,8 +704,8 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
   // --- Camion suivi
   const truck = createTruck();
   truck.scale.setScalar(1.15);
-  const pulse = new Mesh(new PlaneGeometry(9, 9), new ShaderMaterial({
-    uniforms: { uTint: tint, uTime: clock, uHeat: { value: 0 } },
+  const createPulse = (color: { value: Color }) => new Mesh(new PlaneGeometry(9, 9), new ShaderMaterial({
+    uniforms: { uTint: color, uTime: clock, uHeat: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
     fragmentShader: `
       varying vec2 vUv; uniform vec3 uTint; uniform float uTime; uniform float uHeat;
@@ -666,9 +719,15 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
       }`,
     transparent: true, depthWrite: false,
   }));
-  pulse.rotation.x = -Math.PI / 2;
+  const pulse = createPulse(tint);
+  // Onde des capteurs : au-dessus des toits, donc jamais masquée par les bâtiments
+  const sensorPulse = createPulse({ value: ALERT });
+  sensorPulse.material.depthTest = false;
+  sensorPulse.visible = false;
+  pulse.rotation.x = sensorPulse.rotation.x = -Math.PI / 2;
   const beacon = new PointLight(ALERT, 0, 11, 1.4);
-  scene.add(truck, pulse, beacon);
+  const sensorBeacon = new PointLight(ALERT, 0, 12, 1.3);
+  scene.add(truck, pulse, sensorPulse, beacon, sensorBeacon);
 
   // --- Lumières : une clé froide qui projette les ombres, un remplissage bleu
   scene.add(new AmbientLight(0x7f9fd6, 0.8));
@@ -706,6 +765,8 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
 
   // --- Animation
   let [width, height, time, last, raf, heat] = [0, 0, 0, 0, 0, still ? 1 : 0];
+  let distance = still ? TRUCK_STILL : TRUCK_START;
+  let speed = SPEED_INSIDE;
   let visible = true;
   let ratio = Math.min(window.devicePixelRatio || 1, 2);
   let slowFrames = 0;
@@ -734,7 +795,6 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
     );
     camera.lookAt(1, 0, -1.5);
 
-    const distance = still ? TRUCK_STILL : TRUCK_START + time * TRUCK_SPEED;
     // Moyenne de deux points de la boucle : les virages sont arrondis
     const [ahead, behind] = [alongLoop(TRUCK_LOOP, distance + 0.6), alongLoop(TRUCK_LOOP, distance - 0.6)];
     const [x, z] = [(ahead[0] + behind[0]) / 2, (ahead[1] + behind[1]) / 2];
@@ -743,6 +803,8 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
     pulse.position.set(x, 0.13, z);
     beacon.position.set(x, 1.6, z);
     const breached = !insideFence(x, z);
+    const sensor = sensorState(distance);
+    const scenario = breached ? "truck" : sensor.scenario;
 
     clock.value = still ? 0.55 : time;
     tint.value.copy(CALM).lerp(ALERT, heat);
@@ -750,6 +812,18 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
     zoneMaterial.opacity = 0.1 + heat * 0.12;
     pulse.material.uniforms.uHeat.value = heat;
     beacon.intensity = heat * 26;
+    const strongest = highlights[0].heat >= highlights[1].heat ? 0 : 1;
+    const { group, heat: sensorHeat } = highlights[strongest];
+    highlights.forEach(({ fill, line, group: volume, heat: level }) => {
+      volume.visible = level > 0.01;
+      fill.opacity = level * 0.42;
+      line.opacity = level;
+    });
+    sensorPulse.visible = sensorHeat > 0.01;
+    sensorPulse.position.set(group.position.x, SENSORS[strongest][1] + 0.5, group.position.z);
+    sensorPulse.material.uniforms.uHeat.value = sensorHeat;
+    sensorBeacon.position.set(group.position.x - 1.5, 3.6, group.position.z + 1.5);
+    sensorBeacon.intensity = sensorHeat * 11;
 
     const lights = headlights.getAttribute("position") as BufferAttribute;
     cars.forEach((car, i) => {
@@ -765,11 +839,12 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
 
     renderer.render(scene, camera);
     onFrame({
-      breached,
+      scenario,
+      temperature: sensor.temperature,
       truck: toScreen(x, 1.5, z),
       sensors: SENSORS.map(([sx, sy, sz]) => toScreen(sx, sy + 0.9, sz)),
     });
-    return breached;
+    return scenario;
   }
 
   function tick(now: number) {
@@ -779,8 +854,14 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
     time += dt;
     look.x += (pointer.x - look.x) * dt * 2.5;
     look.y += (pointer.y - look.y) * dt * 2.5;
-    const breached = render();
-    heat += ((breached ? 1 : 0) - heat) * Math.min(1, dt * 5);
+    const scenario = render();
+    const ease = Math.min(1, dt * 5);
+    heat += ((scenario === "truck" ? 1 : 0) - heat) * ease;
+    highlights.forEach((highlight, i) => {
+      highlight.heat += ((scenario === SENSOR_SCENARIOS[i] ? 1 : 0) - highlight.heat) * ease;
+    });
+    speed += ((scenario === "truck" ? SPEED_OUTSIDE : SPEED_INSIDE) - speed) * Math.min(1, dt * 2);
+    distance += speed * dt;
     // Machine modeste : on réduit la définition plutôt que la fluidité
     slowFrames = elapsed > 0.026 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 40 && ratio > 0.75) {

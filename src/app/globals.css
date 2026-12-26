@@ -449,6 +449,14 @@
   text-wrap: balance;
 }
 
+/* Hero : étapes de l'alerte (règle, alerte, envoi) qui s'enchaînent */
+@keyframes gf-chain-step {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes gf-chain-line {
+  from { transform: scaleX(0); }
+}
+
 /* Sections alternées : gris neutre, l'orange reste réservé aux détails */
 .gf-marketing-section-alt {
   background-color: #f6f7f9;

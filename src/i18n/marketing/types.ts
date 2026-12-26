@@ -106,26 +106,25 @@ export interface MarketingContent {
   };
   hero: {
     badge: string;
-    monitor: string;
-    any: string;
-    realtime: string;
-    spacerWord: string;
-    rotatingWords: string[];
+    /** Une entrée par ligne. */
+    title: string[];
     subtitle: string;
     instantUpdates: string;
     securedData: string;
     emailAlerts: string;
     ctaStart: string;
     ctaHowItWorks: string;
+    reassurance: string;
     usedByTeams: string;
     demo: {
       ariaLabel: string;
       object: string;
       inside: string;
       outside: string;
-      alert: string;
-      notified: string;
-      sensors: { name: string; value: string }[];
+      cold: { name: string };
+      pump: { name: string; running: string; stopped: string };
+      /** Par scénario : l'alerte et ses trois étapes, de la règle à l'envoi. */
+      alerts: Record<"truck" | "cold" | "pump", { title: string; steps: [string, string, string] }>;
     };
   };
   howItWorks: {

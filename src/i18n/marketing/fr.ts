@@ -28,30 +28,38 @@ export const marketingFr: MarketingContent = {
   },
   hero: {
     badge: "La surveillance connectée, enfin simple",
-    monitor: "Surveillez",
-    any: "n'importe quel",
-    realtime: "en temps réel",
-    spacerWord: "paramètre",
-    rotatingWords: ["objet", "paramètre", "endroit"],
+    title: ["Sachez tout de suite", "quand quelque chose", "ne va pas"],
     subtitle:
-      "Regroupez vos capteurs et équipements au même endroit, suivez ce qui compte vraiment et recevez une alerte dès qu'il y a un changement important — sans configuration compliquée.",
+      "Yowfencer surveille vos véhicules, machines et capteurs en temps réel, et vous alerte dès qu'un seuil est dépassé ou qu'une zone est franchie.",
     instantUpdates: "Mises à jour instantanées",
     securedData: "Données protégées",
     emailAlerts: "Alertes par e-mail",
     ctaStart: "Commencer gratuitement",
     ctaHowItWorks: "Voir comment ça marche",
+    reassurance: "Plan gratuit, sans carte bancaire",
     usedByTeams: "Utilisé par des équipes dans",
     demo: {
-      ariaLabel: "Démonstration : un camion quitte sa zone autorisée et une alerte est envoyée.",
+      ariaLabel:
+        "Démonstration : un camion quitte sa zone, une chambre froide dépasse 8 °C, une pompe s'arrête. À chaque fois, une alerte est créée puis envoyée.",
       object: "Camion B-480",
       inside: "Dans la zone Dépôt",
       outside: "Hors de la zone Dépôt",
-      alert: "Camion B-480 a quitté la zone Dépôt",
-      notified: "Alerte envoyée par e-mail",
-      sensors: [
-        { name: "Chambre froide", value: "3,8 °C" },
-        { name: "Pompe 2", value: "En marche" },
-      ],
+      cold: { name: "Chambre froide" },
+      pump: { name: "Pompe 2", running: "En marche", stopped: "À l'arrêt" },
+      alerts: {
+        truck: {
+          title: "Camion B-480 a quitté la zone Dépôt",
+          steps: ["Zone franchie", "Alerte créée", "E-mail envoyé"],
+        },
+        cold: {
+          title: "Chambre froide : plus de 8 °C",
+          steps: ["Seuil dépassé", "Alerte créée", "Webhook envoyé"],
+        },
+        pump: {
+          title: "Pompe 2 s'est arrêtée",
+          steps: ["État anormal", "Alerte créée", "E-mail envoyé"],
+        },
+      },
     },
   },
   howItWorks: {

@@ -28,30 +28,38 @@ export const marketingEn: MarketingContent = {
   },
   hero: {
     badge: "Connected monitoring, finally simple",
-    monitor: "Monitor",
-    any: "any",
-    realtime: "in real time",
-    spacerWord: "parameter",
-    rotatingWords: ["object", "parameter", "location"],
+    title: ["Know right away", "when something", "goes wrong"],
     subtitle:
-      "Bring your sensors and equipment together in one place, track what matters and get alerted as soon as something important changes — without complex setup.",
+      "Yowfencer monitors your vehicles, machines and sensors in real time, and alerts you as soon as a threshold is exceeded or a zone is crossed.",
     instantUpdates: "Instant updates",
     securedData: "Protected data",
     emailAlerts: "Email alerts",
     ctaStart: "Start for free",
     ctaHowItWorks: "See how it works",
+    reassurance: "Free plan, no credit card",
     usedByTeams: "Trusted by teams at",
     demo: {
-      ariaLabel: "Demo: a truck leaves its authorised zone and an alert is sent.",
+      ariaLabel:
+        "Demo: a truck leaves its zone, a cold room rises above 8 °C, a pump stops. Each time, an alert is created and sent.",
       object: "Truck B-480",
       inside: "Inside the Depot zone",
       outside: "Outside the Depot zone",
-      alert: "Truck B-480 left the Depot zone",
-      notified: "Alert sent by email",
-      sensors: [
-        { name: "Cold room", value: "3.8 °C" },
-        { name: "Pump 2", value: "Running" },
-      ],
+      cold: { name: "Cold room" },
+      pump: { name: "Pump 2", running: "Running", stopped: "Stopped" },
+      alerts: {
+        truck: {
+          title: "Truck B-480 left the Depot zone",
+          steps: ["Zone crossed", "Alert created", "Email sent"],
+        },
+        cold: {
+          title: "Cold room above 8 °C",
+          steps: ["Limit exceeded", "Alert created", "Webhook sent"],
+        },
+        pump: {
+          title: "Pump 2 has stopped",
+          steps: ["Abnormal state", "Alert created", "Email sent"],
+        },
+      },
     },
   },
   howItWorks: {
