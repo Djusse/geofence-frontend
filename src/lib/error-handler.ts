@@ -83,7 +83,7 @@ export function normalizeError(
 
 export function logClientError(error: Error, info?: string): void {
   if (process.env.NODE_ENV === "development") {
-    console.error("[Yeofencer Error]", info, error);
+    console.error("[Yowfencer Error]", info, error);
   }
   // Production: brancher Sentry / LogRocket ici
 }

@@ -1,7 +1,7 @@
 import { AlertList } from "@/components/alerts/AlertList";
 
 export const metadata = {
-  title: "Alertes — Yeofencer",
+  title: "Alertes — Yowfencer",
   description: "Centre de gestion des alertes de surveillance.",
 };
 

@@ -321,7 +321,7 @@ All Shadcn/ui components are built with accessibility in mind:
 
 ## Next Steps
 
-For the Yeofencer Frontend project, consider adding these components as needed:
+For the Yowfencer Frontend project, consider adding these components as needed:
 
 - **Calendar** - For date selection in reports and filters
 - **Date Picker** - For date range selection

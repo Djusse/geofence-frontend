@@ -1,8 +1,8 @@
 import { EmailVerificationPanel } from "@/components/auth/EmailVerificationPanel";
 
 export const metadata = {
-  title: "Vérification e-mail — Yeofencer",
-  description: "Vérifiez votre adresse e-mail pour activer votre compte Yeofencer.",
+  title: "Vérification e-mail — Yowfencer",
+  description: "Vérifiez votre adresse e-mail pour activer votre compte Yowfencer.",
 };
 
 interface VerifyEmailPageProps {

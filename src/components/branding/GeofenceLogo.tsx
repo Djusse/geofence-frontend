@@ -57,7 +57,7 @@ export function GeofenceLogo({
             textClassName
           )}
         >
-          Yeofencer
+          Yowfencer
         </span>
       )}
     </>

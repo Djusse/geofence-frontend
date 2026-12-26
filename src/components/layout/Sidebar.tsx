@@ -168,7 +168,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       <div className="flex h-14 items-center gap-2 px-4">
         <GeofenceLogoIcon tint="night" className="size-[1.8rem]" />
         <span className="text-lg font-bold tracking-tight text-[#061939]">
-          Yeofencer
+          Yowfencer
         </span>
       </div>
 

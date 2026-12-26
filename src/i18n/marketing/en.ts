@@ -201,7 +201,7 @@ export const marketingEn: MarketingContent = {
   useCases: {
     badge: "Use cases",
     title: "Use cases by industry",
-    description: "Yeofencer adapts to many domains — from logistics to industry.",
+    description: "Yowfencer adapts to many domains — from logistics to industry.",
     sectorLabel: (index) => `Sector ${String(index + 1).padStart(2, "0")}`,
     parametersBadge: (params) => `Parameters: ${params}`,
     items: [
@@ -277,7 +277,7 @@ export const marketingEn: MarketingContent = {
   },
   audiences: {
     badge: "Our offers",
-    title: "Who is Yeofencer for?",
+    title: "Who is Yowfencer for?",
     description: "Whether you're independent or an enterprise, choose the model that fits you.",
     particulier: {
       titre: "Individuals & freelancers",
@@ -342,7 +342,7 @@ export const marketingEn: MarketingContent = {
         entreprise: "TransEuro",
         note: 5,
         texte:
-          "Yeofencer helped us reduce late fleet alerts by 30%. The interface is clear and API integration was fast.",
+          "Yowfencer helped us reduce late fleet alerts by 30%. The interface is clear and API integration was fast.",
       },
       {
         id: "2",
@@ -376,17 +376,17 @@ export const marketingEn: MarketingContent = {
   faq: {
     badge: "FAQ",
     title: "Frequently asked questions",
-    description: "Everything you need to know before getting started with Yeofencer.",
+    description: "Everything you need to know before getting started with Yowfencer.",
     items: [
       {
-        question: "What is Yeofencer?",
+        question: "What is Yowfencer?",
         reponse:
-          "Yeofencer is a smart monitoring platform that lets you track physical objects (vehicles, machines, sensors) in real time, configure alert rules and receive notifications.",
+          "Yowfencer is a smart monitoring platform that lets you track physical objects (vehicles, machines, sensors) in real time, configure alert rules and receive notifications.",
       },
       {
         question: "Do I need specific hardware?",
         reponse:
-          "No. Any device capable of sending measurements over HTTP (IoT sensor, gateway, script) can connect to Yeofencer via our REST API.",
+          "No. Any device capable of sending measurements over HTTP (IoT sensor, gateway, script) can connect to Yowfencer via our REST API.",
       },
       {
         question: "What's the difference between individual and platform accounts?",
@@ -406,7 +406,7 @@ export const marketingEn: MarketingContent = {
       {
         question: "Which browsers are supported?",
         reponse:
-          "Yeofencer supports the latest versions of Chrome, Firefox, Safari and Edge. The interface is responsive and optimized for mobile.",
+          "Yowfencer supports the latest versions of Chrome, Firefox, Safari and Edge. The interface is responsive and optimized for mobile.",
       },
       {
         question: "How do I contact support?",
@@ -419,7 +419,7 @@ export const marketingEn: MarketingContent = {
     title: "Ready to monitor your objects intelligently?",
     description:
       "Create your account in minutes. No credit card required to explore the platform.",
-    dashboardAlt: "Yeofencer dashboard preview",
+    dashboardAlt: "Yowfencer dashboard preview",
     ctaRegister: "Create a free account",
     ctaPricing: "View pricing",
   },
@@ -439,7 +439,7 @@ export const marketingEn: MarketingContent = {
     api: {
       title: "API Documentation",
       description:
-        "Complete reference for Yeofencer integration: individual workflow (JWT), measurements (device key) and B2B instantiation (platform key). cURL, JavaScript, Python and Java examples.",
+        "Complete reference for Yowfencer integration: individual workflow (JWT), measurements (device key) and B2B instantiation (platform key). cURL, JavaScript, Python and Java examples.",
       navLabel: "Documentation sections",
       navGroups: { start: "Get started", resources: "Resources", platform: "Platform (B2B)", reference: "Reference" },
       navSelect: "Choose a section",
@@ -479,7 +479,7 @@ export const marketingEn: MarketingContent = {
       ],
       introduction: {
         title: "Introduction",
-        body: "The Yeofencer API exposes REST endpoints under /v1. Three auth modes: JWT (dashboard & CRUD), device key dev_… (measurements) and platform key gf_org_… (B2B instantiation). JSON only; paginated lists return elements, total, page, limite, totalPages, aSuivant and aPrecedent.",
+        body: "The Yowfencer API exposes REST endpoints under /v1. Three auth modes: JWT (dashboard & CRUD), device key dev_… (measurements) and platform key gf_org_… (B2B instantiation). JSON only; paginated lists return elements, total, page, limite, totalPages, aSuivant and aPrecedent.",
         baseUrl: "Base URL",
         baseUrlValue: "/v1",
         baseUrlNote: "Configured via the NEXT_PUBLIC_API_URL environment variable.",
@@ -511,7 +511,7 @@ export const marketingEn: MarketingContent = {
       },
       plateformeWorkflow: {
         title: "Platform workflow (B2B)",
-        subtitle: "End-to-end flow to embed Yeofencer in your SaaS: from account creation to measurements sent by your customers' devices.",
+        subtitle: "End-to-end flow to embed Yowfencer in your SaaS: from account creation to measurements sent by your customers' devices.",
         steps: [
           {
             step: 1,

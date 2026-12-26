@@ -170,7 +170,7 @@ function PlateformeSidebarPanel({
           </span>
           {!collapsed && (
             <span className="truncate text-lg font-bold tracking-tight text-white">
-              Yeofencer
+              Yowfencer
             </span>
           )}
         </Link>

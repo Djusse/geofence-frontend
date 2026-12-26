@@ -47,7 +47,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* ── Yeofencer semantic colour tokens ─────────────────────────────────── */
+  /* ── Yowfencer semantic colour tokens ─────────────────────────────────── */
   --color-gf-primary: var(--gf-primary);
   --color-gf-primary-foreground: var(--gf-primary-foreground);
   --color-gf-primary-muted: var(--gf-primary-muted);
@@ -64,7 +64,7 @@
   --color-gf-danger-foreground: var(--gf-danger-foreground);
   --color-gf-danger-muted: var(--gf-danger-muted);
 
-  /* ── Yeofencer spacing scale ───────────────────────────────────────────── */
+  /* ── Yowfencer spacing scale ───────────────────────────────────────────── */
   --spacing-gf-xs: var(--gf-spacing-xs);
   --spacing-gf-sm: var(--gf-spacing-sm);
   --spacing-gf-md: var(--gf-spacing-md);
@@ -72,7 +72,7 @@
   --spacing-gf-xl: var(--gf-spacing-xl);
   --spacing-gf-2xl: var(--gf-spacing-2xl);
 
-  /* ── Yeofencer border-radius scale ────────────────────────────────────── */
+  /* ── Yowfencer border-radius scale ────────────────────────────────────── */
   --radius-gf-sm: var(--gf-radius-sm);
   --radius-gf-md: var(--gf-radius-md);
   --radius-gf-lg: var(--gf-radius-lg);
@@ -113,7 +113,7 @@
   --sidebar-border: oklch(0.905 0.025 262);
   --sidebar-ring: oklch(0.546 0.215 262.88);
 
-  /* ── Yeofencer brand palette — light mode ─────────────────────────────── */
+  /* ── Yowfencer brand palette — light mode ─────────────────────────────── */
 
   /* Primary — blue */
   --gf-primary: oklch(0.546 0.215 262.88);          /* #2563eb  blue-600  */
@@ -135,7 +135,7 @@
   --gf-danger-foreground: oklch(0.985 0 0);
   --gf-danger-muted: oklch(0.94 0.06 27.325);        /* red-100            */
 
-  /* ── Yeofencer spacing scale ───────────────────────────────────────────── */
+  /* ── Yowfencer spacing scale ───────────────────────────────────────────── */
   --gf-spacing-xs:  0.25rem;   /*  4px */
   --gf-spacing-sm:  0.5rem;    /*  8px */
   --gf-spacing-md:  1rem;      /* 16px */
@@ -143,7 +143,7 @@
   --gf-spacing-xl:  2rem;      /* 32px */
   --gf-spacing-2xl: 3rem;      /* 48px */
 
-  /* ── Yeofencer border-radius scale ────────────────────────────────────── */
+  /* ── Yowfencer border-radius scale ────────────────────────────────────── */
   --gf-radius-sm:   0.25rem;   /*  4px */
   --gf-radius-md:   0.5rem;    /*  8px */
   --gf-radius-lg:   0.75rem;   /* 12px */
@@ -183,7 +183,7 @@
   --sidebar-border: oklch(0.96 0.02 262 / 12%);
   --sidebar-ring: oklch(0.623 0.214 262.88);
 
-  /* ── Yeofencer brand palette — dark mode ──────────────────────────────── */
+  /* ── Yowfencer brand palette — dark mode ──────────────────────────────── */
 
   /* Primary — blue (slightly lighter for dark bg) */
   --gf-primary: oklch(0.623 0.214 262.88);           /* blue-500            */

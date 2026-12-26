@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# Script de diagnostic de performance pour Yeofencer Frontend
+# Script de diagnostic de performance pour Yowfencer Frontend
 
-echo "🔍 Diagnostic de Performance - Yeofencer Frontend"
+echo "🔍 Diagnostic de Performance - Yowfencer Frontend"
 echo "================================================"
 echo ""
 

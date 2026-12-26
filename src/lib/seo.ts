@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://geofence.io";
 
 export const siteConfig = {
-  name: "Yeofencer",
-  title: "Yeofencer — Plateforme de monitoring intelligent",
+  name: "Yowfencer",
+  title: "Yowfencer — Plateforme de monitoring intelligent",
   description:
     "Surveillez vos objets connectés en temps réel, configurez des règles d'alerte et recevez des notifications instantanées.",
   url: SITE_URL,

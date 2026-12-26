@@ -1,5 +1,5 @@
 /**
- * Payload QR v1 pour la configuration mobile Yeofencer.
+ * Payload QR v1 pour la configuration mobile Yowfencer.
  * @see plan.md §3 et §4
  */
 

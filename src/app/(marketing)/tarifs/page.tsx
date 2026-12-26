@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
   title: "Tarifs",
   description:
-    "Comparez les plans Yeofencer pour particuliers et plateformes. Limites d'objets, paramètres et fonctionnalités détaillées.",
+    "Comparez les plans Yowfencer pour particuliers et plateformes. Limites d'objets, paramètres et fonctionnalités détaillées.",
   path: "/tarifs",
 });
 

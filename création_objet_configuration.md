@@ -226,7 +226,7 @@ Le choix du type de règle est exclusif : sélectionner l'un désactive les deux
 
 ### 4.2 Configuration — Seuil Simple
 
-**Principe :** L'utilisateur définit un intervalle `[min, max]` valable à tout moment. Yeofencer alerte si la valeur reçue sort de cet intervalle.
+**Principe :** L'utilisateur définit un intervalle `[min, max]` valable à tout moment. Yowfencer alerte si la valeur reçue sort de cet intervalle.
 
 **Interface :**
 
@@ -337,7 +337,7 @@ Le choix du type de règle est exclusif : sélectionner l'un désactive les deux
 
 ### 4.4 Configuration — Tendance
 
-**Principe :** L'utilisateur définit une variation anormale à détecter. Yeofencer analyse les mesures reçues sur une fenêtre de temps glissante et alerte si la variation dépasse le pourcentage défini.
+**Principe :** L'utilisateur définit une variation anormale à détecter. Yowfencer analyse les mesures reçues sur une fenêtre de temps glissante et alerte si la variation dépasse le pourcentage défini.
 
 **Interface :**
 
@@ -432,7 +432,7 @@ Le paramètre géospatial est le plus riche en configuration. Il se divise en de
 
 ### 5.2 Section A — Zone géographique
 
-**Principe :** L'utilisateur dessine une zone sur la carte. Yeofencer alerte si l'objet entre dans cette zone (zone interdite d'entrée) ou s'il en sort (zone interdite de sortie).
+**Principe :** L'utilisateur dessine une zone sur la carte. Yowfencer alerte si l'objet entre dans cette zone (zone interdite d'entrée) ou s'il en sort (zone interdite de sortie).
 
 #### 5.2.1 Choix du type de zone
 

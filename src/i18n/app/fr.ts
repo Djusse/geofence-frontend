@@ -73,9 +73,9 @@ export const appFr: AppContent = {
     help: "Aide",
     contextualHelp: "Aide contextuelle",
     loading: "Chargement…",
-    appName: "Yeofencer",
+    appName: "Yowfencer",
     userPlaceholder: "Utilisateur",
-    logoHome: "Yeofencer — Accueil",
+    logoHome: "Yowfencer — Accueil",
   },
   dashboard: {
     greeting: (name) => (name ? `Bonjour, ${name} ` : "Bonjour "),
@@ -211,7 +211,7 @@ export const appFr: AppContent = {
     statistics: {
       titleGlobal: "Statistiques globales",
       titlePlateforme: "Statistiques plateforme",
-      descriptionGlobal: "Analytiques et tendances sur l'ensemble de la plateforme Yeofencer.",
+      descriptionGlobal: "Analytiques et tendances sur l'ensemble de la plateforme Yowfencer.",
       descriptionPlateforme: "Activité et usage au sein de votre plateforme.",
       accessDenied: "Les statistiques détaillées sont réservées aux administrateurs.",
     },
@@ -778,13 +778,13 @@ export const appFr: AppContent = {
     mobileQr: {
       title: "Configuration mobile",
       description:
-        "Scannez ce QR code avec l'app Yeofencer mobile : elle récupère la configuration complète (lien d'envoi, paramètres et intervalle) directement sur le serveur.",
+        "Scannez ce QR code avec l'app Yowfencer mobile : elle récupère la configuration complète (lien d'envoi, paramètres et intervalle) directement sur le serveur.",
       instructions: [
-        "Ouvrez l'app Yeofencer sur votre téléphone",
+        "Ouvrez l'app Yowfencer sur votre téléphone",
         "Onboarding → Scanner QR code",
         "Terminez l'assistant (test connexion automatique)",
       ],
-      qrAriaLabel: "QR code de configuration mobile Yeofencer",
+      qrAriaLabel: "QR code de configuration mobile Yowfencer",
       catalogueTitle: "Capteurs natifs configurés",
       catalogueEmpty: "Aucun paramètre ne correspond à un capteur natif mobile.",
       fictifsTitle: "Capteurs fictifs qui seront créés",
@@ -843,7 +843,7 @@ export const appFr: AppContent = {
         "Le QR de configuration est destiné à l'utilisateur final via votre application, pas à l'admin plateforme.",
       platformAdminNoticeAlertTitle: "À intégrer dans votre app utilisateur",
       platformAdminNoticeDescription:
-        "Après instanciation via POST /v1/instances, affichez le QR à partir du champ configurationMobile de la réponse API pour que l'utilisateur final configure l'app mobile Yeofencer.",
+        "Après instanciation via POST /v1/instances, affichez le QR à partir du champ configurationMobile de la réponse API pour que l'utilisateur final configure l'app mobile Yowfencer.",
       platformAdminNoticePhaseHint:
         "Ce bandeau remplace le QR sur le dashboard admin. Utilisez configurationMobile dans la réponse POST /v1/instances pour afficher le QR dans votre app utilisateur.",
       platformAdminNoticeSupportHint:
@@ -1178,7 +1178,7 @@ export const appFr: AppContent = {
       finish: "Terminer",
     },
     banner: {
-      title: "Découvrez Yeofencer",
+      title: "Découvrez Yowfencer",
       progress: (done, total) =>
         `${done} sur ${total} étapes complétées — continuez le tutoriel pour maîtriser la plateforme.`,
       resume: "Reprendre",
@@ -1230,7 +1230,7 @@ export const appFr: AppContent = {
         "api-keys": {
           title: "Clés API",
           description:
-            "Générez et gérez vos clés API pour intégrer Yeofencer à vos systèmes et applications.",
+            "Générez et gérez vos clés API pour intégrer Yowfencer à vos systèmes et applications.",
         },
         webhook: {
           title: "Webhook",
@@ -1257,7 +1257,7 @@ export const appFr: AppContent = {
         dashboard: {
           title: "Tableau de bord",
           description:
-            "Vue globale de l'écosystème Yeofencer : plateformes, particuliers et activité générale.",
+            "Vue globale de l'écosystème Yowfencer : plateformes, particuliers et activité générale.",
         },
         plateformes: {
           title: "Plateformes",

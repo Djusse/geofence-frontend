@@ -1,4 +1,4 @@
-# Yeofencer — Description Frontend Complète
+# Yowfencer — Description Frontend Complète
 
 ## Table des matières
 
@@ -11,7 +11,7 @@
 
 # 1. Site Vitrine
 
-Le site vitrine est la première interface que tout visiteur voit. Il doit inspirer confiance, expliquer clairement la valeur de Yeofencer et convertir les visiteurs en clients. Il est entièrement public, sans authentification requise.
+Le site vitrine est la première interface que tout visiteur voit. Il doit inspirer confiance, expliquer clairement la valeur de Yowfencer et convertir les visiteurs en clients. Il est entièrement public, sans authentification requise.
 
 ---
 
@@ -20,7 +20,7 @@ Le site vitrine est la première interface que tout visiteur voit. Il doit inspi
 Le header est fixe en haut de page et reste visible lors du défilement.
 
 **Contenu du header :**
-- **Logo Yeofencer** à gauche, cliquable, redirige vers la page d'accueil
+- **Logo Yowfencer** à gauche, cliquable, redirige vers la page d'accueil
 - **Menu de navigation** au centre :
   - Fonctionnalités
   - Cas d'usage
@@ -47,7 +47,7 @@ C'est la première chose que voit le visiteur. Elle doit accrocher immédiatemen
 - **Titre principal** (grand, impactant) :
   > "Surveillez tout. Soyez alerté à temps."
 - **Sous-titre** (descriptif, clair) :
-  > "Yeofencer est une API de monitoring en temps réel qui vous permet de suivre n'importe quel paramètre lié à vos objets connectés et de recevoir des alertes instantanées en cas d'anomalie."
+  > "Yowfencer est une API de monitoring en temps réel qui vous permet de suivre n'importe quel paramètre lié à vos objets connectés et de recevoir des alertes instantanées en cas d'anomalie."
 - **Deux boutons d'appel à l'action :**
   - "Commencer gratuitement" (bouton principal)
   - "Voir la documentation" (bouton secondaire)
@@ -61,16 +61,16 @@ C'est la première chose que voit le visiteur. Elle doit accrocher immédiatemen
 Explication simple du fonctionnement en 3 ou 4 étapes illustrées avec des icônes.
 
 **Étape 1 — Créez vos objets**
-> Définissez les objets que vous souhaitez surveiller : un véhicule, une machine, une plante, un conteneur... Yeofencer s'adapte à tout type d'objet physique.
+> Définissez les objets que vous souhaitez surveiller : un véhicule, une machine, une plante, un conteneur... Yowfencer s'adapte à tout type d'objet physique.
 
 **Étape 2 — Configurez vos paramètres**
 > Associez des paramètres à vos objets : température, position GPS, niveau de carburant, état de fonctionnement... et définissez les valeurs normales et les seuils d'alerte.
 
 **Étape 3 — Connectez vos capteurs**
-> Yeofencer vous fournit un protocole simple. Votre dispositif envoie ses données périodiquement à notre API via une requête HTTP.
+> Yowfencer vous fournit un protocole simple. Votre dispositif envoie ses données périodiquement à notre API via une requête HTTP.
 
 **Étape 4 — Recevez vos alertes**
-> Dès qu'une valeur sort des limites que vous avez définies, Yeofencer vous notifie instantanément par email ou via webhook.
+> Dès qu'une valeur sort des limites que vous avez définies, Yowfencer vous notifie instantanément par email ou via webhook.
 
 ---
 
@@ -86,7 +86,7 @@ Présentation des grandes fonctionnalités sous forme de cartes (grid 3 colonnes
 **Carte 2 — Alertes intelligentes**
 - Icône : cloche
 - Titre : "Alertes configurables et intelligentes"
-- Description : Définissez des seuils simples, des règles dynamiques par plage horaire ou des détections de tendance (chute anormale, hausse brutale, variation). Yeofencer analyse chaque mesure reçue.
+- Description : Définissez des seuils simples, des règles dynamiques par plage horaire ou des détections de tendance (chute anormale, hausse brutale, variation). Yowfencer analyse chaque mesure reçue.
 
 **Carte 3 — Géofencing avancé**
 - Icône : carte avec épingle
@@ -101,7 +101,7 @@ Présentation des grandes fonctionnalités sous forme de cartes (grid 3 colonnes
 **Carte 5 — API puissante**
 - Icône : code / terminal
 - Titre : "Une API pensée pour les développeurs"
-- Description : Intégrez Yeofencer dans votre plateforme en quelques lignes de code. Documentation complète, authentification par clé API, webhooks configurables et réponses en JSON.
+- Description : Intégrez Yowfencer dans votre plateforme en quelques lignes de code. Documentation complète, authentification par clé API, webhooks configurables et réponses en JSON.
 
 **Carte 6 — Multi-utilisateurs**
 - Icône : groupe de personnes
@@ -189,7 +189,7 @@ Deux colonnes côte à côte présentant les deux profils cibles.
 **Colonne 2 — Développeurs & Entreprises**
 - Icône : terminal / code
 - Titre : "Vous développez une plateforme ?"
-- Description : Intégrez les capacités de monitoring de Yeofencer dans votre propre application via notre API. Gérez vos utilisateurs, créez des templates personnalisés et recevez les alertes sur votre webhook.
+- Description : Intégrez les capacités de monitoring de Yowfencer dans votre propre application via notre API. Gérez vos utilisateurs, créez des templates personnalisés et recevez les alertes sur votre webhook.
 - Liste des avantages :
   - API RESTful complète
   - Authentification par clé API
@@ -286,8 +286,8 @@ Carousel ou grid de 3 témoignages de clients avec :
 
 Accordion avec les questions les plus fréquentes :
 
-- Qu'est-ce que Yeofencer exactement ?
-- Ai-je besoin de compétences techniques pour utiliser Yeofencer ?
+- Qu'est-ce que Yowfencer exactement ?
+- Ai-je besoin de compétences techniques pour utiliser Yowfencer ?
 - Quel type de capteur puis-je utiliser ?
 - Comment les données sont-elles stockées et sécurisées ?
 - Puis-je changer d'offre à tout moment ?
@@ -368,7 +368,7 @@ Page dédiée aux développeurs, organisée comme une documentation technique cl
 ## 1.4 Page de Connexion
 
 Formulaire centré sur la page avec :
-- Logo Yeofencer en haut
+- Logo Yowfencer en haut
 - Titre : "Connexion à votre espace"
 - Champ : Adresse email
 - Champ : Mot de passe (avec bouton afficher/masquer)
@@ -420,7 +420,7 @@ Pour une plateforme :
 
 **Colonnes du footer :**
 
-**Colonne 1 — Yeofencer**
+**Colonne 1 — Yowfencer**
 - Logo
 - Description courte de la plateforme
 - Liens réseaux sociaux (LinkedIn, Twitter, GitHub)
@@ -445,21 +445,21 @@ Pour une plateforme :
 - CGU
 
 **Bas du footer :**
-- Copyright : "© 2026 Yeofencer. Tous droits réservés."
+- Copyright : "© 2026 Yowfencer. Tous droits réservés."
 - Sélecteur de langue (Français / English)
 
 ---
 
 # 2. Espace SuperAdmin
 
-L'espace SuperAdmin est une interface d'administration globale, accessible uniquement par le SuperAdmin après authentification JWT. C'est le tableau de bord de pilotage de toute la plateforme Yeofencer.
+L'espace SuperAdmin est une interface d'administration globale, accessible uniquement par le SuperAdmin après authentification JWT. C'est le tableau de bord de pilotage de toute la plateforme Yowfencer.
 
 ---
 
 ## 2.1 Layout général
 
 **Sidebar gauche fixe** avec :
-- Logo Yeofencer en haut
+- Logo Yowfencer en haut
 - Menu de navigation vertical
 - Informations du SuperAdmin en bas (avatar, nom, bouton déconnexion)
 
@@ -704,14 +704,14 @@ Page dédiée aux analyses avancées de toute la plateforme.
 
 # 3. Espace Admin Plateforme
 
-L'espace Admin Plateforme est accessible après authentification JWT. C'est l'interface de configuration et de supervision de la plateforme de l'plateforme au sein de Yeofencer.
+L'espace Admin Plateforme est accessible après authentification JWT. C'est l'interface de configuration et de supervision de la plateforme de l'plateforme au sein de Yowfencer.
 
 ---
 
 ## 3.1 Layout général
 
 **Sidebar gauche fixe** avec :
-- Logo Yeofencer + nom de l'plateforme
+- Logo Yowfencer + nom de l'plateforme
 - Menu de navigation vertical
 - Informations de l'admin en bas (avatar, nom, bouton déconnexion)
 
@@ -910,7 +910,7 @@ L'espace Particulier est accessible après authentification JWT. C'est l'interfa
 ## 4.1 Layout général
 
 **Sidebar gauche fixe** avec :
-- Logo Yeofencer
+- Logo Yowfencer
 - Menu de navigation vertical
 - Badge abonnement actuel (ex : "Offre Standard")
 - Informations du particulier en bas (avatar, nom, bouton déconnexion)

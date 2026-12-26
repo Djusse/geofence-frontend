@@ -1,8 +1,8 @@
-# Design Document: Yeofencer Frontend
+# Design Document: Yowfencer Frontend
 
 ## Overview
 
-The Yeofencer Frontend is a modern web application built with React and TypeScript that provides a user interface for the Yeofencer intelligent monitoring system. The application enables users to monitor physical objects in real-time, configure alert rules, receive notifications, and manage their subscriptions through an intuitive, responsive interface.
+The Yowfencer Frontend is a modern web application built with React and TypeScript that provides a user interface for the Yowfencer intelligent monitoring system. The application enables users to monitor physical objects in real-time, configure alert rules, receive notifications, and manage their subscriptions through an intuitive, responsive interface.
 
 ### Key Design Goals
 
@@ -60,7 +60,7 @@ Based on the requirements analysis, several key research areas were identified:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Yeofencer Frontend                         │
+│                    Yowfencer Frontend                         │
 ├─────────────────────────────────────────────────────────────┤
 │  ┌─────────────┐  ┌─────────────┐  ┌───────────────────┐   │
 │  │   UI Layer  │  │ State Layer │  │   Service Layer   │   │
@@ -928,7 +928,7 @@ This completes the initial design sections. Next, I need to assess PBT applicabi
 
 ## Correctness Properties
 
-*Note: Property-Based Testing (PBT) is not the primary testing strategy for this frontend application. The Yeofencer Frontend is primarily a UI application with significant integration components, real-time data visualization, and user interaction logic. While some pure functions (data transformations, validation logic, state reducers) could benefit from property-based testing, the majority of the application requires different testing approaches:*
+*Note: Property-Based Testing (PBT) is not the primary testing strategy for this frontend application. The Yowfencer Frontend is primarily a UI application with significant integration components, real-time data visualization, and user interaction logic. While some pure functions (data transformations, validation logic, state reducers) could benefit from property-based testing, the majority of the application requires different testing approaches:*
 
 - **UI Components**: Snapshot tests and component tests with React Testing Library
 - **User Interactions**: Integration tests and E2E tests
@@ -1638,7 +1638,7 @@ export const mockUser: User = {
 };
 ```
 
-This comprehensive testing strategy ensures the Yeofencer Frontend application is reliable, performant, accessible, and provides an excellent user experience across all supported platforms and devices.
+This comprehensive testing strategy ensures the Yowfencer Frontend application is reliable, performant, accessible, and provides an excellent user experience across all supported platforms and devices.
 
 
 ## Additional Components and Features
@@ -1819,17 +1819,17 @@ app/(marketing)/
 ```typescript
 // Example: Homepage metadata
 export const metadata = {
-  title: 'Yeofencer - Intelligent Monitoring Platform',
+  title: 'Yowfencer - Intelligent Monitoring Platform',
   description: 'Monitor physical objects in real-time with intelligent alerts',
   keywords: ['iot', 'monitoring', 'real-time', 'alerts', 'geofencing'],
   openGraph: {
-    title: 'Yeofencer - Intelligent Monitoring',
+    title: 'Yowfencer - Intelligent Monitoring',
     description: 'Real-time monitoring for physical objects',
     images: ['/og-image.png'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Yeofencer - Intelligent Monitoring',
+    title: 'Yowfencer - Intelligent Monitoring',
     description: 'Real-time monitoring for physical objects',
     images: ['/twitter-image.png'],
   },
@@ -1924,7 +1924,7 @@ export const metadata = {
 - Comprehensive testing
 - Deployment and monitoring
 
-This updated design document incorporates all feedback and provides a clear roadmap for implementing the Yeofencer Frontend with modern technologies and best practices.
+This updated design document incorporates all feedback and provides a clear roadmap for implementing the Yowfencer Frontend with modern technologies and best practices.
 
 
 ### PostGIS-Compatible Geospatial Types
