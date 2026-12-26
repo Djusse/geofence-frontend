@@ -75,6 +75,11 @@ export function SubscriptionManager() {
     abonnement.limites.maxObjets > 0 &&
     abonnement.utilisation.objets > abonnement.limites.maxObjets;
 
+  // L'utilisation est un total ; la limite du plan, elle, vaut pour chaque objet.
+  const { maxObjets, maxParametresParObjet } = abonnement.limites;
+  const maxParametresTotal =
+    maxObjets === -1 || maxParametresParObjet === -1 ? -1 : maxObjets * maxParametresParObjet;
+
   return (
     <div className="space-y-6">
       {error && (
@@ -175,7 +180,7 @@ export function SubscriptionManager() {
           <UsageWidget
             titre={sub.usageWidgets.parameters}
             utilise={abonnement.utilisation.parametres}
-            maximum={abonnement.limites.maxParametresParObjet}
+            maximum={maxParametresTotal}
             unite="total"
           />
           <UsageWidget
@@ -192,8 +197,8 @@ export function SubscriptionManager() {
           <UsageWidget
             titre={sub.usageWidgets.apiCalls}
             utilise={abonnement.utilisation.appelsApiAujourdhui}
-            maximum={abonnement.limites.limiteTauxApiParMinute}
-            unite="/min"
+            // Total du jour : le comparer à une limite par minute n'aurait pas de sens
+            maximum={-1}
           />
         </div>
         <p className="text-xs text-muted-foreground mt-2" aria-hidden>
@@ -204,7 +209,8 @@ export function SubscriptionManager() {
       <PlanComparison
         plans={plansAffichables}
         planActuelId={abonnement.planId}
-        onSelectPlan={(id) => void changerPlanAbonnement(id)}
+        // L'échec est affiché en haut de page via `error` (état Redux)
+        onSelectPlan={(id) => changerPlanAbonnement(id).catch(() => undefined)}
       />
     </div>
   );

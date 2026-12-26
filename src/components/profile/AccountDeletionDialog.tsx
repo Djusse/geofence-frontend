@@ -43,8 +43,7 @@ export function AccountDeletionDialog() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  // Le SuperAdmin se connecte par magic link et n'a pas de mot de passe —
-  // la suppression de compte depuis l'UI n'a pas de sens pour ce rôle.
+  // Supprimer l'unique compte SuperAdmin rendrait la plateforme inadministrable.
   if (isSuperAdmin) return null;
 
   function reset() {

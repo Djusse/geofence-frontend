@@ -23,6 +23,9 @@ import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/contexts/ConfirmProvider";
 import { useI18n } from "@/contexts/I18nProvider";
 import { useAppContent } from "@/hooks/useAppContent";
+import { ActionError } from "@/components/api/ActionError";
+import { useAction } from "@/hooks/useAction";
+import { copyText } from "@/lib/clipboard";
 import { toIntlLocale } from "@/lib/locale-format";
 import plateformeService from "@/lib/plateforme-service";
 import type { CleApiPlateforme } from "@/types/admin";
@@ -43,20 +46,22 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
   const [isRevoking, setIsRevoking] = useState(false);
   const [nouvelleCle, setNouvelleCle] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const { error, run, clear } = useAction();
 
   async function handleGenerate(e: React.FormEvent) {
     e.preventDefault();
     setIsLoading(true);
-    try {
+    await run(async () => {
       const created = await plateformeService.genererCleApi(nom);
       onClesChange([created, ...cles]);
       if (created.cleComplete) {
         setNouvelleCle(created.cleComplete);
       }
       setNom("");
-    } finally {
-      setIsLoading(false);
-    }
+      // La clé n'est montrée qu'une fois : la boîte de dialogue ne doit pas la masquer.
+      setDialogOpen(false);
+    });
+    setIsLoading(false);
   }
 
   async function handleRevoke(id: string, nomCle: string) {
@@ -69,21 +74,21 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
     if (!ok) return;
 
     setIsRevoking(true);
-    try {
+    await run(async () => {
       await plateformeService.revoquerCleApi(id);
       onClesChange(
         cles.map((k) =>
           k.id === id ? { ...k, estActive: false, revokedAt: new Date().toISOString() } : k
         )
       );
-    } finally {
-      setIsRevoking(false);
-    }
+    });
+    setIsRevoking(false);
   }
 
   function copyCle() {
     if (!nouvelleCle) return;
-    void navigator.clipboard.writeText(nouvelleCle).then(() => {
+    void copyText(nouvelleCle).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -92,11 +97,16 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button size="sm" className="gap-1.5" onClick={() => setDialogOpen(true)}>
+        <Button size="sm" className="gap-1.5" onClick={() => {
+            clear();
+            setDialogOpen(true);
+          }}>
           <Plus className="size-4" aria-hidden />
           {t.generate}
         </Button>
       </div>
+
+      {!dialogOpen && <ActionError message={error} />}
 
       {nouvelleCle && (
         <Card className="border-primary/50 bg-primary/5">
@@ -105,7 +115,7 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
             <CardDescription className="text-xs">{t.generatedDesc}</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center gap-2">
-            <code className="flex-1 text-xs bg-muted p-2 rounded truncate font-mono">
+            <code className="flex-1 text-xs bg-muted p-2 rounded break-all font-mono">
               {nouvelleCle}
             </code>
             <Button variant="outline" size="icon-sm" onClick={copyCle} aria-label={t.copyAria}>
@@ -173,6 +183,7 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
                 required
               />
             </div>
+            <ActionError message={error} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 {t.cancel}

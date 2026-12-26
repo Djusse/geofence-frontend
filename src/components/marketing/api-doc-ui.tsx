@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
+import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 /** Groupes, dans l'ordre : commentaire, clé JSON, chaîne, mot-clé, nombre. */
@@ -64,8 +65,8 @@ export function MethodBadge({ method }: { method: string }) {
 
 export function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
+  const handleCopy = async () => {
+    if (!(await copyText(code))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -74,7 +75,7 @@ export function CodeBlock({ code }: { code: string }) {
       <div className="flex items-center justify-end border-b border-white/10 px-4 py-2.5">
         <button
           type="button"
-          onClick={handleCopy}
+          onClick={() => void handleCopy()}
           className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-white/75 transition-colors hover:text-white"
         >
           {copied ? (

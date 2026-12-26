@@ -12,11 +12,27 @@ import { RoleGuard } from "@/components/auth/RoleGuard";
 import { RoleUtilisateur } from "@/types/auth";
 import { useAppContent } from "@/hooks/useAppContent";
 
+function StatistiquesGlobalesPanel() {
+  const { statistiques, isLoading, error, recharger } = usePlatform();
+  return (
+    <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+      {statistiques && <GlobalStatistics stats={statistiques} />}
+    </ApiLoadState>
+  );
+}
+
+function StatistiquesPlateformePanel() {
+  const { statistiques, isLoading, error, recharger } = usePlateforme();
+  return (
+    <ApiLoadState isLoading={isLoading} error={error} onRetry={recharger}>
+      {statistiques && <PlateformeStats stats={statistiques} />}
+    </ApiLoadState>
+  );
+}
+
 export default function StatistiquesPage() {
   const p = useAppContent().pages.statistics;
   const { isSuperAdmin, isOrgAdmin } = useAuth();
-  const org = usePlateforme();
-  const platform = usePlatform();
 
   const titre = isSuperAdmin ? p.titleGlobal : p.titlePlateforme;
   const description = isSuperAdmin ? p.descriptionGlobal : p.descriptionPlateforme;
@@ -34,24 +50,11 @@ export default function StatistiquesPage() {
     >
       <Container>
         <PageHeader titre={titre} description={description} className="mb-6" />
+        {/* Chaque rôle ne charge que ses propres données */}
         {isSuperAdmin ? (
-          <ApiLoadState
-            isLoading={platform.isLoading}
-            error={platform.error}
-            onRetry={platform.recharger}
-          >
-            {platform.statistiques && (
-              <GlobalStatistics stats={platform.statistiques} />
-            )}
-          </ApiLoadState>
+          <StatistiquesGlobalesPanel />
         ) : isOrgAdmin ? (
-          <ApiLoadState
-            isLoading={org.isLoading}
-            error={org.error}
-            onRetry={org.recharger}
-          >
-            {org.statistiques && <PlateformeStats stats={org.statistiques} />}
-          </ApiLoadState>
+          <StatistiquesPlateformePanel />
         ) : null}
       </Container>
     </RoleGuard>

@@ -207,22 +207,6 @@ const authService = {
   },
 
   /**
-   * Exchanges a SuperAdmin magic-link token for a JWT session.
-   * The token comes from the `?token=` query parameter on /admin-access.
-   */
-  async validerLienAdmin(token: string): Promise<ReponseAuthentification> {
-    try {
-      const response = await apiClient.post<ReponseAuthentification>(
-        "/auth/admin-access",
-        { token },
-      );
-      return response.data;
-    } catch (err) {
-      throw normaliserErreur(err);
-    }
-  },
-
-  /**
    * Fetch the currently authenticated user's profile.
    */
   async getCurrentUser(): Promise<Utilisateur> {

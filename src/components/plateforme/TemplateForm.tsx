@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
+import { ActionError } from "@/components/api/ActionError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +43,8 @@ interface TemplateFormProps {
     typesParametres: DefinitionTypeParametre[];
   }) => Promise<void>;
   isLoading?: boolean;
+  /** Échec du dernier enregistrement. */
+  error?: string | null;
 }
 
 const EMPTY_PARAM: DefinitionTypeParametre = {
@@ -62,6 +65,7 @@ export function TemplateForm({
   onOpenChange,
   template,
   onSubmit,
+  error = null,
   isLoading = false,
 }: TemplateFormProps) {
   const f = useAppContent().plateforme.templates.form;
@@ -291,6 +295,7 @@ export function TemplateForm({
 
           <TemplateMobileMappingPreview mapping={mobileMapping} />
 
+          <ActionError message={error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {f.cancel}

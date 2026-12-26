@@ -327,7 +327,7 @@ function ParametresForm() {
                 <Input
                   id="email-alerte"
                   type="email"
-                  placeholder="ops@geofence.io"
+                  placeholder="admin@yowfencer.com"
                   value={form.emailAlerteSysteme}
                   onChange={(e) => set("emailAlerteSysteme", e.target.value)}
                   aria-invalid={!!errors.emailAlerteSysteme}
@@ -362,7 +362,7 @@ function ParametresForm() {
                     <Input
                       id="email-rapport"
                       type="email"
-                      placeholder="admin@geofence.io"
+                      placeholder="admin@yowfencer.com"
                       value={form.emailRapportJournalier}
                       onChange={(e) => set("emailRapportJournalier", e.target.value)}
                       aria-invalid={!!errors.emailRapportJournalier}

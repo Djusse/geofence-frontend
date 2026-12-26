@@ -99,10 +99,13 @@ export const appFr: AppContent = {
       thisMonth: "ce mois",
     },
     superadminActivity: {
-      activePlatforms: (count) => `${count} plateforme(s) active(s) sur la plateforme`,
-      suspendedPlatforms: (count) => `${count} compte(s) plateforme suspendu(s)`,
-      activeIndividuals: (count) => `${count} particulier(s) actif(s)`,
-      suspendedIndividuals: (count) => `${count} particulier(s) suspendu(s) en attente de revue`,
+      newPlatform: "nouvelle plateforme",
+      newIndividual: "nouveau particulier",
+      systemAlerts: (open) => `Alertes système (${open} ouverte${open > 1 ? "s" : ""})`,
+      defaultPassword: {
+        message: "Vous utilisez encore le mot de passe par défaut. Changez-le pour protéger l'administration.",
+        action: "Changer le mot de passe",
+      },
     },
     charts: {
       alertFrequency7d: "Fréquence des alertes — 7 jours",
@@ -272,7 +275,7 @@ export const appFr: AppContent = {
         },
         retention: {
           title: "Politique de rétention",
-          description: "Durée de conservation des données par défaut (peut être surchargée par plan).",
+          description: "Durée indicative : aucune suppression automatique n'est encore effectuée.",
           measurements: "Données de mesures (jours)",
           logs: "Logs système (jours)",
         },
@@ -873,7 +876,7 @@ export const appFr: AppContent = {
       currentEmail: "Email actuel",
       save: "Enregistrer les modifications",
       changeEmailTitle: "Changer d'email",
-      changeEmailDesc: "Un email de confirmation sera envoyé à la nouvelle adresse.",
+      changeEmailDesc: "Votre adresse de connexion change immédiatement.",
       newEmail: "Nouvel email",
       newEmailPlaceholder: "nouveau@exemple.com",
       currentPassword: "Mot de passe actuel",
@@ -881,7 +884,7 @@ export const appFr: AppContent = {
       updated: "Profil mis à jour avec succès.",
       updateError: "Erreur lors de la mise à jour.",
       emailPasswordRequired: "Email et mot de passe requis.",
-      emailConfirmationSent: "Un email de confirmation a été envoyé à votre nouvelle adresse.",
+      emailConfirmationSent: "Votre email de connexion a été mis à jour.",
       emailChangeError: "Erreur lors du changement d'email.",
     },
     password: {
@@ -1335,7 +1338,7 @@ export const appFr: AppContent = {
         created: "Créé le",
         actions: "Actions",
       },
-      status: { active: "Actif", suspended: "Suspendu" },
+      status: { active: "Actif", suspended: "Suspendu", inactive: "Désactivé" },
       actions: { suspend: "Suspendre", reactivate: "Réactiver", view: "Voir" },
       suspension: {
         suspendTitle: "Suspendre le compte",
@@ -1345,7 +1348,7 @@ export const appFr: AppContent = {
         reactivateDesc: (name) =>
           `Le compte « ${name} » sera réactivé. L'utilisateur retrouvera l'accès à son espace.`,
         reason: "Motif",
-        reasonPlaceholder: "Raison de la suspension (optionnel)",
+        reasonPlaceholder: "Raison de la suspension",
         cancel: "Annuler",
         confirmSuspend: "Suspendre",
         confirmReactivate: "Réactiver",
@@ -1482,6 +1485,7 @@ export const appFr: AppContent = {
       emailAlertHint: "Notifier l'admin plateforme après épuisement des retries",
       save: "Enregistrer",
       sendTest: "Envoyer un test",
+      saved: "Configuration enregistrée.",
       historyTitle: "Historique des livraisons",
       columns: { date: "Date", status: "Statut", attempt: "Tentative", http: "HTTP", error: "Erreur" },
       status: { succes: "Succès", echec: "Échec", retry: "Nouvelle tentative" },

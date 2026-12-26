@@ -76,10 +76,10 @@ export interface AppContent {
       thisMonth: string;
     };
     superadminActivity: {
-      activePlatforms: (count: number) => string;
-      suspendedPlatforms: (count: number) => string;
-      activeIndividuals: (count: number) => string;
-      suspendedIndividuals: (count: number) => string;
+      newPlatform: string;
+      newIndividual: string;
+      systemAlerts: (open: number) => string;
+      defaultPassword: { message: string; action: string };
     };
     charts: {
       alertFrequency7d: string;
@@ -1038,7 +1038,7 @@ export interface AppContent {
         created: string;
         actions: string;
       };
-      status: { active: string; suspended: string };
+      status: { active: string; suspended: string; inactive: string };
       actions: { suspend: string; reactivate: string; view: string };
       suspension: {
         suspendTitle: string;
@@ -1165,6 +1165,7 @@ export interface AppContent {
       emailAlertHint: string;
       save: string;
       sendTest: string;
+      saved: string;
       historyTitle: string;
       columns: { date: string; status: string; attempt: string; http: string; error: string };
       status: { succes: string; echec: string; retry: string };

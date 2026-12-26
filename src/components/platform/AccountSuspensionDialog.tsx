@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAppContent } from "@/hooks/useAppContent";
+import { normalizeError } from "@/lib/error-handler";
 
 export interface AccountSuspensionDialogProps {
   open: boolean;
@@ -34,15 +35,27 @@ export function AccountSuspensionDialog({
 }: AccountSuspensionDialogProps) {
   const s = useAppContent().platform.accounts.suspension;
   const [raison, setRaison] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
 
-  async function handleConfirm() {
-    await onConfirm(mode === "suspendre" ? raison : undefined);
+  function fermer() {
     setRaison("");
+    setErreur(null);
     onOpenChange(false);
   }
 
+  async function handleConfirm() {
+    setErreur(null);
+    try {
+      await onConfirm(mode === "suspendre" ? raison : undefined);
+    } catch (err) {
+      setErreur(normalizeError(err).message);
+      return;
+    }
+    fermer();
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(value) => (value ? onOpenChange(true) : fermer())}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -68,8 +81,13 @@ export function AccountSuspensionDialog({
             />
           </div>
         )}
+        {erreur && (
+          <p role="alert" className="text-sm text-destructive">
+            {erreur}
+          </p>
+        )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+          <Button variant="outline" onClick={fermer} disabled={isLoading}>
             {s.cancel}
           </Button>
           <Button

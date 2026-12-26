@@ -22,14 +22,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useSubscription } from "@/hooks/useSubscription";
-import { PLANS_MOCK } from "@/lib/subscriptions-service";
 
-function nomPlan(planId: string): string {
-  return PLANS_MOCK.find((p) => p.id === planId)?.nom ?? planId;
+/** Plan retiré du catalogue : « plan-plateforme-gratuit » devient « Gratuit ». */
+function libellePlan(planId: string): string {
+  const nom = planId.replace(/^plan-(plateforme|particulier)-/, "").replace(/-\d{10,}$/, "").replace(/-/g, " ");
+  return nom.charAt(0).toUpperCase() + nom.slice(1);
 }
 
 export function SubscriptionHistory() {
-  const { historique } = useSubscription();
+  const { historique, plans } = useSubscription();
+  const nomPlan = (planId: string) => plans.find((p) => p.id === planId)?.nom ?? libellePlan(planId);
 
   if (historique.length === 0) {
     return (

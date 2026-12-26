@@ -46,4 +46,5 @@ export const SUPERADMIN_NAV: PlateformeNavItem[] = [
   { href: "/statistiques",    icon: BarChart3,       onboarding: "nav-stats" },
   { href: "/rapports",        icon: FileBarChart,    onboarding: "nav-rapports" },
   { href: "/parametres",      icon: Settings,        onboarding: "nav-parametres" },
+  { href: "/profil",          icon: User },
 ];

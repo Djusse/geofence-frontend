@@ -57,6 +57,7 @@ export function useSubscription() {
   const changerPlanAbonnement = useCallback(
     async (planId: string) => {
       await dispatch(changerPlan(planId)).unwrap();
+      void dispatch(fetchHistorique());
     },
     [dispatch]
   );

@@ -5,6 +5,7 @@
  * Requirements: 7.4, 13.1
  */
 
+import { copyText } from "@/lib/clipboard";
 import { useState } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import {
@@ -35,7 +36,8 @@ export function EndpointUrlDisplay({
     (objetId ? buildMeasurementIngestUrl(objetId, cleApi) : buildMeasurementIngestUrl("OBJET_ID", "CLE_API"));
 
   function copyUrl() {
-    void navigator.clipboard.writeText(fullUrl).then(() => {
+    void copyText(fullUrl).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });

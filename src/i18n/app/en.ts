@@ -99,11 +99,13 @@ export const appEn: AppContent = {
       thisMonth: "this month",
     },
     superadminActivity: {
-      activePlatforms: (count) => `${count} active platform(s) on the platform`,
-      suspendedPlatforms: (count) => `${count} suspended platform account(s)`,
-      activeIndividuals: (count) => `${count} active individual(s)`,
-      suspendedIndividuals: (count) =>
-        `${count} individual(s) suspended pending review`,
+      newPlatform: "new platform",
+      newIndividual: "new individual",
+      systemAlerts: (open) => `System alerts (${open} open)`,
+      defaultPassword: {
+        message: "You are still using the default password. Change it to protect the administration.",
+        action: "Change password",
+      },
     },
     charts: {
       alertFrequency7d: "Alert frequency — 7 days",
@@ -281,7 +283,7 @@ export const appEn: AppContent = {
         retention: {
           title: "Retention policy",
           description:
-            "Default data retention duration (may be overridden per plan).",
+            "Indicative duration: no automatic deletion is performed yet.",
           measurements: "Measurement data (days)",
           logs: "System logs (days)",
         },
@@ -897,7 +899,7 @@ export const appEn: AppContent = {
       currentEmail: "Current email",
       save: "Save changes",
       changeEmailTitle: "Change email",
-      changeEmailDesc: "A confirmation email will be sent to the new address.",
+      changeEmailDesc: "Your sign-in address changes immediately.",
       newEmail: "New email",
       newEmailPlaceholder: "new@example.com",
       currentPassword: "Current password",
@@ -905,8 +907,7 @@ export const appEn: AppContent = {
       updated: "Profile updated successfully.",
       updateError: "Error while updating.",
       emailPasswordRequired: "Email and password are required.",
-      emailConfirmationSent:
-        "A confirmation email was sent to your new address.",
+      emailConfirmationSent: "Your sign-in email has been updated.",
       emailChangeError: "Error while changing email.",
     },
     password: {
@@ -1361,7 +1362,7 @@ export const appEn: AppContent = {
         created: "Created",
         actions: "Actions",
       },
-      status: { active: "Active", suspended: "Suspended" },
+      status: { active: "Active", suspended: "Suspended", inactive: "Disabled" },
       actions: { suspend: "Suspend", reactivate: "Reactivate", view: "View" },
       suspension: {
         suspendTitle: "Suspend account",
@@ -1371,7 +1372,7 @@ export const appEn: AppContent = {
         reactivateDesc: (name) =>
           `Account "${name}" will be reactivated. The user will regain access to their space.`,
         reason: "Reason",
-        reasonPlaceholder: "Suspension reason (optional)",
+        reasonPlaceholder: "Suspension reason",
         cancel: "Cancel",
         confirmSuspend: "Suspend",
         confirmReactivate: "Reactivate",
@@ -1515,6 +1516,7 @@ export const appEn: AppContent = {
       emailAlertHint: "Notify platform admin after retries are exhausted",
       save: "Save",
       sendTest: "Send test",
+      saved: "Configuration saved.",
       historyTitle: "Delivery history",
       columns: {
         date: "Date",

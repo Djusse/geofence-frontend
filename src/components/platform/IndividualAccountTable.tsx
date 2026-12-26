@@ -98,6 +98,8 @@ export function IndividualAccountTable({
                 <TableCell>
                   {user.estSuspendue ? (
                     <Badge variant="destructive">{a.status.suspended}</Badge>
+                  ) : !user.estActive ? (
+                    <Badge variant="secondary">{a.status.inactive}</Badge>
                   ) : (
                     <Badge variant="outline" className="text-[#e04e03] border-[#f35704]/30">
                       {a.status.active}

@@ -35,7 +35,6 @@ const PUBLIC_ROUTES = [
   "/documentation-api",
   "/cgu",
   "/confidentialite",
-  "/admin-access",
   // Legacy aliases
   "/pricing",
   "/features",
@@ -67,6 +66,7 @@ const SUPERADMIN_PREFIXES = [
   "/plateformes",
   "/particuliers",
   "/abonnements",
+  "/chiffre-affaires",
   "/parametres",
 ];
 
@@ -125,6 +125,11 @@ export function proxy(request: NextRequest) {
     pathname.includes(".")
   ) {
     return NextResponse.next();
+  }
+
+  // Ancien lien magique du superAdmin : il se connecte désormais comme tout le monde
+  if (pathname === "/admin-access") {
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
   // Public routes — no auth required

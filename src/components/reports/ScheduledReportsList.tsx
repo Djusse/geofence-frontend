@@ -27,6 +27,9 @@ import reportsService from "@/lib/reports-service";
 import type { RapportPlanifie, PorteeRapport, FrequenceRapport } from "@/types/reports";
 import type { FormatExport } from "@/types/api";
 import { useAppContent } from "@/hooks/useAppContent";
+import { ActionError } from "@/components/api/ActionError";
+import { useAction } from "@/hooks/useAction";
+import { useConfirm } from "@/contexts/ConfirmProvider";
 import { useI18n } from "@/contexts/I18nProvider";
 import { toIntlLocale } from "@/lib/locale-format";
 
@@ -50,6 +53,8 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
   const [format, setFormat] = useState<FormatExport>("csv");
   const [email, setEmail] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { error, run, clear } = useAction();
+  const { confirm } = useConfirm();
 
   const lancer = useCallback(
     () =>
@@ -81,7 +86,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    try {
+    await run(async () => {
       const created = await reportsService.creerRapportPlanifie({
         titre,
         portee,
@@ -93,20 +98,24 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
       setDialogOpen(false);
       setTitre("");
       setEmail("");
-    } finally {
-      setIsSaving(false);
-    }
+    });
+    setIsSaving(false);
   }
 
   async function toggleActif(id: string, actif: boolean) {
-    await reportsService.basculerRapportPlanifie(id, actif);
-    setItems((prev) => prev.map((r) => (r.id === id ? { ...r, estActif: actif } : r)));
+    await run(async () => {
+      await reportsService.basculerRapportPlanifie(id, actif);
+      setItems((prev) => prev.map((r) => (r.id === id ? { ...r, estActif: actif } : r)));
+    });
   }
 
   async function handleDelete(id: string) {
-    if (!confirm(s.deleteConfirm)) return;
-    await reportsService.supprimerRapportPlanifie(id);
-    setItems((prev) => prev.filter((r) => r.id !== id));
+    const ok = await confirm({ title: s.deleteAria, description: s.deleteConfirm, variant: "destructive" });
+    if (!ok) return;
+    await run(async () => {
+      await reportsService.supprimerRapportPlanifie(id);
+      setItems((prev) => prev.filter((r) => r.id !== id));
+    });
   }
 
   const freqIds: FrequenceRapport[] = ["quotidien", "hebdomadaire", "mensuel"];
@@ -115,11 +124,16 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <p className="text-sm text-muted-foreground">{s.description}</p>
-        <Button size="sm" className="gap-1.5" onClick={() => setDialogOpen(true)}>
+        <Button size="sm" className="gap-1.5" onClick={() => {
+            clear();
+            setDialogOpen(true);
+          }}>
           <Plus className="size-4" aria-hidden />
           {s.schedule}
         </Button>
       </div>
+
+      {!dialogOpen && <ActionError message={error} />}
 
       {isLoading ? (
         <div className="flex justify-center py-8 text-muted-foreground">
@@ -245,6 +259,7 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
                 required
               />
             </div>
+            <ActionError message={error} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 {s.cancel}
