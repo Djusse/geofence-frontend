@@ -30,5 +30,3 @@ export function PlateformeOverview({ plateforme }: { plateforme: Plateforme }) {
     </Card>
   );
 }
-
-export default PlateformeOverview;

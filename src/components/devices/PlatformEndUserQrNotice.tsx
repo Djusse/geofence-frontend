@@ -76,5 +76,3 @@ export function PlatformEndUserQrNotice({
     </Card>
   );
 }
-
-export default PlatformEndUserQrNotice;

@@ -191,5 +191,3 @@ export function ReportGenerator({
     </div>
   );
 }
-
-export default ReportGenerator;

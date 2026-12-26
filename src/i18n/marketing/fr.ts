@@ -207,18 +207,11 @@ export const marketingFr: MarketingContent = {
     ],
   },
   useCases: {
-    badge: "Cas d'usage",
     title: "Cas d'usage par secteur",
     description: "Yowfencer s'adapte à de nombreux domaines — de la logistique à l'industrie.",
-    sectorLabel: (index) => `Secteur ${String(index + 1).padStart(2, "0")}`,
-    parametersBadge: (params) => `Paramètres : ${params}`,
     items: [
       {
         id: "transport",
-        image: "/transport.png",
-        imageWidth: 960,
-        imageHeight: 640,
-        imageVariant: "dark",
         titre: "Transport & logistique",
         description:
           "Suivez votre flotte en temps réel, recevez des alertes de déviation de trajet et optimisez les livraisons.",
@@ -228,14 +221,9 @@ export const marketingFr: MarketingContent = {
           "Réduction des coûts grâce à l'optimisation des tournées",
         ],
         parametres: "Position GPS, vitesse, température cargo",
-        imageSide: "left",
       },
       {
         id: "agriculture",
-        image: "/plante1.png",
-        imageWidth: 645,
-        imageHeight: 645,
-        imageVariant: "dark",
         titre: "Agriculture",
         description:
           "Surveillez l'humidité des sols, la température des serres et l'état de vos équipements agricoles.",
@@ -245,14 +233,9 @@ export const marketingFr: MarketingContent = {
           "Rapports périodiques par parcelle pour affiner les pratiques",
         ],
         parametres: "Humidité, température, niveau réservoir",
-        imageSide: "right",
       },
       {
         id: "industry",
-        image: "/industrie1.png",
-        imageWidth: 640,
-        imageHeight: 430,
-        imageVariant: "dark",
         titre: "Industrie",
         description:
           "Anticipez les pannes machines grâce aux seuils de vibration, température et pression en continu.",
@@ -262,14 +245,9 @@ export const marketingFr: MarketingContent = {
           "Tableaux de bord par atelier pour vos équipes terrain",
         ],
         parametres: "Vibration, pression, statut machine",
-        imageSide: "left",
       },
       {
         id: "security",
-        image: "/securite.png",
-        imageWidth: 417,
-        imageHeight: 285,
-        imageVariant: "photo",
         titre: "Sécurité",
         description:
           "Définissez des zones interdites et soyez alerté immédiatement en cas d'intrusion ou de sortie non autorisée.",
@@ -279,12 +257,10 @@ export const marketingFr: MarketingContent = {
           "Historique complet des mouvements et des accès pour audit",
         ],
         parametres: "Position, état porte, détection mouvement",
-        imageSide: "right",
       },
     ],
   },
   audiences: {
-    badge: "Nos offres",
     title: "Pour qui est Yowfencer ?",
     description: "Que vous soyez indépendant ou entreprise, choisissez le modèle qui vous convient.",
     particulier: {
@@ -336,53 +312,7 @@ export const marketingFr: MarketingContent = {
     compareLink: "Comparer les plans en détail →",
     loadError: "Impossible de charger les tarifs. Réessayez plus tard.",
   },
-  testimonials: {
-    title: "Ce que disent nos utilisateurs",
-    ratingLabel: (note) => `Note : ${note} sur 5`,
-    prev: "Témoignage précédent",
-    next: "Témoignage suivant",
-    tabLabel: (i) => `Témoignage ${i + 1}`,
-    items: [
-      {
-        id: "1",
-        nom: "Marie Dupont",
-        role: "Responsable logistique",
-        entreprise: "TransEuro",
-        note: 5,
-        texte:
-          "Yowfencer nous a permis de réduire de 30 % les alertes tardives sur notre flotte. L'interface est claire et l'intégration API rapide.",
-      },
-      {
-        id: "2",
-        nom: "Karim Benali",
-        role: "CTO",
-        entreprise: "AgriSense",
-        note: 5,
-        texte:
-          "Les zones géographiques et les webhooks plateforme ont transformé notre supervision des serres connectées.",
-      },
-      {
-        id: "3",
-        nom: "Sophie Martin",
-        role: "Indépendante",
-        entreprise: "Projet perso IoT",
-        note: 4,
-        texte:
-          "En tant que particulière, j'ai configuré mes capteurs en une après-midi. Les graphiques temps réel sont excellents.",
-      },
-      {
-        id: "4",
-        nom: "Thomas Leroy",
-        role: "Directeur technique",
-        entreprise: "InduTrack",
-        note: 5,
-        texte:
-          "La documentation API est complète. Nous avons intégré 200 capteurs industriels en moins d'une semaine.",
-      },
-    ],
-  },
   faq: {
-    badge: "FAQ",
     title: "Questions fréquentes",
     description: "Tout ce que vous devez savoir avant de démarrer avec Yowfencer.",
     items: [
@@ -427,14 +357,11 @@ export const marketingFr: MarketingContent = {
     title: "Prêt à surveiller vos objets intelligemment ?",
     description:
       "Créez votre compte en quelques minutes. Aucune carte bancaire requise pour découvrir la plateforme.",
-    dashboardAlt: "Aperçu du tableau de bord Yowfencer",
     ctaRegister: "Créer un compte gratuit",
     ctaPricing: "Voir les tarifs",
   },
-  partnerLogos: ["TransEuro", "AgriSense", "InduTrack", "LogiFresh", "SecureIoT"],
   pages: {
     pricing: {
-      title: "Tarifs",
       description:
         "Choisissez la formule adaptée à votre usage. Tous les plans incluent le monitoring temps réel et les alertes.",
     },
@@ -454,8 +381,6 @@ export const marketingFr: MarketingContent = {
       previous: "Précédent",
       next: "Suivant",
       heroExample: "Envoyer une mesure",
-      badge: "API REST v1",
-      baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "/v1",
       exportButtons: {
         openapi: "Télécharger OpenAPI (JSON)",
         markdown: "Télécharger en Markdown",
@@ -489,12 +414,8 @@ export const marketingFr: MarketingContent = {
         title: "Introduction",
         body: "L'API Yowfencer expose des endpoints REST sous /v1. Trois modes d'authentification coexistent : JWT (dashboard et CRUD particulier), clé dispositif dev_… (envoi de mesures) et clé plateforme gf_org_… (instanciation B2B). Toutes les requêtes utilisent JSON ; les listes paginées renvoient elements, total, page, limite, totalPages, aSuivant et aPrecedent.",
         baseUrl: "URL de base",
-        baseUrlValue: "/v1",
-        baseUrlNote: "Configurée via la variable d'environnement NEXT_PUBLIC_API_URL.",
         format: "Format des données",
         formatValue: "JSON (Content-Type: application/json)",
-        encoding: "Encodage",
-        encodingValue: "UTF-8",
         pagination: "Pagination",
         paginationExample: `{
   "elements": [...],
@@ -935,7 +856,6 @@ export const marketingFr: MarketingContent = {
         export: {
           title: "Export de mesures",
           endpoint: "POST /v1/export/mesures",
-          auth: "JWT",
           requestBody: `{
   "parametreIds": ["uuid-param-1", "uuid-param-2"],
   "plageDate": {
@@ -1082,56 +1002,6 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           "Une clé API plateforme peut remplacer le JWT sur ces routes : voir le bloc « Créer et utiliser une clé API plateforme ».",
         ],
       },
-      instanciation: {
-        title: "Instanciation B2B",
-        description: "Créez dynamiquement un nouvel objet basé sur un template existant. L'API vous retourne immédiatement l'identifiant de l'objet et la clé API du dispositif généré.",
-        endpoint: "POST /v1/instances",
-        auth: "Clé API Plateforme (Authorization: Bearer gf_org_...)",
-        requestBody: `{
-  "typeObjetId": "uuid-du-template",
-  "nom": "Camion 42",
-  "identifiantUtilisateur": "ext_user_123",
-  "parametres": [
-    {
-      "nom": "Position",
-      "type": "GEOSPATIAL",
-      "configuration": {
-        "zonesPolygone": [{
-          "polygone": {
-            "type": "Polygon",
-            "coordinates": [[[11.5, 3.8], [11.6, 3.8], [11.6, 3.9], [11.5, 3.9], [11.5, 3.8]]]
-          },
-          "regles": [{"type": "SORTIE"}]
-        }]
-      }
-    }
-  ]
-}`,
-        responseBody: `{
-  "objetId": "uuid",
-  "dispositif": {
-    "cleAPI": "dev_abc123def456",
-    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456"
-  },
-  "configurationMobile": {
-    "v": 1,
-    "schema": "geofence-mobile-config",
-    "objet": { "id": "uuid", "nom": "Camion 42" },
-    "lienEnvoi": "https://api.geofence.io/v1/mesures/uuid?apiKey=dev_abc123def456",
-    "capteursCatalogue": [],
-    "capteursFictifs": []
-  }
-}`,
-        notes: [
-          "typeObjetId doit être l'UUID d'un template valide créé depuis votre tableau de bord.",
-          "identifiantUtilisateur vous permet d'associer cet objet à un de vos propres utilisateurs.",
-          "Si parametres est vide ou absent, l'objet hérite des paramètres et règles du template. Les paramètres fournis surchargent ceux du template portant le même nom.",
-          "Une même combinaison nom d'objet + identifiantUtilisateur ne peut être instanciée qu'une fois : sinon 409 (OBJECT_ALREADY_EXISTS).",
-          "Le nombre d'objets est limité par le plan de la plateforme : au-delà, 409 (OBJECT_LIMIT_EXCEEDED).",
-          "configurationMobile contient le payload QR v1 à afficher à l'utilisateur final dans votre app (pas sur le dashboard admin).",
-          "dispositif.lienEnvoi seul reste utilisable pour une configuration manuelle mobile.",
-        ],
-      },
       measurements: {
         title: "Envoyer une mesure",
         description: "Envoyez une mesure unique pour un paramètre d'un objet. Le format du champ `valeur` dépend du type de paramètre (NUMERIQUE, CHAINE ou GEOSPATIAL).",
@@ -1195,11 +1065,6 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
   "mesureId": "7f3a1c2e-9d4b-4e5f-a6b7-c8d9e0f1a2b3",
   "alertesDeclenchees": 2
 }`,
-        responseFields: [
-          { field: "accepte", description: "true si la mesure a été enregistrée" },
-          { field: "mesureId", description: "UUID unique de la mesure enregistrée" },
-          { field: "alertesDeclenchees", description: "Nombre d'alertes déclenchées par le moteur de règles" },
-        ],
         ping: {
           title: "Tester la connexion",
           endpoint: "GET /v1/mesures/{objetId}/ping",
@@ -1238,11 +1103,6 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
     }
   ]
 }`,
-        responseFields: [
-          { field: "accepte", description: "Nombre de mesures effectivement enregistrées" },
-          { field: "alertesDeclenchees", description: "Nombre total d'alertes déclenchées par les mesures acceptées" },
-          { field: "echecs", description: "Liste des mesures rejetées : parametreId (null si le paramètre était désigné par son nom), parametreNom et message d'erreur" },
-        ],
         benefits: [
           "Réduit le nombre de requêtes HTTP",
           "Améliore les performances pour les envois fréquents",
@@ -1256,12 +1116,6 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         description: "Les webhooks permettent aux comptes plateforme de recevoir des notifications en temps réel lors d'événements (alertes déclenchées, mesures reçues).",
         availability: "Disponible uniquement pour les comptes plateforme (développeurs)",
         configNote: "Configurez l'URL et le secret via PATCH /v1/plateforme/webhook (section API plateforme).",
-        configuration: "Configuration",
-        configurationSteps: [
-          "Accédez à votre tableau de bord plateforme",
-          "Dans Paramètres > Webhooks, configurez votre URL de réception",
-          "Enregistrez votre secret webhook pour vérifier les signatures",
-        ],
         payloadExample: `{
   "alertId": "uuid",
   "objetId": "uuid",

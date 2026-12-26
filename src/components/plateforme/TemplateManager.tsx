@@ -202,5 +202,3 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
     </div>
   );
 }
-
-export default TemplateManager;

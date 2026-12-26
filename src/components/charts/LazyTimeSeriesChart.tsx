@@ -22,5 +22,3 @@ const TimeSeriesChart = dynamic(
 export function LazyTimeSeriesChart(props: TimeSeriesChartProps) {
   return <TimeSeriesChart {...props} />;
 }
-
-export default LazyTimeSeriesChart;

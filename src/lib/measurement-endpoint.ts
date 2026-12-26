@@ -26,11 +26,3 @@ export function buildMeasurementIngestUrl(objetId: string, cleApi?: string): str
   }
   return `${path}?apiKey=${encodeURIComponent(cleApi)}`;
 }
-
-export function buildMeasurementPingUrl(objetId: string, cleApi?: string): string {
-  const path = `${getMeasurementBase().replace(/\/$/, "")}/${objetId}/ping`;
-  if (!cleApi) {
-    return path;
-  }
-  return `${path}?apiKey=${encodeURIComponent(cleApi)}`;
-}

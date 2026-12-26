@@ -35,5 +35,3 @@ interface GeospatialEditorMapWrapperProps {
 export function GeospatialEditorMapWrapper(props: GeospatialEditorMapWrapperProps) {
   return <MapComponent {...props} />;
 }
-
-export default GeospatialEditorMapWrapper;

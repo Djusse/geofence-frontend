@@ -270,5 +270,3 @@ function CarteSuivi({ icone: Icone, titre, texte, actif, onClick }: {
     </button>
   );
 }
-
-export default ObjectSetupWizard;

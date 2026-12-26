@@ -216,5 +216,3 @@ export function SubscriptionManager() {
     </div>
   );
 }
-
-export default SubscriptionManager;

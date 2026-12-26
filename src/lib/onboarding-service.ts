@@ -76,11 +76,6 @@ export function sauvegarderProgression(
   localStorage.setItem(storageKey(userId), JSON.stringify(progression));
 }
 
-export function doitAfficherOnboarding(userId: string): boolean {
-  const p = lireProgression(userId);
-  return !p.termine && !p.ignore;
-}
-
 export function pourcentageCompletion(
   progression: ProgressionOnboarding,
   totalEtapes: number

@@ -181,13 +181,6 @@ export function deviceSupportsQrCode(kind: DeviceKind | string | null | undefine
   return getDeviceProfile(kind).supportsQrCode;
 }
 
-/** Vrai si le device autorise des grandeurs personnalisées « Autre » (simulées). */
-export function deviceAllowsCustomSimulatedSensors(
-  kind: DeviceKind | string | null | undefined,
-): boolean {
-  return getDeviceProfile(kind).allowsCustomSimulatedSensors;
-}
-
 /**
  * Retrouve la définition d'un capteur physique dans un profil.
  * Retourne `undefined` pour l'option « Autre » ou un identifiant inconnu.
@@ -200,15 +193,4 @@ export function getDeviceSensor(
     return undefined;
   }
   return getDeviceProfile(kind).sensors.find((sensor) => sensor.id === sensorId);
-}
-
-/**
- * Déduit le type de paramètre à créer à partir du capteur choisi.
- * Retourne `null` pour « Autre » : le type doit alors être saisi par l'utilisateur.
- */
-export function deduceParameterType(
-  kind: DeviceKind | string | null | undefined,
-  sensorId: string | null | undefined,
-): TypeParametre | null {
-  return getDeviceSensor(kind, sensorId)?.type ?? null;
 }

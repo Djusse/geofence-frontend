@@ -128,5 +128,3 @@ export function PasswordChangeForm() {
     </Card>
   );
 }
-
-export default PasswordChangeForm;

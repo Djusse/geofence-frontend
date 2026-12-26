@@ -4,20 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  AUTH_ACCENT_BG,
-  AUTH_ACCENT_BORDER,
-  AUTH_ACCENT_RING,
-  AUTH_ACCENT_TEXT,
-  AUTH_CARD,
-  AUTH_CTA,
-  AUTH_HOVER_BORDER,
-  AUTH_LINK,
-} from "@/lib/auth-ui";
+import { AUTH_ACCENT_RING, AUTH_CARD, AUTH_CTA, AUTH_LINK } from "@/lib/auth-ui";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/contexts/I18nProvider";
 import authService from "@/lib/auth-service";
@@ -262,5 +252,3 @@ export function LoginForm() {
     </div>
   );
 }
-
-export default LoginForm;

@@ -193,15 +193,6 @@ export interface Appareil {
   updatedAt: string;
 }
 
-export interface StatutConnexionAppareil {
-  appareilId: string;
-  statut: "en_ligne" | "hors_ligne" | "erreur";
-  dernierVu: string;
-  niveauBatterie?: number;
-  forceSignal?: number;
-  erreurs?: string[];
-}
-
 // ---------------------------------------------------------------------------
 // Monitored object
 // ---------------------------------------------------------------------------

@@ -35,5 +35,3 @@ export function DashboardGrid({
     </div>
   );
 }
-
-export default DashboardGrid;

@@ -1,30 +1,7 @@
 /** Thème espace plateforme / superadmin — aligné sur la charte marketing */
 
-import { MARKETING, MARKETING_CTA, MARKETING_CTA_LG } from "@/lib/marketing-theme";
 
 export const GF_APP_PLATEFORME = "gf-app-plateforme";
-
-export const PLATEFORME_BRAND = {
-  orange: MARKETING.orange,
-  orangeHover: MARKETING.orangeHover,
-  orangeMuted: MARKETING.orangeMuted,
-  night: MARKETING.night,
-  nightHover: MARKETING.nightHover,
-  offWhite: MARKETING.offWhite,
-  white: MARKETING.white,
-} as const;
-
-/** CTA principal plateforme — identique au CTA marketing */
-export const PLATEFORME_RAINBOW_RING = MARKETING_CTA;
-
-/** @deprecated — fusionné dans PLATEFORME_RAINBOW_RING */
-export const PLATEFORME_RAINBOW_INNER =
-  "inline-flex items-center justify-center gap-2 text-sm font-bold text-white";
-
-export const PLATEFORME_RAINBOW_RING_LG = MARKETING_CTA_LG;
-
-export const PLATEFORME_CARD =
-  "rounded-2xl border border-[#eaeaec] bg-white shadow-sm shadow-[#061939]/10";
 
 /** Palette graphiques Recharts — différentes nuances de bleu nuit */
 export const PLATEFORME_CHART = {

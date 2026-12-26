@@ -186,24 +186,3 @@ export interface TrajetPredefiniAvecRegles extends TrajetPredefini {
   createdAt: string;
   updatedAt: string;
 }
-
-// ---------------------------------------------------------------------------
-// ETA estimation
-// ---------------------------------------------------------------------------
-
-/**
- * Estimated Time of Arrival calculation result.
- * Displayed in the geospatial map component on demand.
- */
-export interface EstimationETA {
-  /** Distance remaining to the destination in metres. */
-  distanceRestanteMetres: number;
-  /** Average speed calculated from recent measurements in km/h. */
-  vitesseMoyenneKmh: number;
-  /** Estimated arrival time (ISO 8601). */
-  heureArriveeEstimee: string;
-  /** Confidence level of the estimate (0–1). */
-  niveauConfiance: number;
-  /** Timestamp when the estimate was calculated (ISO 8601). */
-  calculeAt: string;
-}

@@ -26,13 +26,12 @@ import { useAppDispatch, useAppSelector } from "@/store";
 import {
   clearFilters,
 } from "@/store/slices/alertsSlice";
-import type { Alert, AlertSeverity, AlertType } from "@/store/slices/alertsSlice";
+import type { Alert } from "@/store/slices/alertsSlice";
 import { AlertCard } from "./AlertCard";
 import { AlertDetailModal } from "./AlertDetailModal";
 import { LazyAlertFrequencyChart } from "@/components/charts/LazyAlertFrequencyChart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -497,5 +496,3 @@ export function AlertList() {
     </div>
   );
 }
-
-export default AlertList;

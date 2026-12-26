@@ -374,5 +374,3 @@ export function PasswordResetForm() {
     </Card>
   );
 }
-
-export default PasswordResetForm;

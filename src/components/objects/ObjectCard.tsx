@@ -6,7 +6,7 @@
 
 import { tr } from "@/i18n/tr";
 import Link from "next/link";
-import { Clock, Cpu, Layers } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { OBJECT_STATUS_DOT, getObjectStatusLabel } from "@/lib/object-status-ui";
 import { cn } from "@/lib/utils";
@@ -111,5 +111,3 @@ export function ObjectCard({
     </Link>
   );
 }
-
-export default ObjectCard;

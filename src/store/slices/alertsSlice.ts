@@ -244,17 +244,13 @@ const alertsSlice = createSlice({
 });
 
 export const {
-  setAlerts,
-  addAlert,
-  markAlertAsRead,
+  setAlerts,  markAlertAsRead,
   markAllAlertsAsRead,
   markAlertsAsReadBulk,
   removeAlert,
   removeAlertsBulk,
   setLoading,
-  setError,
-  setFilters,
-  clearFilters,
+  setError,  clearFilters,
 } = alertsSlice.actions;
 
 export default alertsSlice.reducer;

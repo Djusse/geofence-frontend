@@ -301,5 +301,3 @@ export function ObjectForm({
     </Dialog>
   );
 }
-
-export default ObjectForm;

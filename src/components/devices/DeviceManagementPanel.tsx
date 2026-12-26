@@ -254,5 +254,3 @@ export function DeviceManagementPanel({
     </div>
   );
 }
-
-export default DeviceManagementPanel;

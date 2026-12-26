@@ -22,5 +22,3 @@ const AlertFrequencyChart = dynamic(
 export function LazyAlertFrequencyChart(props: AlertFrequencyChartProps) {
   return <AlertFrequencyChart {...props} />;
 }
-
-export default LazyAlertFrequencyChart;

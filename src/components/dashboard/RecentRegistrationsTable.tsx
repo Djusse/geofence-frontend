@@ -93,5 +93,3 @@ export function RecentRegistrationsTable({
     </Card>
   );
 }
-
-export default RecentRegistrationsTable;

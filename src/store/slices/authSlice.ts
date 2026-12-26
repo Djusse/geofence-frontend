@@ -266,16 +266,8 @@ const authSlice = createSlice({
   },
 });
 
-export const {
-  definirIdentifiants,
-  reinitialiserAuth,
-  effacerErreur,
+export const {  effacerErreur,
   mettreAJourUtilisateur,
 } = authSlice.actions;
-
-// Keep backward-compatible aliases for any existing code that imports the old names
-export const setCredentials = definirIdentifiants;
-export const logout = reinitialiserAuth;
-export const setError = effacerErreur;
 
 export default authSlice.reducer;

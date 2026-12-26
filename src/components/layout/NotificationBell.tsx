@@ -36,5 +36,3 @@ export function NotificationBell() {
     </Button>
   );
 }
-
-export default NotificationBell;

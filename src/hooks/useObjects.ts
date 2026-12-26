@@ -239,5 +239,3 @@ export function useObjects() {
     removeObjectFromApi,
   };
 }
-
-export default useObjects;

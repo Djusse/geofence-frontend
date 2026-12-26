@@ -674,5 +674,3 @@ export function MobileSetupQrCard({
     </Card>
   );
 }
-
-export default MobileSetupQrCard;

@@ -70,7 +70,6 @@ export function OnboardingTour() {
     actif,
     etape,
     etapeCourante,
-    etapes,
     pourcentage,
     etapeSuivante,
     ignorer,
@@ -248,5 +247,3 @@ export function OnboardingTour() {
     </>
   );
 }
-
-export default OnboardingTour;

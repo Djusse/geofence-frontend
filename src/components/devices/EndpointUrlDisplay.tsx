@@ -69,5 +69,3 @@ export function EndpointUrlDisplay({
     </Card>
   );
 }
-
-export default EndpointUrlDisplay;

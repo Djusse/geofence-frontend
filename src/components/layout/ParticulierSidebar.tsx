@@ -337,5 +337,3 @@ export function ParticulierSidebar() {
     </>
   );
 }
-
-export default ParticulierSidebar;

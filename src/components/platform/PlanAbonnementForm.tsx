@@ -508,5 +508,3 @@ export function PlanAbonnementForm({
     </Dialog>
   );
 }
-
-export default PlanAbonnementForm;

@@ -199,5 +199,3 @@ export function OrgApiKeyManager({ cles, onClesChange }: OrgApiKeyManagerProps) 
     </div>
   );
 }
-
-export default OrgApiKeyManager;

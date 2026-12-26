@@ -39,5 +39,3 @@ export function LimitEnforcementBanner({ resultat }: LimitEnforcementBannerProps
     </Alert>
   );
 }
-
-export default LimitEnforcementBanner;

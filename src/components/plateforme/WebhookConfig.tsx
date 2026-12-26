@@ -279,5 +279,3 @@ export function WebhookConfig({
     </div>
   );
 }
-
-export default WebhookConfig;

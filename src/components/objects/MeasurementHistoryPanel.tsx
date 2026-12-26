@@ -648,5 +648,3 @@ export function MeasurementHistoryPanel({
     </div>
   );
 }
-
-export default MeasurementHistoryPanel;

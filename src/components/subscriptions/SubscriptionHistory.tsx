@@ -94,5 +94,3 @@ export function SubscriptionHistory() {
     </Card>
   );
 }
-
-export default SubscriptionHistory;

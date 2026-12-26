@@ -82,5 +82,3 @@ export function InactiveDevicesTable({ appareils }: { appareils: AppareilInactif
     </Card>
   );
 }
-
-export default InactiveDevicesTable;

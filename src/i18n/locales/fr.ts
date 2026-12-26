@@ -76,14 +76,6 @@ export interface Messages {
       resendVerificationSending: string;
       resendVerificationSuccess: string;
       resendVerificationError: string;
-      testAccountsTitle: string;
-      testAccountsDescription: string;
-      testLoginLoading: string;
-      testLoginAs: (label: string) => string;
-      testAccounts: Record<
-        "particulier" | "plateforme" | "superadmin",
-        { label: string; description: string }
-      >;
     };
     resetPassword: {
       title: string;
@@ -287,25 +279,6 @@ export const fr: Messages = {
       resendVerificationSending: "Envoi en cours…",
       resendVerificationSuccess: "E-mail de vérification renvoyé. Vérifiez votre boîte de réception.",
       resendVerificationError: "Impossible d'envoyer l'e-mail. Réessayez dans quelques instants.",
-      testAccountsTitle: "Comptes de test (sans backend)",
-      testAccountsDescription:
-        "Utilisez ces identifiants pour explorer les interfaces particulier, plateforme et super admin.",
-      testLoginLoading: "Connexion…",
-      testLoginAs: (label) => `Se connecter en ${label.toLowerCase()}`,
-      testAccounts: {
-        particulier: {
-          label: "Particulier",
-          description: "Objets, alertes, abonnement et profil",
-        },
-        plateforme: {
-          label: "Plateforme",
-          description: "Templates, webhook, clés API et statistiques",
-        },
-        superadmin: {
-          label: "Super Admin",
-          description: "Gestion globale, plateformes, plans et statistiques",
-        },
-      },
     },
     resetPassword: {
       title: "Mot de passe oublié ?",

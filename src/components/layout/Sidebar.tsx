@@ -302,5 +302,3 @@ function DefaultSidebar() {
     </>
   );
 }
-
-export default Sidebar;

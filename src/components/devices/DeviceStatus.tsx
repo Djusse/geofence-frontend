@@ -91,5 +91,3 @@ export function DeviceStatus({
     </Card>
   );
 }
-
-export default DeviceStatus;

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Box, Bell, Wifi, WifiOff, Users, Activity, ChevronRight, Loader2 } from "lucide-react";
-import { useAppSelector } from "@/store";
+import { Box, Bell, Wifi, WifiOff, Activity, ChevronRight, Loader2 } from "lucide-react";
 import { useAppContent } from "@/hooks/useAppContent";
 import { usePlateforme } from "@/hooks/usePlateforme";
 import { useInactiveDevices } from "@/hooks/useInactiveDevices";
@@ -19,7 +18,6 @@ export function PlateformeAdminDashboard() {
   const app = useAppContent();
   const { locale } = useI18n();
   const intl = toIntlLocale(locale);
-  const objects = useAppSelector((s) => s.objects.items);
   const { statistiques, isLoading, error, recharger } = usePlateforme();
   const {
     appareils: appareilsInactifs,
@@ -101,5 +99,3 @@ export function PlateformeAdminDashboard() {
     </ApiLoadState>
   );
 }
-
-export default PlateformeAdminDashboard;

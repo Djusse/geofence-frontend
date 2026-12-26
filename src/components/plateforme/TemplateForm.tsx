@@ -310,5 +310,3 @@ export function TemplateForm({
     </Dialog>
   );
 }
-
-export default TemplateForm;

@@ -318,5 +318,3 @@ export function PlateformeSidebar() {
     </>
   );
 }
-
-export default PlateformeSidebar;

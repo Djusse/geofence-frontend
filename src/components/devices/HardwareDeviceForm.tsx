@@ -145,5 +145,3 @@ export function HardwareDeviceForm({ objetId, onSuccess }: HardwareDeviceFormPro
     </Card>
   );
 }
-
-export default HardwareDeviceForm;

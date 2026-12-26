@@ -155,5 +155,3 @@ export function SuperAdminHomeDashboard() {
     </div>
   );
 }
-
-export default SuperAdminHomeDashboard;

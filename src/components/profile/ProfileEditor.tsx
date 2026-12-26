@@ -185,5 +185,3 @@ export function ProfileEditor() {
     </Card>
   );
 }
-
-export default ProfileEditor;

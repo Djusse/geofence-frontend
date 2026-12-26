@@ -146,5 +146,3 @@ export function PlateformeAccountTable({
     </div>
   );
 }
-
-export default PlateformeAccountTable;

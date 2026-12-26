@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppContent } from "@/hooks/useAppContent";
 import {
@@ -10,7 +10,6 @@ import {
   type EtapeOnboarding,
   type EtapeOnboardingDef,
   type ProgressionOnboarding,
-  doitAfficherOnboarding,
   lireProgression,
   pourcentageCompletion,
   sauvegarderProgression,

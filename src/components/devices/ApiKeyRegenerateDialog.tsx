@@ -66,5 +66,3 @@ export function ApiKeyRegenerateDialog({
     </Dialog>
   );
 }
-
-export default ApiKeyRegenerateDialog;

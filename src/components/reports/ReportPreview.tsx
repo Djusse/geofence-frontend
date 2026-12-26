@@ -129,5 +129,3 @@ function Stat({ label, value }: { label: string; value: string }) {
     </Card>
   );
 }
-
-export default ReportPreview;

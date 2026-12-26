@@ -180,5 +180,3 @@ export function AlertCard({
     </div>
   );
 }
-
-export default AlertCard;

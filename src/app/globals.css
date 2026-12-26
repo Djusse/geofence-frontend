@@ -221,45 +221,6 @@
 /* ── Phase 9 : mobile & touch optimizations ─────────────────────────────── */
 
 @layer utilities {
-  /** Marketing hero — mesh gradient background */
-  .gf-hero-mesh {
-    background:
-      radial-gradient(ellipse 80% 60% at 20% -10%, oklch(0.72 0.16 262.88 / 0.35), transparent),
-      radial-gradient(ellipse 60% 50% at 85% 10%, oklch(0.58 0.2 262.88 / 0.2), transparent),
-      radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.85 0.08 262.88 / 0.25), transparent),
-      var(--background);
-  }
-
-  .dark .gf-hero-mesh {
-    background:
-      radial-gradient(ellipse 80% 60% at 20% -10%, oklch(0.42 0.14 262.88 / 0.45), transparent),
-      radial-gradient(ellipse 60% 50% at 85% 10%, oklch(0.35 0.12 262.88 / 0.35), transparent),
-      radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.28 0.08 262.88 / 0.4), transparent),
-      var(--background);
-  }
-
-  .gf-text-gradient {
-    background: linear-gradient(
-      135deg,
-      oklch(0.42 0.18 262.88) 0%,
-      oklch(0.546 0.215 262.88) 45%,
-      oklch(0.65 0.18 240) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .dark .gf-text-gradient {
-    background: linear-gradient(
-      135deg,
-      oklch(0.75 0.14 262.88) 0%,
-      oklch(0.85 0.1 240) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 
   /** Minimum 44px touch targets (WCAG 2.5.5) */
   .gf-touch-target {
@@ -299,10 +260,6 @@
 
 /* ── Phase 11 : RTL layout support ──────────────────────────────────────── */
 
-[dir="rtl"] .rtl-flip {
-  transform: scaleX(-1);
-}
-
 [dir="rtl"] .gf-table-scroll {
   direction: rtl;
 }
@@ -319,65 +276,6 @@
 /* ============================================
    ANIMATIONS HERO & NAVIGATION
    ============================================ */
-
-@keyframes gradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(20px, -20px); }
-}
-
-@keyframes float-delayed {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(-20px, 20px); }
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.8; }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-gradient {
-  background-size: 400% 400%;
-  animation: gradient 15s ease infinite;
-}
-
-.animate-float {
-  animation: float 20s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: float-delayed 25s ease-in-out infinite;
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 3s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 20s linear infinite;
-}
-
-.gf-text-gradient-animated {
-  background: linear-gradient(-45deg, #667eea, #764ba2, #0ea5e9, #2563eb);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient 8s ease infinite;
-}
-
-.glow-text {
-  text-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
-}
 
 /* ── Landing / marketing — orange #f35704, bleu nuit #061939, blanc cassé #eaeaec ── */
 
@@ -410,39 +308,6 @@
   color-scheme: light;
 }
 
-.gf-marketing .gf-hero-mesh {
-  background:
-    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(243, 87, 4, 0.12), transparent),
-    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(6, 25, 57, 0.08), transparent),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(234, 234, 236, 0.6), transparent),
-    #ffffff;
-}
-
-.gf-marketing .gf-text-gradient {
-  background: linear-gradient(135deg, #061939 0%, #f35704 55%, #e04e03 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@keyframes hero-gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.gf-marketing .gf-text-gradient-animated {
-  background: linear-gradient(-45deg, #061939, #0d2a52, #f35704, #e04e03);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient 8s ease infinite;
-}
-
-.gf-marketing .glow-text {
-  text-shadow: 0 0 20px rgba(243, 87, 4, 0.35);
-}
-
 .gf-marketing .gf-display {
   font-family: var(--font-display), var(--font-sans), sans-serif;
   letter-spacing: -0.025em;
@@ -460,10 +325,6 @@
 /* Sections alternées : gris neutre, l'orange reste réservé aux détails */
 .gf-marketing-section-alt {
   background-color: #f6f7f9;
-}
-
-.gf-marketing-section-white {
-  background-color: #ffffff;
 }
 
 /* ── Pages auth — fond planisphère + touches orange ─────────────────── */
@@ -702,20 +563,6 @@
   border-color: rgb(243 87 4 / 0.18);
 }
 
-.gf-app-plateforme .gf-view-toggle {
-  border-radius: 9999px;
-  border-color: #eaeaec;
-  background-color: #f7f7f9;
-}
-
-.gf-app-plateforme .gf-view-toggle button.rounded-md {
-  border-radius: 9999px;
-}
-
-.gf-app-plateforme .border-l-blue-500 {
-  border-left-color: #f35704;
-}
-
 .gf-app-plateforme [data-slot="separator"] {
   background-color: #eaeaec;
 }
@@ -841,20 +688,6 @@
   border-color: rgb(243 87 4 / 0.18);
 }
 
-.gf-app-particulier .gf-view-toggle {
-  border-radius: 9999px;
-  border-color: #eaeaec;
-  background-color: #f7f7f9;
-}
-
-.gf-app-particulier .gf-view-toggle button.rounded-md {
-  border-radius: 9999px;
-}
-
-.gf-app-particulier .border-l-blue-500 {
-  border-left-color: #f35704;
-}
-
 .gf-app-particulier [data-slot="separator"] {
   background-color: #eaeaec;
 }
@@ -925,17 +758,6 @@
 .gf-plateforme-main-shell {
   position: relative;
   z-index: 10;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-gradient,
-  .animate-float,
-  .animate-float-delayed,
-  .animate-pulse-slow,
-  .animate-spin-slow,
-  .gf-text-gradient-animated {
-    animation: none !important;
-  }
 }
 
 /* ── Scroll-reveal : géré via styles inline dans RevealSection.tsx ─────── */

@@ -161,5 +161,3 @@ export function ObjectPhotosUpload({
     </div>
   );
 }
-
-export default ObjectPhotosUpload;

@@ -186,5 +186,3 @@ function Contenu({ objectId, initialData, initialChoice, existing = [], phone = 
     </form>
   );
 }
-
-export default ParameterForm;

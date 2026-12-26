@@ -108,5 +108,3 @@ export function IntegrationExamples({
     </Card>
   );
 }
-
-export default IntegrationExamples;

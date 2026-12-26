@@ -112,5 +112,3 @@ function AuthLoadingSpinner() {
     </div>
   );
 }
-
-export default ProtectedRoute;

@@ -184,5 +184,3 @@ export function AccountDeletionDialog() {
     </Card>
   );
 }
-
-export default AccountDeletionDialog;

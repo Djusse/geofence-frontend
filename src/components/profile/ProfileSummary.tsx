@@ -121,5 +121,3 @@ export function ProfileSummary() {
     </Card>
   );
 }
-
-export default ProfileSummary;

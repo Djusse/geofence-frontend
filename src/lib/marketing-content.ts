@@ -2,24 +2,9 @@
  * Contenu marketing non traduit (exemples de code) et icônes partagées.
  */
 
-import type { LucideIcon } from "lucide-react";
-import { Bell, Box, Gauge, MapPin, Shield, Webhook } from "lucide-react";
-
-export const FEATURE_ICONS: Record<string, LucideIcon> = {
-  monitoring: Gauge,
-  alerts: Bell,
-  geolocation: MapPin,
-  "multi-objects": Box,
-  api: Webhook,
-  security: Shield,
-};
 
 // URL de base /v1 — NEXT_PUBLIC_API_URL inclut déjà le suffixe /v1
 export const API_V1_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
-export const API_HOST = API_V1_BASE.replace(/\/v1$/, "");
-/** @deprecated Préférez API_V1_BASE pour les exemples d'endpoints */
-export const API_BASE_URL = API_HOST;
-
 export const API_CODE_EXAMPLES = {
   // Authentification - Login
   login: {

@@ -29,10 +29,6 @@ import { toIntlLocale } from "@/lib/locale-format";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 // ---------------------------------------------------------------------------
-// Status filter pill component
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
@@ -55,12 +51,9 @@ export function ObjectList() {
     total,
     updateFilters,
     resetFilters,
-    updateExistingObject,
-    deleteObject,
     loadObjects,
     persistObject,
     removeObjectFromApi,
-    isLoading,
   } = useObjects();
 
   const { verifier } = useSubscription();
@@ -546,5 +539,3 @@ export function ObjectList() {
     </div>
   );
 }
-
-export default ObjectList;

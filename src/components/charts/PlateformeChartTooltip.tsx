@@ -44,5 +44,3 @@ export function PlateformeChartTooltip({
     </div>
   );
 }
-
-export default PlateformeChartTooltip;

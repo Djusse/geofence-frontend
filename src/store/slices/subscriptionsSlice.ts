@@ -104,6 +104,6 @@ const subscriptionsSlice = createSlice({
   },
 });
 
-export const { setAbonnement, clearSubscriptionError } =
+export const {} =
   subscriptionsSlice.actions;
 export default subscriptionsSlice.reducer;

@@ -227,4 +227,3 @@ export function DeviceModePicker({
 }
 
 export { INTERVAL_DEFAULT };
-export default DeviceModePicker;

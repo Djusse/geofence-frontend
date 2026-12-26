@@ -398,5 +398,3 @@ export function SubscriptionPlansAdmin({
     </div>
   );
 }
-
-export default SubscriptionPlansAdmin;

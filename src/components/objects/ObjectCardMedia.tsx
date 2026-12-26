@@ -72,5 +72,3 @@ export function ObjectCardMedia({
     </div>
   );
 }
-
-export default ObjectCardMedia;

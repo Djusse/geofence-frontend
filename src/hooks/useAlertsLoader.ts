@@ -9,12 +9,7 @@ import { tr } from "@/i18n/tr";
 import { useCallback, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import alertsService from "@/lib/alerts-service";
-import {
-  setAlerts,
-  addAlert,
-  setLoading as setAlertsLoading,
-  setError as setAlertsError,
-} from "@/store/slices/alertsSlice";
+import { setAlerts, setLoading as setAlertsLoading, setError as setAlertsError } from "@/store/slices/alertsSlice";
 import type { Alert } from "@/store/slices/alertsSlice";
 
 export function useAlertsLoader(enabled = true, objetId?: string) {

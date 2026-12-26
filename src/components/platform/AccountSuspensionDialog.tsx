@@ -103,5 +103,3 @@ export function AccountSuspensionDialog({
     </Dialog>
   );
 }
-
-export default AccountSuspensionDialog;

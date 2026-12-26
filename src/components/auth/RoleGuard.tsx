@@ -55,5 +55,3 @@ export function RoleGuard({ roles, children, fallback = null }: RoleGuardProps) 
 
   return <>{children}</>;
 }
-
-export default RoleGuard;

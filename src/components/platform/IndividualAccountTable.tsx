@@ -146,5 +146,3 @@ export function IndividualAccountTable({
     </div>
   );
 }
-
-export default IndividualAccountTable;

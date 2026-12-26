@@ -82,25 +82,6 @@ export const en: Messages = {
       resendVerificationSending: "Sending…",
       resendVerificationSuccess: "Verification email sent. Check your inbox.",
       resendVerificationError: "Could not send the email. Please try again in a moment.",
-      testAccountsTitle: "Test accounts (no backend)",
-      testAccountsDescription:
-        "Use these credentials to explore individual, platform and super admin interfaces.",
-      testLoginLoading: "Signing in…",
-      testLoginAs: (label) => `Sign in as ${label.toLowerCase()}`,
-      testAccounts: {
-        particulier: {
-          label: "Individual",
-          description: "Objects, alerts, subscription and profile",
-        },
-        plateforme: {
-          label: "Platform",
-          description: "Templates, webhooks, API keys and statistics",
-        },
-        superadmin: {
-          label: "Super Admin",
-          description: "Global management, platforms, plans and statistics",
-        },
-      },
     },
     resetPassword: {
       title: "Forgot password?",

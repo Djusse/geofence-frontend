@@ -300,5 +300,3 @@ export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
     </section>
   );
 }
-
-export default RevenueSection;

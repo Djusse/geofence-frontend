@@ -64,5 +64,3 @@ export function SystemAlertsTable({ alertes }: { alertes: AlerteSysteme[] }) {
     </div>
   );
 }
-
-export default SystemAlertsTable;

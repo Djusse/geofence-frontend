@@ -196,5 +196,3 @@ export function GlobalStatistics({ stats }: { stats: StatistiquesGlobales }) {
     </div>
   );
 }
-
-export default GlobalStatistics;

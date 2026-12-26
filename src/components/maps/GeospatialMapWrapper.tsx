@@ -32,5 +32,3 @@ interface GeospatialMapWrapperProps {
 export function GeospatialMapWrapper(props: GeospatialMapWrapperProps) {
   return <MapComponent {...props} />;
 }
-
-export default GeospatialMapWrapper;

@@ -26,11 +26,6 @@ export interface MarketingParameterTab {
 
 export interface MarketingUseCase {
   id: string;
-  image: string;
-  imageWidth: number;
-  imageHeight: number;
-  imageVariant: "dark" | "photo";
-  imageSide: "left" | "right";
   titre: string;
   description: string;
   points: string[];
@@ -42,15 +37,6 @@ export interface MarketingAudience {
   sousTitre: string;
   points: string[];
   cta: { label: string; href: string };
-}
-
-export interface MarketingTestimonial {
-  id: string;
-  nom: string;
-  role: string;
-  entreprise: string;
-  note: number;
-  texte: string;
 }
 
 export interface MarketingFaqItem {
@@ -155,15 +141,11 @@ export interface MarketingContent {
     tabs: MarketingParameterTab[];
   };
   useCases: {
-    badge: string;
     title: string;
     description: string;
-    sectorLabel: (index: number) => string;
-    parametersBadge: (params: string) => string;
     items: MarketingUseCase[];
   };
   audiences: {
-    badge: string;
     title: string;
     description: string;
     particulier: MarketingAudience;
@@ -192,16 +174,7 @@ export interface MarketingContent {
     compareLink: string;
     loadError: string;
   };
-  testimonials: {
-    title: string;
-    ratingLabel: (note: number) => string;
-    prev: string;
-    next: string;
-    tabLabel: (i: number) => string;
-    items: MarketingTestimonial[];
-  };
   faq: {
-    badge: string;
     title: string;
     description: string;
     items: MarketingFaqItem[];
@@ -209,13 +182,11 @@ export interface MarketingContent {
   finalCta: {
     title: string;
     description: string;
-    dashboardAlt: string;
     ctaRegister: string;
     ctaPricing: string;
   };
-  partnerLogos: string[];
   pages: {
-    pricing: { title: string; description: string };
+    pricing: {description: string };
     features: { title: string; description: string; cta: string };
     api: {
       title: string;
@@ -226,8 +197,6 @@ export interface MarketingContent {
       previous: string;
       next: string;
       heroExample: string;
-      badge: string;
-      baseUrl: string;
       exportButtons?: {
         openapi: string;
         markdown: string;
@@ -238,12 +207,8 @@ export interface MarketingContent {
         title: string;
         body: string;
         baseUrl: string;
-        baseUrlValue: string;
-        baseUrlNote: string;
         format: string;
         formatValue: string;
-        encoding: string;
-        encodingValue: string;
         pagination: string;
         paginationExample: string;
         authModes: Array<{
@@ -300,15 +265,6 @@ export interface MarketingContent {
           responseBody: string;
         };
       };
-      instanciation?: {
-        title: string;
-        description: string;
-        endpoint: string;
-        auth: string;
-        requestBody: string;
-        responseBody: string;
-        notes: string[];
-      };
       measurements: {
         title: string;
         description: string;
@@ -323,10 +279,6 @@ export interface MarketingContent {
           default?: string;
         }>;
         responseBody: string;
-        responseFields: Array<{
-          field: string;
-          description: string;
-        }>;
         ping: {
           title: string;
           endpoint: string;
@@ -342,10 +294,6 @@ export interface MarketingContent {
         limit: string;
         requestBody: string;
         responseBody: string;
-        responseFields: Array<{
-          field: string;
-          description: string;
-        }>;
         benefits: string[];
       };
       objects?: {
@@ -426,7 +374,6 @@ export interface MarketingContent {
         export: {
           title: string;
           endpoint: string;
-          auth: string;
           requestBody: string;
           responseBody: string;
         };
@@ -484,8 +431,6 @@ export interface MarketingContent {
         description: string;
         availability: string;
         configNote: string;
-        configuration?: string;
-        configurationSteps?: string[];
         payloadExample: string;
         payloadFields: Array<{
           field: string;

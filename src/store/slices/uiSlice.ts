@@ -65,10 +65,5 @@ const uiSlice = createSlice({
 export const {
   toggleSidebar,
   setSidebarOpen,
-  toggleSidebarCollapsed,
-  setSidebarCollapsed,
-  setTheme,
-  addNotification,
-  dismissNotification,
-} = uiSlice.actions;
+  toggleSidebarCollapsed,} = uiSlice.actions;
 export default uiSlice.reducer;

@@ -196,5 +196,3 @@ export function PlanComparison({
     </div>
   );
 }
-
-export default PlanComparison;

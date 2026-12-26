@@ -27,5 +27,3 @@ export function ParticulierRainbowLink({
     </Link>
   );
 }
-
-export default ParticulierRainbowLink;

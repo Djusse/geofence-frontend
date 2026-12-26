@@ -275,5 +275,3 @@ export function ScheduledReportsList({ porteesDisponibles }: ScheduledReportsLis
     </div>
   );
 }
-
-export default ScheduledReportsList;

@@ -127,5 +127,3 @@ export function NotificationPreferences() {
     </Card>
   );
 }
-
-export default NotificationPreferences;

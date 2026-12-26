@@ -121,5 +121,3 @@ export function ApiKeyDisplay({
 function cnIcon(spin: boolean) {
   return spin ? "size-4 animate-spin" : "size-4";
 }
-
-export default ApiKeyDisplay;
