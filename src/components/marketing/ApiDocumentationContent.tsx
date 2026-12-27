@@ -839,6 +839,7 @@ export function ApiDocumentationContent() {
                       { field: "capteursCatalogue[].activer", type: "boolean", description: tr("Toujours true : le capteur doit être activé au moment de la configuration.") },
                       { field: "capteursCatalogue[].unite", type: "string", description: tr("Présent uniquement si le paramètre NUMERIC possède une unité (ex: \"%\", \"°C\").") },
                       { field: "capteursFictifs[]", type: "array", description: tr("Paramètres sans capteur natif : l'app mobile doit demander la valeur à l'utilisateur ou la recevoir d'un dispositif externe. Aucun capteurId n'est fourni.") },
+                      { field: "capteurs…[].limites", type: "{ min?, max? }", description: tr("Présent si un paramètre NUMERIQUE a des limites d'alerte. L'application simule des valeurs autour quand le téléphone n'a pas le capteur.") },
                       { field: "capteursFictifs[].valeursPossibles", type: "array<string>", description: tr("Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées.") },
                     ]} />
 

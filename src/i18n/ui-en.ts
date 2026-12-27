@@ -769,6 +769,7 @@ export const EN: Record<string, string> = {
   "Précédent": "Previous",
   "Préférences": "Preferences",
   "Prénom": "First name",
+  "Présent si un paramètre NUMERIQUE a des limites d'alerte. L'application simule des valeurs autour quand le téléphone n'a pas le capteur.": "Present when a NUMERIQUE parameter has alert limits. The app simulates values around them when the phone lacks the sensor.",
   "Présent uniquement pour les paramètres CHAINE — liste fermée de valeurs acceptées.": "Only present for CHAINE parameters — closed list of accepted values.",
   "Présent uniquement si le paramètre NUMERIC possède une unité (ex: \"%\", \"°C\").": "Only present if the NUMERIC parameter has a unit (e.g. \"%\", \"°C\").",
   "Principe des règles géospatiales": "How geospatial rules work",

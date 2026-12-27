@@ -8,7 +8,7 @@ import {
   deviceSupportsQrCode,
   normalizeTransmissionIntervalSeconds,
 } from "@/lib/device-profiles";
-import { DeviceKind, TypeParametre, type Parametre } from "@/types/objects";
+import { DeviceKind, TypeParametre, TypeRegleAlerte, type Parametre } from "@/types/objects";
 
 export const MOBILE_QR_SCHEMA = "geofence-mobile-config" as const;
 export const MOBILE_QR_VERSION = 1 as const;
@@ -29,6 +29,11 @@ export const MOBILE_QR_COMPACT_MAX_BYTES = 2600;
 
 export type MobileQrParametreType = "NUMERIQUE" | "GEOSPATIAL" | "CHAINE";
 
+export interface MobileQrLimites {
+  min?: number;
+  max?: number;
+}
+
 export interface MobileQrCatalogueEntry {
   capteurId: string;
   parametreId: string;
@@ -37,6 +42,8 @@ export interface MobileQrCatalogueEntry {
   activer: true;
   /** Valeurs autorisées pour les paramètres CHAINE (simulation). */
   valeursPossibles?: string[];
+  /** Limites d'alerte : le téléphone simule des valeurs autour. */
+  limites?: MobileQrLimites;
 }
 
 export interface MobileQrFictifEntry {
@@ -47,6 +54,8 @@ export interface MobileQrFictifEntry {
   activer: true;
   /** Valeurs autorisées pour les paramètres CHAINE (simulation). */
   valeursPossibles?: string[];
+  /** Limites d'alerte : le téléphone simule des valeurs autour. */
+  limites?: MobileQrLimites;
 }
 
 export interface MobileQrConfigPayload {
@@ -206,15 +215,44 @@ function getChaineValeursPossibles(parametre: Parametre): string[] | undefined {
   return values?.length ? values : undefined;
 }
 
+/** Même règle que `AlertLimits` côté serveur : les bornes les plus larges. */
+function getLimites(parametre: Parametre): MobileQrLimites | undefined {
+  if (parametre.type !== TypeParametre.NUMERIQUE) {
+    return undefined;
+  }
+  const mins: number[] = [];
+  const maxs: number[] = [];
+  for (const regle of parametre.regles ?? []) {
+    if (regle.type === TypeRegleAlerte.SEUIL_SIMPLE) {
+      (regle.direction === "min" ? mins : maxs).push(regle.valeur);
+    } else if (regle.type === TypeRegleAlerte.SEUIL_DYNAMIQUE) {
+      for (const plage of regle.plagesHoraires) {
+        if (plage.valeurMin != null) mins.push(plage.valeurMin);
+        if (plage.valeurMax != null) maxs.push(plage.valeurMax);
+      }
+    }
+  }
+  if (mins.length === 0 && maxs.length === 0) {
+    return undefined;
+  }
+  return {
+    ...(mins.length ? { min: Math.min(...mins) } : {}),
+    ...(maxs.length ? { max: Math.max(...maxs) } : {}),
+  };
+}
+
 function buildQrEntryExtras(parametre: Parametre): {
   unite?: string;
   valeursPossibles?: string[];
+  limites?: MobileQrLimites;
 } {
   const unite = getParametreUnite(parametre);
   const valeursPossibles = getChaineValeursPossibles(parametre);
+  const limites = getLimites(parametre);
   return {
     ...(unite ? { unite } : {}),
     ...(valeursPossibles ? { valeursPossibles } : {}),
+    ...(limites ? { limites } : {}),
   };
 }
 
@@ -394,6 +432,8 @@ interface CompactCatalogueEntry {
   t: MobileQrParametreType;
   /** valeursPossibles */
   v?: string[];
+  /** limites d'alerte */
+  m?: MobileQrLimites;
   /** activer === false (omis quand le capteur est actif, le cas nominal) */
   a?: 0;
 }
@@ -406,6 +446,8 @@ interface CompactFictifEntry {
   /** unite */
   u?: string;
   v?: string[];
+  /** limites d'alerte */
+  m?: MobileQrLimites;
   a?: 0;
 }
 
@@ -452,6 +494,9 @@ function compactCatalogueEntry(entry: MobileQrCatalogueEntry): CompactCatalogueE
   if (entry.valeursPossibles?.length) {
     compact.v = entry.valeursPossibles;
   }
+  if (entry.limites) {
+    compact.m = entry.limites;
+  }
   if (!entry.activer) {
     compact.a = 0;
   }
@@ -469,6 +514,9 @@ function compactFictifEntry(entry: MobileQrFictifEntry): CompactFictifEntry {
   }
   if (entry.valeursPossibles?.length) {
     compact.v = entry.valeursPossibles;
+  }
+  if (entry.limites) {
+    compact.m = entry.limites;
   }
   if (!entry.activer) {
     compact.a = 0;
