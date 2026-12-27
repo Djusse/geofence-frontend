@@ -95,13 +95,6 @@ export interface AppContent {
       platformTitle: string;
       timelineAria: string;
     };
-    revenue: {
-      monthly: string;
-      annualEstimated: string;
-      vsPreviousMonth: string;
-      evolution12m: string;
-      revenueLabel: string;
-    };
     inactiveDevices: {
       title: (count: number) => string;
       object: string;
@@ -140,16 +133,6 @@ export interface AppContent {
   pages: {
     objectsCreate: { title: string; limitReached: string; backToList: string };
     subscription: { title: string; description: string };
-    profile: {
-      title: string;
-      description: string;
-      tabs: {
-        profile: string;
-        security: string;
-        notifications: string;
-        help: string;
-      };
-    };
     reports: {
       title: string;
       descriptionParticulier: string;
@@ -159,7 +142,6 @@ export interface AppContent {
       tabReports: string;
       tabScheduled: string;
       superadminExportHint: string;
-      orgAdminExportHint: string;
     };
     statistics: {
       titleGlobal: string;
@@ -287,15 +269,6 @@ export interface AppContent {
         device: string;
         history: string;
         alerts: string;
-      };
-      overview: {
-        generalInfo: string;
-        type: string;
-        createdAt: string;
-        modifiedAt: string;
-        lastMeasurement: string;
-        parameters: string;
-        device: string;
       };
       params: {
         addParameter: string;
@@ -523,72 +496,8 @@ export interface AppContent {
       plateformeAdmin: string;
       superadmin: string;
     };
-    summary: {
-      memberSince: (date: string) => string;
-      language: string;
-      timezone: string;
-      emailNotifications: string;
-      notificationsOn: string;
-      notificationsOff: string;
-    };
-    editor: {
-      title: string;
-      description: string;
-      firstName: string;
-      lastName: string;
-      currentEmail: string;
-      save: string;
-      changeEmailTitle: string;
-      changeEmailDesc: string;
-      newEmail: string;
-      newEmailPlaceholder: string;
-      currentPassword: string;
-      requestChange: string;
-      updated: string;
-      updateError: string;
-      emailPasswordRequired: string;
-      emailConfirmationSent: string;
-      emailChangeError: string;
-    };
-    password: {
-      title: string;
-      description: string;
-      current: string;
-      new: string;
-      confirm: string;
-      minHint: string;
-      submit: string;
-      mismatch: string;
-      minLength: string;
-      success: string;
-      error: string;
-    };
-    security: {
-      sessionsTitle: string;
-      sessionsDesc: string;
-      disconnectOthers: string;
-      loading: string;
-      sessionsDisconnected: string;
-      loginHistory: string;
-      loginHistoryDesc: string;
-      loadingHistory: string;
-      noSessions: string;
-      currentSession: string;
-    };
-    notifications: {
-      title: string;
-      description: string;
-      emailTitle: string;
-      emailDesc: string;
-      dailyTitle: string;
-      dailyDesc: string;
-    };
     deletion: {
-      dangerZone: string;
-      dangerDesc: string;
       deleteAccount: string;
-      dialogTitle: string;
-      dialogDesc: string;
       dialogStep1Title: string;
       dialogStep1Desc: string;
       dialogStep2Title: string;

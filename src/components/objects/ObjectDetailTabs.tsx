@@ -9,31 +9,23 @@
  */
 
 import { tr } from "@/i18n/tr";
-import { Fragment, useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   Activity,
   AlertTriangle,
-  Cpu,
   Plus,
-  Clock,
   Layers,
   Info,
-  ChevronLeft,
-  ChevronRight,
-  X,
 } from "lucide-react";
 import { DeviceManagementPanel } from "@/components/devices/DeviceManagementPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import Image from "next/image";
+import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import { MessageErreur } from "@/components/device-manager/shared";
 import { messageErreur } from "@/lib/device-manager-service";
 import { MeasureList } from "./measure/MeasureList";
+import { ObjectOverview } from "./ObjectOverview";
 import { ParameterForm } from "./ParameterForm";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { DeviceKind } from "@/types/objects";
@@ -48,227 +40,8 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
 import objectsService from "@/lib/objects-service";
 import { useAppContent } from "@/hooks/useAppContent";
-import { useNow } from "@/hooks/useNow";
+import type { MesureApi } from "@/lib/measurements-service";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useI18n } from "@/contexts/I18nProvider";
-import { toIntlLocale } from "@/lib/locale-format";
-
-// ---------------------------------------------------------------------------
-// Tab: Vue d'ensemble
-// ---------------------------------------------------------------------------
-
-function TabOverview({ object }: { object: MonitoredObject }) {
-  const ov = useAppContent().objects.detail.overview;
-  const dev = useAppContent().devices;
-  const { locale } = useI18n();
-  const intl = toIntlLocale(locale);
-  const { isParticulier } = usePermissions();
-
-  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
-  const now = useNow();
-  const photos = object.photos ?? [];
-  const photoCount = photos.length;
-  const currentPhoto = selectedPhotoIndex !== null ? photos[selectedPhotoIndex] : null;
-
-  const handlePrevious = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setSelectedPhotoIndex((i) => (i === null ? null : (i - 1 + photoCount) % photoCount));
-  }, [photoCount, setSelectedPhotoIndex]);
-
-  const handleNext = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setSelectedPhotoIndex((i) => (i === null ? null : (i + 1) % photoCount));
-  }, [photoCount, setSelectedPhotoIndex]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedPhotoIndex === null) return;
-      if (e.key === "ArrowLeft") handlePrevious();
-      if (e.key === "ArrowRight") handleNext();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhotoIndex, handlePrevious, handleNext]);
-
-  function formatDate(iso?: string) {
-    if (!iso) return "—";
-    return new Date(iso).toLocaleString(intl, {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
-  function formatRelative(iso?: string) {
-    if (!iso) return dev.relative.never;
-    const diff = now - new Date(iso).getTime();
-    const m = Math.floor(diff / 60000);
-    if (m < 1) return dev.relative.justNow;
-    if (m < 60) return dev.relative.minutesAgo(m);
-    const h = Math.floor(m / 60);
-    if (h < 24) return dev.relative.hoursAgo(h);
-    return dev.relative.daysAgo(Math.floor(h / 24));
-  }
-
-  const paramCount = object.parametres?.length ?? 0;
-  const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
-
-  const info = [
-    ...(isParticulier ? [] : [{ label: ov.type, value: object.type }]),
-    { label: ov.createdAt, value: formatDate(object.createdAt) },
-    { label: ov.modifiedAt, value: formatDate(object.updatedAt) },
-    { label: ov.lastMeasurement, value: formatRelative(object.lastMeasurementAt) },
-  ];
-
-  return (
-    <div className="space-y-5">
-      {/* Info table */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">{ov.generalInfo}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {object.description && (
-            <>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {object.description}
-              </p>
-              <Separator />
-            </>
-          )}
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-            {info.map(({ label, value }) => (
-              <Fragment key={label}>
-                <dt className="text-muted-foreground font-medium">{label}</dt>
-                <dd>{value}</dd>
-              </Fragment>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
-
-      {/* Quick stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
-            <Layers className="size-4" />
-            <span className="text-xs font-medium">{isParticulier ? tr("Mesures") : ov.parameters}</span>
-          </div>
-          <p className="text-2xl font-bold">{paramCount}</p>
-        </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
-            <Cpu className="size-4" />
-            <span className="text-xs font-medium">{ov.device}</span>
-          </div>
-          <Badge
-            variant="outline"
-            className={
-              deviceActive
-                ? "text-[#e04e03] dark:text-[#f35704] bg-[#f35704]/10 border-[#f35704]/20"
-                : "text-slate-500 bg-slate-500/10 border-slate-500/20"
-            }
-          >
-            {deviceActive ? dev.status.online : dev.status.offline}
-          </Badge>
-        </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
-            <Clock className="size-4" />
-            <span className="text-xs font-medium">{ov.lastMeasurement}</span>
-          </div>
-          <p className="text-xs font-medium">
-            {formatRelative(object.lastMeasurementAt)}
-          </p>
-        </Card>
-      </div>
-
-      {/* Galerie de photos */}
-      {(object.photos ?? []).length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold">{tr("Galerie photos")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {photos.map((photo, index) => (
-                <div 
-                  key={photo.id} 
-                  className="relative aspect-square rounded-lg overflow-hidden border bg-slate-100 cursor-pointer group"
-                  onClick={() => setSelectedPhotoIndex(index)}
-                >
-                  <Image
-                    src={photo.url}
-                    alt={photo.alt ?? object.name}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    unoptimized
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Popup de visualisation (Lightbox) */}
-      <Dialog open={selectedPhotoIndex !== null} onOpenChange={(open) => !open && setSelectedPhotoIndex(null)}>
-        <DialogContent className="max-w-5xl p-0 bg-transparent border-none shadow-none focus-visible:outline-none">
-          <DialogTitle className="sr-only">{tr("Visualisation de la photo")}</DialogTitle>
-          <DialogDescription className="sr-only">{tr("Vue agrandie de la photo de l'objet")}</DialogDescription>
-          {currentPhoto && (
-            <div className="relative w-full h-[85vh] flex items-center justify-center group/lightbox">
-              <button 
-                onClick={() => setSelectedPhotoIndex(null)}
-                className="absolute top-0 right-0 z-50 p-2 text-white bg-black/50 hover:bg-black/80 rounded-full m-2 transition-colors"
-                aria-label={tr("Fermer")}
-              >
-                <X className="size-5" />
-              </button>
-
-              {photos.length > 1 && (
-                <>
-                  <button
-                    onClick={handlePrevious}
-                    className="absolute left-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
-                    aria-label={tr("Photo précédente")}
-                  >
-                    <ChevronLeft className="size-8" />
-                  </button>
-
-                  <button
-                    onClick={handleNext}
-                    className="absolute right-4 z-50 p-2 text-white bg-black/30 hover:bg-black/70 rounded-full backdrop-blur-sm transition-all opacity-0 group-hover/lightbox:opacity-100"
-                    aria-label={tr("Photo suivante")}
-                  >
-                    <ChevronRight className="size-8" />
-                  </button>
-
-                  <div className="absolute top-4 left-4 z-50 px-3 py-1 text-sm text-white bg-black/50 rounded-full backdrop-blur-sm">
-                    {selectedPhotoIndex! + 1} / {photos.length}
-                  </div>
-                </>
-              )}
-
-              <div className="relative w-full h-full">
-                <Image
-                  src={currentPhoto.url}
-                  alt={currentPhoto.alt ?? object.name}
-                  fill
-                  className="object-contain"
-                  unoptimized
-                />
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Tab: Surveillance
@@ -309,7 +82,7 @@ function TabMeasures({ mesures, onAjouter, onModifier, onSupprimer, telephone, l
   }
   return (
     <div className="space-y-4">
-      <MeasureList mesures={mesures} onModifier={onModifier} onSupprimer={onSupprimer} montrerId={!isParticulier} />
+      <MeasureList mesures={mesures} onModifier={onModifier} onSupprimer={onSupprimer} telephone={telephone} montrerId={!isParticulier} />
       <div className="flex flex-wrap items-center gap-3">
         {ajouter}
         {limite && (
@@ -381,14 +154,19 @@ function TabAlerts({ object }: { object: MonitoredObject }) {
 interface ObjectDetailTabsProps {
   object: MonitoredObject;
   onObjectUpdate: (updated: MonitoredObject) => void;
+  /** Dernière valeur de chaque mesure ; null tant qu'elle n'est pas chargée. */
+  dernieres: MesureApi[] | null;
   defaultTab?: string;
 }
 
 export function ObjectDetailTabs({
   object,
   onObjectUpdate,
+  dernieres,
   defaultTab = "overview",
 }: ObjectDetailTabsProps) {
+  const [onglet, setOnglet] = useState(defaultTab);
+  const [mesureHistorique, setMesureHistorique] = useState<string>();
   const tabs = useAppContent().objects.detail.tabs;
   const { isParticulier } = usePermissions();
   const [paramFormOpen, setParamFormOpen] = useState(false);
@@ -468,14 +246,14 @@ export function ObjectDetailTabs({
 
   return (
     <>
-      <Tabs defaultValue={defaultTab} className="space-y-4">
-        <TabsList className="flex-wrap h-auto gap-1">
+      <Tabs value={onglet} onValueChange={(v) => setOnglet(String(v))} className="space-y-4">
+        <TabsList className="max-w-full justify-start gap-1 overflow-x-auto [scrollbar-width:none]">
           <TabsTrigger value="overview" className="gap-1.5">
-            <Info className="size-3.5" />
+            <Info className="hidden size-3.5 sm:block" />
             {tabs.overview}
           </TabsTrigger>
           <TabsTrigger value="parameters" className="gap-1.5">
-            <Layers className="size-3.5" />
+            <Layers className="hidden size-3.5 sm:block" />
             {isParticulier ? tr("Surveillance") : tabs.parameters}
             {(object.parametres?.length ?? 0) > 0 && (
               <span className="ml-1 text-[10px] bg-primary/15 text-primary rounded-full px-1.5 py-0.5 font-semibold">
@@ -487,17 +265,18 @@ export function ObjectDetailTabs({
             {tabs.device}
           </TabsTrigger>
           <TabsTrigger value="history" className="gap-1.5">
-            <Activity className="size-3.5" />
+            <Activity className="hidden size-3.5 sm:block" />
             {tabs.history}
           </TabsTrigger>
           <TabsTrigger value="alerts" className="gap-1.5">
-            <AlertTriangle className="size-3.5" />
+            <AlertTriangle className="hidden size-3.5 sm:block" />
             {tabs.alerts}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
-          <TabOverview object={object} />
+          <ObjectOverview object={object} mesures={parametres} dernieres={dernieres} telephone={telephone}
+            onOuvrir={setOnglet} onHistorique={(id) => { setMesureHistorique(id); setOnglet("history"); }} />
         </TabsContent>
 
         <TabsContent value="parameters">
@@ -523,7 +302,7 @@ export function ObjectDetailTabs({
         </TabsContent>
 
         <TabsContent value="history">
-          <MeasurementHistoryPanel object={object} />
+          <MeasurementHistoryPanel key={mesureHistorique} object={object} parametreInitial={mesureHistorique} />
         </TabsContent>
 
         <TabsContent value="alerts">

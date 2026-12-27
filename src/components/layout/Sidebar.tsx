@@ -178,7 +178,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       <Separator />
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={tr("Navigation principale")}>
+      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-4" aria-label={tr("Navigation principale")}>
         <ul className="flex flex-col gap-1" role="list">
           {navItems.map((item) => (
             <li key={item.href}>

@@ -66,6 +66,15 @@ export function StatutCapteurBadge({ statut }: { statut: StatutCapteur }) {
   return <Badge className={cn("border-transparent", COULEURS[statut])}>{libelleStatutCapteur(statut)}</Badge>;
 }
 
+/** Confirmation discrète après une action réussie. */
+export function Message({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+      <CheckCircle2 className="size-4 shrink-0" aria-hidden />{children}
+    </p>
+  );
+}
+
 export function MessageErreur({ children }: { children: ReactNode }) {
   return (
     <Alert variant="destructive" role="alert">

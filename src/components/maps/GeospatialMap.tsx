@@ -16,7 +16,7 @@
  */
 
 import { intlLocale, tr } from "@/i18n/tr";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import {
   MapContainer,
@@ -69,17 +69,28 @@ interface GeospatialMapProps {
   parametreId?: string;
 }
 
-// Helper component to center map on position updates
-function ChangeView({ center }: { center: [number, number] }) {
+/** Cadre la carte sur la position et les zones (à nouveau si elles changent), puis suit la position. */
+function Cadrer({ position, autres }: { position?: LatLng; autres: L.LatLngBounds[] }) {
   const map = useMap();
+  const cadre = useRef<string>(null);
+  const cle = autres.map((b) => b.toBBoxString()).join();
+  const lat = position?.lat, lng = position?.lng;
   useEffect(() => {
-    map.setView(center, map.getZoom());
-  }, [center, map]);
+    const ici = lat !== undefined && lng !== undefined ? L.latLng(lat, lng) : null;
+    if (cadre.current !== cle) {
+      const limites = L.latLngBounds(ici ? [ici] : []);
+      autres.forEach((b) => limites.extend(b));
+      if (limites.isValid()) {
+        map.fitBounds(limites, { padding: [32, 32], maxZoom: 16, animate: false });
+        cadre.current = cle;
+      }
+    } else if (ici && !map.getBounds().contains(ici)) map.panTo(ici);
+  }, [map, lat, lng, autres, cle]);
   return null;
 }
 
 export function GeospatialMap({
-  position = { lat: 48.8566, lng: 2.3522 }, // default Paris
+  position,
   historiquePositions = [],
   zones = [],
   routes = [],
@@ -120,8 +131,12 @@ export function GeospatialMap({
     });
   }, []);
 
-  // Default coordinate center
-  const centerCoord: [number, number] = [position.lat, position.lng];
+  const centre = position ?? zones[0]?.centre ?? zones[0]?.points?.[0] ?? routes[0]?.points[0] ?? { lat: 3.8634, lng: 11.5165 };
+  const autres = useMemo(() => [
+    ...zones.map((z) => z.type === "cercle" && z.centre
+      ? L.latLng(z.centre).toBounds((z.rayon ?? 0) * 2) : L.latLngBounds(z.points ?? [])),
+    ...routes.map((r) => L.latLngBounds(r.points)),
+  ], [zones, routes]);
 
   // ETA : uniquement si un trajet prédéfini actif est configuré
   const handleCalculateEta = async () => {
@@ -159,18 +174,18 @@ export function GeospatialMap({
 
   return (
     <div
-      className="gf-map-mobile relative rounded-xl overflow-hidden border shadow-sm w-full"
+      className="gf-map-mobile relative isolate rounded-xl overflow-hidden border shadow-sm w-full"
       style={{ height: hauteur }}
     >
       <MapContainer
-        center={centerCoord}
+        center={[centre.lat, centre.lng]}
         zoom={13}
         scrollWheelZoom={interactive}
         dragging={interactive}
         zoomControl={interactive}
         style={{ height: "100%", width: "100%" }}
       >
-        <ChangeView center={centerCoord} />
+        <Cadrer position={position} autres={autres} />
 
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -178,7 +193,8 @@ export function GeospatialMap({
         />
 
         {/* Current position marker */}
-        <Marker position={centerCoord}>
+        {position && (
+        <Marker position={position}>
           <Popup className="custom-leaflet-popup">
             <div className="p-1 space-y-1.5 min-w-[150px]">
               <p className="font-semibold text-sm flex items-center gap-1">
@@ -192,6 +208,7 @@ export function GeospatialMap({
             </div>
           </Popup>
         </Marker>
+        )}
 
         {/* Predefined zones */}
         {zones.map((zone, idx) => {
@@ -279,7 +296,7 @@ export function GeospatialMap({
       </MapContainer>
 
       {/* ETA : visible uniquement si le paramètre a un trajet prédéfini actif */}
-      {hasActiveRoute && (
+      {hasActiveRoute && objetId && parametreId && (
       <div className="absolute bottom-4 left-4 z-[1000] max-w-xs bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 rounded-xl border p-3.5 shadow-lg space-y-3">
         <div className="space-y-1">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">

@@ -7,6 +7,7 @@
 import { tr } from "@/i18n/tr";
 import { getDeviceSensor } from "@/lib/device-profiles";
 import { inferCatalogSensorId } from "@/lib/mobile-qr-config";
+import { contourSansCroisement } from "@/lib/zone-shape";
 import { validerFormatValeurChaine, validerPlagesHoraires } from "@/lib/validators";
 import { ActionRegleZone, TypeRegleZone, type ParametreGeospatial } from "@/types/geospatial";
 import {
@@ -67,6 +68,11 @@ export function capteurTelephone(id: string | null | undefined) {
 export function capteurDe(parametre: Parametre): string | null {
   const id = parametre.capteurMobileId ?? inferCatalogSensorId(parametre.nom, parametre.type);
   return capteurTelephone(id) ? id! : null;
+}
+
+/** Vrai si le téléphone n'a pas de capteur pour ce paramètre : l'application en tire une valeur au hasard. */
+export function estSimulee(parametre: Parametre): boolean {
+  return capteurDe(parametre) === null;
 }
 
 export function nouveauFormulaire(type: TypeParametre, capteur: string | null = null): MeasureForm {
@@ -207,7 +213,7 @@ export function verifier(f: MeasureForm): ErreursMesure {
 
   if (f.type === TypeParametre.GEOSPATIAL) {
     if (f.forme === "cercle" && !f.centre) e.zone = tr("Cliquez sur la carte pour placer la zone.");
-    if (f.forme === "polygone" && f.contour.length < 3) e.zone = tr("Placez au moins 3 points sur la carte.");
+    if (f.forme === "polygone" && contourSansCroisement(f.contour).length < 3) e.zone = tr("Placez au moins 3 points sur la carte.");
     if (f.forme === "trajet" && f.trajet.length < 2) e.zone = tr("Placez au moins le départ et l'arrivée sur la carte.");
   }
   return e;
@@ -278,9 +284,10 @@ export function versParametre(f: MeasureForm, objetId: string): Partial<Parametr
       centre: { type: "Point", coordinates: xy(f.centre) }, rayonMetres: f.rayon,
     });
   } else if (f.forme === "polygone") {
+    const contour = contourSansCroisement(f.contour);
     configuration.zonesPolygone.unshift({
       ...zone(sens), nom: f.nomZone.trim() || tr("Zone principale"),
-      polygone: { type: "Polygon", coordinates: [[...f.contour, f.contour[0]].map(xy)] },
+      polygone: { type: "Polygon", coordinates: [[...contour, contour[0]].map(xy)] },
     });
   } else if (f.forme === "trajet") {
     configuration.trajetPredefini = {

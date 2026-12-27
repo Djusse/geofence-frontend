@@ -17,14 +17,10 @@ import {
   ChevronLeft,
   Edit2,
   Trash2,
-  Activity,
-  AlertTriangle,
-  WifiOff,
   MoreVertical,
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,34 +36,12 @@ import { ObjectDeleteDialog } from "@/components/objects/ObjectDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useObjects } from "@/hooks/useObjects";
 import { useAppContent } from "@/hooks/useAppContent";
-import { useI18n } from "@/contexts/I18nProvider";
-import { getObjectStatusLabel } from "@/lib/object-status-ui";
+import { useDernieresMesures } from "@/hooks/useDernieresMesures";
+import { useNow } from "@/hooks/useNow";
+import { estEnDirect, ilYA } from "@/lib/measure-state";
+import { cn } from "@/lib/utils";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { useAlertsLoader } from "@/hooks/useAlertsLoader";
-
-// ---------------------------------------------------------------------------
-// Status display helpers
-// ---------------------------------------------------------------------------
-
-const STATUS_MAP: Record<
-  MonitoredObject["status"],
-  { icon: React.ElementType; className: string }
-> = {
-  active: {
-    icon: Activity,
-    className:
-      "bg-[#f35704]/10 text-[#e04e03] dark:text-[#f35704] border-[#f35704]/20",
-  },
-  warning: {
-    icon: AlertTriangle,
-    className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  },
-  inactive: {
-    icon: WifiOff,
-    className: "bg-slate-500/10 text-slate-500 border-slate-500/20",
-  },
-};
 
 // ---------------------------------------------------------------------------
 // Component
@@ -80,7 +54,6 @@ interface ObjectDetailPageProps {
 export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
   const o = useAppContent().objects;
   const { isParticulier } = usePermissions();
-  const { locale } = useI18n();
   const { id } = use(params);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -90,7 +63,14 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
     useObjectPhotos();
 
   // Load alerts for this object into Redux store
-  useAlertsLoader(true, id);
+  const { loadAlerts } = useAlertsLoader(true, id);
+  const { mesures: dernieres, derniere } = useDernieresMesures(id);
+  const maintenant = useNow();
+
+  // Une nouvelle mesure a pu déclencher une alerte.
+  useEffect(() => {
+    if (derniere) void loadAlerts();
+  }, [derniere, loadAlerts]);
 
   const tabParam = searchParams.get("tab");
   const defaultTab =
@@ -189,9 +169,9 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
     );
   }
 
-  const statusCfg = STATUS_MAP[object.status];
-  const StatusIcon = statusCfg.icon;
   const appareil = object.appareils?.[0];
+  const derniereMesure = derniere ?? object.lastMeasurementAt;
+  const enDirect = estEnDirect(derniereMesure, appareil?.transmissionIntervalSeconds, maintenant);
 
   // ---- Render ----
   return (
@@ -222,16 +202,11 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
             <h1 className="text-2xl font-bold tracking-tight leading-tight">
               {object.name}
             </h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge
-                variant="outline"
-                className={`text-xs gap-1 ${statusCfg.className}`}
-              >
-                <StatusIcon className="size-3" />
-                {getObjectStatusLabel(locale, object.status)}
-              </Badge>
-              {!isParticulier && <span className="text-xs text-muted-foreground">{object.type}</span>}
-            </div>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", enDirect ? "bg-emerald-500" : "bg-slate-300")} />
+              {!derniereMesure ? tr("Aucune mesure reçue")
+                : enDirect ? tr("En direct") : tr("Hors ligne · dernière mesure : {0}", ilYA(derniereMesure, maintenant).toLocaleLowerCase())}
+            </p>
           </div>
 
           {/* Actions dropdown — Base UI style: no asChild, use render prop */}
@@ -270,6 +245,7 @@ export default function ObjectDetailPage({ params }: ObjectDetailPageProps) {
       <ObjectDetailTabs
         object={object}
         onObjectUpdate={updateExistingObject}
+        dernieres={dernieres}
         defaultTab={defaultTab}
       />
 

@@ -44,6 +44,13 @@ export function ZoneAlert({ form, onChange, erreur, disabled }: {
     if (form.forme === "trajet") onChange({ trajet: [...form.trajet, p] });
   }
 
+  function deplacer(index: number, p: Point) {
+    const remplacer = (liste: Point[]) => liste.map((q, i) => (i === index ? p : q));
+    if (form.forme === "cercle") onChange({ centre: p });
+    if (form.forme === "polygone") onChange({ contour: remplacer(form.contour) });
+    if (form.forme === "trajet") onChange({ trajet: remplacer(form.trajet) });
+  }
+
   function maPosition() {
     setRecherche(true);
     setErreurPosition(false);
@@ -67,6 +74,11 @@ export function ZoneAlert({ form, onChange, erreur, disabled }: {
         <p className="text-sm text-muted-foreground">{tr("Sa position sera enregistrée, sans alerte.")}</p>
       ) : (
         <>
+          <p className="text-sm text-muted-foreground">
+            {form.forme === "cercle" ? tr("Cliquez sur la carte pour placer le centre.")
+              : form.forme === "polygone" ? tr("Cliquez sur la carte pour placer les coins de la zone.")
+                : tr("Cliquez sur la carte du départ à l'arrivée.")}
+          </p>
           <div className="relative">
             <GeospatialEditorMapWrapper
               mode={form.forme}
@@ -75,6 +87,7 @@ export function ZoneAlert({ form, onChange, erreur, disabled }: {
               polygonePoints={form.forme === "polygone" ? form.contour : []}
               trajetPoints={form.forme === "trajet" ? form.trajet : []}
               onMapClick={placer}
+              onMovePoint={disabled ? undefined : deplacer}
               hauteur={300}
             />
             {form.forme === "cercle" && localisable && (
@@ -99,7 +112,7 @@ export function ZoneAlert({ form, onChange, erreur, disabled }: {
 
           {form.forme !== "cercle" && points.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-              <span>{points.length === 1 ? tr("1 point placé") : tr("{0} points placés", points.length)}</span>
+              <span>{points.length === 1 ? tr("1 point placé") : tr("{0} points placés, déplaçables à la souris ou au doigt", points.length)}</span>
               <Button type="button" variant="ghost" size="sm" disabled={disabled}
                 onClick={() => onChange(form.forme === "polygone" ? { contour: points.slice(0, -1) } : { trajet: points.slice(0, -1) })}>
                 <Undo2 aria-hidden />{tr("Retirer le dernier point")}

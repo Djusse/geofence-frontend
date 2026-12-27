@@ -5,7 +5,7 @@
  * The backend expects: parametreId, dateDebut (ISO), dateFin (ISO), limite.
  */
 
-import apiClient from "./api-client";
+import apiClient, { USE_MOCKS } from "./api-client";
 import type { PeriodeHistorique } from "@/components/objects/MeasurementHistoryPanel";
 
 export interface MesureApi {
@@ -56,6 +56,13 @@ function periodeLimite(periode: PeriodeHistorique): number {
 }
 
 const measurementsService = {
+  /** Dernière valeur de chaque mesure de l'objet ; celles jamais reçues sont absentes. */
+  async dernieresMesures(objetId: string): Promise<MesureApi[]> {
+    if (USE_MOCKS) return [];
+    const { data } = await apiClient.get<MesureApi[]>(`/objets/${objetId}/mesures/dernieres`);
+    return data;
+  },
+
   /**
    * Fetch numeric measurement history for one parameter.
    * Returns points sorted oldest → newest.

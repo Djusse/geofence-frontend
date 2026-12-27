@@ -6,7 +6,7 @@
  */
 
 import { useState } from "react";
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,13 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { tr } from "@/i18n/tr";
 import profileService from "@/lib/profile-service";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -74,24 +68,13 @@ export function AccountDeletionDialog() {
   }
 
   return (
-    <Card className="overflow-visible border-destructive/30 bg-destructive/5">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-destructive">
-          <AlertTriangle className="size-5" aria-hidden />
-          {del.dangerZone}
-        </CardTitle>
-        <CardDescription>{del.dangerDesc}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button
-          variant="destructive"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => setOpen(true)}
-        >
-          <Trash2 className="size-4" aria-hidden />
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-sm text-muted-foreground">{tr("Supprimer votre compte efface aussi vos objets et leurs mesures.")}</p>
+        <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setOpen(true)}>
           {del.deleteAccount}
         </Button>
+      </div>
 
         <Dialog
           open={open}
@@ -180,7 +163,6 @@ export function AccountDeletionDialog() {
             )}
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+    </>
   );
 }

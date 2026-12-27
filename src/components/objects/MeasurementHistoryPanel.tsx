@@ -22,8 +22,7 @@ import {
 import { LazyTimeSeriesChart } from "@/components/charts/LazyTimeSeriesChart";
 import { useThrottledValue } from "@/hooks/useThrottledValue";
 import { GeospatialMapWrapper } from "@/components/maps/GeospatialMapWrapper";
-import type { ZoneConfig, RouteConfig } from "@/components/maps/GeospatialMap";
-import type { ParametreGeospatial } from "@/types/geospatial";
+import { positionDe, zonesDe } from "@/lib/geo-measures";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
 import type { Parametre } from "@/types/objects";
@@ -42,8 +41,10 @@ export type PeriodeHistorique = "1h" | "24h" | "7j" | "30j";
 
 export function MeasurementHistoryPanel({
   object,
+  parametreInitial = "",
 }: {
   object: MonitoredObject;
+  parametreInitial?: string;
 }) {
   const mh = useAppContent().objects.measurementHistory;
   const { locale } = useI18n();
@@ -52,7 +53,7 @@ export function MeasurementHistoryPanel({
 
   // Choix explicite s'il existe encore, sinon premier paramètre : couvre aussi
   // l'arrivée asynchrone des paramètres après le premier rendu.
-  const [chosenParamId, setSelectedParamId] = useState<string>("");
+  const [chosenParamId, setSelectedParamId] = useState<string>(parametreInitial);
   const selectedParam =
     parametres.find((p) => p.id === chosenParamId) ?? parametres[0];
   const selectedParamId = selectedParam?.id ?? "";
@@ -172,114 +173,16 @@ export function MeasurementHistoryPanel({
       });
   }, [selectedParam, fullParam, mh.thresholdCritical, mh.thresholdWarning]);
 
-  // Parse geospatial path from measurements
-  const geoPath = useMemo(() => {
-    return mesuresGeo
-      .map((m) => {
-        try {
-          const parsed =
-            typeof m.valeur === "string" ? JSON.parse(m.valeur) : m.valeur;
-            
-          // The backend stores the raw JSON as a map: { [parameterName]: { lat, lng } }
-          // We extract the actual data from the first value of the map if needed
-          let data = parsed;
-          if (
-            parsed && 
-            typeof parsed === "object" && 
-            !parsed.lat && 
-            !parsed.position && 
-            Object.values(parsed).length === 1
-          ) {
-             data = Object.values(parsed)[0];
-          }
+  const geoPath = useMemo(
+    () => mesuresGeo.map((m) => positionDe(m.valeur)).filter((p) => p !== null),
+    [mesuresGeo],
+  );
 
-          if (data?.position?.coordinates) {
-            const [lng, lat] = data.position.coordinates;
-            return { lat, lng };
-          }
-          // Try direct lat/lng format
-          if (data?.lat != null && data?.lng != null) {
-            return { lat: data.lat, lng: data.lng };
-          }
-        } catch {
-          // ignore parse errors
-        }
-        return null;
-      })
-      .filter((p): p is { lat: number; lng: number } => p !== null);
-  }, [mesuresGeo]);
-
-  // Parse geospatial zones and routes from the selected parameter configuration
-  const mapConfig = useMemo(() => {
-    if (!selectedParam || selectedParam.type !== TypeParametre.GEOSPATIAL) {
-      return { zones: [], routes: [] };
-    }
-
-    // Use full config loaded from API, fall back to selectedParam if not yet loaded.
-    // The explicit annotation keeps zone/route parsing type-checked: without it
-    // `config` was inferred as `any`, hiding real shape mismatches.
-    const config: ParametreGeospatial | null =
-      (fullParam?.type === TypeParametre.GEOSPATIAL ? fullParam.configuration : undefined) ??
-      ("configuration" in selectedParam
-        ? (selectedParam.configuration as ParametreGeospatial | undefined)
-        : null) ??
-      null;
-    if (!config) return { zones: [], routes: [] };
-
-    const zones: ZoneConfig[] = [];
-    const routes: RouteConfig[] = [];
-
-    // Map circular zones
-    if (config.zonesCercle) {
-      for (const z of config.zonesCercle) {
-        if (!z.estActive) continue;
-        const [lng, lat] = z.centre.coordinates;
-        const isForbidden =
-          z.regles?.some(
-            (r) => r.type === "ENTREE" || r.type === "INTERIEUR",
-          ) ?? false;
-        zones.push({
-          type: "cercle",
-          centre: { lat, lng },
-          rayon: z.rayonMetres,
-          nom: z.nom,
-          interdite: isForbidden,
-        });
-      }
-    }
-
-    // Map polygonal zones
-    if (config.zonesPolygone) {
-      for (const z of config.zonesPolygone) {
-        if (!z.estActive) continue;
-        const points =
-          z.polygone.coordinates[0]?.map(([lng, lat]) => ({ lat, lng })) ?? [];
-        const isForbidden =
-          z.regles?.some(
-            (r) => r.type === "ENTREE" || r.type === "INTERIEUR",
-          ) ?? false;
-        zones.push({
-          type: "polygone",
-          points,
-          nom: z.nom,
-          interdite: isForbidden,
-        });
-      }
-    }
-
-    // Map routes
-    if (config.trajetPredefini && config.trajetPredefini.estActive) {
-      const tp = config.trajetPredefini;
-      const points = tp.ligne.coordinates.map(([lng, lat]) => ({ lat, lng }));
-      routes.push({
-        nom: tp.nom,
-        points,
-        tolerance: tp.toleranceMetres,
-      });
-    }
-
-    return { zones, routes };
-  }, [selectedParam, fullParam]);
+  // La version complète porte les zones ; à défaut, celle de la liste.
+  const mapConfig = useMemo(
+    () => zonesDe(fullParam?.type === TypeParametre.GEOSPATIAL ? fullParam : selectedParam),
+    [selectedParam, fullParam],
+  );
 
   const lastGeoPosition =
     geoPath.length > 0 ? geoPath[geoPath.length - 1] : null;
@@ -562,7 +465,7 @@ export function MeasurementHistoryPanel({
             !error &&
             selectedParam?.type === TypeParametre.GEOSPATIAL && (
               <GeospatialMapWrapper
-                position={lastGeoPosition ?? { lat: 0, lng: 0 }}
+                position={lastGeoPosition ?? undefined}
                 historiquePositions={geoPath}
                 zones={mapConfig.zones}
                 routes={mapConfig.routes}

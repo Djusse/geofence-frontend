@@ -64,3 +64,15 @@ export function suffixePrixMensuel(
       return labels.eur;
   }
 }
+
+/** Montant dans sa devise : « 12 500 FCFA », « 29,99 € ». Le franc CFA n'a pas de code accepté par Intl. */
+export function formaterMontant(montant: number, devise: string): string {
+  const locale = intlLocale();
+  if (normaliserDevisePlan(devise) === DeviseAbonnement.FCFA) {
+    return `${montant.toLocaleString(locale, { maximumFractionDigits: 0 })} FCFA`;
+  }
+  return montant.toLocaleString(locale, {
+    style: "currency", currency: normaliserDevisePlan(devise), currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: Number.isInteger(montant) ? 0 : 2,
+  });
+}

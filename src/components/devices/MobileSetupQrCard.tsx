@@ -532,7 +532,7 @@ export function MobileSetupQrCard({
           <ol className="space-y-3 text-sm">
             {[
               tr("Ouvrez l'application Yowfencer sur le téléphone à laisser avec l'objet."),
-              tr("Touchez « Scanner QR code » et visez ce code."),
+              tr("Touchez « Scanner le QR code » et visez ce code."),
               tr("Attendez la confirmation : cette page se met à jour toute seule."),
             ].map((etape, i) => (
               <li key={etape} className="flex gap-3">

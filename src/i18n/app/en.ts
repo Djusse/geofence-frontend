@@ -122,13 +122,6 @@ export const appEn: AppContent = {
       platformTitle: "Platform activity",
       timelineAria: "Activity timeline",
     },
-    revenue: {
-      monthly: "Monthly revenue",
-      annualEstimated: "Estimated annual revenue",
-      vsPreviousMonth: "vs previous month",
-      evolution12m: "12-month trend",
-      revenueLabel: "Revenue",
-    },
     inactiveDevices: {
       title: (count) => `Inactive devices (${count})`,
       object: "Object",
@@ -174,17 +167,6 @@ export const appEn: AppContent = {
       title: "My subscription",
       description: "Manage your plan, view usage and change your subscription.",
     },
-    profile: {
-      title: "My profile",
-      description:
-        "Manage your personal information, security, and preferences.",
-      tabs: {
-        profile: "Profile",
-        security: "Security",
-        notifications: "Notifications",
-        help: "Help",
-      },
-    },
     reports: {
       title: "Export & reports",
       descriptionParticulier:
@@ -197,8 +179,6 @@ export const appEn: AppContent = {
       tabScheduled: "Scheduled reports",
       superadminExportHint:
         "As SuperAdmin, use the Reports tab with Platform scope for aggregated exports. Raw per-object export is available to users and platforms.",
-      orgAdminExportHint:
-        "Raw per-object measurement export is not available for platform administrators. Objects and measurements are managed by your system via API key. Use the Reports tab to generate aggregated activity summaries for your platform.",
     },
     statistics: {
       titleGlobal: "Global statistics",
@@ -374,15 +354,6 @@ export const appEn: AppContent = {
         history: "History",
         alerts: "Alerts",
       },
-      overview: {
-        generalInfo: "General information",
-        type: "Type",
-        createdAt: "Created on",
-        modifiedAt: "Updated on",
-        lastMeasurement: "Last measurement",
-        parameters: "Parameters",
-        device: "Device",
-      },
       params: {
         addParameter: "Add parameter",
       },
@@ -504,8 +475,8 @@ export const appEn: AppContent = {
         "Scan this QR code with the Yowfencer mobile app to pre-fill the sending link and parameters.",
       instructions: [
         "Open the Yowfencer app on your phone",
-        "Onboarding → Scan QR code",
-        "Complete the wizard (connectivity test runs automatically)",
+        "Tap \"Scan the QR code\" and point at this code",
+        "Wait for the confirmation on the phone",
       ],
       qrAriaLabel: "Yowfencer mobile setup QR code",
       catalogueTitle: "Configured native sensors",
@@ -580,74 +551,8 @@ export const appEn: AppContent = {
       plateformeAdmin: "Platform admin",
       superadmin: "Super administrator",
     },
-    summary: {
-      memberSince: (date) => `Member since ${date}`,
-      language: "Language",
-      timezone: "Timezone",
-      emailNotifications: "Email notifications",
-      notificationsOn: "Enabled",
-      notificationsOff: "Disabled",
-    },
-    editor: {
-      title: "Personal information",
-      description: "Update your display name and email address.",
-      firstName: "First name",
-      lastName: "Last name",
-      currentEmail: "Current email",
-      save: "Save changes",
-      changeEmailTitle: "Change email",
-      changeEmailDesc: "Your sign-in address changes immediately.",
-      newEmail: "New email",
-      newEmailPlaceholder: "new@example.com",
-      currentPassword: "Current password",
-      requestChange: "Request change",
-      updated: "Profile updated successfully.",
-      updateError: "Error while updating.",
-      emailPasswordRequired: "Email and password are required.",
-      emailConfirmationSent: "Your sign-in email has been updated.",
-      emailChangeError: "Error while changing email.",
-    },
-    password: {
-      title: "Password",
-      description: "Change your password by entering your current one.",
-      current: "Current password",
-      new: "New password",
-      confirm: "Confirmation",
-      minHint: "At least 8 characters.",
-      submit: "Change password",
-      mismatch: "Passwords do not match.",
-      minLength: "Password must be at least 8 characters.",
-      success: "Password changed successfully.",
-      error: "Error while changing password.",
-    },
-    security: {
-      sessionsTitle: "Active sessions",
-      sessionsDesc: "Manage devices connected to your account.",
-      disconnectOthers: "Sign out other sessions",
-      loading: "Loading…",
-      sessionsDisconnected: "Other sessions have been signed out.",
-      loginHistory: "Login history",
-      loginHistoryDesc: "Recent sign-ins recorded on your account.",
-      loadingHistory: "Loading history…",
-      noSessions: "No sign-ins recorded.",
-      currentSession: "Current session",
-    },
-    notifications: {
-      title: "Notifications",
-      description: "Choose how you want to be notified.",
-      emailTitle: "Email alerts",
-      emailDesc: "Receive an email when an alert is triggered.",
-      dailyTitle: "Daily summary",
-      dailyDesc: "Receive a daily recap of activity.",
-    },
     deletion: {
-      dangerZone: "Danger zone",
-      dangerDesc:
-        "Deleting your account is irreversible. All your data will be permanently erased according to our retention policy.",
       deleteAccount: "Delete my account",
-      dialogTitle: "Delete account",
-      dialogDesc:
-        "This action is permanent. All your data will be deleted and cannot be recovered.",
       dialogStep1Title: "Delete your account?",
       dialogStep1Desc:
         "This action is irreversible. You will lose access to all monitored objects, parameters, measurement history, and alerts. Data will be deleted within 30 days.",

@@ -199,7 +199,7 @@ export function ObjectSetupWizard({ onCreated }: {
       <div className="space-y-5">
         {avis && <p className="rounded-lg bg-muted px-3 py-2 text-sm">{avis}</p>}
         {mesures.length > 0 && (
-          <MeasureList mesures={mesures} onModifier={regler} onSupprimer={capteur ? undefined : supprimerMesure} />
+          <MeasureList mesures={mesures} onModifier={regler} onSupprimer={capteur ? undefined : supprimerMesure} telephone={!capteur} />
         )}
         {capteur && mesures.length === 0 && (
           <p className="text-sm text-muted-foreground">{tr("Les mesures apparaîtront dès le premier envoi du capteur.")}</p>

@@ -33,3 +33,13 @@ export function IconeMesure({ type, capteur }: { type: TypeParametre; capteur: s
     </span>
   );
 }
+
+/** Mention d'une mesure que le téléphone n'a pas : l'application en tire une valeur au hasard. */
+export function MentionSimulee() {
+  return (
+    <span title={tr("Le téléphone n'a pas ce capteur : l'application envoie des valeurs de démonstration.")}
+      className="shrink-0 rounded-full border px-2 py-0.5 text-xs leading-none font-medium text-muted-foreground">
+      {tr("Simulé")}
+    </span>
+  );
+}

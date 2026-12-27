@@ -21,7 +21,7 @@ import {
 } from "@/lib/measure-form";
 import { cn } from "@/lib/utils";
 import { TypeParametre, type Parametre } from "@/types/objects";
-import { IconeMesure } from "./measure/catalogue";
+import { IconeMesure, MentionSimulee } from "./measure/catalogue";
 import { MeasurePicker } from "./measure/MeasurePicker";
 import { NumberAlert } from "./measure/NumberAlert";
 import { StateAlert } from "./measure/StateAlert";
@@ -47,7 +47,7 @@ export function ParameterForm({ open, onOpenChange, ...contenu }: ParameterFormP
   const [enCours, setEnCours] = useState(false);
   return (
     <Dialog open={open} onOpenChange={(o) => { if (o || !enCours) onOpenChange(o); }}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="flex max-h-[92dvh] flex-col overflow-hidden sm:max-w-xl">
         {/* Remonté à chaque ouverture : le formulaire repart toujours de l'état demandé. */}
         <Contenu {...contenu} enCours={enCours} setEnCours={setEnCours} onClose={() => onOpenChange(false)} />
       </DialogContent>
@@ -76,7 +76,9 @@ function Contenu({ objectId, initialData, initialChoice, existing = [], phone = 
               : tr("Les mesures de votre capteur s'ajoutent toutes seules. N'en créez une que pour l'envoyer vous-même par l'API.")}
           </DialogDescription>
         </DialogHeader>
-        <MeasurePicker existants={existing} telephone={phone} onChoisir={(type, capteur) => setForm(nouveauFormulaire(type, capteur))} />
+        <div className="-mx-4 min-h-0 overflow-y-auto px-4 pb-1">
+          <MeasurePicker existants={existing} telephone={phone} onChoisir={(type, capteur) => setForm(nouveauFormulaire(type, capteur))} />
+        </div>
       </>
     );
   }
@@ -108,13 +110,14 @@ function Contenu({ objectId, initialData, initialChoice, existing = [], phone = 
   }
 
   return (
-    <form onSubmit={(e) => void enregistrer(e)} noValidate className="space-y-5">
+    <form onSubmit={(e) => void enregistrer(e)} noValidate className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
         <div className="flex items-center gap-3 pr-8">
           <IconeMesure type={form.type} capteur={form.capteur} />
           <div className="min-w-0">
             <DialogTitle className="flex items-center gap-1 text-lg">
               <span className="truncate">{personnalisee ? tr("Nouvelle mesure") : form.nom || tr("Mesure")}</span>
+              {!form.capteur && phone && <MentionSimulee />}
               {!nomVisible && (
                 <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground"
                   aria-label={tr("Renommer")} title={tr("Renommer")} onClick={() => setRenommer(true)}>
@@ -127,6 +130,7 @@ function Contenu({ objectId, initialData, initialChoice, existing = [], phone = 
         </div>
       </DialogHeader>
 
+      <div className="-mx-4 min-h-0 space-y-5 overflow-y-auto px-4 pb-1">
       {nomVisible && (
         <div className={cn("grid gap-3", personnalisee && form.type === TypeParametre.NUMERIQUE && "grid-cols-[1fr_6rem]")}>
           <div className="space-y-1.5">
@@ -158,19 +162,15 @@ function Contenu({ objectId, initialData, initialChoice, existing = [], phone = 
         <ZoneAlert form={form} onChange={maj} erreur={erreurs.zone} disabled={enCours} />
       )}
 
-      {personnalisee && phone && (
-        <p className="text-xs text-muted-foreground">
-          {tr("Le téléphone ne mesure pas cette valeur : vous la saisirez dans l'application mobile, ou l'enverrez par l'API.")}
-        </p>
-      )}
       {resume && (
         <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-[#061939]">
           <Bell className="size-4 shrink-0 text-[#f35704]" aria-hidden />{resume}
         </p>
       )}
       {echec && <MessageErreur>{echec}</MessageErreur>}
+      </div>
 
-      <DialogFooter className="sm:justify-between">
+      <DialogFooter className="shrink-0 sm:justify-between">
         {choisiAvant ? (
           <Button type="button" variant="ghost" size="lg" onClick={onClose} disabled={enCours}>{tr("Annuler")}</Button>
         ) : (

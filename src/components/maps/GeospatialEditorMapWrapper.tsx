@@ -29,6 +29,7 @@ interface GeospatialEditorMapWrapperProps {
   polygonePoints?: LatLng[];
   trajetPoints?: LatLng[];
   onMapClick?: (point: LatLng) => void;
+  onMovePoint?: (index: number, point: LatLng) => void;
   hauteur?: number;
 }
 

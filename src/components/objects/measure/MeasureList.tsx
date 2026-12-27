@@ -8,14 +8,16 @@ import { tr } from "@/i18n/tr";
 import { Confirmation } from "@/components/device-manager/shared";
 import { Button } from "@/components/ui/button";
 import { messageErreur } from "@/lib/device-manager-service";
-import { capteurDe, resumeAlerte } from "@/lib/measure-form";
+import { capteurDe, estSimulee, resumeAlerte } from "@/lib/measure-form";
 import type { Parametre } from "@/types/objects";
-import { IconeMesure } from "./catalogue";
+import { IconeMesure, MentionSimulee } from "./catalogue";
 
-export function MeasureList({ mesures, onModifier, onSupprimer, montrerId = false }: {
+export function MeasureList({ mesures, onModifier, onSupprimer, telephone = false, montrerId = false }: {
   mesures: Parametre[];
   onModifier: (p: Parametre) => void;
   onSupprimer?: (id: string) => Promise<void>;
+  /** Vrai si l'objet est suivi par un téléphone : ses mesures sans capteur sont simulées. */
+  telephone?: boolean;
   /** Affiche l'identifiant API de chaque mesure (plateformes). */
   montrerId?: boolean;
 }) {
@@ -43,7 +45,9 @@ export function MeasureList({ mesures, onModifier, onSupprimer, montrerId = fals
             <li key={p.id} className="flex items-center gap-3 p-3 sm:px-4">
               <IconeMesure type={p.type} capteur={capteurDe(p)} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#061939]">{p.nom}</p>
+                <p className="flex items-center gap-2 text-sm font-semibold text-[#061939]">
+                  <span className="truncate">{p.nom}</span>{telephone && estSimulee(p) && <MentionSimulee />}
+                </p>
                 <p className="text-xs text-muted-foreground">{resumeAlerte(p) ?? " "}</p>
                 {montrerId && <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground select-all">{p.id}</p>}
               </div>
