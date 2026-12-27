@@ -17,13 +17,13 @@ export function FeaturesBanner() {
       description={description}
       aside={
         <div className="grid grid-cols-2 gap-4" aria-hidden>
-          <div className="col-span-2 rounded-3xl bg-[#0d2a52] p-5 sm:p-6">
+          <div className="col-span-2 rounded-3xl bg-[#1E293B] p-5 sm:p-6">
             <ParameterReadout type="numerique" />
           </div>
-          <div className="rounded-3xl bg-[#0d2a52] p-4 sm:p-5">
+          <div className="rounded-3xl bg-[#1E293B] p-4 sm:p-5">
             <ParameterReadout type="geospatial" />
           </div>
-          <div className="rounded-3xl bg-[#0d2a52] p-4 sm:p-5">
+          <div className="rounded-3xl bg-[#1E293B] p-4 sm:p-5">
             <ParameterReadout type="string" />
           </div>
         </div>

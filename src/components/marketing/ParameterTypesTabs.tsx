@@ -18,7 +18,7 @@ export function ParameterTypesTabs() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeader title={parameterTypes.title} description={parameterTypes.description} />
 
-        <div className="flex gap-6 border-b border-[#061939]/15 sm:gap-10" role="group" aria-label={parameterTypes.title}>
+        <div className="flex gap-6 border-b border-[#0F172A]/15 sm:gap-10" role="group" aria-label={parameterTypes.title}>
           {tabs.map((t) => (
             <button
               type="button"
@@ -26,10 +26,10 @@ export function ParameterTypesTabs() {
               aria-pressed={t.id === current.id}
               onClick={() => setActiveTab(t.id)}
               className={cn(
-                "-mb-px cursor-pointer border-b-2 pb-4 pt-2 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#f35704]",
+                "-mb-px cursor-pointer border-b-2 pb-4 pt-2 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#FF6B00]",
                 t.id === current.id
-                  ? "border-[#f35704] text-[#061939]"
-                  : "border-transparent text-muted-foreground hover:text-[#061939]"
+                  ? "border-[#FF6B00] text-[#0F172A]"
+                  : "border-transparent text-muted-foreground hover:text-[#0F172A]"
               )}
             >
               {t.label}
@@ -44,7 +44,7 @@ export function ParameterTypesTabs() {
             <ul className="mt-7 space-y-3">
               {current.capacites.map((cap) => (
                 <li key={cap} className="flex items-start gap-3">
-                  <Check className="mt-1 size-4 shrink-0 text-[#f35704]" strokeWidth={3} aria-hidden />
+                  <Check className="mt-1 size-4 shrink-0 text-[#FF6B00]" strokeWidth={3} aria-hidden />
                   {cap}
                 </li>
               ))}
@@ -53,7 +53,7 @@ export function ParameterTypesTabs() {
               {current.exemples.map((ex) => ex.label).join(" · ")}
             </p>
           </div>
-          <div className="rounded-3xl bg-[#061939] p-5 text-white sm:p-8">
+          <div className="rounded-3xl bg-[#0F172A] p-5 text-white sm:p-8">
             <ParameterReadout type={current.id} />
           </div>
         </div>

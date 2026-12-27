@@ -16,9 +16,9 @@ import {
 
 type Point = readonly [x: number, z: number];
 
-const NIGHT = 0x061939;
-const CALM = new Color(0xa9c8ff);
-const ALERT = new Color(0xf35704);
+const NIGHT = 0x0f172a;
+const CALM = new Color(0x67e3f9);
+const ALERT = new Color(0xff6b00);
 
 /** Rues nord-sud et est-ouest. Le dépôt occupe tout l'espace entre ±9,6 et -11…9. */
 const STREETS_X = [-34, -27.5, -21.5, -15.5, -9.6, -3.2, 3.2, 9.6, 15.5, 21.5, 28, 35];
@@ -745,15 +745,17 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
 
   // --- Fondu vers le bleu nuit sous le texte ; le bruit évite les bandes visibles
   const veil = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-    uniforms: { uColor: { value: new Color(NIGHT) }, uWide: { value: 1 } },
+    uniforms: { uColor: { value: new Color(NIGHT) }, uWide: { value: 1 }, uText: { value: 0.42 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
     fragmentShader: `
-      varying vec2 vUv; uniform vec3 uColor; uniform float uWide;
+      varying vec2 vUv; uniform vec3 uColor; uniform float uWide; uniform float uText;
       float noise(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; }
       void main(){
-        float side = (1.0 - smoothstep(0.2, 0.62, vUv.x)) * uWide;
-        float top = smoothstep(0.88, 1.0, vUv.y);
-        float a = 1.0 - (1.0 - side) * (1.0 - top);
+        // Fondu long et doux, calé sur le bord droit du texte (uText)
+        float side = pow(1.0 - smoothstep(uText - 0.16, uText + 0.34, vUv.x), 1.15) * uWide;
+        float top = smoothstep(mix(0.72, 0.84, uWide), 1.0, vUv.y);
+        float bottom = (1.0 - smoothstep(0.0, 0.16, vUv.y)) * 0.75;
+        float a = 1.0 - (1.0 - side) * (1.0 - top) * (1.0 - bottom);
         gl_FragColor = vec4(uColor, clamp(a + noise(gl_FragCoord.xy) * 0.03 * step(0.01, a) * step(a, 0.99), 0.0, 1.0));
         #include <colorspace_fragment>
       }`,
@@ -892,6 +894,8 @@ export function startHeroCity(container: HTMLElement, { onFrame, still }: Option
     // Décale le dépôt vers la droite, à côté du texte
     camera.setViewOffset(width, height, wide ? -width * 0.21 : 0, wide ? -height * 0.06 : height * 0.04, width, height);
     veil.material.uniforms.uWide.value = wide ? 1 : 0;
+    // Colonne de texte : conteneur de 1280 px centré, marge de 32 px, environ 500 px de large
+    veil.material.uniforms.uText.value = (Math.max(0, (width - 1280) / 2) + 532) / width;
     update();
   });
   const intersection = new IntersectionObserver(([entry]) => {

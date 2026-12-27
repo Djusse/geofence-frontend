@@ -277,31 +277,31 @@
    ANIMATIONS HERO & NAVIGATION
    ============================================ */
 
-/* ── Landing / marketing — orange #f35704, bleu nuit #061939, blanc cassé #eaeaec ── */
+/* ── Landing / marketing — orange #FF6B00, bleu nuit #0F172A, blanc cassé #eaeaec ── */
 
 .gf-marketing {
   --background: #ffffff;
-  --foreground: #061939;
+  --foreground: #0F172A;
   --card: #ffffff;
-  --card-foreground: #061939;
+  --card-foreground: #0F172A;
   --popover: #ffffff;
-  --popover-foreground: #061939;
-  --primary: #f35704;
+  --popover-foreground: #0F172A;
+  --primary: #FF6B00;
   --primary-foreground: #ffffff;
   --secondary: #ffffff;
-  --secondary-foreground: #061939;
+  --secondary-foreground: #0F172A;
   --muted: #ffffff;
   --muted-foreground: #4a5f7a;
   --accent: #ffffff;
-  --accent-foreground: #061939;
+  --accent-foreground: #0F172A;
   --border: #d4d4d8;
   --input: #d4d4d8;
-  --ring: #f35704;
-  --gf-primary: #f35704;
+  --ring: #FF6B00;
+  --gf-primary: #FF6B00;
   --gf-primary-foreground: #ffffff;
-  --gf-primary-muted: rgba(243, 87, 4, 0.12);
-  --chart-1: #f35704;
-  --chart-2: #061939;
+  --gf-primary-muted: rgba(255, 107, 0, 0.12);
+  --chart-1: #FF6B00;
+  --chart-2: #0F172A;
   --chart-3: #eaeaec;
   --chart-4: #e04e03;
   --chart-5: #4a5f7a;
@@ -314,12 +314,27 @@
   text-wrap: balance;
 }
 
-/* Hero : étapes de l'alerte (règle, alerte, envoi) qui s'enchaînent */
-@keyframes gf-chain-step {
-  from { opacity: 0; transform: translateY(6px); }
+/* Hero : une seule apparition en cascade, puis des pastilles d'état qui respirent.
+   Toujours utilisées derrière `motion-safe:`. */
+@keyframes gf-rise {
+  from { opacity: 0; transform: translateY(18px); }
 }
-@keyframes gf-chain-line {
+@keyframes gf-float {
+  50% { transform: translateY(-4px); }
+}
+@keyframes gf-ping {
+  from { opacity: 0.7; transform: scale(1); }
+  70%, to { opacity: 0; transform: scale(3.2); }
+}
+/* Frise de l'alerte : le rail avance, chaque étape s'allume à son passage */
+@keyframes gf-rail {
   from { transform: scaleX(0); }
+}
+@keyframes gf-step-on {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes gf-step-text {
+  from { opacity: 0.45; }
 }
 
 /* Sections alternées : gris neutre, l'orange reste réservé aux détails */

@@ -40,7 +40,7 @@ function Highlighted({ code }: { code: string }) {
 export function JsonBlock({ code: source }: { code: string }) {
   const code = localizeCode(source);
   return (
-    <pre className="overflow-x-auto rounded-2xl bg-[#061939] p-5 font-mono text-[13px] leading-relaxed text-white/90">
+    <pre className="overflow-x-auto rounded-2xl bg-[#0F172A] p-5 font-mono text-[13px] leading-relaxed text-white/90">
       <Highlighted code={code} />
     </pre>
   );
@@ -75,7 +75,7 @@ export function CodeBlock({ code: source }: { code: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <div className="overflow-hidden rounded-2xl bg-[#061939]">
+    <div className="overflow-hidden rounded-2xl bg-[#0F172A]">
       <div className="flex items-center justify-end border-b border-white/10 px-4 py-2.5">
         <button
           type="button"

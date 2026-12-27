@@ -26,7 +26,7 @@ export function MarketingFooter() {
   ];
 
   return (
-    <footer className="mt-auto bg-[#061939]">
+    <footer className="mt-auto bg-[#0F172A]">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>

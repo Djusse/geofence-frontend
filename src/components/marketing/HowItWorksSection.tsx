@@ -12,8 +12,8 @@ export function HowItWorksSection() {
         <SectionHeader title={howItWorks.title} description={howItWorks.subtitle} />
         <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
           {howItWorks.steps.map((etape) => (
-            <li key={etape.numero} className="border-t border-[#061939]/15 pt-6">
-              <span className="gf-display block text-4xl font-semibold leading-none text-[#f35704]" aria-hidden>
+            <li key={etape.numero} className="border-t border-[#0F172A]/15 pt-6">
+              <span className="gf-display block text-4xl font-semibold leading-none text-[#FF6B00]" aria-hidden>
                 {etape.numero}
               </span>
               <h3 className="gf-display mt-4 text-2xl font-semibold">{etape.titre}</h3>

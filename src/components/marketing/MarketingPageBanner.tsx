@@ -14,7 +14,7 @@ interface MarketingPageBannerProps {
 /** Bandeau bleu nuit qui ouvre chaque page du menu, dans la continuité de l'en-tête. */
 export function MarketingPageBanner({ title, description, children, aside, className }: MarketingPageBannerProps) {
   return (
-    <div className={cn("overflow-hidden bg-[#061939] text-white", className)}>
+    <div className={cn("overflow-hidden bg-[#0F172A] text-white", className)}>
       <div
         className={cn(
           "mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14",

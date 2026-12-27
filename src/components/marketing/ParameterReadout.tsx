@@ -1,6 +1,6 @@
 /** Hérite de la couleur du texte : lisible sur fond clair comme sur fond bleu nuit. */
 const INK = "currentColor";
-const ORANGE = "#f35704";
+const ORANGE = "#FF6B00";
 
 /**
  * Illustration d'un type de paramètre. L'orange marque uniquement la mesure

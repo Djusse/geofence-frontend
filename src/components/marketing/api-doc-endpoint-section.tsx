@@ -47,7 +47,7 @@ export function EndpointListSection({
         <p className="text-muted-foreground mt-2 leading-relaxed">{subtitle}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#061939]/12">
+      <div className="overflow-x-auto rounded-2xl border border-[#0F172A]/12">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-[#eef1f5]">
@@ -81,7 +81,7 @@ export function EndpointListSection({
       </div>
 
       {queryParams && queryParams.length > 0 && (
-        <div className="rounded-2xl border border-[#061939]/12 bg-card p-5 space-y-3">
+        <div className="rounded-2xl border border-[#0F172A]/12 bg-card p-5 space-y-3">
           <p className="text-sm font-semibold">{tr("Paramètres de requête")}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -123,7 +123,7 @@ export function EndpointListSection({
         <ul className="space-y-2">
           {notes.map((note) => (
             <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="w-4 h-4 text-[#f35704] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
               {note}
             </li>
           ))}
