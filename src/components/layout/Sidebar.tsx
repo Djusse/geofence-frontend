@@ -28,7 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { RoleUtilisateur } from "@/types/auth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { ParticulierSidebar } from "./ParticulierSidebar";
@@ -157,9 +157,6 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
   const role = utilisateur?.role ?? RoleUtilisateur.PARTICULIER;
   const navItems = navItemsForRole(role);
 
-  const initials = utilisateur
-    ? `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase()
-    : "?";
 
   const fullName = utilisateur
     ? `${utilisateur.prenom} ${utilisateur.nom}`
@@ -192,15 +189,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 
       {/* User info footer */}
       <div className="flex items-center gap-3 px-4 py-3">
-        <Avatar size="sm">
-          <AvatarFallback
-            className={cn(
-              isParticulier && "bg-[#f35704] text-white font-semibold"
-            )}
-          >
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar utilisateur={utilisateur} size="sm" classeInitiales={cn(isParticulier && "bg-[#f35704] text-white font-semibold")} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{fullName}</p>
           <p className="truncate text-xs text-muted-foreground">

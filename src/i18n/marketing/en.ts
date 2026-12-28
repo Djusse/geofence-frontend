@@ -96,7 +96,7 @@ export const marketingEn: MarketingContent = {
         { name: "Cold room", value: "3.8 °C" },
         { name: "Pump 2", value: "Running" },
       ],
-      roles: ["Individual", "Platform", "Administrator"],
+      roles: ["Individual", "Platform"],
     },
     badge: "Features",
     title: "Key features",
@@ -137,7 +137,7 @@ export const marketingEn: MarketingContent = {
         id: "security",
         titre: "Security & compliance",
         description:
-          "JWT authentication, HTTPS encryption and role-based access (individual, org, admin).",
+          "Each account, individual or platform, only sees its own objects, and every device has its own key.",
       },
     ],
   },
@@ -675,13 +675,15 @@ export const marketingEn: MarketingContent = {
       },
       history: {
         title: "Measurement history",
-        description: "Retrieve raw stored measurements for a parameter over a date range (all types).",
+        description: "Retrieve the measurements received for a parameter, repeated values included, over a date range (all types).",
         endpoint: "GET /v1/objets/{objetId}/mesures",
         auth: "JWT",
         queryParams: [
           { name: "parametreId", type: "UUID", required: true, description: "Target parameter" },
           { name: "dateDebut", type: "ISO 8601", required: true, description: "Start (inclusive)" },
           { name: "dateFin", type: "ISO 8601", required: true, description: "End (inclusive)" },
+          { name: "limite", type: "number", default: "1000", description: "Maximum number of measurements (up to 1000); the most recent ones are kept" },
+          { name: "echantillonnage", type: "boolean", default: "false", description: "true: measurements spread over the whole period, peaks included, to draw a chart" },
         ],
         responseExample: `[\n  {\n    "id": "uuid",\n    "parametreId": "uuid",\n    "valeur": 24.5,\n    "timestamp": "2026-06-09T10:30:00Z",\n    "statut": "ENREGISTREE"\n  }\n]`,
         notes: ["For GPS track as GeoJSON LineString, use GET /v1/objets/{objetId}/historique (Geospatial section)"],
@@ -732,6 +734,8 @@ export const marketingEn: MarketingContent = {
         description: "Manage personal info, preferences, sessions and account deletion.",
         endpoints: [
           { method: "PATCH", path: "/v1/profil", description: "Update first and last name", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/photo", description: "Change your photo (multipart, field file; JPEG, PNG or WebP, 5 MB max)", auth: "JWT" },
+          { method: "DELETE", path: "/v1/profil/photo", description: "Delete your photo", auth: "JWT" },
           { method: "PATCH", path: "/v1/profil/preferences", description: "Language, timezone, notifications, theme", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-mot-de-passe", description: "Change password", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-email", description: "Change email address", auth: "JWT" },

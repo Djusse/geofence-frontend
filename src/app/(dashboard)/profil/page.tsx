@@ -8,6 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AccountDeletionDialog } from "@/components/profile/AccountDeletionDialog";
 import { ProfileIdentity } from "@/components/profile/ProfileIdentity";
+import { ProfilePhoto } from "@/components/profile/ProfilePhoto";
 import { ProfilePreferences } from "@/components/profile/ProfilePreferences";
 import { ProfileSecurity } from "@/components/profile/ProfileSecurity";
 import { Bloc } from "@/components/profile/rows";
@@ -35,10 +36,8 @@ export default function ProfilPage() {
 
   return (
     <Container variant="narrow" className="space-y-8 pb-10">
-      <header className="flex items-center gap-4">
-        <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#061939] text-xl font-semibold text-white">
-          {`${utilisateur.prenom[0] ?? ""}${utilisateur.nom[0] ?? ""}`.toUpperCase()}
-        </span>
+      <header className="flex items-center gap-5">
+        <ProfilePhoto utilisateur={utilisateur} />
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight text-[#061939]">{utilisateur.prenom} {utilisateur.nom}</h1>
           <p className="text-sm text-muted-foreground">{role} · {tr("inscrit en {0}", inscription)}</p>

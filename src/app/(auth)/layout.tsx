@@ -1,6 +1,5 @@
 import { AuthLanguageSwitcher } from "@/components/auth/AuthLanguageSwitcher";
 import { GeofenceLogo } from "@/components/branding/GeofenceLogo";
-import { PlanisphereBackground } from "@/components/marketing/PlanisphereBackground";
 import { GF_AUTH } from "@/lib/auth-ui";
 import { GF_MARKETING } from "@/lib/marketing-theme";
 import { cn } from "@/lib/utils";
@@ -18,10 +17,7 @@ export default function AuthLayout({
         GF_AUTH
       )}
     >
-      <div className="pointer-events-none absolute inset-0 z-0 bg-white" aria-hidden>
-        <div className="gf-auth-orange-tint absolute inset-0" />
-        <PlanisphereBackground variant="auth" />
-      </div>
+      <div className="gf-auth-orange-tint absolute inset-0 z-0" aria-hidden />
 
       <AuthLanguageSwitcher />
 

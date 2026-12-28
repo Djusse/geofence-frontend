@@ -423,7 +423,7 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
   {
     method: "GET",
     path: "/v1/objets/{objetId}/mesures",
-    get summary() { return tr("Historique des mesures (parametreId, dateDebut, dateFin requis ; limite max 1000)"); },
+    get summary() { return tr("Historique des mesures reçues (parametreId, dateDebut, dateFin requis ; limite max 1000 ; echantillonnage=true pour couvrir toute la période)"); },
     auth: "jwt",
     tag: "Mesures",
   },
@@ -497,6 +497,14 @@ export const API_DOC_ENDPOINTS: DocEndpoint[] = [
     tag: "Profil",
     body: '{ "prenom": "Marie", "nom": "Dupont" }',
   },
+  {
+    method: "POST",
+    path: "/v1/profil/photo",
+    get summary() { return tr("Changer sa photo de profil (multipart, champ « file » ; JPEG, PNG ou WebP, 5 Mo max)"); },
+    auth: "jwt",
+    tag: "Profil",
+  },
+  { method: "DELETE", path: "/v1/profil/photo", get summary() { return tr("Supprimer sa photo de profil"); }, auth: "jwt", tag: "Profil" },
   {
     method: "PATCH",
     path: "/v1/profil/preferences",

@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { GeofenceLogoIcon } from "@/components/branding/GeofenceLogo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { Button } from "@/components/ui/button";
 import {
   PARTICULIER_NAV,
@@ -151,9 +151,6 @@ function ParticulierSidebarPanel({
   const app = useAppContent();
   const { utilisateur } = useAuth();
 
-  const initials = utilisateur
-    ? `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase()
-    : "?";
 
   const fullName = utilisateur
     ? `${utilisateur.prenom} ${utilisateur.nom}`
@@ -244,11 +241,7 @@ function ParticulierSidebarPanel({
           collapsed ? "flex justify-center" : "flex items-center gap-3 px-4 py-4"
         )}
       >
-        <Avatar size="sm">
-          <AvatarFallback className="bg-white/15 text-white font-semibold">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar utilisateur={utilisateur} size="sm" classeInitiales="bg-white/15 text-white font-semibold" />
         {!collapsed && (
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">{fullName}</p>

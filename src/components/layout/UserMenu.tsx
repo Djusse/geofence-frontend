@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut, Settings, User } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,8 +25,6 @@ export function UserMenu() {
 
   if (!utilisateur) return null;
 
-  const initials =
-    `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase();
   const fullName = `${utilisateur.prenom} ${utilisateur.nom}`;
 
   const handleLogout = async () => {
@@ -48,13 +46,7 @@ export function UserMenu() {
             />
           }
         >
-          <Avatar size="default">
-            <AvatarFallback
-              className={cn(isParticulier && "bg-[#f35704] text-white font-semibold")}
-            >
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar utilisateur={utilisateur} size="default" classeInitiales={cn(isParticulier && "bg-[#f35704] text-white font-semibold")} />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end" side="bottom" sideOffset={8}>

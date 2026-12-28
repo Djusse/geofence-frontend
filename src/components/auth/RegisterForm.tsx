@@ -3,7 +3,7 @@
 import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2, CheckCircle2, Building2, User } from "lucide-react";
+import { Building2, Check, CheckCircle2, Eye, EyeOff, Loader2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,6 @@ import {
   AUTH_ACCENT_TEXT,
   AUTH_CARD,
   AUTH_CTA,
-  AUTH_HOVER_BORDER,
   AUTH_LINK,
   AUTH_SELECTED,
   AUTH_STEP_ACTIVE,
@@ -156,75 +155,59 @@ function EtapeTypeCompte({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground text-center">{at.subtitle}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => onSelect("particulier")}
-          className={cn(
-            "flex flex-col gap-3 rounded-2xl border-2 p-4 text-left transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 min-h-[44px] touch-manipulation",
-            AUTH_ACCENT_RING,
-            typeCompte === "particulier"
-              ? AUTH_SELECTED
-              : "border-[#eaeaec] bg-white",
-            AUTH_HOVER_BORDER
-          )}
-          aria-pressed={typeCompte === "particulier"}
-        >
-          <div className="flex items-center gap-3">
-            <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", AUTH_ACCENT_BG, AUTH_ACCENT_TEXT)}>
-              <User className="size-5" />
-            </div>
-            <div>
-              <p className="font-semibold text-sm text-neutral-900">
-                {at.particulier.title}
-              </p>
-              <p className="text-xs text-slate-500">{at.particulier.subtitle}</p>
-            </div>
-          </div>
-          <ul className="space-y-1 pl-1 text-xs text-slate-600">
-            {at.particulier.bullets.map((item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 className={cn("size-3 shrink-0", AUTH_ACCENT_TEXT)} aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelect("plateforme")}
-          className={cn(
-            "flex flex-col gap-3 rounded-2xl border-2 p-4 text-left transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 min-h-[44px] touch-manipulation",
-            AUTH_ACCENT_RING,
-            typeCompte === "plateforme"
-              ? AUTH_SELECTED
-              : "border-[#eaeaec] bg-white",
-            AUTH_HOVER_BORDER
-          )}
-          aria-pressed={typeCompte === "plateforme"}
-        >
-          <div className="flex items-center gap-3">
-            <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", AUTH_ACCENT_BG, AUTH_ACCENT_TEXT)}>
-              <Building2 className="size-5" />
-            </div>
-            <div>
-              <p className="font-semibold text-sm text-neutral-900">
-                {at.plateforme.title}
-              </p>
-              <p className="text-xs text-slate-500">{at.plateforme.subtitle}</p>
-            </div>
-          </div>
-          <ul className="space-y-1 pl-1 text-xs text-slate-600">
-            {at.plateforme.bullets.map((item) => (
-              <li key={item} className="flex items-center gap-1.5">
-                <CheckCircle2 className={cn("size-3 shrink-0", AUTH_ACCENT_TEXT)} aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </button>
+        {([["particulier", User], ["plateforme", Building2]] as const).map(([type, Icon]) => {
+          const choisi = typeCompte === type;
+          return (
+            <button
+              key={type}
+              type="button"
+              onClick={() => onSelect(type)}
+              className={cn(
+                "relative flex flex-col gap-3 rounded-2xl border-2 p-4 text-left transition-all",
+                "focus-visible:outline-none focus-visible:ring-2 min-h-[44px] touch-manipulation",
+                AUTH_ACCENT_RING,
+                // Le survol reste gris : l'orange veut dire « choisi ».
+                choisi ? AUTH_SELECTED : "border-[#eaeaec] bg-white hover:border-[#061939]/25"
+              )}
+              aria-pressed={choisi}
+            >
+              <span
+                className={cn(
+                  "absolute top-3 right-3 flex size-5 items-center justify-center rounded-full border-2 transition-all duration-200",
+                  choisi ? "border-[#f35704] bg-[#f35704]" : "border-[#061939]/20 bg-white"
+                )}
+                aria-hidden
+              >
+                {choisi && <Check className="size-3 text-white" strokeWidth={3} />}
+              </span>
+              <div className="flex items-center gap-3 pr-6">
+                <div
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+                    choisi ? "bg-[#f35704] text-white" : "bg-[#f5f5f6] text-[#061939]/45"
+                  )}
+                >
+                  <Icon className="size-5" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-neutral-900">{at[type].title}</p>
+                  <p className="text-xs text-slate-500">{at[type].subtitle}</p>
+                </div>
+              </div>
+              <ul className="space-y-1 pl-1 text-xs text-slate-600">
+                {at[type].bullets.map((item) => (
+                  <li key={item} className="flex items-start gap-1.5">
+                    <Check
+                      className={cn("mt-0.5 size-3 shrink-0", choisi ? AUTH_ACCENT_TEXT : "text-[#061939]/30")}
+                      aria-hidden
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </button>
+          );
+        })}
       </div>
       <p className="text-xs text-muted-foreground text-center">{at.hint}</p>
     </div>

@@ -23,11 +23,6 @@ export interface MesureNumerique {
   valeur: number;
 }
 
-export interface MesureChaine {
-  timestamp: string;
-  valeur: string;
-}
-
 /** Returns the [dateDebut, dateFin] ISO strings for a given period, ending now. */
 export function periodeVersDateRange(periode: PeriodeHistorique): { dateDebut: string; dateFin: string } {
   const now = new Date();
@@ -44,15 +39,21 @@ export function periodeVersDateRange(periode: PeriodeHistorique): { dateDebut: s
   return { dateDebut, dateFin };
 }
 
-/** Maps period to max number of points we want from backend. */
-function periodeLimite(periode: PeriodeHistorique): number {
-  const limits: Record<PeriodeHistorique, number> = {
-    "1h":  60,
-    "24h": 288,
-    "7j":  500,
-    "30j": 720,
-  };
-  return limits[periode];
+/** Points d'un graphique ou d'une carte : au-delà, le serveur échantillonne toute la période en gardant les pics. */
+const POINTS_GRAPHIQUE = 600;
+/** Lignes de la liste des valeurs reçues ; l'export donne la totalité. */
+const VALEURS_RECENTES = 200;
+
+async function lister(
+  objetId: string,
+  parametreId: string,
+  periode: PeriodeHistorique,
+  options: { limite: number; echantillonnage?: boolean },
+): Promise<MesureApi[]> {
+  const { data } = await apiClient.get<MesureApi[]>(`/objets/${objetId}/mesures`, {
+    params: { parametreId, ...periodeVersDateRange(periode), ...options },
+  });
+  return data.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 }
 
 const measurementsService = {
@@ -63,79 +64,14 @@ const measurementsService = {
     return data;
   },
 
-  /**
-   * Fetch numeric measurement history for one parameter.
-   * Returns points sorted oldest → newest.
-   */
-  async listerMesuresNumeriques(
-    objetId: string,
-    parametreId: string,
-    periode: PeriodeHistorique
-  ): Promise<MesureNumerique[]> {
-    const { dateDebut, dateFin } = periodeVersDateRange(periode);
-    const limite = periodeLimite(periode);
-
-    const { data } = await apiClient.get<MesureApi[]>(
-      `/objets/${objetId}/mesures`,
-      {
-        params: { parametreId, dateDebut, dateFin, limite },
-      }
-    );
-
-    return data
-      .map((m) => ({
-        timestamp: m.timestamp,
-        valeur: typeof m.valeur === "number" ? m.valeur : parseFloat(String(m.valeur)),
-      }))
-      .filter((m) => !isNaN(m.valeur))
-      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  /** Les valeurs les plus récentes de la période, toutes, même répétées ; la plus ancienne d'abord. */
+  valeursRecentes(objetId: string, parametreId: string, periode: PeriodeHistorique): Promise<MesureApi[]> {
+    return lister(objetId, parametreId, periode, { limite: VALEURS_RECENTES });
   },
 
-  /**
-   * Fetch string measurement history for one parameter.
-   */
-  async listerMesuresChaine(
-    objetId: string,
-    parametreId: string,
-    periode: PeriodeHistorique
-  ): Promise<MesureChaine[]> {
-    const { dateDebut, dateFin } = periodeVersDateRange(periode);
-    const limite = periodeLimite(periode);
-
-    const { data } = await apiClient.get<MesureApi[]>(
-      `/objets/${objetId}/mesures`,
-      {
-        params: { parametreId, dateDebut, dateFin, limite },
-      }
-    );
-
-    return data
-      .map((m) => ({
-        timestamp: m.timestamp,
-        valeur: String(m.valeur ?? ""),
-      }))
-      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-  },
-
-  /**
-   * Fetch geospatial measurement history (returns raw measures for map rendering).
-   */
-  async listerMesuresGeospatiales(
-    objetId: string,
-    parametreId: string,
-    periode: PeriodeHistorique
-  ): Promise<MesureApi[]> {
-    const { dateDebut, dateFin } = periodeVersDateRange(periode);
-    const limite = periodeLimite(periode);
-
-    const { data } = await apiClient.get<MesureApi[]>(
-      `/objets/${objetId}/mesures`,
-      {
-        params: { parametreId, dateDebut, dateFin, limite },
-      }
-    );
-
-    return data.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  /** Points répartis sur toute la période, pour tracer une courbe ou un trajet. */
+  pointsDeLaPeriode(objetId: string, parametreId: string, periode: PeriodeHistorique): Promise<MesureApi[]> {
+    return lister(objetId, parametreId, periode, { limite: POINTS_GRAPHIQUE, echantillonnage: true });
   },
 };
 

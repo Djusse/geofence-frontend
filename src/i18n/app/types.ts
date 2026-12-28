@@ -288,10 +288,6 @@ export interface AppContent {
       max: string;
       avg: string;
       points: (count: number) => string;
-      timestamp: string;
-      value: string;
-      status: string;
-      compliant: string;
       thresholdCritical: string;
       thresholdWarning: string;
       loading: string;

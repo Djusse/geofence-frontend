@@ -96,7 +96,7 @@ export const marketingFr: MarketingContent = {
         { name: "Chambre froide", value: "3,8 °C" },
         { name: "Pompe 2", value: "En marche" },
       ],
-      roles: ["Particulier", "Plateforme", "Administrateur"],
+      roles: ["Particulier", "Plateforme"],
     },
     badge: "Fonctionnalités",
     title: "Fonctionnalités clés",
@@ -137,7 +137,7 @@ export const marketingFr: MarketingContent = {
         id: "security",
         titre: "Sécurité & conformité",
         description:
-          "Authentification JWT, chiffrement HTTPS et contrôle d'accès par rôle (particulier, org., admin).",
+          "Chaque compte, particulier ou plateforme, n'accède qu'à ses propres objets, et chaque appareil a sa clé.",
       },
     ],
   },
@@ -716,13 +716,15 @@ export const marketingFr: MarketingContent = {
       },
       history: {
         title: "Historique des mesures",
-        description: "Récupérez les mesures brutes enregistrées pour un paramètre sur une plage de dates (tous types : numérique, chaîne, géospatial).",
+        description: "Récupérez les mesures reçues pour un paramètre, valeurs répétées comprises, sur une plage de dates (tous types : numérique, chaîne, géospatial).",
         endpoint: "GET /v1/objets/{objetId}/mesures",
         auth: "JWT",
         queryParams: [
           { name: "parametreId", type: "UUID", required: true, description: "Paramètre cible" },
           { name: "dateDebut", type: "ISO 8601", required: true, description: "Début inclus" },
           { name: "dateFin", type: "ISO 8601", required: true, description: "Fin inclus" },
+          { name: "limite", type: "number", default: "1000", description: "Nombre maximal de mesures (1000 au plus) ; les plus récentes sont gardées" },
+          { name: "echantillonnage", type: "boolean", default: "false", description: "true : mesures réparties sur toute la période, pics compris, pour tracer une courbe" },
         ],
         responseExample: `[
   {
@@ -810,6 +812,8 @@ export const marketingFr: MarketingContent = {
         description: "Gérez les informations personnelles, préférences, sessions et la suppression de compte.",
         endpoints: [
           { method: "PATCH", path: "/v1/profil", description: "Mettre à jour prénom et nom", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/photo", description: "Changer sa photo (multipart, champ file ; JPEG, PNG ou WebP, 5 Mo max)", auth: "JWT" },
+          { method: "DELETE", path: "/v1/profil/photo", description: "Supprimer sa photo", auth: "JWT" },
           { method: "PATCH", path: "/v1/profil/preferences", description: "Langue, fuseau, notifications, thème", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-mot-de-passe", description: "Changer le mot de passe (motDePasseActuel requis)", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-email", description: "Changer l'adresse email", auth: "JWT" },

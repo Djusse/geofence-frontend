@@ -71,6 +71,20 @@ const profileService = {
     return data;
   },
 
+  async changerPhoto(photo: Blob): Promise<Utilisateur> {
+    const formulaire = new FormData();
+    formulaire.append("file", photo, "photo.jpg");
+    const { data } = await apiClient.post<Utilisateur>("/profil/photo", formulaire, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  },
+
+  async supprimerPhoto(): Promise<Utilisateur> {
+    const { data } = await apiClient.delete<Utilisateur>("/profil/photo");
+    return data;
+  },
+
   async changerEmail(requete: RequeteChangementEmail): Promise<void> {
     await apiClient.post("/profil/changer-email", requete);
   },

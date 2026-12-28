@@ -27,15 +27,10 @@ import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
 import type { Parametre } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
-import { useI18n } from "@/contexts/I18nProvider";
-import { toIntlLocale } from "@/lib/locale-format";
 import measurementsService from "@/lib/measurements-service";
 import objectsService from "@/lib/objects-service";
-import type {
-  MesureNumerique,
-  MesureChaine,
-  MesureApi,
-} from "@/lib/measurements-service";
+import type { MesureApi, MesureNumerique } from "@/lib/measurements-service";
+import { ReceivedValuesTable } from "./ReceivedValuesTable";
 
 export type PeriodeHistorique = "1h" | "24h" | "7j" | "30j";
 
@@ -47,8 +42,6 @@ export function MeasurementHistoryPanel({
   parametreInitial?: string;
 }) {
   const mh = useAppContent().objects.measurementHistory;
-  const { locale } = useI18n();
-  const intl = toIntlLocale(locale);
   const parametres = object.parametres ?? [];
 
   // Choix explicite s'il existe encore, sinon premier paramètre : couvre aussi
@@ -63,8 +56,8 @@ export function MeasurementHistoryPanel({
   const [mesuresNumeriques, setMesuresNumeriques] = useState<MesureNumerique[]>(
     [],
   );
-  const [mesuresChaine, setMesuresChaine] = useState<MesureChaine[]>([]);
   const [mesuresGeo, setMesuresGeo] = useState<MesureApi[]>([]);
+  const [recentes, setRecentes] = useState<MesureApi[]>([]);
 
   // Full parameter (with complete rule details) fetched from API
   const [fullParam, setFullParam] = useState<Parametre | null>(null);
@@ -98,36 +91,17 @@ export function MeasurementHistoryPanel({
     async function fetchMeasurements(): Promise<() => void> {
       // Normalize the type to support both backend values (NUMERIC, STRING) and
       // frontend enum values (NUMERIQUE, CHAINE) to avoid silent data-load failures.
-      switch ((selectedType as string).toUpperCase()) {
-        case "NUMERIQUE":
-        case "NUMERIC": {
-          const data = await measurementsService.listerMesuresNumeriques(
-            object.id,
-            selectedParamId,
-            periode,
-          );
-          return () => setMesuresNumeriques(data);
-        }
-        case "CHAINE":
-        case "STRING": {
-          const data = await measurementsService.listerMesuresChaine(
-            object.id,
-            selectedParamId,
-            periode,
-          );
-          return () => setMesuresChaine(data);
-        }
-        case "GEOSPATIAL": {
-          const data = await measurementsService.listerMesuresGeospatiales(
-            object.id,
-            selectedParamId,
-            periode,
-          );
-          return () => setMesuresGeo(data);
-        }
-        default:
-          return () => {};
-      }
+      const type = (selectedType as string).toUpperCase();
+      const trace = type.startsWith("NUMERI") || type === "GEOSPATIAL";
+      const [valeurs, points] = await Promise.all([
+        measurementsService.valeursRecentes(object.id, selectedParamId, periode),
+        trace ? measurementsService.pointsDeLaPeriode(object.id, selectedParamId, periode) : [],
+      ]);
+      return () => {
+        setRecentes(valeurs);
+        if (type === "GEOSPATIAL") setMesuresGeo(points);
+        else setMesuresNumeriques(points.map((m) => ({ timestamp: m.timestamp, valeur: Number(m.valeur) })));
+      };
     }
 
     fetchMeasurements()
@@ -474,78 +448,28 @@ export function MeasurementHistoryPanel({
               />
             )}
 
-          {/* String table */}
-          {!isLoading &&
-            !error &&
-            selectedParam?.type === TypeParametre.CHAINE && (
-              <>
-                {mesuresChaine.length === 0 ? (
-                  <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
-                    <Activity className="size-8 opacity-30" />
-                    <p className="text-sm">
-                      {mh.noData ?? tr("Aucune mesure sur cette période.")}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-lg border overflow-hidden">
-                    <table className="w-full text-sm text-left">
-                      <thead className="bg-muted text-muted-foreground text-xs uppercase">
-                        <tr>
-                          <th className="p-3">{mh.timestamp}</th>
-                          <th className="p-3">{mh.value}</th>
-                          <th className="p-3">{mh.status}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {mesuresChaine
-                          .slice(-20)
-                          .reverse()
-                          .map((m, i) => {
-                            const triggerValues =
-                              fullParam?.type === TypeParametre.CHAINE &&
-                              fullParam.configuration?.valeursDeclenchantes
-                                ? fullParam.configuration.valeursDeclenchantes
-                                : [];
-                            // Match exact value OR substring (e.g. 'en_marche_surchauffe' contains 'surchauffe')
-                            const isAlert =
-                              triggerValues.length > 0 &&
-                              triggerValues.some(
-                                (v: string) => m.valeur === v || m.valeur.includes(v)
-                              );
-                            return (
-                              <tr key={i}>
-                                <td className="p-3 text-xs text-muted-foreground">
-                                  {new Date(m.timestamp).toLocaleString(intl)}
-                                </td>
-                                <td className="p-3 font-semibold text-xs font-mono">
-                                  {m.valeur}
-                                </td>
-                                <td className="p-3">
-                                  {isAlert ? (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] bg-destructive/10 text-destructive border-destructive/20"
-                                    >
-                                      {tr("Alerte")}
-                                    </Badge>
-                                  ) : (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] bg-[#f35704]/10 text-[#e04e03] border-[#f35704]/20"
-                                    >
-                                      {mh.compliant}
-                                    </Badge>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </>
-            )}
+          {!isLoading && !error && selectedParam?.type === TypeParametre.CHAINE && recentes.length === 0 && (
+            <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
+              <Activity className="size-8 opacity-30" />
+              <p className="text-sm">{mh.noData ?? tr("Aucune mesure sur cette période.")}</p>
+            </div>
+          )}
+
+          {/* Chaque valeur reçue, y compris les répétitions qu'une courbe ne montre pas */}
+          {!isLoading && !error && recentes.length > 0 && (
+            <div className={selectedParam?.type === TypeParametre.CHAINE ? undefined : "mt-6"}>
+              <ReceivedValuesTable
+                key={requestKey}
+                mesures={recentes}
+                unite={selectedParam && "unite" in selectedParam ? selectedParam.unite : undefined}
+                valeursAlerte={
+                  selectedParam?.type === TypeParametre.CHAINE
+                    ? (fullParam?.type === TypeParametre.CHAINE && fullParam.configuration?.valeursDeclenchantes) || []
+                    : undefined
+                }
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
