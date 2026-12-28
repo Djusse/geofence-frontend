@@ -317,6 +317,7 @@ export function libelleEtat(valeur: string): string {
     case "PLEINE": return tr("Pleine");
     case "FAIBLE": return tr("Faible");
     case "WIFI": return tr("Wi-Fi");
+    case "MOBILE": return tr("Réseau mobile");
     case "MOBILE_4G": return "4G";
     case "MOBILE_3G": return "3G";
     case "HORS_LIGNE": return tr("Hors ligne");

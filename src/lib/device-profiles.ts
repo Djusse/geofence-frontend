@@ -66,6 +66,7 @@ export const MOBILE_APP_SENSORS: readonly DeviceSensorDefinition[] = [
     get label() { return tr("État de charge"); },
     type: TypeParametre.CHAINE,
     icon: "battery-half",
+    // Mêmes mots que `BatteryStateValue` dans l'application mobile
     valeursPossibles: ["EN_CHARGE", "SUR_BATTERIE", "PLEINE", "FAIBLE"],
   },
   {
@@ -73,7 +74,9 @@ export const MOBILE_APP_SENSORS: readonly DeviceSensorDefinition[] = [
     get label() { return tr("Type de connexion"); },
     type: TypeParametre.CHAINE,
     icon: "wifi",
-    valeursPossibles: ["WIFI", "MOBILE_4G", "MOBILE_3G", "HORS_LIGNE"],
+    // Mêmes mots que `NetworkTypeValue` dans l'application mobile. Pas de « hors ligne » :
+    // un téléphone sans connexion ne peut rien envoyer. Il ne connaît pas non plus la 3G ou la 4G.
+    valeursPossibles: ["WIFI", "MOBILE"],
   },
 ];
 

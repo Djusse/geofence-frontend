@@ -829,6 +829,7 @@ export const EN: Record<string, string> = {
   "Réponse retournée (201 Created)": "Response returned (201 Created)",
   "Requête": "Request",
   "Requête invalide (corps ou paramètres)": "Invalid request (body or parameters)",
+  "Réseau mobile": "Mobile network",
   "Résolu": "Resolved",
   "Ressource introuvable": "Resource not found",
   "Ressource introuvable.": "Resource not found.",
