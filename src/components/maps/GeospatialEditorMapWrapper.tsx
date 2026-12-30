@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import type { GeospatialEditMode } from "./GeospatialEditorMap";
@@ -15,7 +16,7 @@ const MapComponent = dynamic(
         style={{ height: 320 }}
       >
         <Loader2 className="size-6 animate-spin text-primary" />
-        <span className="text-xs font-medium">Chargement de la carte…</span>
+        <span className="text-xs font-medium">{tr("Chargement de la carte…")}</span>
       </div>
     ),
   }
@@ -28,11 +29,10 @@ interface GeospatialEditorMapWrapperProps {
   polygonePoints?: LatLng[];
   trajetPoints?: LatLng[];
   onMapClick?: (point: LatLng) => void;
+  onMovePoint?: (index: number, point: LatLng) => void;
   hauteur?: number;
 }
 
 export function GeospatialEditorMapWrapper(props: GeospatialEditorMapWrapperProps) {
   return <MapComponent {...props} />;
 }
-
-export default GeospatialEditorMapWrapper;

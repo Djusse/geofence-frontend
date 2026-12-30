@@ -116,10 +116,6 @@ const alertsService = {
     await apiClient.post(`/alertes/${alerteId}/marquer-lue`);
   },
 
-  async marquerNonLue(alerteId: string): Promise<void> {
-    await apiClient.post(`/alertes/${alerteId}/marquer-non-lue`);
-  },
-
   async marquerToutesLues(): Promise<void> {
     await apiClient.post("/alertes/marquer-toutes-lues");
   },

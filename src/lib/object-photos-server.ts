@@ -25,11 +25,6 @@ export function writePhotosManifest(manifest: ObjectPhotosManifest): void {
   fs.writeFileSync(MANIFEST_FILE, `${JSON.stringify(manifest, null, 2)}\n`, "utf-8");
 }
 
-export function getPhotosForObject(objectId: string): ObjectPhoto[] {
-  const manifest = readPhotosManifest();
-  return (manifest[objectId] ?? []).sort((a, b) => a.order - b.order);
-}
-
 export function addPhotosToObject(
   objectId: string,
   entries: Omit<ObjectPhoto, "objectId">[]

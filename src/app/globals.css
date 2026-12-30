@@ -47,7 +47,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* ── Geofence semantic colour tokens ─────────────────────────────────── */
+  /* ── Yowfencer semantic colour tokens ─────────────────────────────────── */
   --color-gf-primary: var(--gf-primary);
   --color-gf-primary-foreground: var(--gf-primary-foreground);
   --color-gf-primary-muted: var(--gf-primary-muted);
@@ -64,7 +64,7 @@
   --color-gf-danger-foreground: var(--gf-danger-foreground);
   --color-gf-danger-muted: var(--gf-danger-muted);
 
-  /* ── Geofence spacing scale ───────────────────────────────────────────── */
+  /* ── Yowfencer spacing scale ───────────────────────────────────────────── */
   --spacing-gf-xs: var(--gf-spacing-xs);
   --spacing-gf-sm: var(--gf-spacing-sm);
   --spacing-gf-md: var(--gf-spacing-md);
@@ -72,7 +72,7 @@
   --spacing-gf-xl: var(--gf-spacing-xl);
   --spacing-gf-2xl: var(--gf-spacing-2xl);
 
-  /* ── Geofence border-radius scale ────────────────────────────────────── */
+  /* ── Yowfencer border-radius scale ────────────────────────────────────── */
   --radius-gf-sm: var(--gf-radius-sm);
   --radius-gf-md: var(--gf-radius-md);
   --radius-gf-lg: var(--gf-radius-lg);
@@ -113,7 +113,7 @@
   --sidebar-border: oklch(0.905 0.025 262);
   --sidebar-ring: oklch(0.546 0.215 262.88);
 
-  /* ── Geofence brand palette — light mode ─────────────────────────────── */
+  /* ── Yowfencer brand palette — light mode ─────────────────────────────── */
 
   /* Primary — blue */
   --gf-primary: oklch(0.546 0.215 262.88);          /* #2563eb  blue-600  */
@@ -135,7 +135,7 @@
   --gf-danger-foreground: oklch(0.985 0 0);
   --gf-danger-muted: oklch(0.94 0.06 27.325);        /* red-100            */
 
-  /* ── Geofence spacing scale ───────────────────────────────────────────── */
+  /* ── Yowfencer spacing scale ───────────────────────────────────────────── */
   --gf-spacing-xs:  0.25rem;   /*  4px */
   --gf-spacing-sm:  0.5rem;    /*  8px */
   --gf-spacing-md:  1rem;      /* 16px */
@@ -143,7 +143,7 @@
   --gf-spacing-xl:  2rem;      /* 32px */
   --gf-spacing-2xl: 3rem;      /* 48px */
 
-  /* ── Geofence border-radius scale ────────────────────────────────────── */
+  /* ── Yowfencer border-radius scale ────────────────────────────────────── */
   --gf-radius-sm:   0.25rem;   /*  4px */
   --gf-radius-md:   0.5rem;    /*  8px */
   --gf-radius-lg:   0.75rem;   /* 12px */
@@ -183,7 +183,7 @@
   --sidebar-border: oklch(0.96 0.02 262 / 12%);
   --sidebar-ring: oklch(0.623 0.214 262.88);
 
-  /* ── Geofence brand palette — dark mode ──────────────────────────────── */
+  /* ── Yowfencer brand palette — dark mode ──────────────────────────────── */
 
   /* Primary — blue (slightly lighter for dark bg) */
   --gf-primary: oklch(0.623 0.214 262.88);           /* blue-500            */
@@ -221,45 +221,6 @@
 /* ── Phase 9 : mobile & touch optimizations ─────────────────────────────── */
 
 @layer utilities {
-  /** Marketing hero — mesh gradient background */
-  .gf-hero-mesh {
-    background:
-      radial-gradient(ellipse 80% 60% at 20% -10%, oklch(0.72 0.16 262.88 / 0.35), transparent),
-      radial-gradient(ellipse 60% 50% at 85% 10%, oklch(0.58 0.2 262.88 / 0.2), transparent),
-      radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.85 0.08 262.88 / 0.25), transparent),
-      var(--background);
-  }
-
-  .dark .gf-hero-mesh {
-    background:
-      radial-gradient(ellipse 80% 60% at 20% -10%, oklch(0.42 0.14 262.88 / 0.45), transparent),
-      radial-gradient(ellipse 60% 50% at 85% 10%, oklch(0.35 0.12 262.88 / 0.35), transparent),
-      radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.28 0.08 262.88 / 0.4), transparent),
-      var(--background);
-  }
-
-  .gf-text-gradient {
-    background: linear-gradient(
-      135deg,
-      oklch(0.42 0.18 262.88) 0%,
-      oklch(0.546 0.215 262.88) 45%,
-      oklch(0.65 0.18 240) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .dark .gf-text-gradient {
-    background: linear-gradient(
-      135deg,
-      oklch(0.75 0.14 262.88) 0%,
-      oklch(0.85 0.1 240) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 
   /** Minimum 44px touch targets (WCAG 2.5.5) */
   .gf-touch-target {
@@ -272,18 +233,6 @@
     font-size: 16px; /* évite le zoom auto sur iOS */
   }
 
-  .font-impact {
-    font-family:
-      Impact,
-      Haettenschweiler,
-      "Franklin Gothic Bold",
-      Charcoal,
-      var(--font-hero-fallback),
-      "Arial Black",
-      sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-  }
 
   /** Horizontal scroll for tables on small screens */
   .gf-table-scroll {
@@ -311,10 +260,6 @@
 
 /* ── Phase 11 : RTL layout support ──────────────────────────────────────── */
 
-[dir="rtl"] .rtl-flip {
-  transform: scaleX(-1);
-}
-
 [dir="rtl"] .gf-table-scroll {
   direction: rtl;
 }
@@ -332,166 +277,78 @@
    ANIMATIONS HERO & NAVIGATION
    ============================================ */
 
-@keyframes gradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(20px, -20px); }
-}
-
-@keyframes float-delayed {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(-20px, 20px); }
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.8; }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-gradient {
-  background-size: 400% 400%;
-  animation: gradient 15s ease infinite;
-}
-
-.animate-float {
-  animation: float 20s ease-in-out infinite;
-}
-
-.animate-float-delayed {
-  animation: float-delayed 25s ease-in-out infinite;
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 3s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 20s linear infinite;
-}
-
-.gf-text-gradient-animated {
-  background: linear-gradient(-45deg, #667eea, #764ba2, #0ea5e9, #2563eb);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient 8s ease infinite;
-}
-
-.glow-text {
-  text-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
-}
-
-/* ── Landing / marketing — orange #f35704, bleu nuit #061939, blanc cassé #eaeaec ── */
+/* ── Landing / marketing — orange #FF6B00, bleu nuit #0F172A, blanc cassé #eaeaec ── */
 
 .gf-marketing {
   --background: #ffffff;
-  --foreground: #061939;
+  --foreground: #0F172A;
   --card: #ffffff;
-  --card-foreground: #061939;
+  --card-foreground: #0F172A;
   --popover: #ffffff;
-  --popover-foreground: #061939;
-  --primary: #f35704;
+  --popover-foreground: #0F172A;
+  --primary: #FF6B00;
   --primary-foreground: #ffffff;
   --secondary: #ffffff;
-  --secondary-foreground: #061939;
+  --secondary-foreground: #0F172A;
   --muted: #ffffff;
   --muted-foreground: #4a5f7a;
   --accent: #ffffff;
-  --accent-foreground: #061939;
+  --accent-foreground: #0F172A;
   --border: #d4d4d8;
   --input: #d4d4d8;
-  --ring: #f35704;
-  --gf-primary: #f35704;
+  --ring: #FF6B00;
+  --gf-primary: #FF6B00;
   --gf-primary-foreground: #ffffff;
-  --gf-primary-muted: rgba(243, 87, 4, 0.12);
-  --chart-1: #f35704;
-  --chart-2: #061939;
+  --gf-primary-muted: rgba(255, 107, 0, 0.12);
+  --chart-1: #FF6B00;
+  --chart-2: #0F172A;
   --chart-3: #eaeaec;
   --chart-4: #e04e03;
   --chart-5: #4a5f7a;
   color-scheme: light;
 }
 
-.gf-marketing .gf-hero-mesh {
-  background:
-    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(243, 87, 4, 0.12), transparent),
-    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(6, 25, 57, 0.08), transparent),
-    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(234, 234, 236, 0.6), transparent),
-    #ffffff;
+.gf-marketing .gf-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.gf-marketing .gf-text-gradient {
-  background: linear-gradient(135deg, #061939 0%, #f35704 55%, #e04e03 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Hero : une seule apparition en cascade, puis des pastilles d'état qui respirent.
+   Toujours utilisées derrière `motion-safe:`. */
+@keyframes gf-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes gf-float {
+  50% { transform: translateY(-4px); }
+}
+@keyframes gf-ping {
+  from { opacity: 0.7; transform: scale(1); }
+  70%, to { opacity: 0; transform: scale(3.2); }
+}
+/* Frise de l'alerte : le rail avance, chaque étape s'allume à son passage */
+@keyframes gf-rail {
+  from { transform: scaleX(0); }
+}
+@keyframes gf-step-on {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes gf-step-text {
+  from { opacity: 0.45; }
 }
 
-@keyframes hero-gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.gf-marketing .gf-text-gradient-animated {
-  background: linear-gradient(-45deg, #061939, #0d2a52, #f35704, #e04e03);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient 8s ease infinite;
-}
-
-.gf-marketing .glow-text {
-  text-shadow: 0 0 20px rgba(243, 87, 4, 0.35);
-}
-
+/* Sections alternées : gris neutre, l'orange reste réservé aux détails */
 .gf-marketing-section-alt {
-  background-color: #ffffff;
-  background-image: linear-gradient(180deg, #ffffff 0%, rgba(234, 234, 236, 0.22) 100%);
+  background-color: #f6f7f9;
 }
 
-.gf-marketing-section-white {
-  background-color: #ffffff;
-}
-
-/* ── Pages auth — fond planisphère + touches orange ─────────────────── */
+/* ── Pages auth — touches orange ─────────────────── */
 
 .gf-auth-orange-tint {
   background:
     radial-gradient(ellipse 40% 36% at 92% 8%, rgba(243, 87, 4, 0.1), transparent 72%),
     radial-gradient(ellipse 36% 32% at 8% 92%, rgba(243, 87, 4, 0.08), transparent 70%);
   pointer-events: none;
-}
-
-/* Pictogramme Geofence — masque monochrome + couleur brand exacte */
-.gf-logo-tint {
-  display: block;
-  -webkit-mask-image: url(/logo-mono.svg);
-  mask-image: url(/logo-mono.svg);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-
-.gf-logo-tint--night {
-  background-color: #061939;
-}
-
-.gf-logo-tint--orange {
-  background-color: #f35704;
 }
 
 /* ── Espace particulier — charte marketing (orange #f35704 / bleu nuit #061939) ── */
@@ -721,20 +578,6 @@
   border-color: rgb(243 87 4 / 0.18);
 }
 
-.gf-app-plateforme .gf-view-toggle {
-  border-radius: 9999px;
-  border-color: #eaeaec;
-  background-color: #f7f7f9;
-}
-
-.gf-app-plateforme .gf-view-toggle button.rounded-md {
-  border-radius: 9999px;
-}
-
-.gf-app-plateforme .border-l-blue-500 {
-  border-left-color: #f35704;
-}
-
 .gf-app-plateforme [data-slot="separator"] {
   background-color: #eaeaec;
 }
@@ -860,20 +703,6 @@
   border-color: rgb(243 87 4 / 0.18);
 }
 
-.gf-app-particulier .gf-view-toggle {
-  border-radius: 9999px;
-  border-color: #eaeaec;
-  background-color: #f7f7f9;
-}
-
-.gf-app-particulier .gf-view-toggle button.rounded-md {
-  border-radius: 9999px;
-}
-
-.gf-app-particulier .border-l-blue-500 {
-  border-left-color: #f35704;
-}
-
 .gf-app-particulier [data-slot="separator"] {
   background-color: #eaeaec;
 }
@@ -944,17 +773,6 @@
 .gf-plateforme-main-shell {
   position: relative;
   z-index: 10;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-gradient,
-  .animate-float,
-  .animate-float-delayed,
-  .animate-pulse-slow,
-  .animate-spin-slow,
-  .gf-text-gradient-animated {
-    animation: none !important;
-  }
 }
 
 /* ── Scroll-reveal : géré via styles inline dans RevealSection.tsx ─────── */

@@ -29,10 +29,6 @@ import { toIntlLocale } from "@/lib/locale-format";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 // ---------------------------------------------------------------------------
-// Status filter pill component
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
@@ -55,12 +51,9 @@ export function ObjectList() {
     total,
     updateFilters,
     resetFilters,
-    updateExistingObject,
-    deleteObject,
     loadObjects,
     persistObject,
     removeObjectFromApi,
-    isLoading,
   } = useObjects();
 
   const { verifier } = useSubscription();
@@ -142,6 +135,8 @@ export function ObjectList() {
 
   const activeFilter = filters.status ?? "";
   const neutral = isParticulier;
+  // Avec quelques objets, tout est visible d'un coup d'œil : ni compteurs ni filtres.
+  const simple = isParticulier && total <= 4 && !filters.search && !filters.status;
 
   const pillActive = neutral
     ? "bg-slate-900 text-white border-slate-900"
@@ -217,6 +212,7 @@ export function ObjectList() {
         )}
       </div>
 
+      {!simple && <>
       {/* ---- Stats row ---- */}
       <div className="flex flex-wrap gap-2">
         {neutral ? (
@@ -326,6 +322,8 @@ export function ObjectList() {
         </div>
       </div>
 
+      </>}
+
       {/* ---- Objects grid / list ---- */}
       {filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center gf-empty-state rounded-xl border border-dashed">
@@ -415,9 +413,6 @@ export function ObjectList() {
                 <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">
                   {o.table.lastMeasurement}
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">
-                  {o.table.parameters}
-                </th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -482,9 +477,6 @@ export function ObjectList() {
                         })
                       : app.common.never}
                   </td>
-                  <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground text-xs">
-                    {o.parametersCount(obj.parametres?.length ?? 0)}
-                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
@@ -547,5 +539,3 @@ export function ObjectList() {
     </div>
   );
 }
-
-export default ObjectList;

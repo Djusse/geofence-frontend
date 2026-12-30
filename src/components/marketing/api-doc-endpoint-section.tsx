@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { CheckCircle2 } from "lucide-react";
 
 import { JsonBlock, MethodBadge } from "@/components/marketing/api-doc-ui";
@@ -8,7 +9,7 @@ export interface ApiDocEndpointRow {
   method: string;
   path: string;
   description: string;
-  auth: string;
+  auth?: string;
 }
 
 export interface ApiDocFieldRow {
@@ -42,31 +43,31 @@ export function EndpointListSection({
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+        <h2 className="gf-display text-3xl font-semibold">{title}</h2>
         <p className="text-muted-foreground mt-2 leading-relaxed">{subtitle}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border/50">
+      <div className="overflow-x-auto rounded-2xl border border-[#0F172A]/12">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/50">
+            <tr className="border-b bg-[#eef1f5]">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-24">
-                Méthode
+                {tr("Méthode")}
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">
                 Endpoint
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground">
-                Description
+                {tr("Description")}
               </th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide text-muted-foreground w-36">
-                Auth
+                {tr("Auth")}
               </th>
             </tr>
           </thead>
           <tbody>
             {endpoints.map((row) => (
-              <tr key={`${row.method}-${row.path}`} className="border-b last:border-0 hover:bg-muted/20">
+              <tr key={`${row.method}-${row.path}`} className="border-b last:border-0 hover:bg-[#f6f7f9]">
                 <td className="p-3">
                   <MethodBadge method={row.method} />
                 </td>
@@ -80,15 +81,15 @@ export function EndpointListSection({
       </div>
 
       {queryParams && queryParams.length > 0 && (
-        <div className="rounded-xl border border-border/50 bg-card p-5 space-y-3">
-          <p className="text-sm font-semibold">Paramètres de requête</p>
+        <div className="rounded-2xl border border-[#0F172A]/12 bg-card p-5 space-y-3">
+          <p className="text-sm font-semibold">{tr("Paramètres de requête")}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">Nom</th>
-                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">Type</th>
-                  <th className="text-left py-2 text-xs text-muted-foreground">Description</th>
+                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">{tr("Nom")}</th>
+                  <th className="text-left py-2 pr-3 text-xs text-muted-foreground">{tr("Type")}</th>
+                  <th className="text-left py-2 text-xs text-muted-foreground">{tr("Description")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,7 +98,7 @@ export function EndpointListSection({
                     <td className="py-2 pr-3 font-mono text-xs">{param.name}</td>
                     <td className="py-2 pr-3 text-xs text-muted-foreground">
                       {param.type}
-                      {param.default ? ` (déf. ${param.default})` : ""}
+                      {param.default ? tr(" (déf. {0})", param.default) : ""}
                       {param.optional ? " · optionnel" : param.required ? " · requis" : ""}
                     </td>
                     <td className="py-2 text-xs text-muted-foreground">{param.description}</td>
@@ -112,7 +113,7 @@ export function EndpointListSection({
       {exampleBody && (
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {exampleLabel ?? "Exemple de corps JSON"}
+            {exampleLabel ?? tr("Exemple de corps JSON")}
           </p>
           <JsonBlock code={exampleBody} />
         </div>
@@ -122,79 +123,7 @@ export function EndpointListSection({
         <ul className="space-y-2">
           {notes.map((note) => (
             <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
-              {note}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-interface SimpleDocSectionProps {
-  title: string;
-  subtitle: string;
-  endpoint: string;
-  method?: string;
-  auth?: string;
-  requestBody?: string;
-  responseBody?: string;
-  notes?: string[];
-}
-
-export function SimpleDocSection({
-  title,
-  subtitle,
-  endpoint,
-  method = "POST",
-  auth,
-  requestBody,
-  responseBody,
-  notes,
-}: SimpleDocSectionProps) {
-  return (
-    <section className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-        <p className="text-muted-foreground mt-2 leading-relaxed">{subtitle}</p>
-      </div>
-
-      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-5 border-b border-border/50 bg-muted/20 space-y-2">
-          <div className="flex items-center gap-2">
-            <MethodBadge method={method} />
-            <code className="text-sm font-mono">{endpoint}</code>
-          </div>
-          {auth && <p className="text-xs text-muted-foreground">{auth}</p>}
-        </div>
-        {(requestBody || responseBody) && (
-          <div className="p-5 grid gap-4 sm:grid-cols-2">
-            {requestBody && (
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Requête
-                </p>
-                <JsonBlock code={requestBody} />
-              </div>
-            )}
-            {responseBody && (
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Réponse
-                </p>
-                <JsonBlock code={responseBody} />
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {notes && notes.length > 0 && (
-        <ul className="space-y-2">
-          {notes.map((note) => (
-            <li key={note} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
               {note}
             </li>
           ))}

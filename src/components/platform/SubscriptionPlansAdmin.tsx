@@ -158,7 +158,7 @@ export function SubscriptionPlansAdmin({
   }
 
   // ── Table de plans ─────────────────────────────────────────────────────────
-  function PlanTable({
+  function renderPlanTable({
     items,
     titre,
     typePlan,
@@ -343,12 +343,8 @@ export function SubscriptionPlansAdmin({
         </Button>
       </div>
 
-      <PlanTable
-        items={particuliers}
-        titre={a.titleIndividuals}
-        typePlan={TypePlan.PARTICULIER}
-      />
-      <PlanTable items={orgs} titre={a.titlePlatforms} typePlan={TypePlan.PLATEFORME} />
+      {renderPlanTable({ items: particuliers, titre: a.titleIndividuals, typePlan: TypePlan.PARTICULIER })}
+      {renderPlanTable({ items: orgs, titre: a.titlePlatforms, typePlan: TypePlan.PLATEFORME })}
 
       <PlanAbonnementForm
         open={formOpen}
@@ -402,5 +398,3 @@ export function SubscriptionPlansAdmin({
     </div>
   );
 }
-
-export default SubscriptionPlansAdmin;

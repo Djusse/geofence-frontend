@@ -1,65 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { RevealSection } from "@/components/marketing/RevealSection";
-import { MARKETING_CTA_LG } from "@/lib/marketing-theme";
-import { cn } from "@/lib/utils";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
 
+const BUTTON =
+  "group/cta inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-7 text-base font-semibold transition-colors sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 export function FinalCTASection() {
-  const m = useMarketingContent();
+  const { finalCta } = useMarketingContent();
 
   return (
-    <section className="py-16 sm:py-20">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <RevealSection variant="scale">
-          <div className="relative overflow-hidden rounded-3xl border border-[#061939]/20 px-6 py-12 sm:px-12 sm:py-16 text-center text-white shadow-[0_25px_60px_rgba(6,25,57,0.35)]">
-            <div
-              className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: "url(/bgproductivity.webp)" }}
+    <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-24">
+      <div className="relative overflow-hidden rounded-3xl bg-[#0F172A] px-7 py-14 text-white sm:px-14 sm:py-20">
+        {/* Une zone et l'objet qui vient d'en sortir : le motif de la marque */}
+        <svg
+          viewBox="0 0 420 400"
+          fill="none"
+          className="pointer-events-none absolute right-0 top-1/2 hidden h-full -translate-y-1/2 text-white/35 lg:block"
+          aria-hidden
+        >
+          <path d="M60 130L190 55L320 130V280L190 355L60 280Z" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M150 270C190 230 180 190 240 170S320 110 362 66" stroke="currentColor" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" />
+          <circle cx="366" cy="62" r="24" fill="#FF6B00" fillOpacity="0.25" />
+          <circle cx="366" cy="62" r="9" fill="#FF6B00" stroke="#fff" strokeWidth="3" />
+        </svg>
+        <div className="relative">
+        <h2 className="gf-display max-w-2xl text-3xl font-semibold leading-tight sm:text-5xl">
+          {finalCta.title}
+        </h2>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{finalCta.description}</p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <Link href="/register" className={`${BUTTON} bg-white text-[#0F172A] hover:bg-[#eaeaec]`}>
+            {finalCta.ctaRegister}
+            <ArrowRight
+              className="size-4 transition-transform duration-300 ease-out motion-safe:group-hover/cta:translate-x-1"
               aria-hidden
             />
-            <div
-              className="absolute inset-0 z-[1] bg-gradient-to-br from-[#061939]/90 via-[#061939]/75 to-[#f35704]/40"
-              aria-hidden
-            />
-
-            <div className="relative z-10">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-                {m.finalCta.title}
-              </h2>
-              <p className="mt-4 text-white/90 max-w-xl mx-auto text-sm leading-relaxed drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]">
-                {m.finalCta.description}
-              </p>
-
-              <div className="mt-8 mx-auto w-[75%] max-w-[36rem]">
-                <Image
-                  src="/dashboard2.png"
-                  alt={m.finalCta.dashboardAlt}
-                  width={1292}
-                  height={896}
-                  sizes="(max-width: 768px) 75vw, 36rem"
-                  className="w-full h-auto rounded-2xl border-[6px] border-white shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-                />
-              </div>
-
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/register" className={cn(MARKETING_CTA_LG, "group")}>
-                  {m.finalCta.ctaRegister}
-                  <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-                <Link
-                  href="/tarifs"
-                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-white hover:bg-[#f5f5f6] text-[#061939] border border-white/30 px-8 py-3 text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 min-h-[48px]"
-                >
-                  {m.finalCta.ctaPricing}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </RevealSection>
+          </Link>
+          <Link href="/tarifs" className={`${BUTTON} border border-white/30 hover:border-white`}>
+            {finalCta.ctaPricing}
+          </Link>
+        </div>
+        </div>
       </div>
     </section>
   );

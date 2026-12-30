@@ -134,5 +134,3 @@ export function usePermissions() {
     isParticulier,
   };
 }
-
-export default usePermissions;

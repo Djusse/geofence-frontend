@@ -5,6 +5,7 @@
  * Requirements: 7.3, 7.5, 13.2
  */
 
+import { copyText } from "@/lib/clipboard";
 import { useState } from "react";
 import { CheckCircle2, Copy, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,8 @@ export function ApiKeyDisplay({
   const [dialogOpen, setDialogOpen] = useState(false);
 
   function copyKey() {
-    void navigator.clipboard.writeText(cleApi).then(() => {
+    void copyText(cleApi).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -119,5 +121,3 @@ export function ApiKeyDisplay({
 function cnIcon(spin: boolean) {
   return spin ? "size-4 animate-spin" : "size-4";
 }
-
-export default ApiKeyDisplay;

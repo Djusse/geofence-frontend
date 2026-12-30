@@ -78,7 +78,7 @@ export const COMPTES_TEST: CompteTest[] = [
       id: "user-test-superadmin",
       email: "superadmin@test.geofence.io",
       prenom: "Admin",
-      nom: "Geofence",
+      nom: "Yowfencer",
       role: RoleUtilisateur.SUPERADMIN,
       preferences: { ...PREFERENCES_DEFAUT },
       createdAt: "2024-01-01T00:00:00Z",

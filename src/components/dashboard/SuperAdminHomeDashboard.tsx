@@ -21,6 +21,9 @@ import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { RecentRegistrationsTable } from "@/components/dashboard/RecentRegistrationsTable";
 import { ActivityTimeline } from "@/components/dashboard/ActivityTimeline";
 import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DefaultPasswordNotice } from "@/components/dashboard/DefaultPasswordNotice";
+import { SystemAlertsTable } from "@/components/platform/SystemAlertsTable";
 import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/components/dashboard/ActivityTimeline";
 
@@ -33,6 +36,7 @@ export function SuperAdminHomeDashboard() {
     plateformes,
     particuliers,
     inscriptionsRecentes,
+    alertes: alertesSysteme,
     isLoading,
     error,
     recharger,
@@ -42,40 +46,22 @@ export function SuperAdminHomeDashboard() {
   const sa = app.dashboard.superadminActivity;
   const intl = toIntlLocale(locale);
 
+  // Événements réels : inscriptions et alertes système, du plus récent au plus ancien
   const activitePlateforme: ActivityItem[] = [
-    {
-      id: "p1",
-      type: "objet_cree",
-      message: sa.activePlatforms(
-        plateformes.filter((p) => p.estActive && !p.estSuspendue).length
-      ),
-      date: new Date(Date.now() - 2 * 3600_000).toISOString(),
-    },
-    {
-      id: "p2",
-      type: "alerte",
-      message: sa.suspendedPlatforms(
-        plateformes.filter((p) => p.estSuspendue).length
-      ),
-      date: new Date(Date.now() - 6 * 3600_000).toISOString(),
-    },
-    {
-      id: "p3",
-      type: "mesure",
-      message: sa.activeIndividuals(
-        particuliers.filter((u) => u.estActive && !u.estSuspendue).length
-      ),
-      date: new Date(Date.now() - 12 * 3600_000).toISOString(),
-    },
-    {
-      id: "p4",
-      type: "dispositif_inactif",
-      message: sa.suspendedIndividuals(
-        particuliers.filter((u) => u.estSuspendue).length
-      ),
-      date: new Date(Date.now() - 24 * 3600_000).toISOString(),
-    },
-  ];
+    ...inscriptionsRecentes.map((i) => ({
+      id: `ins-${i.id}`,
+      type: "objet_cree" as const,
+      objetNom: i.nom,
+      message: i.type === "plateforme" ? sa.newPlatform : sa.newIndividual,
+      date: i.date,
+    })),
+    ...alertesSysteme.map((a) => ({
+      id: `sys-${a.id}`,
+      type: "alerte" as const,
+      message: a.message,
+      date: a.createdAt,
+    })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   if (isLoading || error) {
     return (
@@ -89,19 +75,18 @@ export function SuperAdminHomeDashboard() {
 
   return (
     <div className="space-y-6">
+      <DefaultPasswordNotice />
       <DashboardGrid colonnes={3}>
         <StatsCard
           titre={s.activePlatforms}
           valeur={stats?.plateformesActives ?? plateformes.filter((p) => p.estActive).length}
           icone={Building2}
-          tendance={{ valeur: 12, label: s.thisMonth }}
           variante="default"
         />
         <StatsCard
           titre={s.activeIndividuals}
           valeur={stats?.particuliersActifs ?? particuliers.filter((u) => u.estActive).length}
           icone={UserCheck}
-          tendance={{ valeur: 7, label: s.thisMonth }}
           variante="default"
         />
         <StatsCard
@@ -156,8 +141,17 @@ export function SuperAdminHomeDashboard() {
           titre={app.dashboard.activity.platformTitle}
         />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-semibold">
+            {sa.systemAlerts(alertesSysteme.filter((a) => a.statut === "ouvert").length)}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SystemAlertsTable alertes={alertesSysteme} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-export default SuperAdminHomeDashboard;

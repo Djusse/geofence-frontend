@@ -174,5 +174,3 @@ export function AlertDetailModal({ alert, object, open, onOpenChange }: AlertDet
     </Dialog>
   );
 }
-
-export default AlertDetailModal;

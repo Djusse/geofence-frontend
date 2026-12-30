@@ -1,111 +1,68 @@
 "use client";
 
-/**
- * User profile and security settings page.
- * Requirements: 9.1–9.8, 15.1–15.3
- */
+/** Page Profil, commune aux trois rôles : tout sur une seule colonne, sans onglet. */
 
-import { Bell, HelpCircle, Shield, User } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader } from "@/components/layout/PageHeader";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
-import { ProfileSummary } from "@/components/profile/ProfileSummary";
-import { ProfileEditor } from "@/components/profile/ProfileEditor";
-import { PasswordChangeForm } from "@/components/profile/PasswordChangeForm";
-import { SecuritySettings } from "@/components/profile/SecuritySettings";
-import { NotificationPreferences } from "@/components/profile/NotificationPreferences";
 import { AccountDeletionDialog } from "@/components/profile/AccountDeletionDialog";
-import { HelpCenterPanel } from "@/components/education/HelpCenterPanel";
-import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
-import { SuperAdminAccessInfo } from "@/components/profile/SuperAdminAccessInfo";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useI18n } from "@/contexts/I18nProvider";
+import { ProfileIdentity } from "@/components/profile/ProfileIdentity";
+import { ProfilePhoto } from "@/components/profile/ProfilePhoto";
+import { ProfilePreferences } from "@/components/profile/ProfilePreferences";
+import { ProfileSecurity } from "@/components/profile/ProfileSecurity";
+import { Bloc } from "@/components/profile/rows";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useAuth } from "@/hooks/useAuth";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import { intlLocale, tr } from "@/i18n/tr";
+import { RoleUtilisateur } from "@/types/auth";
 
-function PreferencesLocaleCard() {
-  const { t } = useI18n();
-  return (
-    <Card className="overflow-visible">
-      <CardHeader>
-        <CardTitle>{t.locale.language}</CardTitle>
-        <CardDescription>{t.locale.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <LanguageSwitcher />
-      </CardContent>
-    </Card>
-  );
-}
+const LIEN = "flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-medium text-[#061939] transition-colors hover:bg-muted/50 sm:px-5";
 
 export default function ProfilPage() {
-  const p = useAppContent().pages.profile;
-  const { isSuperAdmin } = useAuth();
+  const { utilisateur, isParticulier } = useAuth();
+  const { roles } = useAppContent().profile;
+  const { relancer } = useOnboarding();
+  const router = useRouter();
+  if (!utilisateur) return null;
+
+  const role = {
+    [RoleUtilisateur.PARTICULIER]: roles.particulier,
+    [RoleUtilisateur.PLATEFORME_ADMIN]: roles.plateformeAdmin,
+    [RoleUtilisateur.SUPERADMIN]: roles.superadmin,
+  }[utilisateur.role];
+  const inscription = new Date(utilisateur.createdAt).toLocaleDateString(intlLocale(), { month: "long", year: "numeric" });
 
   return (
-    <Container>
-      <PageHeader titre={p.title} description={p.description} className="mb-6" />
+    <Container variant="narrow" className="space-y-8 pb-10">
+      <header className="flex items-center gap-5">
+        <ProfilePhoto utilisateur={utilisateur} />
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-[#061939]">{utilisateur.prenom} {utilisateur.nom}</h1>
+          <p className="text-sm text-muted-foreground">{role} · {tr("inscrit en {0}", inscription)}</p>
+        </div>
+      </header>
 
-      <div className="space-y-6">
-        <ProfileSummary />
+      <ProfileIdentity />
+      <ProfilePreferences />
+      <ProfileSecurity />
 
-        <Tabs defaultValue="profil" className="space-y-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:flex sm:w-fit sm:gap-0">
-            <TabsTrigger value="profil" className="gap-1.5 px-3 py-2">
-              <User className="size-4 shrink-0" aria-hidden />
-              <span>{p.tabs.profile}</span>
-            </TabsTrigger>
-            <TabsTrigger value="securite" className="gap-1.5 px-3 py-2">
-              <Shield className="size-4 shrink-0" aria-hidden />
-              <span>{p.tabs.security}</span>
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="gap-1.5 px-3 py-2">
-              <Bell className="size-4 shrink-0" aria-hidden />
-              <span>{p.tabs.notifications}</span>
-            </TabsTrigger>
-            <TabsTrigger value="aide" className="gap-1.5 px-3 py-2">
-              <HelpCircle className="size-4 shrink-0" aria-hidden />
-              <span>{p.tabs.help}</span>
-            </TabsTrigger>
-          </TabsList>
+      <Bloc titre={tr("Aide")}>
+        <button type="button" className={`${LIEN} rounded-t-2xl`} onClick={() => { relancer(); router.push("/dashboard"); }}>
+          {tr("Revoir la visite guidée")}<ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+        </button>
+        <Link href="/#faq" target="_blank" className={`${LIEN} last:rounded-b-2xl`}>
+          {tr("Questions fréquentes")}<ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+        </Link>
+        {!isParticulier && (
+          <Link href="/documentation-api" target="_blank" className={`${LIEN} rounded-b-2xl`}>
+            {tr("Documentation API")}<ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+          </Link>
+        )}
+      </Bloc>
 
-          <TabsContent value="profil" className="mt-0 space-y-6">
-            {isSuperAdmin ? (
-              /* SuperAdmin : formulaire d'identité seul, sans changement de mdp */
-              <div className="max-w-xl">
-                <ProfileEditor />
-              </div>
-            ) : (
-              <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-                <ProfileEditor />
-                <PasswordChangeForm />
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="securite" className="mt-0 space-y-6">
-            {isSuperAdmin && <SuperAdminAccessInfo />}
-            <SecuritySettings />
-            {/* AccountDeletionDialog se masque lui-même pour le SuperAdmin */}
-            <AccountDeletionDialog />
-          </TabsContent>
-
-          <TabsContent value="notifications" className="mt-0">
-            <NotificationPreferences />
-          </TabsContent>
-
-          <TabsContent value="aide" className="mt-0 space-y-6">
-            <PreferencesLocaleCard />
-            <HelpCenterPanel />
-          </TabsContent>
-        </Tabs>
-      </div>
+      <AccountDeletionDialog />
     </Container>
   );
 }

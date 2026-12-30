@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppContent } from "@/hooks/useAppContent";
 import {
@@ -10,7 +10,6 @@ import {
   type EtapeOnboarding,
   type EtapeOnboardingDef,
   type ProgressionOnboarding,
-  doitAfficherOnboarding,
   lireProgression,
   pourcentageCompletion,
   sauvegarderProgression,
@@ -60,8 +59,13 @@ export function useOnboarding() {
     ignore: false,
   });
 
-  useEffect(() => {
-    if (!userId) return;
+  // Relit la progression quand l'utilisateur ou ses étapes changent.
+  const [synced, setSynced] = useState<{
+    userId: string;
+    etapes: EtapeOnboarding[];
+  } | null>(null);
+  if (userId && (synced?.userId !== userId || synced.etapes !== etapes)) {
+    setSynced({ userId, etapes });
     const p = lireProgression(userId);
     setProgression(p);
     // Démarre le tutoriel si la progression indique qu'il est en cours
@@ -74,7 +78,7 @@ export function useOnboarding() {
       setEtapeCourante(premiereIncomplete >= 0 ? premiereIncomplete : 0);
       setActif(true);
     }
-  }, [userId, etapes]);
+  }
 
   const persister = useCallback(
     (next: ProgressionOnboarding) => {

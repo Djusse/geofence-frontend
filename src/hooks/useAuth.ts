@@ -98,5 +98,3 @@ export function useAuth() {
     isParticulier,
   };
 }
-
-export default useAuth;

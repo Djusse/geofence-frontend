@@ -37,6 +37,8 @@ export interface Utilisateur {
   createdAt: string;
   updatedAt: string;
   dernierConnexionAt?: string;
+  /** Chemin de la photo de profil sur le serveur ; absent s'il n'y en a pas. */
+  photoUrl?: string | null;
 }
 
 // ---------------------------------------------------------------------------

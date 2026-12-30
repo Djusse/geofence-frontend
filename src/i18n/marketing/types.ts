@@ -26,11 +26,6 @@ export interface MarketingParameterTab {
 
 export interface MarketingUseCase {
   id: string;
-  image: string;
-  imageWidth: number;
-  imageHeight: number;
-  imageVariant: "dark" | "photo";
-  imageSide: "left" | "right";
   titre: string;
   description: string;
   points: string[];
@@ -44,15 +39,6 @@ export interface MarketingAudience {
   cta: { label: string; href: string };
 }
 
-export interface MarketingTestimonial {
-  id: string;
-  nom: string;
-  role: string;
-  entreprise: string;
-  note: number;
-  texte: string;
-}
-
 export interface MarketingFaqItem {
   question: string;
   reponse: string;
@@ -61,6 +47,22 @@ export interface MarketingFaqItem {
 export interface MarketingApiSection {
   id: string;
   titre: string;
+}
+
+export interface MarketingApiEndpoint {
+  method: string;
+  path: string;
+  description: string;
+  auth?: string;
+}
+
+export interface MarketingApiQueryParam {
+  name: string;
+  type: string;
+  default?: string;
+  description: string;
+  optional?: boolean;
+  required?: boolean;
 }
 
 export interface MarketingContent {
@@ -90,18 +92,26 @@ export interface MarketingContent {
   };
   hero: {
     badge: string;
-    monitor: string;
-    any: string;
-    realtime: string;
-    spacerWord: string;
-    rotatingWords: string[];
+    /** Une entrée par ligne. */
+    title: string[];
     subtitle: string;
     instantUpdates: string;
     securedData: string;
     emailAlerts: string;
     ctaStart: string;
     ctaHowItWorks: string;
+    reassurance: string;
     usedByTeams: string;
+    demo: {
+      ariaLabel: string;
+      object: string;
+      inside: string;
+      outside: string;
+      cold: { name: string };
+      pump: { name: string; running: string; stopped: string };
+      /** Par scénario : l'alerte et ses trois étapes, de la règle à l'envoi. */
+      alerts: Record<"truck" | "cold" | "pump", { title: string; steps: [string, string, string] }>;
+    };
   };
   howItWorks: {
     title: string;
@@ -113,6 +123,13 @@ export interface MarketingContent {
     title: string;
     description: string;
     items: MarketingFeature[];
+    visuals: {
+      live: string;
+      rule: string;
+      sent: string;
+      objects: { name: string; value: string; alert?: boolean }[];
+      roles: string[];
+    };
   };
   parameterTypes: {
     badge: string;
@@ -124,15 +141,11 @@ export interface MarketingContent {
     tabs: MarketingParameterTab[];
   };
   useCases: {
-    badge: string;
     title: string;
     description: string;
-    sectorLabel: (index: number) => string;
-    parametersBadge: (params: string) => string;
     items: MarketingUseCase[];
   };
   audiences: {
-    badge: string;
     title: string;
     description: string;
     particulier: MarketingAudience;
@@ -161,16 +174,7 @@ export interface MarketingContent {
     compareLink: string;
     loadError: string;
   };
-  testimonials: {
-    title: string;
-    ratingLabel: (note: number) => string;
-    prev: string;
-    next: string;
-    tabLabel: (i: number) => string;
-    items: MarketingTestimonial[];
-  };
   faq: {
-    badge: string;
     title: string;
     description: string;
     items: MarketingFaqItem[];
@@ -178,47 +182,309 @@ export interface MarketingContent {
   finalCta: {
     title: string;
     description: string;
-    dashboardAlt: string;
     ctaRegister: string;
     ctaPricing: string;
   };
-  partnerLogos: string[];
   pages: {
-    pricing: { title: string; description: string };
+    pricing: {description: string };
     features: { title: string; description: string; cta: string };
     api: {
       title: string;
       description: string;
       navLabel: string;
-      badge: string;
-      baseUrl: string;
+      navGroups: { start: string; resources: string; platform: string; reference: string };
+      navSelect: string;
+      previous: string;
+      next: string;
+      heroExample: string;
       exportButtons?: {
         openapi: string;
         markdown: string;
         hint: (count: number) => string;
       };
       sections: MarketingApiSection[];
-      introduction: any;
-      auth: any;
-      register?: any;
-      instanciation?: any;
-      measurements: any;
-      measurementsBatch: any;
-      objects?: any;
-      parameters?: any;
-      device?: any;
-      alerts?: any;
-      history?: any;
-      geospatial?: any;
-      subscription?: any;
-      profile?: any;
-      photos?: any;
-      exportReports?: any;
-      platform?: any;
-      particulierWorkflow?: any;
-      plateformeWorkflow?: any;
-      webhooks: any;
-      errors: any;
+      introduction: {
+        title: string;
+        body: string;
+        baseUrl: string;
+        format: string;
+        formatValue: string;
+        pagination: string;
+        paginationExample: string;
+        authModes: Array<{
+          label: string;
+          usage: string;
+        }>;
+      };
+      auth: {
+        title: string;
+        jwt: {
+          title: string;
+          description: string;
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+          usage: string;
+          usageExample: string;
+          otherEndpoints: MarketingApiEndpoint[];
+        };
+        platformKey: {
+          title: string;
+          description: string;
+          endpoint: string;
+          usage: string;
+          usageExample: string;
+        };
+        deviceKey: {
+          title: string;
+          description: string;
+          where: string;
+          usage: string;
+          method1: string;
+          method1Example: string;
+          method2: string;
+          method2Example: string;
+        };
+        intro?: string;
+      };
+      register?: {
+        title: string;
+        description: string;
+        endpoint: string;
+        requestBody: string;
+        responseBody: string;
+        notes: string[];
+        verifyEmail: {
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+        };
+        resendVerification: {
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+        };
+      };
+      measurements: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        requestBody: string;
+        requestFields: Array<{
+          field: string;
+          type: string;
+          required: boolean;
+          description: string;
+          default?: string;
+        }>;
+        responseBody: string;
+        ping: {
+          title: string;
+          endpoint: string;
+          description: string;
+          response: string;
+        };
+      };
+      measurementsBatch: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        limit: string;
+        requestBody: string;
+        responseBody: string;
+        benefits: string[];
+      };
+      objects?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+        objectStructure: string;
+        createBody: string;
+      };
+      parameters?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        createBodyNumeric: string;
+        createBodyString: string;
+        notes: string[];
+        responseExample: string;
+      };
+      device?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        responseBody: string;
+        notes: string[];
+      };
+      alerts?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+      };
+      history?: {
+        title: string;
+        description: string;
+        endpoint: string;
+        auth: string;
+        queryParams: MarketingApiQueryParam[];
+        responseExample: string;
+        notes: string[];
+      };
+      geospatial?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        queryParams: MarketingApiQueryParam[];
+        positionResponse: string;
+        historiqueResponse: string;
+        etaResponse: string;
+        notes: string[];
+      };
+      subscription?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        changePlanBody: string;
+        notes: string[];
+      };
+      profile?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        updateProfileBody: string;
+        preferencesBody: string;
+        changePasswordBody: string;
+        deleteAccountBody: string;
+      };
+      photos?: {
+        title: string;
+        description: string;
+        endpoints: MarketingApiEndpoint[];
+        uploadNote: string;
+        responseExample: string;
+      };
+      exportReports?: {
+        title: string;
+        description: string;
+        export: {
+          title: string;
+          endpoint: string;
+          requestBody: string;
+          responseBody: string;
+        };
+        reports: {
+          title: string;
+          endpoints: MarketingApiEndpoint[];
+          generateBody: string;
+          scheduledBody: string;
+          porteeValues: string[];
+        };
+      };
+      platform?: {
+        title: string;
+        description: string;
+        auth: string;
+        authNote: string;
+        apiKeyFlow: {
+          title: string;
+          steps: string[];
+          createBodyExample: string;
+          responseExample: string;
+          usageExample: string;
+          notes: string[];
+        };
+        endpoints: MarketingApiEndpoint[];
+        templateCreateBody: string;
+        webhookPatchBody: string;
+        apiKeyCreateBody: string;
+        notes: string[];
+      };
+      particulierWorkflow?: {
+        title: string;
+        subtitle: string;
+        steps: Array<{
+          step: number;
+          title: string;
+          endpoint: string;
+        }>;
+        note: string;
+      };
+      plateformeWorkflow?: {
+        title: string;
+        subtitle: string;
+        steps: Array<{
+          step: number;
+          title: string;
+          endpoint: string;
+          detail: string;
+        }>;
+        notes: string[];
+        postInstantiationNote: string;
+      };
+      webhooks: {
+        title: string;
+        description: string;
+        availability: string;
+        configNote: string;
+        payloadExample: string;
+        payloadFields: Array<{
+          field: string;
+          description: string;
+        }>;
+        headers: {
+          title: string;
+          rows: Array<{
+            header: string;
+            value: string;
+          }>;
+        };
+        security: {
+          title: string;
+          description: string;
+          header: string;
+          algorithm: string;
+          note: string;
+        };
+        retry: {
+          title: string;
+          description: string;
+        };
+        deliveries: {
+          title: string;
+          description: string;
+        };
+      };
+      errors: {
+        title: string;
+        description: string;
+        errorFormat: string;
+        errorFormatNote: string;
+        codeColumn: string;
+        meaningColumn: string;
+        descriptionColumn: string;
+        rows: Array<{
+          code: string;
+          meaning: string;
+          description: string;
+        }>;
+        codeField: {
+          title: string;
+          description: string;
+          rows: Array<{
+            code: string;
+            description: string;
+          }>;
+        };
+        rateLimiting: {
+          title: string;
+          description: string;
+        };
+      };
     };
   };
 }

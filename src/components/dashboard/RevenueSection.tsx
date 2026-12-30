@@ -1,302 +1,185 @@
 "use client";
 
 /**
- * RevenueSection — chiffre d'affaires SuperAdmin depuis GET /v1/admin/chiffre-affaires.
+ * RevenueSection — revenus des abonnements, une carte par devise.
  *
- * Affiche un bloc KPI + graphique + répartition par plan pour chaque devise trouvée.
- * Quand tous les abonnements partagent la même devise, un seul bloc est affiché.
- * Quand plusieurs devises coexistent, chaque devise a son propre bloc indépendant.
+ * Des montants de devises différentes ne s'additionnent pas : on choisit une devise pour voir
+ * son évolution et ses plans. Les abonnements gratuits sont comptés à part.
  */
 
-import { useMemo } from "react";
-import { Banknote, TrendingUp, type LucideIcon } from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlateformeChartTooltip } from "@/components/charts/PlateformeChartTooltip";
+import { useState } from "react";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { intlLocale, tr } from "@/i18n/tr";
+import { formaterMontant, normaliserDevisePlan } from "@/lib/plan-currency";
 import { PLATEFORME_CHART } from "@/lib/plateforme-ui";
+import { cn } from "@/lib/utils";
 import type { ChiffreAffaires, TrancheDevise } from "@/types/admin";
-import { useAppContent } from "@/hooks/useAppContent";
-import { useI18n } from "@/contexts/I18nProvider";
-import { toIntlLocale } from "@/lib/locale-format";
+import { DeviseAbonnement } from "@/types/subscriptions";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+const nomDevise = (devise: string) => ({
+  [DeviseAbonnement.EUR]: tr("Euros"),
+  [DeviseAbonnement.USD]: tr("Dollars"),
+  [DeviseAbonnement.FCFA]: tr("Francs CFA"),
+})[normaliserDevisePlan(devise)];
 
-function createCurrencyFormat(locale: string, currency: string, compact = false) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: compact ? 1 : 0,
-    ...(compact ? { notation: "compact" as const } : {}),
-  });
+const payants = (t: TrancheDevise) => t.repartitionParPlan.filter((p) => p.montantMensuel > 0);
+const nombreAbonnes = (plans: { abonnementsActifs: number }[]) => plans.reduce((n, p) => n + p.abonnementsActifs, 0);
+const abonnes = (n: number) => (n === 1 ? tr("1 abonné payant") : tr("{0} abonnés payants", n));
+
+function mois(periode: string, style: "short" | "long") {
+  const [annee, m] = periode.split("-").map(Number);
+  return new Date(annee, m - 1, 1).toLocaleDateString(intlLocale(), style === "short" ? { month: "short" } : { month: "long", year: "numeric" });
 }
 
-function periodeVersLabel(periode: string, locale: string): string {
-  const [year, month] = periode.split("-").map(Number);
-  if (!year || !month) return periode;
-  return new Date(year, month - 1, 1).toLocaleDateString(locale, { month: "short" });
-}
+export function RevenueSection({ chiffreAffaires }: { chiffreAffaires: ChiffreAffaires }) {
+  const toutes = chiffreAffaires.parDevise ?? [];
+  const tranches = toutes.filter((t) => t.mrr > 0 || t.evolution12Mois.some((p) => p.ca > 0));
+  const gratuits = nombreAbonnes(toutes.flatMap((t) => t.repartitionParPlan.filter((p) => p.montantMensuel === 0)));
+  const [choix, setChoix] = useState<string | null>(null);
+  const tranche = tranches.find((t) => t.devise === choix) ?? tranches[0];
 
-// ---------------------------------------------------------------------------
-// KPI card
-// ---------------------------------------------------------------------------
-
-interface RevenueKpiProps {
-  titre: string;
-  valeur: string;
-  icone: LucideIcon;
-  tendance?: { valeur: number; label: string };
-}
-
-function RevenueKpi({ titre, valeur, icone: Icone, tendance }: RevenueKpiProps) {
-  return (
-    <Card className="relative overflow-hidden border-l-[3px] border-l-[#061939]/40 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {titre}
-        </CardTitle>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#061939]/10 text-[#061939]">
-          <Icone className="h-5 w-5" aria-hidden />
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-3xl font-bold tabular-nums text-[#061939]">{valeur}</p>
-        {tendance && (
-          <div className="mt-2 flex items-center gap-1 text-xs text-[#061939]">
-            <TrendingUp className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="font-medium">
-              {tendance.valeur > 0 ? "+" : ""}
-              {tendance.valeur}%
-            </span>
-            <span className="text-muted-foreground">{tendance.label}</span>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Single-currency block
-// ---------------------------------------------------------------------------
-
-interface TrancheSectionProps {
-  tranche: TrancheDevise;
-  locale: string;
-  showCurrencyLabel: boolean;
-}
-
-function TrancheSection({ tranche, locale, showCurrencyLabel }: TrancheSectionProps) {
-  const rev = useAppContent().dashboard.revenue;
-
-  const fmt = useMemo(
-    () => createCurrencyFormat(locale, tranche.devise),
-    [locale, tranche.devise]
-  );
-  const fmtCompact = useMemo(
-    () => createCurrencyFormat(locale, tranche.devise, true),
-    [locale, tranche.devise]
+  const ligneGratuits = gratuits > 0 && (
+    <p className="text-sm text-muted-foreground">
+      {gratuits === 1 ? tr("Et 1 abonnement gratuit, non compté ici.") : tr("Et {0} abonnements gratuits, non comptés ici.", gratuits)}
+    </p>
   );
 
-  const evolution = useMemo(
-    () =>
-      tranche.evolution12Mois.map((point) => ({
-        mois: periodeVersLabel(point.periode, locale),
-        ca: point.ca,
-      })),
-    [tranche.evolution12Mois, locale]
-  );
-
-  const variation = Math.round(tranche.variationMensuellePct);
-
-  // Currency symbol for tooltip (e.g. "€", "$", "Fr.")
-  const currencySymbol = useMemo(() => {
-    try {
-      const parts = new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: tranche.devise,
-      }).formatToParts(0);
-      return parts.find((p) => p.type === "currency")?.value ?? tranche.devise;
-    } catch {
-      return tranche.devise;
-    }
-  }, [locale, tranche.devise]);
-
-  return (
-    <div className="space-y-4">
-      {showCurrencyLabel && (
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-0.5">
-            {tranche.devise}
-          </span>
-        </div>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <RevenueKpi
-          titre={rev.monthly}
-          valeur={fmt.format(tranche.mrr)}
-          icone={Banknote}
-          tendance={
-            variation !== 0
-              ? { valeur: variation, label: rev.vsPreviousMonth }
-              : undefined
-          }
-        />
-        <RevenueKpi
-          titre={rev.annualEstimated}
-          valeur={fmt.format(tranche.arr)}
-          icone={TrendingUp}
-        />
+  if (!tranche) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 py-16 text-center">
+        <p className="font-semibold text-[#061939]">{tr("Aucun abonnement payant pour le moment")}</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{tr("Les revenus apparaîtront ici dès qu'un client choisira un plan payant.")}</p>
+        {ligneGratuits}
       </div>
+    );
+  }
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {rev.evolution12m}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="h-[260px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={evolution}
-                margin={{ top: 10, right: 12, bottom: 4, left: 4 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke={PLATEFORME_CHART.grid}
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="mois"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: PLATEFORME_CHART.axis }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: PLATEFORME_CHART.axis }}
-                  tickFormatter={(v: number) => fmtCompact.format(v)}
-                  width={56}
-                />
-                <Tooltip
-                  cursor={{ stroke: PLATEFORME_CHART.grid, strokeWidth: 1 }}
-                  content={
-                    <PlateformeChartTooltip
-                      valueLabel={rev.revenueLabel}
-                      unit={` ${currencySymbol}`}
-                    />
-                  }
-                />
-                <Line
-                  type="monotone"
-                  dataKey="ca"
-                  name={rev.revenueLabel}
-                  stroke={PLATEFORME_CHART.line}
-                  strokeWidth={2.5}
-                  dot={{
-                    r: 4,
-                    fill: PLATEFORME_CHART.lineDot,
-                    stroke: "#fff",
-                    strokeWidth: 2,
-                  }}
-                  activeDot={{
-                    r: 6,
-                    fill: PLATEFORME_CHART.line,
-                    stroke: "#fff",
-                    strokeWidth: 2,
-                  }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
-
-      {tranche.repartitionParPlan.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Répartition par plan
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-6">
-              {tranche.repartitionParPlan.map((plan) => (
-                <div key={plan.plan} className="min-w-[120px]">
-                  <p className="text-2xl font-bold tabular-nums">
-                    {fmt.format(plan.montantMensuel)}
-                  </p>
-                  <p className="text-sm font-medium">{plan.plan}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {plan.abonnementsActifs} abonnement
-                    {plan.abonnementsActifs !== 1 ? "s" : ""}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+  return (
+    <div className="space-y-6">
+      <div role={tranches.length > 1 ? "radiogroup" : undefined} aria-label={tr("Devise")}
+        className={cn("grid gap-4", tranches.length === 2 && "sm:grid-cols-2", tranches.length > 2 && "sm:grid-cols-2 lg:grid-cols-3")}>
+        {tranches.map((t) => (
+          <CarteDevise key={t.devise} tranche={t} seule={tranches.length === 1} choisie={t === tranche} onChoisir={() => setChoix(t.devise)} />
+        ))}
+      </div>
+      {(tranches.length > 1 || ligneGratuits) && (
+        <div className="space-y-1">
+          {tranches.length > 1 && (
+            <p className="text-sm text-muted-foreground">
+              {tr("Chaque devise est comptée séparément. Choisissez-en une pour voir son détail.")}
+            </p>
+          )}
+          {ligneGratuits}
+        </div>
       )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Evolution tranche={tranche} />
+        <Plans tranche={tranche} />
+      </div>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Main component
-// ---------------------------------------------------------------------------
-
-interface RevenueSectionProps {
-  chiffreAffaires: ChiffreAffaires;
+function CarteDevise({ tranche: t, seule, choisie, onChoisir }: {
+  tranche: TrancheDevise; seule: boolean; choisie: boolean; onChoisir: () => void;
+}) {
+  const precedent = t.evolution12Mois.at(-2)?.ca ?? 0;
+  const variation = Math.round(t.variationMensuellePct);
+  const contenu = (
+    <>
+      <span className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-medium text-[#061939]">{seule ? tr("Revenu mensuel") : nomDevise(t.devise)}</span>
+        {precedent > 0 && variation !== 0 && (
+          <span className={cn("inline-flex items-center gap-1 font-medium", variation > 0 ? "text-emerald-700" : "text-red-700")}
+            title={tr("Par rapport au mois précédent")}>
+            {variation > 0 ? <TrendingUp className="size-4" aria-hidden /> : <TrendingDown className="size-4" aria-hidden />}
+            {variation > 0 ? "+" : "−"}{Math.abs(variation)} %
+          </span>
+        )}
+      </span>
+      <span className="mt-3 block text-3xl font-semibold tracking-tight text-[#061939]">
+        {formaterMontant(t.mrr, t.devise)}
+        <span className="ml-1.5 text-sm font-normal tracking-normal text-muted-foreground">{tr("par mois")}</span>
+      </span>
+      <span className="mt-2 block text-sm text-muted-foreground">
+        {tr("{0} par an", formaterMontant(t.arr, t.devise))} · {abonnes(nombreAbonnes(payants(t)))}
+      </span>
+    </>
+  );
+  if (seule) return <div className="rounded-2xl border bg-white p-5">{contenu}</div>;
+  return (
+    <button type="button" role="radio" aria-checked={choisie} onClick={onChoisir}
+      className={cn("rounded-2xl border bg-white p-5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        choisie ? "border-[#061939] ring-1 ring-[#061939]" : "hover:border-slate-300")}>
+      {contenu}
+    </button>
+  );
 }
 
-export function RevenueSection({ chiffreAffaires }: RevenueSectionProps) {
-  const { locale } = useI18n();
-  const intl = toIntlLocale(locale);
-
-  // Use parDevise if available (new multi-currency API), fall back to legacy flat fields
-  const tranches: TrancheDevise[] = useMemo(() => {
-    if (chiffreAffaires.parDevise && chiffreAffaires.parDevise.length > 0) {
-      return chiffreAffaires.parDevise;
-    }
-    // Backwards compat: build a single tranche from flat fields
-    return [
-      {
-        devise: chiffreAffaires.devise ?? "EUR",
-        mrr: chiffreAffaires.mrr,
-        arr: chiffreAffaires.arr,
-        variationMensuellePct: chiffreAffaires.variationMensuellePct,
-        evolution12Mois: chiffreAffaires.evolution12Mois,
-        repartitionParPlan: chiffreAffaires.repartitionParPlan,
-      },
-    ];
-  }, [chiffreAffaires]);
-
-  const multiDevise = tranches.length > 1;
-
+function Evolution({ tranche: t }: { tranche: TrancheDevise }) {
   return (
-    <section className="space-y-8">
-      {tranches.map((tranche) => (
-        <TrancheSection
-          key={tranche.devise}
-          tranche={tranche}
-          locale={intl}
-          showCurrencyLabel={multiDevise}
-        />
-      ))}
+    <section className="rounded-2xl border bg-white p-5">
+      <h2 className="text-sm font-semibold text-[#061939]">{tr("Revenu mensuel sur 12 mois")}</h2>
+      <p className="text-sm text-muted-foreground">{nomDevise(t.devise)}</p>
+      <div className="mt-4 h-64" aria-hidden>
+        <ResponsiveContainer key={t.devise} width="100%" height="100%">
+          <BarChart data={t.evolution12Mois} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+            <CartesianGrid stroke={PLATEFORME_CHART.grid} vertical={false} />
+            <XAxis dataKey="periode" axisLine={false} tickLine={false} tickFormatter={(p: string) => mois(p, "short")}
+              tick={{ fontSize: 12, fill: PLATEFORME_CHART.axis }} interval="preserveStartEnd" />
+            <YAxis axisLine={false} tickLine={false} width={44} tick={{ fontSize: 12, fill: PLATEFORME_CHART.axis }}
+              tickFormatter={(v: number) => v.toLocaleString(intlLocale(), { notation: "compact", maximumFractionDigits: 1 })} tickCount={4} />
+            <Tooltip cursor={{ fill: PLATEFORME_CHART.cursor }} content={({ active, payload }) => {
+              const point = payload?.[0]?.payload as { periode: string; ca: number } | undefined;
+              return active && point ? (
+                <div className="rounded-xl border bg-white px-3 py-2 text-sm shadow-lg">
+                  <p className="text-xs text-muted-foreground first-letter:uppercase">{mois(point.periode, "long")}</p>
+                  <p className="font-semibold text-[#061939]">{formaterMontant(point.ca, t.devise)}</p>
+                </div>
+              ) : null;
+            }} />
+            <Bar dataKey="ca" fill={PLATEFORME_CHART.line} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <table className="sr-only">
+        <caption>{tr("Revenu mensuel sur 12 mois")}</caption>
+        <tbody>
+          {t.evolution12Mois.map((p) => <tr key={p.periode}><th scope="row">{mois(p.periode, "long")}</th><td>{formaterMontant(p.ca, t.devise)}</td></tr>)}
+        </tbody>
+      </table>
     </section>
   );
 }
 
-export default RevenueSection;
+function Plans({ tranche: t }: { tranche: TrancheDevise }) {
+  const plans = payants(t).sort((a, b) => b.montantMensuel - a.montantMensuel);
+  return (
+    <section className="rounded-2xl border bg-white p-5">
+      <h2 className="text-sm font-semibold text-[#061939]">{tr("D'où vient ce revenu")}</h2>
+      <p className="text-sm text-muted-foreground">{tr("Par plan, ce mois-ci")}</p>
+      {plans.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">{tr("Plus aucun abonné payant dans cette devise.")}</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {plans.map((p) => {
+            const part = t.mrr > 0 ? (p.montantMensuel / t.mrr) * 100 : 0;
+            return (
+              <li key={p.plan}>
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate font-medium text-[#061939]">{p.plan}</span>
+                  <span className="shrink-0 font-medium text-[#061939]">{formaterMontant(p.montantMensuel, t.devise)}</span>
+                </div>
+                <div className="mt-1.5 h-2 rounded-full bg-muted" aria-hidden>
+                  <div className="h-full rounded-full bg-[#061939]" style={{ width: `${Math.max(part, 2)}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{abonnes(p.abonnementsActifs)} · {Math.round(part)} %</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -70,7 +70,6 @@ export function OnboardingTour() {
     actif,
     etape,
     etapeCourante,
-    etapes,
     pourcentage,
     etapeSuivante,
     ignorer,
@@ -116,7 +115,8 @@ export function OnboardingTour() {
   // Au montage et à chaque changement d'étape, on attend que le DOM soit
   // stable (sidebar animée, layout hydraté) avant de calculer la position.
   useEffect(() => {
-    updateLayout();
+    const frame = requestAnimationFrame(updateLayout);
+    return () => cancelAnimationFrame(frame);
   }, [updateLayout]);
 
   // Second essai après 300 ms pour les cas où la sidebar anime son entrée
@@ -247,5 +247,3 @@ export function OnboardingTour() {
     </>
   );
 }
-
-export default OnboardingTour;

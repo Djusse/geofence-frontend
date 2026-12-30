@@ -5,6 +5,7 @@
  * Le QR mobile est destiné à l'utilisateur final via l'app de la plateforme, pas à l'admin.
  */
 
+import { tr } from "@/i18n/tr";
 import Link from "next/link";
 import { Info, Smartphone } from "lucide-react";
 
@@ -56,8 +57,8 @@ export function PlatformEndUserQrNotice({
           <p className="text-[11px] text-muted-foreground">{profile.description}</p>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {profile.pairingMethod === "qr_code"
-              ? "Appairage : QR code à faire scanner par l'utilisateur final."
-              : "Appairage : provisioning physique (numéro de série), aucun QR code."}
+              ? tr("Appairage : QR code à faire scanner par l'utilisateur final.")
+              : tr("Appairage : provisioning physique (numéro de série), aucun QR code.")}
           </p>
         </div>
 
@@ -75,5 +76,3 @@ export function PlatformEndUserQrNotice({
     </Card>
   );
 }
-
-export default PlatformEndUserQrNotice;

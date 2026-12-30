@@ -11,6 +11,7 @@ export type AppRouteKey =
   | "/statistiques"
   | "/plateformes"
   | "/particuliers"
+  | "/capteurs"
   | "/abonnements"
   | "/chiffre-affaires"
   | "/parametres";
@@ -21,13 +22,7 @@ export interface AppContent {
     accessDeniedPlatformAdmin: string;
     previous: string;
     next: string;
-    viewAll: string;
     never: string;
-  };
-  validation: {
-    objectNameRequired: string;
-    objectNameMax: string;
-    objectNameMin: (min: number) => string;
   };
   routes: Record<AppRouteKey, string>;
   breadcrumbSegments: Record<string, string>;
@@ -49,7 +44,6 @@ export interface AppContent {
     logout: string;
     help: string;
     contextualHelp: string;
-    loading: string;
     appName: string;
     userPlaceholder: string;
     logoHome: string;
@@ -63,7 +57,6 @@ export interface AppContent {
       unread: string;
       activeObjects: string;
       inactiveObjects: string;
-      users: string;
       monitoredObjects: string;
       measurementsToday: string;
       alertsToday: string;
@@ -73,13 +66,12 @@ export interface AppContent {
       activeIndividuals: string;
       suspendedAccounts: string;
       platformAlerts: string;
-      thisMonth: string;
     };
     superadminActivity: {
-      activePlatforms: (count: number) => string;
-      suspendedPlatforms: (count: number) => string;
-      activeIndividuals: (count: number) => string;
-      suspendedIndividuals: (count: number) => string;
+      newPlatform: string;
+      newIndividual: string;
+      systemAlerts: (open: number) => string;
+      defaultPassword: { message: string; action: string };
     };
     charts: {
       alertFrequency7d: string;
@@ -102,19 +94,6 @@ export interface AppContent {
       empty: string;
       platformTitle: string;
       timelineAria: string;
-    };
-    revenue: {
-      monthly: string;
-      annual: string;
-      annualEstimated: string;
-      vsPreviousMonth: string;
-      evolution12m: string;
-      revenueLabel: string;
-    };
-    recentAlerts: {
-      title: string;
-      viewAll: string;
-      empty: string;
     };
     inactiveDevices: {
       title: (count: number) => string;
@@ -148,23 +127,12 @@ export interface AppContent {
       platforms: string;
       individuals: string;
       subscriptions: string;
-      revenue: string;
       settings: string;
     };
   };
   pages: {
     objectsCreate: { title: string; limitReached: string; backToList: string };
     subscription: { title: string; description: string };
-    profile: {
-      title: string;
-      description: string;
-      tabs: {
-        profile: string;
-        security: string;
-        notifications: string;
-        help: string;
-      };
-    };
     reports: {
       title: string;
       descriptionParticulier: string;
@@ -174,7 +142,6 @@ export interface AppContent {
       tabReports: string;
       tabScheduled: string;
       superadminExportHint: string;
-      orgAdminExportHint: string;
     };
     statistics: {
       titleGlobal: string;
@@ -228,7 +195,6 @@ export interface AppContent {
     create: string;
     searchPlaceholder: string;
     resetFilters: string;
-    results: (shown: number, total: number) => string;
     filters: {
       all: string;
       active: string;
@@ -260,9 +226,7 @@ export interface AppContent {
       type: string;
       status: string;
       lastMeasurement: string;
-      parameters: string;
     };
-    parametersCount: (count: number) => string;
     editObject: (name: string) => string;
     form: {
       editTitle: string;
@@ -306,26 +270,8 @@ export interface AppContent {
         history: string;
         alerts: string;
       };
-      overview: {
-        generalInfo: string;
-        id: string;
-        type: string;
-        createdAt: string;
-        modifiedAt: string;
-        lastMeasurement: string;
-        parameters: string;
-        device: string;
-      };
       params: {
-        configured: (count: number) => string;
         addParameter: string;
-        emptyTitle: string;
-        emptyDesc: string;
-        disabled: string;
-        thresholds: (count: number) => string;
-        zones: (count: number, hasRoute: boolean) => string;
-        allValuesAccepted: string;
-        valuesAllowed: (count: number) => string;
       };
       alerts: {
         emptyTitle: string;
@@ -342,10 +288,6 @@ export interface AppContent {
       max: string;
       avg: string;
       points: (count: number) => string;
-      timestamp: string;
-      value: string;
-      status: string;
-      compliant: string;
       thresholdCritical: string;
       thresholdWarning: string;
       loading: string;
@@ -377,231 +319,11 @@ export interface AppContent {
       alt: string;
       dropHint: string;
     };
-    wizard: {
-      title: string;
-      subtitle: string;
-      progressAria: string;
-      steps: { object: string; parameters: string; device: string };
-      step1: {
-        title: string;
-        description: string;
-        nameLabel: string;
-        namePlaceholder: string;
-        nameHint: string;
-        descriptionLabel: string;
-        descriptionPlaceholder: string;
-        creating: string;
-        createButton: string;
-      };
-      step2: {
-        title: string;
-        description: string;
-        emptyParams: string;
-        addParameter: string;
-        deleteParameter: (name: string) => string;
-        prevDisabled: string;
-        previousStep: string;
-        continueToDevice: string;
-      };
-      step3: {
-        title: string;
-        description: string;
-        backToParams: string;
-        finish: string;
-      };
-      errors: {
-        createFailed: string;
-        saveParamFailed: string;
-        deleteParamFailed: string;
-      };
-    };
     parameters: {
       types: { numeric: string; geospatial: string; string: string };
-      typeDescriptions: { numeric: string; geospatial: string; string: string };
-      defaultName: string;
-      wizard: {
-        progressAria: string;
-        stepType: string;
-        stepConfig: string;
-      };
       dialog: {
-        updated: string;
-        configured: string;
-        edit: string;
-        add: string;
-        configure: string;
-        updatedDesc: string;
-        savedDesc: string;
-        editDesc: string;
-        selectTypeDesc: string;
-        configureDesc: string;
-        draftTitle: string;
-        draftDesc: string;
-        resume: string;
-        dismiss: string;
-        savedTitle: string;
-        savedUpdated: string;
-        savedAdded: (name: string) => string;
-        addAnother: string;
-        continueToDevice: string;
-        close: string;
-        backToType: string;
-        saving: string;
-        update: string;
-        save: string;
-        mobileSensorId: string;
-        mobileSensorIdHint: string;
-        mobileSensorAuto: string;
-        sensorLabel: string;
-        sensorHint: string;
-        sensorAuto: string;
-        sensorAutoOption: string;
-        sensorOther: string;
-        sensorOtherHint: string;
-        inferredSensor: string;
         simulatedBadge: string;
         simulatedHint: string;
-        missingSensor: string;
-      };
-      labels: {
-        name: string;
-        unit: string;
-        ruleType: string;
-        addValue: string;
-        preview: string;
-        value: string;
-        triggersAlert: string;
-        trendType: string;
-        variation: string;
-        duration: string;
-        minutes: string;
-      };
-      placeholders: {
-        nameNumeric: string;
-        nameString: string;
-        nameGeospatial: string;
-        unit: string;
-        threshold: string;
-        thresholdHigh: string;
-        stringValue: string;
-        variation: string;
-        duration: string;
-      };
-      rules: {
-        simple: { title: string; description: string };
-        dynamic: { title: string; description: string };
-        trend: { title: string; description: string };
-      };
-      numerical: {
-        simpleTitle: string;
-        minThreshold: string;
-        maxThreshold: string;
-        alertBelow: string;
-        alertAbove: string;
-        previewPrefix: string;
-        previewAlertIf: (condition: string) => string;
-        previewBelow: (name: string, value: string, unit: string) => string;
-        previewAbove: (name: string, value: string, unit: string) => string;
-        previewOr: string;
-      };
-      dynamic: {
-        timeline24h: string;
-        hourMarker: (h: number) => string;
-        rangeNumber: string;
-        timeRange: string;
-        thresholds: string;
-        noThreshold: string;
-        tooltipMin: (value: string, unit: string) => string;
-        tooltipMax: (value: string, unit: string) => string;
-        summaryMin: (value: string, unit: string) => string;
-        summaryMax: (value: string, unit: string) => string;
-        modify: string;
-        deleteRangeAria: (n: number) => string;
-        rangeAria: (n: number, tooltip: string) => string;
-        noRanges: string;
-        newRange: string;
-        editRange: string;
-        startTime: string;
-        endTime: string;
-        saveRange: string;
-        addRange: string;
-      };
-      trend: {
-        drop: { label: string; description: string };
-        rise: { label: string; description: string };
-        variation: { label: string; description: string };
-        previewDrop: (pct: number, minutes: number, plural: boolean) => string;
-        previewRise: (pct: number, minutes: number, plural: boolean) => string;
-        previewChange: (pct: number, minutes: number, plural: boolean) => string;
-      };
-      stringParam: {
-        add: string;
-        duplicate: string;
-        emptyHint: string;
-        previewNormal: (values: string) => string;
-        previewAlert: (values: string) => string;
-        previewPassive: string;
-      };
-      geospatial: {
-        editZone: string;
-        editRoute: string;
-        zoneTitle: string;
-        zoneDesc: string;
-        circle: string;
-        polygon: string;
-        center: string;
-        radiusKm: (km: number) => string;
-        meters: string;
-        pointsDefined: (count: number, minRequired: boolean) => string;
-        clear: string;
-        restrictionType: string;
-        exitForbidden: { label: string; desc: string };
-        entryForbidden: { label: string; desc: string };
-        routeTitle: string;
-        routeDesc: string;
-        routeName: string;
-        routeNamePlaceholder: string;
-        tolerance: string;
-        toleranceHint: (meters: number) => string;
-        departure: string;
-        destination: string;
-        waypoint: (n: number) => string;
-      };
-      defaults: {
-        mainZone: string;
-        mainRoute: string;
-        value: string;
-      };
-      errors: {
-        nameRequired: string;
-        nameMin: string;
-        nameMax: string;
-        unitRequired: string;
-        unitMax: string;
-        thresholdRequired: string;
-        minThresholdInvalid: string;
-        maxThresholdInvalid: string;
-        minLessThanMax: string;
-        timeFormatStart: string;
-        timeFormatEnd: string;
-        endSameAsStart: string;
-        rangeOverlap: string;
-        plagesRequired: string;
-        valuesRequired: string;
-        trendTypeRequired: string;
-        percentageInvalid: string;
-        percentageRange: string;
-        durationInvalid: string;
-        durationMin: string;
-        sectionsRequired: string;
-        circleCenterRequired: string;
-        polygonMinPoints: string;
-        routeNameRequired: string;
-        routeMinPoints: string;
-        valueRequired: string;
-        valueMax: string;
-        valueFormat: string;
-        duplicateValue: string;
       };
     };
   };
@@ -697,14 +419,11 @@ export interface AppContent {
     };
   };
   alerts: {
-    title: string;
     center: string;
     unread: (count: number) => string;
     markAllRead: string;
-    markRead: string;
     resetFilters: string;
     searchPlaceholder: string;
-    empty: string;
     emptyFiltered: string;
     loading: string;
     loadError: string;
@@ -740,9 +459,6 @@ export interface AppContent {
       value: string;
       device: string;
     };
-    selectMode: string;
-    cancelSelect: string;
-    deleteSelected: string;
     pagination: (page: number, total: number) => string;
     card: {
       selectAria: string;
@@ -776,72 +492,8 @@ export interface AppContent {
       plateformeAdmin: string;
       superadmin: string;
     };
-    summary: {
-      memberSince: (date: string) => string;
-      language: string;
-      timezone: string;
-      emailNotifications: string;
-      notificationsOn: string;
-      notificationsOff: string;
-    };
-    editor: {
-      title: string;
-      description: string;
-      firstName: string;
-      lastName: string;
-      currentEmail: string;
-      save: string;
-      changeEmailTitle: string;
-      changeEmailDesc: string;
-      newEmail: string;
-      newEmailPlaceholder: string;
-      currentPassword: string;
-      requestChange: string;
-      updated: string;
-      updateError: string;
-      emailPasswordRequired: string;
-      emailConfirmationSent: string;
-      emailChangeError: string;
-    };
-    password: {
-      title: string;
-      description: string;
-      current: string;
-      new: string;
-      confirm: string;
-      minHint: string;
-      submit: string;
-      mismatch: string;
-      minLength: string;
-      success: string;
-      error: string;
-    };
-    security: {
-      sessionsTitle: string;
-      sessionsDesc: string;
-      disconnectOthers: string;
-      loading: string;
-      sessionsDisconnected: string;
-      loginHistory: string;
-      loginHistoryDesc: string;
-      loadingHistory: string;
-      noSessions: string;
-      currentSession: string;
-    };
-    notifications: {
-      title: string;
-      description: string;
-      emailTitle: string;
-      emailDesc: string;
-      dailyTitle: string;
-      dailyDesc: string;
-    };
     deletion: {
-      dangerZone: string;
-      dangerDesc: string;
       deleteAccount: string;
-      dialogTitle: string;
-      dialogDesc: string;
       dialogStep1Title: string;
       dialogStep1Desc: string;
       dialogStep2Title: string;
@@ -860,7 +512,6 @@ export interface AppContent {
   subscription: {
     loading: string;
     currentPlan: string;
-    status: string;
     usage: string;
     currentPeriod: (start: string, end: string) => string;
     usageWidgets: {
@@ -878,15 +529,8 @@ export interface AppContent {
     };
     unlimitedAlerts: string;
     maxAlertsPerDay: (n: number) => string;
-    changePlan: string;
     limitExceeded: (used: number, max: number) => string;
     limits: {
-      objects: string;
-      parameters: string;
-      users: string;
-      history: string;
-      alerts: string;
-      unlimited: string;
       free: string;
       perMonth: string;
     };
@@ -903,8 +547,6 @@ export interface AppContent {
       maxObjects: (n: number) => string;
       unlimitedParams: string;
       maxParams: (n: number) => string;
-      unlimitedUsers: string;
-      maxUsers: (n: number) => string;
       unlimitedHistory: string;
       historyDays: (n: number) => string;
     };
@@ -974,7 +616,7 @@ export interface AppContent {
       recipientEmail: string;
       cancel: string;
       create: string;
-      errors: { loadFailed: string; createFailed: string };
+      errors: { loadFailed: string;};
     };
   };
   onboarding: {
@@ -1013,7 +655,6 @@ export interface AppContent {
       measurementsToday: string;
       alertsToday: string;
       suspendedAccounts: string;
-      activeUsers: string;
       activeDevices: string;
       inactiveDevices: string;
       volume14d: string;
@@ -1028,18 +669,15 @@ export interface AppContent {
       searchIndividuals: string;
       columns: {
         user: string;
-        name: string;
         platform: string;
-        email: string;
         plan: string;
         status: string;
         users: string;
         objects: string;
-        created: string;
         actions: string;
       };
-      status: { active: string; suspended: string };
-      actions: { suspend: string; reactivate: string; view: string };
+      status: { active: string; suspended: string; inactive: string };
+      actions: { suspend: string; reactivate: string;};
       suspension: {
         suspendTitle: string;
         reactivateTitle: string;
@@ -1064,15 +702,12 @@ export interface AppContent {
           price: string;
           objects: string;
           parameters: string;
-          users: string;
           retention: string;
           status: string;
           actions: string;
         };
         status: { active: string; inactive: string };
-        edit: string;
         delete: string;
-        deleteConfirm: string;
         saveError: string;
         create: string;
         newPlan: string;
@@ -1120,7 +755,6 @@ export interface AppContent {
           objects: string;
           parameters: string;
           devices: string;
-          users: string;
           retention: string;
           alerts: string;
           api: string;
@@ -1133,7 +767,6 @@ export interface AppContent {
         featurePlaceholder: string;
         noFeatures: string;
         addFeature: string;
-        removeFeature: string;
         removeFeatureAria: (name: string) => string;
         cancel: string;
         errors: { name: string; description: string; price: string; global: string };
@@ -1142,13 +775,6 @@ export interface AppContent {
         create: string;
       };
     };
-    systemAlerts: {
-      title: string;
-      empty: string;
-      columns: { type: string; message: string; status: string; date: string };
-      status: { open: string; resolved: string };
-    };
-    dashboard: { loading: string; systemAlerts: string };
   };
   plateforme: {
     webhook: {
@@ -1165,6 +791,7 @@ export interface AppContent {
       emailAlertHint: string;
       save: string;
       sendTest: string;
+      saved: string;
       historyTitle: string;
       columns: { date: string; status: string; attempt: string; http: string; error: string };
       status: { succes: string; echec: string; retry: string };
@@ -1192,7 +819,6 @@ export interface AppContent {
       empty: string;
       create: string;
       parameters: (count: number) => string;
-      required: (count: number) => string;
       requiredShort: string;
       edit: string;
       delete: string;
@@ -1218,7 +844,6 @@ export interface AppContent {
         parameters: string;
         addParameter: string;
         paramName: string;
-        paramType: string;
         types: { numeric: string; geospatial: string; string: string };
         required: string;
         removeParameter: string;
@@ -1234,7 +859,6 @@ export interface AppContent {
         allowedValuesPlaceholder: string;
       };
     };
-    overview: { active: string; inactive: string };
   };
   help: Record<
     string,

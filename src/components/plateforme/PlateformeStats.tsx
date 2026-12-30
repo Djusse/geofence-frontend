@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Activity, Bell, Box, Users, Wifi, WifiOff } from "lucide-react";
+import { Activity, Bell, Box, Wifi, WifiOff } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -205,5 +205,3 @@ export function PlateformeStats({ stats }: { stats: StatistiquesOrganisation }) 
     </div>
   );
 }
-
-export default PlateformeStats;

@@ -253,5 +253,3 @@ export function DataExporter({ objects }: DataExporterProps) {
     </Card>
   );
 }
-
-export default DataExporter;

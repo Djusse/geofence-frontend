@@ -189,5 +189,3 @@ export function EmailVerificationPanel({
     </Card>
   );
 }
-
-export default EmailVerificationPanel;

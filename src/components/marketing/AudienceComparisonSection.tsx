@@ -1,54 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { Check } from "lucide-react";
-import { RevealSection } from "@/components/marketing/RevealSection";
+import { ArrowRight, Check } from "lucide-react";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
-import { MARKETING_CHECK, MARKETING_CTA } from "@/lib/marketing-theme";
 import { cn } from "@/lib/utils";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
 
 export function AudienceComparisonSection() {
-  const m = useMarketingContent();
-  const audiences = [m.audiences.particulier, m.audiences.entreprise];
+  const { audiences } = useMarketingContent();
+  const panels = [
+    { ...audiences.particulier, dark: false },
+    { ...audiences.entreprise, dark: true },
+  ];
 
   return (
-    <section className="py-16 sm:py-24 gf-marketing-section-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeader
-          badge={m.audiences.badge}
-          title={m.audiences.title}
-          description={m.audiences.description}
-          className="mb-12"
-        />
-
-        <div className="grid gap-6 lg:grid-cols-2 max-w-5xl mx-auto">
-          {audiences.map((audience, i) => (
-            <RevealSection key={audience.titre} variant={i === 0 ? "left" : "right"} delay={i * 150}>
-              <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#d4d4d8] bg-white shadow-sm hover:shadow-md hover:border-[#f35704]/20 transition-all duration-300">
-                <div className="px-6 pt-6 pb-4">
-                  <h3 className="text-xl font-bold text-[#061939]">{audience.titre}</h3>
-                  <p className="mt-1 text-sm text-[#061939]/65">{audience.sousTitre}</p>
-                </div>
-
-                <div className="flex-1 px-6 pb-6">
-                  <ul className="space-y-3">
-                    {audience.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2.5 text-sm text-[#061939]/80">
-                        <Check className={`size-4 shrink-0 mt-0.5 ${MARKETING_CHECK}`} aria-hidden />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="border-t border-[#eaeaec]/50 bg-white p-5">
-                  <Link href={audience.cta.href} className={cn(MARKETING_CTA, "w-full px-6 py-2.5")}>
-                    {audience.cta.label}
-                  </Link>
-                </div>
-              </div>
-            </RevealSection>
+    <section className="py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeader title={audiences.title} description={audiences.description} />
+        <div className="grid gap-5 lg:grid-cols-2">
+          {panels.map(({ dark, ...a }) => (
+            <div
+              key={a.titre}
+              className={cn(
+                "flex flex-col rounded-3xl p-7 sm:p-10",
+                dark ? "bg-[#0F172A] text-white" : "bg-[#f1f3f7]"
+              )}
+            >
+              <h3 className="gf-display text-2xl font-semibold">{a.titre}</h3>
+              <p className={cn("mt-2", dark ? "text-white/70" : "text-[#0F172A]/75")}>{a.sousTitre}</p>
+              <ul className="mb-9 mt-7 flex-1 space-y-3">
+                {a.points.map((point) => (
+                  <li key={point} className="flex items-start gap-3">
+                    <Check className={cn("mt-1 size-4 shrink-0", dark ? "text-[#ff8a4c]" : "text-[#FF6B00]")} strokeWidth={3} aria-hidden />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={a.cta.href}
+                className={cn(
+                  "inline-flex min-h-[48px] items-center justify-center gap-2 self-start rounded-full px-6 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]",
+                  dark
+                    ? "bg-white text-[#0F172A] hover:bg-[#eaeaec]"
+                    : "bg-[#0F172A] text-white hover:bg-[#1E293B]"
+                )}
+              >
+                {a.cta.label}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           ))}
         </div>
       </div>

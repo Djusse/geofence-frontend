@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { tr } from "@/i18n/tr";
+import { useState, useMemo, useEffect } from "react";
 import { Activity, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import {
   Card,
@@ -21,53 +22,48 @@ import {
 import { LazyTimeSeriesChart } from "@/components/charts/LazyTimeSeriesChart";
 import { useThrottledValue } from "@/hooks/useThrottledValue";
 import { GeospatialMapWrapper } from "@/components/maps/GeospatialMapWrapper";
-import type { ZoneConfig, RouteConfig } from "@/components/maps/GeospatialMap";
-import type { ParametreGeospatial } from "@/types/geospatial";
+import { positionDe, zonesDe } from "@/lib/geo-measures";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import { TypeParametre, TypeRegleAlerte } from "@/types/objects";
+import type { Parametre } from "@/types/objects";
 import { useAppContent } from "@/hooks/useAppContent";
-import { useI18n } from "@/contexts/I18nProvider";
-import { toIntlLocale } from "@/lib/locale-format";
 import measurementsService from "@/lib/measurements-service";
 import objectsService from "@/lib/objects-service";
-import type {
-  MesureNumerique,
-  MesureChaine,
-  MesureApi,
-} from "@/lib/measurements-service";
+import type { MesureApi, MesureNumerique } from "@/lib/measurements-service";
+import { ReceivedValuesTable } from "./ReceivedValuesTable";
 
 export type PeriodeHistorique = "1h" | "24h" | "7j" | "30j";
 
 export function MeasurementHistoryPanel({
   object,
+  parametreInitial = "",
 }: {
   object: MonitoredObject;
+  parametreInitial?: string;
 }) {
   const mh = useAppContent().objects.measurementHistory;
-  const { locale } = useI18n();
-  const intl = toIntlLocale(locale);
   const parametres = object.parametres ?? [];
-  const initialParam = parametres[0]?.id ?? "";
 
-  const [selectedParamId, setSelectedParamId] = useState<string>(initialParam);
+  // Choix explicite s'il existe encore, sinon premier paramètre : couvre aussi
+  // l'arrivée asynchrone des paramètres après le premier rendu.
+  const [chosenParamId, setSelectedParamId] = useState<string>(parametreInitial);
+  const selectedParam =
+    parametres.find((p) => p.id === chosenParamId) ?? parametres[0];
+  const selectedParamId = selectedParam?.id ?? "";
   const [periode, setPeriode] = useState<PeriodeHistorique>("30j");
 
   // Measurement data state
   const [mesuresNumeriques, setMesuresNumeriques] = useState<MesureNumerique[]>(
     [],
   );
-  const [mesuresChaine, setMesuresChaine] = useState<MesureChaine[]>([]);
   const [mesuresGeo, setMesuresGeo] = useState<MesureApi[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const selectedParam = parametres.find((p) => p.id === selectedParamId);
+  const [recentes, setRecentes] = useState<MesureApi[]>([]);
 
   // Full parameter (with complete rule details) fetched from API
-  const [fullParam, setFullParam] = useState<any | null>(null);
+  const [fullParam, setFullParam] = useState<Parametre | null>(null);
 
   useEffect(() => {
-    if (!selectedParamId || selectedParamId === "none") return;
+    if (!selectedParamId) return;
     objectsService.obtenirParametre(object.id, selectedParamId)
       .then((param) => {
         setFullParam(param);
@@ -75,65 +71,53 @@ export function MeasurementHistoryPanel({
       .catch(() => setFullParam(null));
   }, [object.id, selectedParamId]);
 
-  // Load measurements from backend whenever param or period changes
-  const loadMeasurements = useCallback(async () => {
-    if (!selectedParamId || !selectedParam)
-      return;
+  // Chargement des mesures : `requestKey` identifie la demande courante, si bien
+  // qu'une réponse tardive d'un ancien paramètre ou d'une ancienne période est ignorée.
+  const [reloadId, setReloadId] = useState(0);
+  const selectedType = selectedParam?.type;
+  const requestKey = `${object.id}|${selectedParamId}|${selectedType}|${periode}|${reloadId}`;
+  const [settled, setSettled] = useState<{ key: string; failed: boolean } | null>(null);
+  const isLoading = selectedParamId !== "" && settled?.key !== requestKey;
+  const error =
+    settled?.key === requestKey && settled.failed
+      ? (mh.loadError ?? tr("Impossible de charger l'historique."))
+      : null;
+  const loadMeasurements = () => setReloadId((id) => id + 1);
 
-    setIsLoading(true);
-    setError(null);
+  useEffect(() => {
+    if (!selectedParamId || !selectedType) return;
+    let cancelled = false;
 
-    try {
+    async function fetchMeasurements(): Promise<() => void> {
       // Normalize the type to support both backend values (NUMERIC, STRING) and
       // frontend enum values (NUMERIQUE, CHAINE) to avoid silent data-load failures.
-      const normalizedType = (selectedParam.type as string).toUpperCase();
-      const isNumeric = normalizedType === "NUMERIQUE" || normalizedType === "NUMERIC";
-      const isChaine = normalizedType === "CHAINE" || normalizedType === "STRING";
-      const isGeo = normalizedType === "GEOSPATIAL";
-
-      if (isNumeric) {
-        const data = await measurementsService.listerMesuresNumeriques(
-          object.id,
-          selectedParamId,
-          periode,
-        );
-        setMesuresNumeriques(data);
-      } else if (isChaine) {
-        const data = await measurementsService.listerMesuresChaine(
-          object.id,
-          selectedParamId,
-          periode,
-        );
-        setMesuresChaine(data);
-      } else if (isGeo) {
-        const data = await measurementsService.listerMesuresGeospatiales(
-          object.id,
-          selectedParamId,
-          periode,
-        );
-        setMesuresGeo(data);
-      }
-    } catch {
-      setError(mh.loadError ?? "Impossible de charger l'historique.");
-    } finally {
-      setIsLoading(false);
+      const type = (selectedType as string).toUpperCase();
+      const trace = type.startsWith("NUMERI") || type === "GEOSPATIAL";
+      const [valeurs, points] = await Promise.all([
+        measurementsService.valeursRecentes(object.id, selectedParamId, periode),
+        trace ? measurementsService.pointsDeLaPeriode(object.id, selectedParamId, periode) : [],
+      ]);
+      return () => {
+        setRecentes(valeurs);
+        if (type === "GEOSPATIAL") setMesuresGeo(points);
+        else setMesuresNumeriques(points.map((m) => ({ timestamp: m.timestamp, valeur: Number(m.valeur) })));
+      };
     }
-  }, [object.id, selectedParamId, selectedParam, periode, mh.loadError]);
 
-  useEffect(() => {
-    void loadMeasurements();
-  }, [loadMeasurements]);
+    fetchMeasurements()
+      .then((apply) => {
+        if (cancelled) return;
+        apply();
+        setSettled({ key: requestKey, failed: false });
+      })
+      .catch(() => {
+        if (!cancelled) setSettled({ key: requestKey, failed: true });
+      });
 
-  // Reset selected param when parametres change (handles async load where params
-  // arrive after initial render with an empty parametres array)
-  useEffect(() => {
-    if (
-      parametres.length > 0 &&
-      (!selectedParamId || !parametres.find((p) => p.id === selectedParamId))
-    ) {
-      setSelectedParamId(parametres[0].id);
-    }
-  }, [parametres, selectedParamId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [object.id, selectedParamId, selectedType, periode, requestKey]);
 
   const mesuresThrottled = useThrottledValue(mesuresNumeriques, 400);
 
@@ -141,7 +125,7 @@ export function MeasurementHistoryPanel({
   const refSeuils = useMemo(() => {
     if (!selectedParam || selectedParam.type !== TypeParametre.NUMERIQUE)
       return [];
-    const rules = fullParam && Array.isArray(fullParam.regles)
+    const rules = fullParam && "regles" in fullParam && Array.isArray(fullParam.regles)
       ? fullParam.regles
       : ("regles" in selectedParam ? selectedParam.regles : []);
     if (!rules || !Array.isArray(rules)) return [];
@@ -163,114 +147,16 @@ export function MeasurementHistoryPanel({
       });
   }, [selectedParam, fullParam, mh.thresholdCritical, mh.thresholdWarning]);
 
-  // Parse geospatial path from measurements
-  const geoPath = useMemo(() => {
-    return mesuresGeo
-      .map((m) => {
-        try {
-          const parsed =
-            typeof m.valeur === "string" ? JSON.parse(m.valeur) : m.valeur;
-            
-          // The backend stores the raw JSON as a map: { [parameterName]: { lat, lng } }
-          // We extract the actual data from the first value of the map if needed
-          let data = parsed;
-          if (
-            parsed && 
-            typeof parsed === "object" && 
-            !parsed.lat && 
-            !parsed.position && 
-            Object.values(parsed).length === 1
-          ) {
-             data = Object.values(parsed)[0];
-          }
+  const geoPath = useMemo(
+    () => mesuresGeo.map((m) => positionDe(m.valeur)).filter((p) => p !== null),
+    [mesuresGeo],
+  );
 
-          if (data?.position?.coordinates) {
-            const [lng, lat] = data.position.coordinates;
-            return { lat, lng };
-          }
-          // Try direct lat/lng format
-          if (data?.lat != null && data?.lng != null) {
-            return { lat: data.lat, lng: data.lng };
-          }
-        } catch {
-          // ignore parse errors
-        }
-        return null;
-      })
-      .filter((p): p is { lat: number; lng: number } => p !== null);
-  }, [mesuresGeo]);
-
-  // Parse geospatial zones and routes from the selected parameter configuration
-  const mapConfig = useMemo(() => {
-    if (!selectedParam || selectedParam.type !== TypeParametre.GEOSPATIAL) {
-      return { zones: [], routes: [] };
-    }
-
-    // Use full config loaded from API, fall back to selectedParam if not yet loaded.
-    // The explicit annotation keeps zone/route parsing type-checked: without it
-    // `config` was inferred as `any`, hiding real shape mismatches.
-    const config: ParametreGeospatial | null =
-      (fullParam?.configuration as ParametreGeospatial | undefined) ??
-      ("configuration" in selectedParam
-        ? (selectedParam.configuration as ParametreGeospatial | undefined)
-        : null) ??
-      null;
-    if (!config) return { zones: [], routes: [] };
-
-    const zones: ZoneConfig[] = [];
-    const routes: RouteConfig[] = [];
-
-    // Map circular zones
-    if (config.zonesCercle) {
-      for (const z of config.zonesCercle) {
-        if (!z.estActive) continue;
-        const [lng, lat] = z.centre.coordinates;
-        const isForbidden =
-          z.regles?.some(
-            (r) => r.type === "ENTREE" || r.type === "INTERIEUR",
-          ) ?? false;
-        zones.push({
-          type: "cercle",
-          centre: { lat, lng },
-          rayon: z.rayonMetres,
-          nom: z.nom,
-          interdite: isForbidden,
-        });
-      }
-    }
-
-    // Map polygonal zones
-    if (config.zonesPolygone) {
-      for (const z of config.zonesPolygone) {
-        if (!z.estActive) continue;
-        const points =
-          z.polygone.coordinates[0]?.map(([lng, lat]) => ({ lat, lng })) ?? [];
-        const isForbidden =
-          z.regles?.some(
-            (r) => r.type === "ENTREE" || r.type === "INTERIEUR",
-          ) ?? false;
-        zones.push({
-          type: "polygone",
-          points,
-          nom: z.nom,
-          interdite: isForbidden,
-        });
-      }
-    }
-
-    // Map routes
-    if (config.trajetPredefini && config.trajetPredefini.estActive) {
-      const tp = config.trajetPredefini;
-      const points = tp.ligne.coordinates.map(([lng, lat]) => ({ lat, lng }));
-      routes.push({
-        nom: tp.nom,
-        points,
-        tolerance: tp.toleranceMetres,
-      });
-    }
-
-    return { zones, routes };
-  }, [selectedParam, fullParam]);
+  // La version complète porte les zones ; à défaut, celle de la liste.
+  const mapConfig = useMemo(
+    () => zonesDe(fullParam?.type === TypeParametre.GEOSPATIAL ? fullParam : selectedParam),
+    [selectedParam, fullParam],
+  );
 
   const lastGeoPosition =
     geoPath.length > 0 ? geoPath[geoPath.length - 1] : null;
@@ -361,9 +247,9 @@ export function MeasurementHistoryPanel({
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0"
-                onClick={() => void loadMeasurements()}
+                onClick={loadMeasurements}
                 disabled={isLoading}
-                aria-label="Actualiser"
+                aria-label={tr("Actualiser")}
               >
                 <RefreshCw
                   className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
@@ -402,15 +288,15 @@ export function MeasurementHistoryPanel({
             <div className="mt-3 p-3 rounded-lg border bg-muted/20 text-xs space-y-2">
               <div className="font-semibold text-muted-foreground flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                Règles de surveillance configurées :
+                {tr("Règles de surveillance configurées :")}
               </div>
               
               {/* String parameter configuration */}
-              {selectedParam?.type === TypeParametre.CHAINE && fullParam.configuration && (
+              {fullParam.type === TypeParametre.CHAINE && fullParam.configuration && (
                 <div className="flex flex-col gap-1.5">
                   {fullParam.configuration.valeursAutorisees && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-muted-foreground">Valeurs normales :</span>
+                      <span className="text-muted-foreground">{tr("Valeurs normales :")}</span>
                       {fullParam.configuration.valeursAutorisees
                         .filter((val: string) => !fullParam.configuration.valeursDeclenchantes?.includes(val))
                         .map((val: string) => (
@@ -426,7 +312,7 @@ export function MeasurementHistoryPanel({
                   )}
                   {fullParam.configuration.valeursDeclenchantes && fullParam.configuration.valeursDeclenchantes.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-muted-foreground">Valeurs d'alerte :</span>
+                      <span className="text-muted-foreground">{tr("Valeurs d'alerte :")}</span>
                       {fullParam.configuration.valeursDeclenchantes.map((val: string) => (
                         <Badge
                           key={val}
@@ -442,14 +328,14 @@ export function MeasurementHistoryPanel({
               )}
 
               {/* Numeric parameter configuration */}
-              {selectedParam?.type === TypeParametre.NUMERIQUE && Array.isArray(fullParam.regles) && (
+              {fullParam.type === TypeParametre.NUMERIQUE && Array.isArray(fullParam.regles) && (
                 <div className="flex flex-wrap gap-3">
                   {fullParam.regles.length === 0 ? (
-                    <span className="text-muted-foreground italic">Aucun seuil défini pour ce paramètre.</span>
+                    <span className="text-muted-foreground italic">{tr("Aucun seuil défini pour ce paramètre.")}</span>
                   ) : (
-                    fullParam.regles.map((r: any, idx: number) => {
+                    fullParam.regles.map((r, idx) => {
                       if (r.type === "SEUIL_SIMPLE") {
-                        const directionLabel = r.direction === "min" ? "inférieur à" : "supérieur à";
+                        const directionLabel = r.direction === "min" ? tr("inférieur à") : tr("supérieur à");
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
                             <span className="text-muted-foreground capitalize">{r.direction} :</span>
@@ -461,7 +347,7 @@ export function MeasurementHistoryPanel({
                                   : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
                               }`}
                             >
-                              Alerte si {directionLabel} {r.valeur} ({r.severite})
+                              {tr("Alerte si ")}{directionLabel} {r.valeur} ({r.severite})
                             </Badge>
                           </div>
                         );
@@ -469,9 +355,9 @@ export function MeasurementHistoryPanel({
                       if (r.type === "SEUIL_DYNAMIQUE") {
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Seuils dynamiques :</span>
+                            <span className="text-muted-foreground">{tr("Seuils dynamiques :")}</span>
                             <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20">
-                              {r.plagesHoraires?.length || 0} plages horaires définies
+                              {r.plagesHoraires?.length || 0}{tr(" plages horaires définies")}
                             </Badge>
                           </div>
                         );
@@ -479,9 +365,9 @@ export function MeasurementHistoryPanel({
                       if (r.type === "TENDANCE") {
                         return (
                           <div key={idx} className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Tendance :</span>
+                            <span className="text-muted-foreground">{tr("Tendance :")}</span>
                             <Badge variant="outline" className="text-[10px] py-0 px-1.5 bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20">
-                              {r.typeTendance === "hausse" ? "Hausse" : "Baisse"} de {r.pourcentage}% sur {r.duree / 60} min
+                              {tr("{0} de {1} % sur {2} min", r.direction === "hausse" ? tr("Hausse") : r.direction === "baisse" ? tr("Baisse") : tr("Variation"), r.deltaValeur, r.fenetreSecondes / 60)}
                             </Badge>
                           </div>
                         );
@@ -500,7 +386,7 @@ export function MeasurementHistoryPanel({
           {isLoading && (
             <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
               <Loader2 className="size-5 animate-spin" />
-              <span className="text-sm">{mh.loading ?? "Chargement..."}</span>
+              <span className="text-sm">{mh.loading ?? tr("Chargement…")}</span>
             </div>
           )}
 
@@ -512,10 +398,10 @@ export function MeasurementHistoryPanel({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => void loadMeasurements()}
+                onClick={loadMeasurements}
               >
                 <RefreshCw className="size-3.5 mr-1.5" />
-                Réessayer
+                {tr("Réessayer")}
               </Button>
             </div>
           )}
@@ -528,7 +414,7 @@ export function MeasurementHistoryPanel({
               <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                 <Activity className="size-8 opacity-30" />
                 <p className="text-sm">
-                  {mh.noData ?? "Aucune mesure sur cette période."}
+                  {mh.noData ?? tr("Aucune mesure sur cette période.")}
                 </p>
               </div>
             )}
@@ -553,7 +439,7 @@ export function MeasurementHistoryPanel({
             !error &&
             selectedParam?.type === TypeParametre.GEOSPATIAL && (
               <GeospatialMapWrapper
-                position={lastGeoPosition ?? { lat: 0, lng: 0 }}
+                position={lastGeoPosition ?? undefined}
                 historiquePositions={geoPath}
                 zones={mapConfig.zones}
                 routes={mapConfig.routes}
@@ -562,83 +448,30 @@ export function MeasurementHistoryPanel({
               />
             )}
 
-          {/* String table */}
-          {!isLoading &&
-            !error &&
-            selectedParam?.type === TypeParametre.CHAINE && (
-              <>
-                {mesuresChaine.length === 0 ? (
-                  <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
-                    <Activity className="size-8 opacity-30" />
-                    <p className="text-sm">
-                      {mh.noData ?? "Aucune mesure sur cette période."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-lg border overflow-hidden">
-                    <table className="w-full text-sm text-left">
-                      <thead className="bg-muted text-muted-foreground text-xs uppercase">
-                        <tr>
-                          <th className="p-3">{mh.timestamp}</th>
-                          <th className="p-3">{mh.value}</th>
-                          <th className="p-3">{mh.status}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y">
-                        {mesuresChaine
-                          .slice(-20)
-                          .reverse()
-                          .map((m, i) => {
-                            const triggerValues =
-                              fullParam &&
-                              fullParam.configuration &&
-                              fullParam.configuration.valeursDeclenchantes
-                                ? fullParam.configuration.valeursDeclenchantes
-                                : [];
-                            // Match exact value OR substring (e.g. 'en_marche_surchauffe' contains 'surchauffe')
-                            const isAlert =
-                              triggerValues.length > 0 &&
-                              triggerValues.some(
-                                (v: string) => m.valeur === v || m.valeur.includes(v)
-                              );
-                            return (
-                              <tr key={i}>
-                                <td className="p-3 text-xs text-muted-foreground">
-                                  {new Date(m.timestamp).toLocaleString(intl)}
-                                </td>
-                                <td className="p-3 font-semibold text-xs font-mono">
-                                  {m.valeur}
-                                </td>
-                                <td className="p-3">
-                                  {isAlert ? (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] bg-destructive/10 text-destructive border-destructive/20"
-                                    >
-                                      Alerte
-                                    </Badge>
-                                  ) : (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] bg-[#f35704]/10 text-[#e04e03] border-[#f35704]/20"
-                                    >
-                                      {mh.compliant}
-                                    </Badge>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </>
-            )}
+          {!isLoading && !error && selectedParam?.type === TypeParametre.CHAINE && recentes.length === 0 && (
+            <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
+              <Activity className="size-8 opacity-30" />
+              <p className="text-sm">{mh.noData ?? tr("Aucune mesure sur cette période.")}</p>
+            </div>
+          )}
+
+          {/* Chaque valeur reçue, y compris les répétitions qu'une courbe ne montre pas */}
+          {!isLoading && !error && recentes.length > 0 && (
+            <div className={selectedParam?.type === TypeParametre.CHAINE ? undefined : "mt-6"}>
+              <ReceivedValuesTable
+                key={requestKey}
+                mesures={recentes}
+                unite={selectedParam && "unite" in selectedParam ? selectedParam.unite : undefined}
+                valeursAlerte={
+                  selectedParam?.type === TypeParametre.CHAINE
+                    ? (fullParam?.type === TypeParametre.CHAINE && fullParam.configuration?.valeursDeclenchantes) || []
+                    : undefined
+                }
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
-
-export default MeasurementHistoryPanel;

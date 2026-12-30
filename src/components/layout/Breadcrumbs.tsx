@@ -6,14 +6,17 @@ import { ChevronRight, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppContent } from "@/hooks/useAppContent";
 import { getBreadcrumbLabel } from "@/i18n/app";
+import { useAppSelector } from "@/store";
 
 export function Breadcrumbs() {
   const app = useAppContent();
   const pathname = usePathname();
+  // Un identifiant d'objet s'affiche sous son nom.
+  const objets = useAppSelector((state) => state.objects.items);
   const segments = pathname.split("/").filter(Boolean);
 
   const crumbs = segments.map((segment, index) => ({
-    label: getBreadcrumbLabel(segment, app),
+    label: objets.find((o) => o.id === segment)?.name ?? (/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(segment) ? "…" : getBreadcrumbLabel(segment, app)),
     href: "/" + segments.slice(0, index + 1).join("/"),
     isLast: index === segments.length - 1,
   }));
@@ -51,5 +54,3 @@ export function Breadcrumbs() {
     </nav>
   );
 }
-
-export default Breadcrumbs;

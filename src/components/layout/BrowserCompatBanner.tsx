@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { detectCapabilities } from "@/lib/feature-detection";
 import { useI18n } from "@/contexts/I18nProvider";
@@ -8,17 +8,19 @@ import { Button } from "@/components/ui/button";
 
 const DISMISS_KEY = "geofence_browser_warn_dismissed";
 
+const noSubscription = () => () => {};
+
+function shouldWarn(): boolean {
+  if (localStorage.getItem(DISMISS_KEY)) return false;
+  return !detectCapabilities().isSupportedBrowser;
+}
+
 export function BrowserCompatBanner() {
   const { t } = useI18n();
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const warn = useSyncExternalStore(noSubscription, shouldWarn, () => false);
 
-  useEffect(() => {
-    if (localStorage.getItem(DISMISS_KEY)) return;
-    const caps = detectCapabilities();
-    if (!caps.isSupportedBrowser) setVisible(true);
-  }, []);
-
-  if (!visible) return null;
+  if (!warn || dismissed) return null;
 
   return (
     <div
@@ -34,7 +36,7 @@ export function BrowserCompatBanner() {
         size="icon-sm"
         onClick={() => {
           localStorage.setItem(DISMISS_KEY, "1");
-          setVisible(false);
+          setDismissed(true);
         }}
         aria-label={t.common.close}
       >

@@ -11,13 +11,6 @@ export const OBJECT_STATUS_DOT = {
 
 export type ObjectStatusKey = keyof typeof OBJECT_STATUS_DOT;
 
-/** @deprecated Use getObjectStatusLabel(locale, status) for i18n */
-export const OBJECT_STATUS_LABEL = {
-  active: "Actif",
-  warning: "Alerte",
-  inactive: "Inactif",
-} as const;
-
 export function getObjectStatusLabel(
   locale: Locale,
   status: ObjectStatusKey

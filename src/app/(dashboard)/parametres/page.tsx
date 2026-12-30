@@ -114,23 +114,32 @@ function ParametresForm() {
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<FormFieldKey, string>>>({});
 
+  const lancer = useCallback(
+    () =>
+      adminSettingsService
+        .obtenirParametres()
+        .then((params) => {
+          setForm(toFormState(params));
+          setLoadError(null);
+        })
+        .catch((err) => {
+          setForm(null);
+          setLoadError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [],
+  );
+
   const charger = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
-    try {
-      const params = await adminSettingsService.obtenirParametres();
-      setForm(toFormState(params));
-    } catch (err) {
-      setForm(null);
-      setLoadError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    await lancer();
+  }, [lancer]);
 
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, [charger]);
+    void lancer();
+  }, [lancer]);
 
   function set<K extends FormFieldKey>(key: K, value: ParametresFormState[K]) {
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -318,7 +327,7 @@ function ParametresForm() {
                 <Input
                   id="email-alerte"
                   type="email"
-                  placeholder="ops@geofence.io"
+                  placeholder="admin@yowfencer.com"
                   value={form.emailAlerteSysteme}
                   onChange={(e) => set("emailAlerteSysteme", e.target.value)}
                   aria-invalid={!!errors.emailAlerteSysteme}
@@ -353,7 +362,7 @@ function ParametresForm() {
                     <Input
                       id="email-rapport"
                       type="email"
-                      placeholder="admin@geofence.io"
+                      placeholder="admin@yowfencer.com"
                       value={form.emailRapportJournalier}
                       onChange={(e) => set("emailRapportJournalier", e.target.value)}
                       aria-invalid={!!errors.emailRapportJournalier}

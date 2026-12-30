@@ -28,19 +28,39 @@ export const marketingEn: MarketingContent = {
   },
   hero: {
     badge: "Connected monitoring, finally simple",
-    monitor: "Monitor",
-    any: "Any",
-    realtime: "in real time",
-    spacerWord: "parameter",
-    rotatingWords: ["object", "parameter", "location"],
+    title: ["Know right away", "when something", "goes wrong"],
     subtitle:
-      "Bring your sensors and equipment together in one place, track what matters and get alerted as soon as something important changes — without complex setup.",
+      "Yowfencer monitors your vehicles, machines and sensors in real time, and alerts you as soon as a threshold is exceeded or a zone is crossed.",
     instantUpdates: "Instant updates",
     securedData: "Protected data",
     emailAlerts: "Email alerts",
     ctaStart: "Start for free",
     ctaHowItWorks: "See how it works",
+    reassurance: "Free plan, no credit card",
     usedByTeams: "Trusted by teams at",
+    demo: {
+      ariaLabel:
+        "Demo: a truck leaves its zone, a cold room rises above 8 °C, a pump stops. Each time, an alert is created and sent.",
+      object: "Truck B-480",
+      inside: "Inside the Depot zone",
+      outside: "Outside the Depot zone",
+      cold: { name: "Cold room" },
+      pump: { name: "Pump 2", running: "Running", stopped: "Stopped" },
+      alerts: {
+        truck: {
+          title: "Truck B-480 left the Depot zone",
+          steps: ["Zone crossed", "Alert created", "Email sent"],
+        },
+        cold: {
+          title: "Cold room above 8 °C",
+          steps: ["Limit exceeded", "Alert created", "Webhook sent"],
+        },
+        pump: {
+          title: "Pump 2 has stopped",
+          steps: ["Abnormal state", "Alert created", "Email sent"],
+        },
+      },
+    },
   },
   howItWorks: {
     title: "How it works",
@@ -67,6 +87,17 @@ export const marketingEn: MarketingContent = {
     ],
   },
   features: {
+    visuals: {
+      live: "8.4 °C",
+      rule: "Temperature > 8 °C",
+      sent: "Email sent",
+      objects: [
+        { name: "Truck B-480", value: "Outside zone", alert: true },
+        { name: "Cold room", value: "3.8 °C" },
+        { name: "Pump 2", value: "Running" },
+      ],
+      roles: ["Individual", "Platform"],
+    },
     badge: "Features",
     title: "Key features",
     description:
@@ -106,7 +137,7 @@ export const marketingEn: MarketingContent = {
         id: "security",
         titre: "Security & compliance",
         description:
-          "JWT authentication, HTTPS encryption and role-based access (individual, org, admin).",
+          "Each account, individual or platform, only sees its own objects, and every device has its own key.",
       },
     ],
   },
@@ -176,18 +207,11 @@ export const marketingEn: MarketingContent = {
     ],
   },
   useCases: {
-    badge: "Use cases",
     title: "Use cases by industry",
-    description: "Geofence adapts to many domains — from logistics to industry.",
-    sectorLabel: (index) => `Sector ${String(index + 1).padStart(2, "0")}`,
-    parametersBadge: (params) => `Parameters: ${params}`,
+    description: "Yowfencer adapts to many domains — from logistics to industry.",
     items: [
       {
         id: "transport",
-        image: "/transport.png",
-        imageWidth: 960,
-        imageHeight: 640,
-        imageVariant: "dark",
         titre: "Transport & logistics",
         description:
           "Track your fleet in real time, get route deviation alerts and optimize deliveries.",
@@ -197,14 +221,9 @@ export const marketingEn: MarketingContent = {
           "Cost reduction through route optimization",
         ],
         parametres: "GPS position, speed, cargo temperature",
-        imageSide: "left",
       },
       {
         id: "agriculture",
-        image: "/plante1.png",
-        imageWidth: 645,
-        imageHeight: 645,
-        imageVariant: "dark",
         titre: "Agriculture",
         description:
           "Monitor soil moisture, greenhouse temperature and the status of your farm equipment.",
@@ -214,14 +233,9 @@ export const marketingEn: MarketingContent = {
           "Periodic reports per plot to refine practices",
         ],
         parametres: "Humidity, temperature, tank level",
-        imageSide: "right",
       },
       {
         id: "industry",
-        image: "/industrie1.png",
-        imageWidth: 640,
-        imageHeight: 430,
-        imageVariant: "dark",
         titre: "Industry",
         description:
           "Anticipate machine failures with continuous vibration, temperature and pressure thresholds.",
@@ -231,14 +245,9 @@ export const marketingEn: MarketingContent = {
           "Per-workshop dashboards for field teams",
         ],
         parametres: "Vibration, pressure, machine status",
-        imageSide: "left",
       },
       {
         id: "security",
-        image: "/securite.png",
-        imageWidth: 417,
-        imageHeight: 285,
-        imageVariant: "photo",
         titre: "Security",
         description:
           "Define restricted zones and get alerted immediately on intrusion or unauthorized exit.",
@@ -248,13 +257,11 @@ export const marketingEn: MarketingContent = {
           "Full movement and access history for audit",
         ],
         parametres: "Position, door status, motion detection",
-        imageSide: "right",
       },
     ],
   },
   audiences: {
-    badge: "Our offers",
-    title: "Who is Geofence for?",
+    title: "Who is Yowfencer for?",
     description: "Whether you're independent or an enterprise, choose the model that fits you.",
     particulier: {
       titre: "Individuals & freelancers",
@@ -305,65 +312,19 @@ export const marketingEn: MarketingContent = {
     compareLink: "Compare plans in detail →",
     loadError: "Could not load pricing. Please try again later.",
   },
-  testimonials: {
-    title: "What our users say",
-    ratingLabel: (note) => `Rating: ${note} out of 5`,
-    prev: "Previous testimonial",
-    next: "Next testimonial",
-    tabLabel: (i) => `Testimonial ${i + 1}`,
-    items: [
-      {
-        id: "1",
-        nom: "Marie Dupont",
-        role: "Logistics manager",
-        entreprise: "TransEuro",
-        note: 5,
-        texte:
-          "Geofence helped us reduce late fleet alerts by 30%. The interface is clear and API integration was fast.",
-      },
-      {
-        id: "2",
-        nom: "Karim Benali",
-        role: "CTO",
-        entreprise: "AgriSense",
-        note: 5,
-        texte:
-          "Geographic zones and platform webhooks transformed how we supervise our connected greenhouses.",
-      },
-      {
-        id: "3",
-        nom: "Sophie Martin",
-        role: "Freelancer",
-        entreprise: "Personal IoT project",
-        note: 4,
-        texte:
-          "As an individual user, I set up my sensors in one afternoon. The real-time charts are excellent.",
-      },
-      {
-        id: "4",
-        nom: "Thomas Leroy",
-        role: "Technical director",
-        entreprise: "InduTrack",
-        note: 5,
-        texte:
-          "The API documentation is comprehensive. We integrated 200 industrial sensors in under a week.",
-      },
-    ],
-  },
   faq: {
-    badge: "FAQ",
     title: "Frequently asked questions",
-    description: "Everything you need to know before getting started with Geofence.",
+    description: "Everything you need to know before getting started with Yowfencer.",
     items: [
       {
-        question: "What is Geofence?",
+        question: "What is Yowfencer?",
         reponse:
-          "Geofence is a smart monitoring platform that lets you track physical objects (vehicles, machines, sensors) in real time, configure alert rules and receive notifications.",
+          "Yowfencer is a smart monitoring platform that lets you track physical objects (vehicles, machines, sensors) in real time, configure alert rules and receive notifications.",
       },
       {
         question: "Do I need specific hardware?",
         reponse:
-          "No. Any device capable of sending measurements over HTTP (IoT sensor, gateway, script) can connect to Geofence via our REST API.",
+          "No. Any device capable of sending measurements over HTTP (IoT sensor, gateway, script) can connect to Yowfencer via our REST API.",
       },
       {
         question: "What's the difference between individual and platform accounts?",
@@ -383,7 +344,7 @@ export const marketingEn: MarketingContent = {
       {
         question: "Which browsers are supported?",
         reponse:
-          "Geofence supports the latest versions of Chrome, Firefox, Safari and Edge. The interface is responsive and optimized for mobile.",
+          "Yowfencer supports the latest versions of Chrome, Firefox, Safari and Edge. The interface is responsive and optimized for mobile.",
       },
       {
         question: "How do I contact support?",
@@ -396,14 +357,11 @@ export const marketingEn: MarketingContent = {
     title: "Ready to monitor your objects intelligently?",
     description:
       "Create your account in minutes. No credit card required to explore the platform.",
-    dashboardAlt: "Geofence dashboard preview",
     ctaRegister: "Create a free account",
     ctaPricing: "View pricing",
   },
-  partnerLogos: ["TransEuro", "AgriSense", "InduTrack", "LogiFresh", "SecureIoT"],
   pages: {
     pricing: {
-      title: "Pricing",
       description:
         "Choose the plan that fits your usage. All plans include real-time monitoring and alerts.",
     },
@@ -416,10 +374,13 @@ export const marketingEn: MarketingContent = {
     api: {
       title: "API Documentation",
       description:
-        "Complete reference for Geofence integration: individual workflow (JWT), measurements (device key) and B2B instantiation (platform key). cURL, JavaScript, Python and Java examples.",
+        "Complete reference for Yowfencer integration: individual workflow (JWT), measurements (device key) and B2B instantiation (platform key). cURL, JavaScript, Python and Java examples.",
       navLabel: "Documentation sections",
-      badge: "REST API v1",
-      baseUrl: "/v1",
+      navGroups: { start: "Get started", resources: "Resources", platform: "Platform (B2B)", reference: "Reference" },
+      navSelect: "Choose a section",
+      previous: "Previous",
+      next: "Next",
+      heroExample: "Send a measurement",
       exportButtons: {
         openapi: "Download OpenAPI (JSON)",
         markdown: "Download as Markdown",
@@ -451,14 +412,10 @@ export const marketingEn: MarketingContent = {
       ],
       introduction: {
         title: "Introduction",
-        body: "The Geofence API exposes REST endpoints under /v1. Three auth modes: JWT (dashboard & CRUD), device key dev_… (measurements) and platform key gf_org_… (B2B instantiation). JSON only; paginated lists return elements, total, page, limite, totalPages, aSuivant and aPrecedent.",
+        body: "The Yowfencer API exposes REST endpoints under /v1. Three auth modes: JWT (dashboard & CRUD), device key dev_… (measurements) and platform key gf_org_… (B2B instantiation). JSON only; paginated lists return elements, total, page, limite, totalPages, aSuivant and aPrecedent.",
         baseUrl: "Base URL",
-        baseUrlValue: "/v1",
-        baseUrlNote: "Configured via the NEXT_PUBLIC_API_URL environment variable.",
         format: "Data format",
         formatValue: "JSON (Content-Type: application/json)",
-        encoding: "Encoding",
-        encodingValue: "UTF-8",
         pagination: "Pagination",
         paginationExample: `{\n  "elements": [...],\n  "total": 42,\n  "page": 1,\n  "limite": 20,\n  "totalPages": 3,\n  "aSuivant": true,\n  "aPrecedent": false\n}`,
         authModes: [
@@ -483,13 +440,13 @@ export const marketingEn: MarketingContent = {
       },
       plateformeWorkflow: {
         title: "Platform workflow (B2B)",
-        subtitle: "End-to-end flow to embed Geofence in your SaaS: from account creation to measurements sent by your customers' devices.",
+        subtitle: "End-to-end flow to embed Yowfencer in your SaaS: from account creation to measurements sent by your customers' devices.",
         steps: [
           {
             step: 1,
             title: "Register the platform account",
-            endpoint: "POST /v1/auth/register — isPlateforme: true",
-            detail: "Create a developer account with isPlateforme: true. Verify the email via POST /v1/auth/verify-email.",
+            endpoint: "POST /v1/auth/register — with nomPlateforme",
+            detail: "Create a developer account by providing nomPlateforme, secteurActivite, prenomAdmin and nomAdmin: an account is a platform account as soon as nomPlateforme is set. It starts on the free platform plan (3 objects, 2 parameters per object). Verify the email via POST /v1/auth/verify-email.",
           },
           {
             step: 2,
@@ -551,7 +508,7 @@ export const marketingEn: MarketingContent = {
           description: "Manage objects, parameters, alerts, profile and subscription.",
           endpoint: "POST /v1/auth/login",
           requestBody: `{\n  "email": "user@example.com",\n  "motDePasse": "yourPassword",\n  "seRappelerDeMoi": true\n}`,
-          responseBody: `{\n  "token": "eyJhbGciOiJIUzI1NiIs...",\n  "utilisateur": {\n    "id": "uuid",\n    "prenom": "John",\n    "nom": "Doe",\n    "email": "user@example.com",\n    "role": "PARTICULIER"\n  },\n  "plateformeId": "uuid"\n}`,
+          responseBody: `{\n  "token": "eyJhbGciOiJIUzI1NiIs...",\n  "utilisateur": {\n    "id": "uuid",\n    "prenom": "John",\n    "nom": "Doe",\n    "email": "user@example.com",\n    "role": "PLATEFORME_ADMIN",\n    "plateformeId": "uuid"\n  },\n  "tokenExpireAt": "2026-06-10T10:30:00Z"\n}`,
           usage: "Include the token in protected requests:",
           usageExample: "Authorization: Bearer eyJhbGciOiJIUzI1NiIs...",
           otherEndpoints: [
@@ -584,12 +541,12 @@ export const marketingEn: MarketingContent = {
       },
       register: {
         title: "Registration",
-        description: "Create a new user account (individual or platform).",
+        description: "Create an individual account, or a platform developer account when nomPlateforme is provided.",
         endpoint: "POST /v1/auth/register",
-        requestBody: `{\n  "prenom": "John",\n  "nom": "Doe",\n  "email": "john.doe@example.com",\n  "motDePasse": "SecurePassword123!",\n  "confirmationMotDePasse": "SecurePassword123!",\n  "isPlateforme": false,\n  "acceptationCGU": true\n}`,
+        requestBody: `{\n  "prenom": "John",\n  "nom": "Doe",\n  "email": "john.doe@example.com",\n  "motDePasse": "SecurePassword123!",\n  "confirmationMotDePasse": "SecurePassword123!",\n  "acceptationCGU": true\n}`,
         responseBody: `{\n  "message": "A verification email has been sent.",\n  "emailVerifie": false\n}`,
         notes: [
-          "isPlateforme: false creates an individual account, true creates a platform developer account",
+          "For a platform account add nomPlateforme, secteurActivite, prenomAdmin and nomAdmin: providing nomPlateforme is enough to create a platform account (role PLATEFORME_ADMIN). isPlateforme and planId are ignored.",
           "Accepting the terms (acceptationCGU: true) is required",
           "Both passwords must match",
         ],
@@ -614,15 +571,10 @@ export const marketingEn: MarketingContent = {
           { field: "parametreId", type: "UUID", required: true, description: "Target parameter id (from POST /v1/objets/{id}/parametres or configurationMobile.capteursCatalogue[].parametreId for B2B)" },
           { field: "parametreNom", type: "string", required: false, description: "Alternative to parametreId: exact parameter name. The server resolves the UUID. Provide one or the other." },
           { field: "valeur", type: "number | string", required: true, description: "Measurement value (numeric, text or GPS coordinates)" },
-          { field: "timestamp", type: "ISO 8601", required: false, description: "Measurement date/time (default: now). The field is timestamp — horodatage is silently ignored." },
+          { field: "timestamp", type: "ISO 8601", required: false, default: "now()", description: "Measurement date/time (default: now). The field is timestamp — horodatage is silently ignored." },
           { field: "metadonnees", type: "object", required: false, description: "Free-form metadata attached to the measurement (e.g. { \"battery\": 87 })" },
         ],
         responseBody: `{\n  "accepte": true,\n  "mesureId": "uuid",\n  "alertesDeclenchees": 2\n}`,
-        responseFields: [
-          { field: "accepte", description: "Whether the measurement was accepted" },
-          { field: "mesureId", description: "Unique identifier of the measurement" },
-          { field: "alertesDeclenchees", description: "Number of alerts triggered by this measurement" },
-        ],
         ping: {
           title: "Test the connection",
           endpoint: "GET /v1/mesures/{objetId}/ping",
@@ -637,12 +589,7 @@ export const marketingEn: MarketingContent = {
         auth: "Device API Key (X-Api-Key)",
         limit: "Maximum 50 measurements per batch",
         requestBody: `{\n  "mesures": [\n    {\n      "parametreId": "param-uuid-1",\n      "valeur": 24.5,\n      "timestamp": "2026-06-09T10:30:00Z"\n    },\n    {\n      "parametreId": "param-uuid-2",\n      "valeur": 42.0,\n      "timestamp": "2026-06-09T10:31:00Z"\n    }\n  ]\n}`,
-        responseBody: `{\n  "accepte": 2,\n  "alertesDeclenchees": 3,\n  "echecs": [\n    {\n      "parametreId": "param-uuid-3",\n      "message": "Parameter not found for this object"\n    }\n  ]\n}`,
-        responseFields: [
-          { field: "accepte", description: "Number of measurements actually stored" },
-          { field: "alertesDeclenchees", description: "Total alerts triggered by accepted measurements" },
-          { field: "echecs", description: "Rejected measurements: offending parametreId and error message" },
-        ],
+        responseBody: `{\n  "accepte": 2,\n  "alertesDeclenchees": 3,\n  "echecs": [\n    {\n      "parametreId": "param-uuid-3",\n      "parametreNom": "Temperature",\n      "message": "Parameter not found for this object"\n    }\n  ]\n}`,
         benefits: [
           "Reduces number of HTTP requests",
           "Improves performance for frequent sends",
@@ -688,9 +635,8 @@ export const marketingEn: MarketingContent = {
           "Returned id is the parametreId for POST /v1/mesures/{objetId}",
           "derniereValeur holds the latest known value (all types) — ideal for light polling",
           "GET /v1/objets/{objetId}/parametres/{parametreId} returns full config + derniereValeur",
-          "For structured GPS position, prefer GET /v1/objets/{objetId}/position?parametreId=…",
-        ],
-        responseExample: `{\n  "id": "uuid",\n  "nom": "Engine temperature",\n  "type": "NUMERIQUE",\n  "derniereValeur": "28.5",\n  "unite": "°C",\n  "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }]\n}`,
+          "For structured GPS position, prefer GET /v1/objets/{objetId}/position?parametreId=…", "Geospatial rules are set through the configuration field (zonesCercle, zonesPolygone, trajetPredefini)"],
+        responseExample: `{\n  "id": "uuid",\n  "nom": "Engine temperature",\n  "type": "NUMERIC",\n  "derniereValeur": "28.5",\n  "regles": [{ "type": "SEUIL_SIMPLE", "direction": "max", "valeur": 35 }]\n}`,
       },
       device: {
         title: "Device & API key",
@@ -698,9 +644,11 @@ export const marketingEn: MarketingContent = {
         endpoints: [
           { method: "GET", path: "/v1/objets/{objetId}/appareil", description: "Get cleAPI and lienEnvoi", auth: "JWT" },
           { method: "POST", path: "/v1/objets/{objetId}/appareil/regenerer-cle", description: "Regenerate key", auth: "JWT" },
+          { method: "POST", path: "/v1/objets/{objetId}/appareil/qr-token", description: "Generate a mobile configuration token (jeton, urlConfiguration, expireLe)", auth: "JWT" },
+          { method: "GET", path: "/v1/config-mobile/{token}", description: "Read the mobile configuration of a QR token (404 unknown, 410 expired)", auth: "None" },
         ],
         responseBody: `{\n  "id": "uuid",\n  "nom": "Device — Truck 42",\n  "cleAPI": "dev_...",\n  "lienEnvoi": "https://{your-domain}/v1/mesures/uuid?apiKey=dev_...",\n  "actif": true\n}`,
-        notes: ["Use cleAPI in X-Api-Key header for POST /v1/mesures/{objetId}"],
+        notes: ["Use cleAPI in X-Api-Key header for POST /v1/mesures/{objetId}", "lienEnvoi can be shown in an individual QR code (dashboard) or typed manually in the mobile app"],
       },
       alerts: {
         title: "Alerts",
@@ -708,25 +656,34 @@ export const marketingEn: MarketingContent = {
         endpoints: [
           { method: "GET", path: "/v1/alertes", description: "Paginated list with filters", auth: "JWT" },
           { method: "GET", path: "/v1/alertes/{alerteId}", description: "Alert detail", auth: "JWT" },
+          { method: "PATCH", path: "/v1/alertes/{alerteId}", description: "Update the status", auth: "JWT" },
           { method: "POST", path: "/v1/alertes/{alerteId}/marquer-lue", description: "Mark as read", auth: "JWT" },
+          { method: "POST", path: "/v1/alertes/{alerteId}/marquer-non-lue", description: "Mark as unread", auth: "JWT" },
           { method: "POST", path: "/v1/alertes/marquer-toutes-lues", description: "Mark all as read", auth: "JWT" },
+          { method: "DELETE", path: "/v1/alertes/{alerteId}", description: "Delete an alert", auth: "JWT" },
         ],
         queryParams: [
           { name: "page", type: "number", default: "1", description: "Page" },
           { name: "limite", type: "number", default: "10", description: "Alerts per page" },
           { name: "objetId", type: "UUID", optional: true, description: "Filter by object" },
+          { name: "parametreId", type: "UUID", optional: true, description: "Filter by parameter" },
+          { name: "severite", type: "string", optional: true, description: "info, avertissement or critique (lower case)" },
           { name: "estLue", type: "boolean", optional: true, description: "true or false" },
+          { name: "dateDebut", type: "ISO 8601", optional: true, description: "Start of the period" },
+          { name: "dateFin", type: "ISO 8601", optional: true, description: "End of the period" },
         ],
       },
       history: {
         title: "Measurement history",
-        description: "Retrieve raw stored measurements for a parameter over a date range (all types).",
+        description: "Retrieve the measurements received for a parameter, repeated values included, over a date range (all types).",
         endpoint: "GET /v1/objets/{objetId}/mesures",
         auth: "JWT",
         queryParams: [
           { name: "parametreId", type: "UUID", required: true, description: "Target parameter" },
           { name: "dateDebut", type: "ISO 8601", required: true, description: "Start (inclusive)" },
           { name: "dateFin", type: "ISO 8601", required: true, description: "End (inclusive)" },
+          { name: "limite", type: "number", default: "1000", description: "Maximum number of measurements (up to 1000); the most recent ones are kept" },
+          { name: "echantillonnage", type: "boolean", default: "false", description: "true: measurements spread over the whole period, peaks included, to draw a chart" },
         ],
         responseExample: `[\n  {\n    "id": "uuid",\n    "parametreId": "uuid",\n    "valeur": 24.5,\n    "timestamp": "2026-06-09T10:30:00Z",\n    "statut": "ENREGISTREE"\n  }\n]`,
         notes: ["For GPS track as GeoJSON LineString, use GET /v1/objets/{objetId}/historique (Geospatial section)"],
@@ -750,7 +707,8 @@ export const marketingEn: MarketingContent = {
         notes: [
           "parametreId is recommended when the object has multiple geospatial parameters",
           "GET /position returns 404 if no GPS measurement received yet",
-          "GET /eta requires an active trajetPredefini — distance is along the route polyline",
+          "GET /eta requires an active trajetPredefini — otherwise 404 (no active predefined route)",
+          "The ETA distance is computed along the route polyline, not as the crow flies",
           "For latest text/numeric value (any type), use GET /v1/objets/{id}/parametres/{parametreId} → derniereValeur",
         ],
       },
@@ -763,14 +721,21 @@ export const marketingEn: MarketingContent = {
           { method: "POST", path: "/v1/abonnement/changer-plan", description: "Change plan", auth: "JWT" },
           { method: "GET", path: "/v1/plans", description: "Plan catalog (public)", auth: "None" },
         ],
-        changePlanBody: `{\n  "planId": "uuid",\n  "modePaiement": "CARTE"\n}`,
-        notes: ["User profile management: see Profile & account section"],
+        changePlanBody: `{\n  "nouveauPlanId": "plan-plateforme-business"\n}`,
+        notes: [
+          "The required field is nouveauPlanId (text id of the plan, e.g. plan-plateforme-gratuit, plan-plateforme-business, plan-plateforme-enterprise). There is no planId or modePaiement field.",
+          "GET /v1/plans?typePlan=plateforme lists active platform plans. An inactive plan can no longer be subscribed to (400) but current subscribers keep it.",
+          "Plans created or edited by the super admin apply immediately to subscribers. Only maxObjets and maxParametresParObjet are enforced today; other limits are informational. Exceeding a quota returns 409 (OBJECT_LIMIT_EXCEEDED or PARAMETER_LIMIT_EXCEEDED).",
+          "User profile management: see Profile & account section",
+        ],
       },
       profile: {
         title: "Profile & account",
         description: "Manage personal info, preferences, sessions and account deletion.",
         endpoints: [
           { method: "PATCH", path: "/v1/profil", description: "Update first and last name", auth: "JWT" },
+          { method: "POST", path: "/v1/profil/photo", description: "Change your photo (multipart, field file; JPEG, PNG or WebP, 5 MB max)", auth: "JWT" },
+          { method: "DELETE", path: "/v1/profil/photo", description: "Delete your photo", auth: "JWT" },
           { method: "PATCH", path: "/v1/profil/preferences", description: "Language, timezone, notifications, theme", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-mot-de-passe", description: "Change password", auth: "JWT" },
           { method: "POST", path: "/v1/profil/changer-email", description: "Change email address", auth: "JWT" },
@@ -800,7 +765,6 @@ export const marketingEn: MarketingContent = {
         export: {
           title: "Measurement export",
           endpoint: "POST /v1/export/mesures",
-          auth: "JWT",
           requestBody: `{ "parametreIds": ["uuid"], "plageDate": { "debut": "2026-06-01T00:00:00Z", "fin": "2026-06-09T23:59:59Z" }, "limite": 10000 }`,
           responseBody: `{ "mesures": [], "total": 0, "tronque": false, "limiteAppliquee": 10000 }`,
         },
@@ -813,9 +777,9 @@ export const marketingEn: MarketingContent = {
             { method: "PATCH", path: "/v1/rapports/planifies/{reportId}", description: "Update scheduled report", auth: "JWT" },
             { method: "DELETE", path: "/v1/rapports/planifies/{reportId}", description: "Delete scheduled report", auth: "JWT" },
           ],
-          generateBody: `{ "portee": "objet", "plageDate": { "debut": "...", "fin": "..." }, "parametreIds": ["uuid"] }`,
-          scheduledBody: `{ "nom": "Weekly report", "frequence": "HEBDOMADAIRE", "format": "PDF", "destinataires": ["ops@example.com"] }`,
-          porteeValues: ["objet", "utilisateur", "plateforme", "global"],
+          generateBody: `{ "portee": "plateforme", "plageDate": { "debut": "...", "fin": "..." }, "parametreIds": ["uuid"] }`,
+          scheduledBody: `{ "titre": "Weekly platform summary", "portee": "plateforme", "frequence": "hebdomadaire", "format": "csv", "emailDestinataire": "ops@example.com" }`,
+          porteeValues: ["plateforme (platform account)", "objet / utilisateur (individual accounts)", "global (super admin only)"],
         },
       },
       platform: {
@@ -862,8 +826,7 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           notes: [
             "A platform API key inherits the DEVELOPER role and the platform id of its owner: it cannot call end-user-only routes.",
             "The gf_org_ prefix is mandatory: a value without it in X-Platform-Api-Key is ignored and the call is evaluated as a JWT, hence rejected with 401.",
-            "The key has no dashboard access: it only serves server-to-server API calls.",
-          ],
+            "The key has no dashboard access: it only serves server-to-server API calls.",],
         },
         endpoints: [
           { method: "GET", path: "/v1/plateforme", description: "Platform info", auth: "Platform JWT" },
@@ -885,8 +848,10 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         webhookPatchBody: `{ "url": "https://your-app.com/webhooks/geofence", "secret": "hmac-secret", "estActive": true }`,
         apiKeyCreateBody: `{ "nom": "Production ERP" }`,
         notes: [
-          "Requires platform account (isPlateforme: true at registration)",
-          "gf_org_ keys are used for POST /v1/instances",
+          "A platform API key can replace the JWT on these routes: see the block \"Create and use a platform API key\".",
+          "Requires a platform account (nomPlateforme provided at registration). A developer can only have one platform.",
+          "PATCH /v1/plateforme/webhook is partial: an omitted secret is kept, and nombreTentativesMax (1 to 10) and alerteEmailApresEchec keep their value when not sent. An out-of-range value returns 400.",
+          "gf_org_ keys are used for POST /v1/instances and the other /v1 routes of your platform (objects, parameters, alerts…)",
           "Configure webhook here; signature verification in Webhooks section",
           "A platform API key can replace the JWT on these routes: see the “Create and use a platform API key” block.",
         ],
@@ -896,13 +861,15 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
         description: "Webhooks allow platform accounts to receive real-time notifications when events occur (triggered alerts, received measurements).",
         availability: "Available only for platform accounts (developers)",
         configNote: "Configure URL and secret via PATCH /v1/plateforme/webhook (Platform API section).",
-        payloadExample: `{\n  "alertId": "uuid",\n  "objetId": "uuid",\n  "identifiantUtilisateur": "customer-123",\n  "parametre": "Cargo temperature",\n  "message": "Cargo temperature exceeds critical threshold",\n  "valeurDeclenchante": 28.5,\n  "createdAt": "2026-06-09T10:30:00Z"\n}`,
+        payloadExample: `{\n  "alertId": "uuid",\n  "objetId": "uuid",\n  "identifiantUtilisateur": "customer-123",\n  "parametre": "Cargo temperature",\n  "typeRegle": "SIMPLE_THRESHOLD",\n  "severite": "critique",\n  "message": "Objet 'Truck 42' : la valeur 28.5 du paramètre 'Cargo temperature' dépasse le maximum 20",\n  "valeurDeclenchante": "28.5",\n  "createdAt": "2026-06-09T10:30:00Z"\n}`,
         payloadFields: [
           { field: "alertId", description: "Alert UUID — also sent in the X-Geofence-Alert-Id header" },
           { field: "objetId", description: "UUID of the monitored object" },
           { field: "identifiantUtilisateur", description: "identifiantUtilisateur supplied at B2B instantiation (externalUserId), to route the alert to the right customer" },
           { field: "parametre", description: "Name of the parameter that triggered the alert" },
-          { field: "message", description: "Human-readable trigger description" },
+          { field: "typeRegle", description: "Type of rule that fired (SIMPLE_THRESHOLD, …)" },
+          { field: "severite", description: "info or critique" },
+          { field: "message", description: "Description of the trigger naming the object, in the language of the platform account" },
           { field: "valeurDeclenchante", description: "Measurement value that caused the trigger" },
           { field: "createdAt", description: "Alert creation timestamp (ISO 8601)" },
         ],
@@ -943,8 +910,8 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
           { code: "400", meaning: "Bad request", description: "Malformed JSON, missing fields or incorrect data types" },
           { code: "401", meaning: "Unauthenticated", description: "Missing, expired JWT token or invalid device API key" },
           { code: "403", meaning: "Access denied", description: "Insufficient permissions to access the resource" },
-          { code: "404", meaning: "Not found", description: "Object, parameter or alert does not exist or was deleted" },
-          { code: "409", meaning: "Conflict", description: "Email already in use, duplicate external identifier" },
+          { code: "404", meaning: "Not found", description: "Object, parameter, alert or platform API key (API_KEY_NOT_FOUND) does not exist, was deleted, or belongs to another platform" },
+          { code: "409", meaning: "Conflict", description: "Email already in use, object already instantiated (OBJECT_ALREADY_EXISTS), plan quota reached (OBJECT_LIMIT_EXCEEDED, PARAMETER_LIMIT_EXCEEDED), data conflict (DATA_CONFLICT)" },
           { code: "500", meaning: "Server error", description: "Internal error or unhandled exception (code INTERNAL_ERROR), please try again later" },
         ],
         codeField: {
@@ -955,6 +922,9 @@ curl -X POST "https://api.geofence.io/v1/instances" \\
             { code: "VALIDATION_ERROR", description: "Spring binding error on a request body — details holds the offending fields" },
             { code: "AUTHENTICATION_ERROR", description: "Invalid credentials, inactive or suspended account" },
             { code: "INTERNAL_ERROR", description: "Unhandled server-side exception (HTTP 500)" },
+            { code: "VALUE_TOO_LONG", description: "Text value too long (e.g. a name over 255 characters)" },
+            { code: "OBJECT_LIMIT_EXCEEDED / PARAMETER_LIMIT_EXCEEDED", description: "Plan quota for objects or parameters reached (HTTP 409)" },
+            { code: "<STATUS_NAME>", description: "For ResponseStatusException: NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
             { code: "<STATUS_NAME>", description: "For ResponseStatusException: NOT_FOUND, FORBIDDEN, UNAUTHORIZED, CONFLICT…" },
           ],
         },

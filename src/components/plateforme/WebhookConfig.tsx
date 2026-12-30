@@ -25,6 +25,8 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useI18n } from "@/contexts/I18nProvider";
 import { useAppContent } from "@/hooks/useAppContent";
+import { ActionError } from "@/components/api/ActionError";
+import { useAction } from "@/hooks/useAction";
 import { toIntlLocale } from "@/lib/locale-format";
 import plateformeService from "@/lib/plateforme-service";
 import type {
@@ -58,7 +60,9 @@ export function WebhookConfig({
   const [maxRetries, setMaxRetries] = useState(webhook.nombreTentativesMax);
   const [alerteEmail, setAlerteEmail] = useState(webhook.alerteEmailApresEchec);
   const [isSaving, setIsSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const { error, run } = useAction();
   const [testResult, setTestResult] = useState<{
     succes: boolean;
     message?: string;
@@ -69,7 +73,8 @@ export function WebhookConfig({
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    try {
+    setSaved(false);
+    const ok = await run(async () => {
       const updated = await plateformeService.mettreAJourWebhook({
         url,
         estActive,
@@ -77,23 +82,23 @@ export function WebhookConfig({
         alerteEmailApresEchec: alerteEmail,
       });
       onWebhookChange(updated);
-    } finally {
-      setIsSaving(false);
-    }
+    });
+    setSaved(ok);
+    setIsSaving(false);
   }
 
   async function handleTest() {
     setIsTesting(true);
     setTestResult(null);
-    try {
+    setSaved(false);
+    await run(async () => {
       const result = await plateformeService.testerWebhook();
       setTestResult({
         succes: result.succes,
         message: result.message ?? `HTTP ${result.codeHttp ?? "—"}`,
       });
-    } finally {
-      setIsTesting(false);
-    }
+    });
+    setIsTesting(false);
   }
 
   return (
@@ -195,6 +200,13 @@ export function WebhookConfig({
                 {t.sendTest}
               </Button>
             </div>
+            <ActionError message={error} />
+            {saved && (
+              <p className="flex items-center gap-1.5 text-sm" role="status">
+                <CheckCircle2 className="size-4 text-[#f35704]" aria-hidden />
+                {t.saved}
+              </p>
+            )}
             {testResult && (
               <p
                 className={`text-sm flex items-center gap-1.5 ${
@@ -267,5 +279,3 @@ export function WebhookConfig({
     </div>
   );
 }
-
-export default WebhookConfig;

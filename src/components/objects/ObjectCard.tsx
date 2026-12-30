@@ -4,25 +4,27 @@
  * ObjectCard — Carte objet avec zone photo, métadonnées et statut.
  */
 
+import { tr } from "@/i18n/tr";
 import Link from "next/link";
-import { Clock, Cpu, Layers } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { OBJECT_STATUS_DOT, OBJECT_STATUS_LABEL } from "@/lib/object-status-ui";
+import { OBJECT_STATUS_DOT, getObjectStatusLabel } from "@/lib/object-status-ui";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/contexts/I18nProvider";
 import { ObjectCardMedia } from "./ObjectCardMedia";
 import type { ObjectPhoto } from "@/types/object-photo";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 
 function formatRelativeTime(isoDate?: string): string {
-  if (!isoDate) return "Jamais";
+  if (!isoDate) return tr("Jamais");
   const diff = Date.now() - new Date(isoDate).getTime();
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return "À l'instant";
-  if (minutes < 60) return `Il y a ${minutes} min`;
+  if (minutes < 1) return tr("À l'instant");
+  if (minutes < 60) return tr("Il y a {0} min", minutes);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Il y a ${hours} h`;
+  if (hours < 24) return tr("Il y a {0} h", hours);
   const days = Math.floor(hours / 24);
-  return `Il y a ${days} j`;
+  return tr("Il y a {0} j", days);
 }
 
 interface ObjectCardProps {
@@ -36,9 +38,8 @@ export function ObjectCard({
   photos = [],
   tone = "color",
 }: ObjectCardProps) {
+  const { locale } = useI18n();
   const neutral = tone === "neutral";
-  const paramCount = object.parametres?.length ?? 0;
-  const deviceActive = object.appareils?.some((a) => a.statut === "actif") ?? false;
 
   return (
     <Link
@@ -72,7 +73,7 @@ export function ObjectCard({
             >
               {object.name}
             </h3>
-            {object.type && (
+            {object.type && !neutral && (
               <p className="mt-0.5 text-xs text-muted-foreground">{object.type}</p>
             )}
           </div>
@@ -98,19 +99,11 @@ export function ObjectCard({
                 )}
                 aria-hidden
               />
-              {OBJECT_STATUS_LABEL[object.status]}
+              {getObjectStatusLabel(locale, object.status)}
             </span>
             <span className="inline-flex items-center gap-1">
               <Clock className="size-3" aria-hidden />
-              {formatRelativeTime(object.lastMeasurementAt)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Layers className="size-3" aria-hidden />
-              {paramCount} param.
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Cpu className="size-3" aria-hidden />
-              {deviceActive ? "En ligne" : "Hors ligne"}
+              {object.lastMeasurementAt ? formatRelativeTime(object.lastMeasurementAt) : tr("Aucune mesure reçue")}
             </span>
           </div>
         </CardContent>
@@ -118,5 +111,3 @@ export function ObjectCard({
     </Link>
   );
 }
-
-export default ObjectCard;

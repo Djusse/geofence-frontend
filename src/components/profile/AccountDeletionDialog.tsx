@@ -6,7 +6,7 @@
  */
 
 import { useState } from "react";
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,13 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { tr } from "@/i18n/tr";
 import profileService from "@/lib/profile-service";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -36,15 +30,15 @@ export function AccountDeletionDialog() {
   const { logout, isSuperAdmin } = useAuth();
   const router = useRouter();
 
-  // Le SuperAdmin se connecte par magic link et n'a pas de mot de passe —
-  // la suppression de compte depuis l'UI n'a pas de sens pour ce rôle.
-  if (isSuperAdmin) return null;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [confirme, setConfirme] = useState(false);
   const [motDePasse, setMotDePasse] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+
+  // Supprimer l'unique compte SuperAdmin rendrait la plateforme inadministrable.
+  if (isSuperAdmin) return null;
 
   function reset() {
     setStep(1);
@@ -74,24 +68,13 @@ export function AccountDeletionDialog() {
   }
 
   return (
-    <Card className="overflow-visible border-destructive/30 bg-destructive/5">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-destructive">
-          <AlertTriangle className="size-5" aria-hidden />
-          {del.dangerZone}
-        </CardTitle>
-        <CardDescription>{del.dangerDesc}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button
-          variant="destructive"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => setOpen(true)}
-        >
-          <Trash2 className="size-4" aria-hidden />
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-sm text-muted-foreground">{tr("Supprimer votre compte efface aussi vos objets et leurs mesures.")}</p>
+        <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setOpen(true)}>
           {del.deleteAccount}
         </Button>
+      </div>
 
         <Dialog
           open={open}
@@ -180,9 +163,6 @@ export function AccountDeletionDialog() {
             )}
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+    </>
   );
 }
-
-export default AccountDeletionDialog;

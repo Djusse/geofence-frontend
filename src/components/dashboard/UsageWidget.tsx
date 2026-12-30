@@ -144,5 +144,3 @@ export function UsageWidget({
     </Card>
   );
 }
-
-export default UsageWidget;

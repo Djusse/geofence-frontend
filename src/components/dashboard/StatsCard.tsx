@@ -7,6 +7,7 @@
  * Requirements: 2.1, 2.2, 2.4, 2.5, 2.6
  */
 
+import { tr } from "@/i18n/tr";
 import type { LucideIcon } from "lucide-react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -164,7 +165,7 @@ export function StatsCard({
                 ? "text-[#061939]"
                 : "text-destructive"
             )}
-            aria-label={`Tendance : ${tendance.valeur > 0 ? "+" : ""}${tendance.valeur}% ${tendance.label}`}
+            aria-label={tr("Tendance : {0}% {1}", `${tendance.valeur > 0 ? "+" : ""}${tendance.valeur}`, tendance.label)}
           >
             {tendancePositive ? (
               <TrendingUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -187,5 +188,3 @@ export function StatsCard({
     </Card>
   );
 }
-
-export default StatsCard;

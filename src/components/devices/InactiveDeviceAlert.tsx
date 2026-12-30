@@ -45,5 +45,3 @@ export function InactiveDeviceAlert({
     </Alert>
   );
 }
-
-export default InactiveDeviceAlert;

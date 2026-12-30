@@ -4,6 +4,7 @@
  * Requirements: 9.1–9.8
  */
 
+import { tr } from "@/i18n/tr";
 import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   Utilisateur,
@@ -70,13 +71,27 @@ const profileService = {
     return data;
   },
 
+  async changerPhoto(photo: Blob): Promise<Utilisateur> {
+    const formulaire = new FormData();
+    formulaire.append("file", photo, "photo.jpg");
+    const { data } = await apiClient.post<Utilisateur>("/profil/photo", formulaire, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  },
+
+  async supprimerPhoto(): Promise<Utilisateur> {
+    const { data } = await apiClient.delete<Utilisateur>("/profil/photo");
+    return data;
+  },
+
   async changerEmail(requete: RequeteChangementEmail): Promise<void> {
     await apiClient.post("/profil/changer-email", requete);
   },
 
   async changerMotDePasse(requete: RequeteChangementMotDePasse): Promise<void> {
     if (requete.nouveauMotDePasse !== requete.confirmationMotDePasse) {
-      throw new Error("Les mots de passe ne correspondent pas.");
+      throw new Error(tr("Les mots de passe ne correspondent pas."));
     }
     if (USE_MOCKS) {
       return;
@@ -116,7 +131,7 @@ const profileService = {
 
   async supprimerCompte(motDePasse: string): Promise<void> {
     if (!motDePasse) {
-      throw new Error("Mot de passe requis.");
+      throw new Error(tr("Mot de passe requis."));
     }
     if (USE_MOCKS) return;
     await apiClient.delete("/profil", { data: { motDePasse } });

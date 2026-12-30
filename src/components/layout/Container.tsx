@@ -50,5 +50,3 @@ export function Container({
     </Tag>
   );
 }
-
-export default Container;

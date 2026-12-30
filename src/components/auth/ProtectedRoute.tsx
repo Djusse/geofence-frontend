@@ -14,6 +14,7 @@
  * Requirements: 1.3, 1.4, 1.5, 18.1
  */
 
+import { tr } from "@/i18n/tr";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -99,17 +100,15 @@ function AuthLoadingSpinner() {
     <div
       className="flex min-h-screen items-center justify-center"
       role="status"
-      aria-label="Vérification de l'authentification…"
+      aria-label={tr("Vérification de l'authentification…")}
     >
       <div className="flex flex-col items-center gap-3">
         <div
           className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"
           aria-hidden="true"
         />
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">{tr("Chargement…")}</p>
       </div>
     </div>
   );
 }
-
-export default ProtectedRoute;

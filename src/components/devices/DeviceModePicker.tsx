@@ -10,6 +10,7 @@
  *                          le boîtier, aucun QR code.
  */
 
+import { tr } from "@/i18n/tr";
 import { Cpu, Smartphone, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,26 +53,18 @@ const MODES: {
   {
     id: "mobile",
     icon: Smartphone,
-    title: "Application mobile",
-    description: "Utilisez votre smartphone comme capteur via l'application Geofence.",
-    details: [
-      "Appairage par QR code",
-      "Capteurs natifs du téléphone (GPS, accéléromètre…)",
-      "Grandeurs simulées possibles",
-    ],
-    badge: "Recommandé pour démarrer",
+    get title() { return tr("Application mobile"); },
+    get description() { return tr("Utilisez votre smartphone comme capteur via l'application Yowfencer."); },
+    get details() { return [tr("Appairage par QR code"), tr("Capteurs natifs du téléphone (GPS, accéléromètre…)"), tr("Grandeurs simulées possibles")]; },
+    get badge() { return tr("Recommandé pour démarrer"); },
   },
   {
     id: "hardware",
     icon: Cpu,
-    title: "Dispositif physique",
-    description: "Associez un boîtier ou une sonde dédiée via sa clé d'activation.",
-    details: [
-      "Aucun QR code requis",
-      "Clé d'activation imprimée sur l'étiquette du boîtier",
-      "Idéal pour un déploiement permanent",
-    ],
-    badge: "Boîtier / sonde IoT",
+    get title() { return tr("Dispositif physique"); },
+    get description() { return tr("Associez un boîtier ou une sonde dédiée via sa clé d'activation."); },
+    get details() { return [tr("Aucun QR code requis"), tr("Clé d'activation imprimée sur l'étiquette du boîtier"), tr("Idéal pour un déploiement permanent")]; },
+    get badge() { return tr("Boîtier / sonde IoT"); },
   },
 ];
 
@@ -177,10 +170,9 @@ export function DeviceModePicker({
           <div className="flex items-center gap-2">
             <Clock className="size-4 text-muted-foreground shrink-0" aria-hidden />
             <div>
-              <p className="text-sm font-medium">Intervalle d&apos;envoi des mesures</p>
+              <p className="text-sm font-medium">{tr("Intervalle d'envoi des mesures")}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Fréquence à laquelle l&apos;application mobile envoie les données au serveur.
-                Cette valeur s&apos;applique à l&apos;ensemble du dispositif.
+                {tr("Fréquence à laquelle l'application mobile envoie les données au serveur. Cette valeur s'applique à l'ensemble du dispositif.")}
               </p>
             </div>
           </div>
@@ -188,7 +180,7 @@ export function DeviceModePicker({
           <div className="flex items-center gap-3">
             <div className="flex-1 space-y-1">
               <Label htmlFor="transmission-interval" className="text-xs text-muted-foreground">
-                Intervalle ({INTERVAL_MIN}–{INTERVAL_MAX} secondes)
+                {tr("Intervalle ({0}–{1} secondes)", INTERVAL_MIN, INTERVAL_MAX)}
               </Label>
               <div className="flex items-center gap-2">
                 <Input
@@ -201,7 +193,7 @@ export function DeviceModePicker({
                   disabled={disabled}
                   className="h-8 w-28 text-sm font-mono"
                 />
-                <span className="text-xs text-muted-foreground">secondes</span>
+                <span className="text-xs text-muted-foreground">{tr("secondes")}</span>
                 <span className="ml-auto rounded-md border bg-background px-2.5 py-1 font-mono text-xs font-medium tabular-nums">
                   {formatInterval(transmissionInterval)}
                 </span>
@@ -235,4 +227,3 @@ export function DeviceModePicker({
 }
 
 export { INTERVAL_DEFAULT };
-export default DeviceModePicker;

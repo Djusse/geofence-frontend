@@ -10,7 +10,7 @@ import {
   serializeCompactMobileQrConfig,
   serializeMobileQrConfig,
 } from "@/lib/mobile-qr-config";
-import { TypeParametre, type Parametre } from "@/types/objects";
+import { TypeParametre, TypeRegleAlerte, type Parametre } from "@/types/objects";
 
 const OBJET_ID = "550e8400-e29b-41d4-a716-446655440000";
 const BASE = {
@@ -352,5 +352,24 @@ describe("buildMobileQrConfigPayload", () => {
 
     expect(tooSmall.transmissionIntervalSeconds).toBe(5);
     expect(tooLarge.transmissionIntervalSeconds).toBe(86_400);
+  });
+});
+
+describe("limites d'alerte", () => {
+  const seuil = (direction: "min" | "max", valeur: number) => ({ type: TypeRegleAlerte.SEUIL_SIMPLE, direction, valeur });
+
+  it("sont transmises au téléphone, y compris dans le QR compact", () => {
+    const parametres = [
+      numerique("p1", "Pression", { regles: [seuil("min", 200), seuil("max", 800)] } as Partial<Parametre>),
+      numerique("p2", "Débit"),
+    ];
+    const { fictifs } = resolveMobileQrMappings(parametres);
+    expect(fictifs[0].limites).toEqual({ min: 200, max: 800 });
+    expect(fictifs[1]).not.toHaveProperty("limites");
+
+    const payload = buildMobileQrConfigPayload({
+      objetId: OBJET_ID, objetNom: "Cuve", cleApi: "k", parametres, transmissionIntervalSeconds: 30,
+    });
+    expect(compactMobileQrConfigPayload(payload).f?.[0].m).toEqual({ min: 200, max: 800 });
   });
 });

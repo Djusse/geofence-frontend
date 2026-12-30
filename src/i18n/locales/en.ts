@@ -47,7 +47,7 @@ export const en: Messages = {
   },
   education: {
     helpCenter: "Help center",
-    helpCenterDesc: "Resources to get started with Geofence quickly.",
+    helpCenterDesc: "Resources to get started with Yowfencer quickly.",
     tutorialInProgress: "Tutorial in progress — continue from the dashboard.",
     objectsGuide: "Objects guide",
     restartTour: "Restart tutorial",
@@ -77,25 +77,11 @@ export const en: Messages = {
       emailInvalid: "Please enter a valid email address.",
       passwordRequired: "Password is required.",
       passwordMinLength: "Password must be at least 6 characters.",
-      testAccountsTitle: "Test accounts (no backend)",
-      testAccountsDescription:
-        "Use these credentials to explore individual, platform and super admin interfaces.",
-      testLoginLoading: "Signing in…",
-      testLoginAs: (label) => `Sign in as ${label.toLowerCase()}`,
-      testAccounts: {
-        particulier: {
-          label: "Individual",
-          description: "Objects, alerts, subscription and profile",
-        },
-        plateforme: {
-          label: "Platform",
-          description: "Templates, webhooks, API keys and statistics",
-        },
-        superadmin: {
-          label: "Super Admin",
-          description: "Global management, platforms, plans and statistics",
-        },
-      },
+      emailNotVerified: "Your email address has not been verified yet.",
+      resendVerification: "Resend verification email",
+      resendVerificationSending: "Sending…",
+      resendVerificationSuccess: "Verification email sent. Check your inbox.",
+      resendVerificationError: "Could not send the email. Please try again in a moment.",
     },
     resetPassword: {
       title: "Forgot password?",

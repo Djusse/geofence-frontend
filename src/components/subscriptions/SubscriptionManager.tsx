@@ -5,6 +5,7 @@
  * Requirements: 8.1, 8.2, 8.3, 8.4, 8.5
  */
 
+import { tr } from "@/i18n/tr";
 import { CreditCard, Loader2 } from "lucide-react";
 import { ApiLoadState } from "@/components/api/ApiLoadState";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +75,11 @@ export function SubscriptionManager() {
   const depasseObjets =
     abonnement.limites.maxObjets > 0 &&
     abonnement.utilisation.objets > abonnement.limites.maxObjets;
+
+  // L'utilisation est un total ; la limite du plan, elle, vaut pour chaque objet.
+  const { maxObjets, maxParametresParObjet } = abonnement.limites;
+  const maxParametresTotal =
+    maxObjets === -1 || maxParametresParObjet === -1 ? -1 : maxObjets * maxParametresParObjet;
 
   return (
     <div className="space-y-6">
@@ -170,19 +176,19 @@ export function SubscriptionManager() {
             titre={sub.usageWidgets.objects}
             utilise={abonnement.utilisation.objets}
             maximum={abonnement.limites.maxObjets}
-            unite="objets"
+            unite={tr("objets")}
           />
           <UsageWidget
             titre={sub.usageWidgets.parameters}
             utilise={abonnement.utilisation.parametres}
-            maximum={abonnement.limites.maxParametresParObjet}
+            maximum={maxParametresTotal}
             unite="total"
           />
           <UsageWidget
             titre={sub.usageWidgets.devices}
             utilise={abonnement.utilisation.appareils}
             maximum={abonnement.limites.maxAppareils}
-            unite="appareils"
+            unite={tr("appareils")}
           />
           <UsageWidget
             titre={sub.usageWidgets.alertsToday}
@@ -192,22 +198,21 @@ export function SubscriptionManager() {
           <UsageWidget
             titre={sub.usageWidgets.apiCalls}
             utilise={abonnement.utilisation.appelsApiAujourdhui}
-            maximum={abonnement.limites.limiteTauxApiParMinute}
-            unite="/min"
+            // Total du jour : le comparer à une limite par minute n'aurait pas de sens
+            maximum={-1}
           />
         </div>
         <p className="text-xs text-muted-foreground mt-2" aria-hidden>
-          Objets : {pourcentageUtilisation(abonnement, "objets")}% utilisés
+          {tr("Objets : ")}{pourcentageUtilisation(abonnement, "objets")}{tr("% utilisés")}
         </p>
       </div>
 
       <PlanComparison
         plans={plansAffichables}
         planActuelId={abonnement.planId}
-        onSelectPlan={(id) => void changerPlanAbonnement(id)}
+        // L'échec est affiché en haut de page via `error` (état Redux)
+        onSelectPlan={(id) => changerPlanAbonnement(id).catch(() => undefined)}
       />
     </div>
   );
 }
-
-export default SubscriptionManager;

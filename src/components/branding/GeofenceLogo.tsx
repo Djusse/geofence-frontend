@@ -3,42 +3,24 @@ import { cn } from "@/lib/utils";
 
 export type GeofenceLogoTint = "default" | "night" | "orange";
 
-const LOGO_TINT_CLASS: Record<Exclude<GeofenceLogoTint, "default">, string> = {
-  night: "gf-logo-tint--night",
-  orange: "gf-logo-tint--orange",
-};
-
 interface GeofenceLogoIconProps {
   className?: string;
-  /** Teinte du pictogramme — orange (#f35704) ou bleu nuit (#061939) */
+  /**
+   * "orange" = fond sombre (footer) → variante à hexagone blanc.
+   * Toute autre valeur → logo bicolore bleu nuit / orange pour fond clair.
+   */
   tint?: GeofenceLogoTint;
 }
 
 export function GeofenceLogoIcon({ className, tint = "default" }: GeofenceLogoIconProps) {
-  if (tint === "night" || tint === "orange") {
-    return (
-      <span
-        aria-hidden
-        className={cn("gf-logo-tint shrink-0", LOGO_TINT_CLASS[tint], className)}
-      />
-    );
-  }
-
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg bg-[#0d111d] p-1",
-        className
-      )}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/logo.svg"
-        alt=""
-        aria-hidden
-        className="size-full object-contain"
-      />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={tint === "orange" ? "/logo-on-dark.svg" : "/logo.svg"}
+      alt=""
+      aria-hidden
+      className={cn("shrink-0 object-contain", className)}
+    />
   );
 }
 
@@ -75,7 +57,7 @@ export function GeofenceLogo({
             textClassName
           )}
         >
-          Geofence
+          Yowfencer
         </span>
       )}
     </>

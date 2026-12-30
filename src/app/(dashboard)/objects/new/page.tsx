@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ObjectSetupWizard } from "@/components/objects/ObjectSetupWizard";
 import { LimitEnforcementBanner } from "@/components/subscriptions/LimitEnforcementBanner";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
@@ -14,8 +15,9 @@ export default function NewObjectPage() {
   const p = useAppContent().pages.objectsCreate;
   const { verifier } = useSubscription();
   const limiteObjets = verifier("objets");
+  const [objetCree, setObjetCree] = useState(false);
 
-  if (!limiteObjets.autorise) {
+  if (!limiteObjets.autorise && !objetCree) {
     return (
       <Container>
         <PageHeader titre={p.title} description={p.limitReached} className="mb-6" />
@@ -32,7 +34,7 @@ export default function NewObjectPage() {
 
   return (
     <Container>
-      <ObjectSetupWizard />
+      <ObjectSetupWizard onCreated={() => setObjetCree(true)} />
     </Container>
   );
 }

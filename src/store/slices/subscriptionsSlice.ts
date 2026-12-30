@@ -3,6 +3,7 @@
  * Requirements: 8.1, 8.2, 8.6, 8.8
  */
 
+import { tr } from "@/i18n/tr";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import subscriptionsService from "@/lib/subscriptions-service";
 import type {
@@ -74,7 +75,7 @@ const subscriptionsSlice = createSlice({
       })
       .addCase(fetchAbonnement.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.error.message ?? "Erreur de chargement";
+        state.error = action.error.message ?? tr("Erreur de chargement");
       })
       .addCase(fetchPlans.fulfilled, (state, action) => {
         state.plans = action.payload;
@@ -82,7 +83,7 @@ const subscriptionsSlice = createSlice({
       .addCase(fetchPlans.rejected, (state, action) => {
         state.plans = [];
         if (!state.error) {
-          state.error = action.error.message ?? "Erreur de chargement des plans";
+          state.error = action.error.message ?? tr("Erreur de chargement des plans");
         }
       })
       .addCase(fetchHistorique.fulfilled, (state, action) => {
@@ -98,11 +99,11 @@ const subscriptionsSlice = createSlice({
         state.abonnement = action.payload;
       })
       .addCase(changerPlan.rejected, (state, action) => {
-        state.error = action.error.message ?? "Impossible de changer de plan";
+        state.error = action.error.message ?? tr("Impossible de changer de plan");
       });
   },
 });
 
-export const { setAbonnement, clearSubscriptionError } =
+export const {} =
   subscriptionsSlice.actions;
 export default subscriptionsSlice.reducer;

@@ -182,5 +182,3 @@ export function ActivityTimeline({
     </Card>
   );
 }
-
-export default ActivityTimeline;

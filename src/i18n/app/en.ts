@@ -6,13 +6,7 @@ export const appEn: AppContent = {
     accessDeniedPlatformAdmin: "Access restricted to platform administrators.",
     previous: "Previous",
     next: "Next",
-    viewAll: "View all",
     never: "Never",
-  },
-  validation: {
-    objectNameRequired: "Object name is required.",
-    objectNameMax: "Object name must not exceed 100 characters.",
-    objectNameMin: (min) => `Name must be at least ${min} characters.`,
   },
   routes: {
     "/dashboard": "Dashboard",
@@ -28,6 +22,7 @@ export const appEn: AppContent = {
     "/plateformes": "Platforms",
     "/particuliers": "Individuals",
     "/abonnements": "Subscriptions",
+    "/capteurs": "Sensors",
     "/chiffre-affaires": "Revenue",
     "/parametres": "Settings",
   },
@@ -47,6 +42,7 @@ export const appEn: AppContent = {
     plateformes: "Platforms",
     particuliers: "Individuals",
     abonnements: "Subscriptions",
+    capteurs: "Sensors",
     "chiffre-affaires": "Revenue",
     rapports: "Export & reports",
     nouveau: "New",
@@ -72,10 +68,9 @@ export const appEn: AppContent = {
     logout: "Log out",
     help: "Help",
     contextualHelp: "Contextual help",
-    loading: "Loading…",
-    appName: "Geofence",
+    appName: "Yowfencer",
     userPlaceholder: "User",
-    logoHome: "Geofence — Home",
+    logoHome: "Yowfencer — Home",
   },
   dashboard: {
     greeting: (name) => (name ? `Hello, ${name} ` : "Hello "),
@@ -86,7 +81,6 @@ export const appEn: AppContent = {
       unread: "Unread",
       activeObjects: "Active objects",
       inactiveObjects: "Inactive objects",
-      users: "Users",
       monitoredObjects: "Monitored objects",
       measurementsToday: "Measurements today",
       alertsToday: "Alerts today",
@@ -96,14 +90,15 @@ export const appEn: AppContent = {
       activeIndividuals: "Active individuals",
       suspendedAccounts: "Suspended accounts",
       platformAlerts: "Platform alerts",
-      thisMonth: "this month",
     },
     superadminActivity: {
-      activePlatforms: (count) => `${count} active platform(s) on the platform`,
-      suspendedPlatforms: (count) => `${count} suspended platform account(s)`,
-      activeIndividuals: (count) => `${count} active individual(s)`,
-      suspendedIndividuals: (count) =>
-        `${count} individual(s) suspended pending review`,
+      newPlatform: "new platform",
+      newIndividual: "new individual",
+      systemAlerts: (open) => `System alerts (${open} open)`,
+      defaultPassword: {
+        message: "You are still using the default password. Change it to protect the administration.",
+        action: "Change password",
+      },
     },
     charts: {
       alertFrequency7d: "Alert frequency — 7 days",
@@ -126,19 +121,6 @@ export const appEn: AppContent = {
       empty: "No recent activity.",
       platformTitle: "Platform activity",
       timelineAria: "Activity timeline",
-    },
-    revenue: {
-      monthly: "Monthly revenue",
-      annual: "Annual revenue",
-      annualEstimated: "Estimated annual revenue",
-      vsPreviousMonth: "vs previous month",
-      evolution12m: "12-month trend",
-      revenueLabel: "Revenue",
-    },
-    recentAlerts: {
-      title: "Recent alerts",
-      viewAll: "Alert center",
-      empty: "No recent alerts.",
     },
     inactiveDevices: {
       title: (count) => `Inactive devices (${count})`,
@@ -172,7 +154,6 @@ export const appEn: AppContent = {
       platforms: "Platforms",
       individuals: "Individuals",
       subscriptions: "Plans",
-      revenue: "Revenue",
       settings: "Settings",
     },
   },
@@ -186,17 +167,6 @@ export const appEn: AppContent = {
       title: "My subscription",
       description: "Manage your plan, view usage and change your subscription.",
     },
-    profile: {
-      title: "My profile",
-      description:
-        "Manage your personal information, security, and preferences.",
-      tabs: {
-        profile: "Profile",
-        security: "Security",
-        notifications: "Notifications",
-        help: "Help",
-      },
-    },
     reports: {
       title: "Export & reports",
       descriptionParticulier:
@@ -209,14 +179,12 @@ export const appEn: AppContent = {
       tabScheduled: "Scheduled reports",
       superadminExportHint:
         "As SuperAdmin, use the Reports tab with Platform scope for aggregated exports. Raw per-object export is available to users and platforms.",
-      orgAdminExportHint:
-        "Raw per-object measurement export is not available for platform administrators. Objects and measurements are managed by your system via API key. Use the Reports tab to generate aggregated activity summaries for your platform.",
     },
     statistics: {
       titleGlobal: "Global statistics",
       titlePlateforme: "Platform statistics",
       descriptionGlobal:
-        "Analytics and trends across the entire Geofence platform.",
+        "Analytics and trends across the entire Yowfencer platform.",
       descriptionPlateforme: "Activity and usage within your platform.",
       accessDenied: "Detailed statistics are reserved for administrators.",
     },
@@ -281,7 +249,7 @@ export const appEn: AppContent = {
         retention: {
           title: "Retention policy",
           description:
-            "Default data retention duration (may be overridden per plan).",
+            "Indicative duration: no automatic deletion is performed yet.",
           measurements: "Measurement data (days)",
           logs: "System logs (days)",
         },
@@ -309,8 +277,6 @@ export const appEn: AppContent = {
     create: "Create object",
     searchPlaceholder: "Search objects…",
     resetFilters: "Reset",
-    results: (shown, total) =>
-      `${shown} of ${total} object${total !== 1 ? "s" : ""}`,
     filters: {
       all: "All",
       active: "Active",
@@ -343,9 +309,7 @@ export const appEn: AppContent = {
       type: "Type",
       status: "Status",
       lastMeasurement: "Last measurement",
-      parameters: "Parameters",
     },
-    parametersCount: (count) => `${count} parameter${count !== 1 ? "s" : ""}`,
     editObject: (name) => `Edit ${name}`,
     form: {
       editTitle: "Edit object",
@@ -390,29 +354,8 @@ export const appEn: AppContent = {
         history: "History",
         alerts: "Alerts",
       },
-      overview: {
-        generalInfo: "General information",
-        id: "Identifier",
-        type: "Type",
-        createdAt: "Created on",
-        modifiedAt: "Updated on",
-        lastMeasurement: "Last measurement",
-        parameters: "Parameters",
-        device: "Device",
-      },
       params: {
-        configured: (count) =>
-          `${count} parameter${count !== 1 ? "s" : ""} configured`,
         addParameter: "Add parameter",
-        emptyTitle: "No parameters",
-        emptyDesc:
-          "This object has no parameters yet. Add a parameter to start monitoring.",
-        disabled: "Disabled",
-        thresholds: (count) => `${count} threshold${count !== 1 ? "s" : ""}`,
-        zones: (count, hasRoute) =>
-          `${count} zone(s)${hasRoute ? " · 1 route" : ""}`,
-        allValuesAccepted: "All values accepted",
-        valuesAllowed: (count) => `${count} allowed value(s)`,
       },
       alerts: {
         emptyTitle: "No alerts",
@@ -430,10 +373,6 @@ export const appEn: AppContent = {
       max: "Max",
       avg: "Avg.",
       points: (count) => `${count} points`,
-      timestamp: "Timestamp",
-      value: "Value",
-      status: "Status",
-      compliant: "Compliant",
       thresholdCritical: "Critical",
       thresholdWarning: "Warning",
       loading: "Loading history...",
@@ -466,285 +405,12 @@ export const appEn: AppContent = {
       alt: "Object photo",
       dropHint: "Click to choose images (JPG, PNG, WebP, GIF — max 5 MB)",
     },
-    wizard: {
-      title: "Create object",
-      subtitle: "Set up your object by following the steps below.",
-      progressAria: "Setup progress",
-      steps: { object: "Object", parameters: "Parameters", device: "Device" },
-      step1: {
-        title: "Object information",
-        description:
-          "Give your monitored object a name. You can add photos in the next step.",
-        nameLabel: "Object name",
-        namePlaceholder: "E.g. Office Plant, My Scooter, Garage Sensor...",
-        nameHint: "3 to 100 characters",
-        descriptionLabel: "Description",
-        descriptionPlaceholder:
-          "Briefly describe the object you want to monitor...",
-        creating: "Creating…",
-        createButton: "Create object",
-      },
-      step2: {
-        title: "Monitoring parameters",
-        description:
-          "This object has no parameters yet. Add a parameter to start monitoring.",
-        emptyParams: "No parameters configured yet.",
-        addParameter: "Add parameter",
-        deleteParameter: (name) => `Delete parameter ${name}`,
-        prevDisabled: "Object has already been created",
-        previousStep: "Previous step",
-        continueToDevice: "Continue to device",
-      },
-      step3: {
-        title: "Device pairing",
-        description:
-          "Your device was created automatically. Use the API key below to send measurements.",
-        backToParams: "Back to parameters",
-        finish: "Finish setup",
-      },
-      errors: {
-        createFailed:
-          "Could not create the object. Check your connection and try again.",
-        saveParamFailed:
-          "Could not save the parameter. Check your connection and try again.",
-        deleteParamFailed:
-          "Could not delete the parameter. Check your connection and try again.",
-      },
-    },
     parameters: {
       types: { numeric: "Numeric", geospatial: "Geospatial", string: "String" },
-      typeDescriptions: {
-        numeric: "Numeric values with min/max thresholds",
-        geospatial: "GPS position with zones and routes",
-        string: "Predefined text values with targeted alerts",
-      },
-      defaultName: "Parameter",
-      wizard: {
-        progressAria: "Progress",
-        stepType: "Type",
-        stepConfig: "Configuration",
-      },
       dialog: {
-        updated: "Parameter updated",
-        configured: "Parameter configured",
-        edit: "Edit parameter",
-        add: "Add parameter",
-        configure: "Configure parameter",
-        updatedDesc: "Changes have been saved.",
-        savedDesc: "The parameter was saved successfully.",
-        editDesc: "Edit this parameter's configuration.",
-        selectTypeDesc: "Select the type of data this object will measure.",
-        configureDesc: "Complete the configuration for the selected type.",
-        draftTitle: "Draft available",
-        draftDesc:
-          "A draft was found for this object. Would you like to resume it?",
-        resume: "Resume",
-        dismiss: "Dismiss",
-        savedTitle: "Parameter saved",
-        savedUpdated: "was updated successfully.",
-        savedAdded: (name) => `${name} was added successfully.`,
-        addAnother: "Add another parameter",
-        continueToDevice: "Continue to device",
-        close: "Close",
-        backToType: "Back to type selection",
-        saving: "Saving…",
-        update: "Update",
-        save: "Save parameter",
-        mobileSensorId: "Mobile sensor (optional)",
-        mobileSensorIdHint: "Force mapping to a native sensor. Leave empty for automatic name matching.",
-        mobileSensorAuto: "Automatic (name alias)",
-        sensorLabel: "Phone sensor",
-        sensorHint:
-          "Pick the physical quantity being measured: the parameter type is deduced automatically.",
-        sensorAuto: "Automatic detection",
-        sensorAutoOption: "Automatic (inferred from the name)",
-        sensorOther: "Other quantity (simulated)",
-        sensorOtherHint:
-          "This quantity does not exist among the phone's physical sensors: its values will be simulated.",
-        inferredSensor: "Inferred sensor",
         simulatedBadge: "Simulated",
         simulatedHint:
           "Values will be simulated: send them from the mobile app or through the API.",
-        missingSensor:
-          "No sensor matches. Pick a phone sensor or the Other option to create a simulated parameter.",
-      },
-      labels: {
-        name: "Name",
-        unit: "Unit of measure",
-        ruleType: "Alert rule type",
-        addValue: "Add a possible value",
-        preview: "Preview",
-        value: "Value",
-        triggersAlert: "Triggers an alert",
-        trendType: "Trend type",
-        variation: "Variation",
-        duration: "Duration",
-        minutes: "minutes",
-      },
-      placeholders: {
-        nameNumeric: "E.g. Temperature, Fuel level...",
-        nameString: "E.g. Engine status, Door status...",
-        nameGeospatial: "E.g. GPS position, Warehouse zone...",
-        unit: "E.g. °C, %, km/h, bar...",
-        threshold: "E.g. 15",
-        thresholdHigh: "E.g. 25",
-        stringValue: "E.g. RUNNING, FAULT, OVERHEAT...",
-        variation: "E.g. 15",
-        duration: "E.g. 10",
-      },
-      rules: {
-        simple: {
-          title: "Simple threshold",
-          description: "Fixed range that applies at all times",
-        },
-        dynamic: {
-          title: "Dynamic threshold",
-          description: "Different ranges depending on time of day",
-        },
-        trend: {
-          title: "Trend",
-          description: "Abnormal variation over a period",
-        },
-      },
-      numerical: {
-        simpleTitle: "Simple threshold",
-        minThreshold: "Minimum threshold",
-        maxThreshold: "Maximum threshold",
-        alertBelow: "Alert if value is below",
-        alertAbove: "Alert if value is above",
-        previewPrefix: "Preview:",
-        previewAlertIf: (condition) => `Alert if ${condition}`,
-        previewBelow: (name, value, unit) => `${name} < ${value}${unit}`,
-        previewAbove: (name, value, unit) => `${name} > ${value}${unit}`,
-        previewOr: " or ",
-      },
-      dynamic: {
-        timeline24h: "24-hour timeline",
-        hourMarker: (h) => `${h}h`,
-        rangeNumber: "#",
-        timeRange: "Time range",
-        thresholds: "Thresholds",
-        noThreshold: "No threshold",
-        tooltipMin: (value, unit) => `Min: ${value}${unit}`,
-        tooltipMax: (value, unit) => `Max: ${value}${unit}`,
-        summaryMin: (value, unit) => `≥ ${value}${unit}`,
-        summaryMax: (value, unit) => `≤ ${value}${unit}`,
-        modify: "Edit",
-        deleteRangeAria: (n) => `Delete range ${n}`,
-        rangeAria: (n, tooltip) => `Range ${n}: ${tooltip}`,
-        noRanges: "No time range configured. Add at least one range.",
-        newRange: "New time range",
-        editRange: "Edit range",
-        startTime: "Start time",
-        endTime: "End time",
-        saveRange: "Save range",
-        addRange: "Add a time range",
-      },
-      trend: {
-        drop: {
-          label: "Drop",
-          description: "Alert if the value falls too quickly",
-        },
-        rise: {
-          label: "Rise",
-          description: "Alert if the value rises too quickly",
-        },
-        variation: {
-          label: "Variation",
-          description: "Alert if the value changes too quickly (up or down)",
-        },
-        previewDrop: (pct, minutes, plural) =>
-          `Alert if the value drops by more than ${pct}% in less than ${minutes} minute${plural ? "s" : ""}`,
-        previewRise: (pct, minutes, plural) =>
-          `Alert if the value rises by more than ${pct}% in less than ${minutes} minute${plural ? "s" : ""}`,
-        previewChange: (pct, minutes, plural) =>
-          `Alert if the value changes by more than ${pct}% in less than ${minutes} minute${plural ? "s" : ""}`,
-      },
-      stringParam: {
-        add: "Add",
-        duplicate: "This value already exists.",
-        emptyHint: "Add at least one value for this parameter.",
-        previewNormal: (values) => `✓ Normal values: ${values}`,
-        previewAlert: (values) => `✗ Values triggering an alert: ${values}`,
-        previewPassive: "No value triggers an alert (passive monitoring).",
-      },
-      geospatial: {
-        editZone: "Edit zone",
-        editRoute: "Edit route",
-        zoneTitle: "Geographic zone",
-        zoneDesc: "Define an alert zone (circle or polygon)",
-        circle: "Circle",
-        polygon: "Polygon",
-        center: "Center",
-        radiusKm: (km) => `Radius (${km} km)`,
-        meters: "m",
-        pointsDefined: (count, minRequired) => {
-          const plural = count !== 1;
-          const base = `${count} point${plural ? "s" : ""} defined`;
-          return minRequired ? `${base} (minimum 3 required)` : base;
-        },
-        clear: "Clear",
-        restrictionType: "Restriction type",
-        exitForbidden: {
-          label: "Exit forbidden",
-          desc: "The object must not leave this zone",
-        },
-        entryForbidden: {
-          label: "Entry forbidden",
-          desc: "The object must not enter this zone",
-        },
-        routeTitle: "Predefined route",
-        routeDesc: "Define an expected route with waypoints",
-        routeName: "Route name",
-        routeNamePlaceholder: "E.g. Yaoundé - Douala route",
-        tolerance: "Proximity tolerance (m)",
-        toleranceHint: (meters) =>
-          `The object must pass within ${meters} m of each point.`,
-        departure: "Departure",
-        destination: "Destination ",
-        waypoint: (n) => `Point ${n}`,
-      },
-      defaults: {
-        mainZone: "Main zone",
-        mainRoute: "Main route",
-        value: "value",
-      },
-      errors: {
-        nameRequired: "Parameter name is required.",
-        nameMin: "Parameter name must be at least 2 characters.",
-        nameMax: "Parameter name must not exceed 100 characters.",
-        unitRequired: "Unit of measure is required.",
-        unitMax: "Unit must not exceed 20 characters.",
-        thresholdRequired:
-          "At least one threshold (minimum or maximum) must be enabled.",
-        minThresholdInvalid: "Minimum threshold must be a valid number.",
-        maxThresholdInvalid: "Maximum threshold must be a valid number.",
-        minLessThanMax:
-          "Minimum threshold must be strictly less than maximum threshold.",
-        timeFormatStart: "HH:mm format required (e.g. 08:30).",
-        timeFormatEnd: "HH:mm format required (e.g. 17:00).",
-        endSameAsStart: "End time cannot be the same as start time.",
-        rangeOverlap: "This range overlaps an existing range.",
-        plagesRequired: "At least one time range must be configured.",
-        valuesRequired: "At least one value must be configured.",
-        trendTypeRequired:
-          "Trend type is required. Choose from: DROP, RISE, VARIATION.",
-        percentageInvalid: "Percentage must be a valid number.",
-        percentageRange: "Percentage must be between 0.1 and 100.",
-        durationInvalid: "Duration must be a valid whole number.",
-        durationMin: "Duration must be at least 1 minute.",
-        sectionsRequired:
-          "At least one section (zone or route) must be enabled.",
-        circleCenterRequired: "Click on the map to set the circle center.",
-        polygonMinPoints: "The polygon must have at least 3 points.",
-        routeNameRequired: "Route name is required (2 to 100 characters).",
-        routeMinPoints:
-          "The route must have at least 2 points (start + destination).",
-        valueRequired: "Value is required.",
-        valueMax: "Value must not exceed 100 characters.",
-        valueFormat:
-          "Allowed characters: letters, digits, underscore, hyphen, and space.",
-        duplicateValue: "This value already exists.",
       },
     },
   },
@@ -802,13 +468,13 @@ export const appEn: AppContent = {
     mobileQr: {
       title: "Mobile setup",
       description:
-        "Scan this QR code with the Geofence mobile app to pre-fill the sending link and parameters.",
+        "Scan this QR code with the Yowfencer mobile app to pre-fill the sending link and parameters.",
       instructions: [
-        "Open the Geofence app on your phone",
-        "Onboarding → Scan QR code",
-        "Complete the wizard (connectivity test runs automatically)",
+        "Open the Yowfencer app on your phone",
+        "Tap \"Scan the QR code\" and point at this code",
+        "Wait for the confirmation on the phone",
       ],
-      qrAriaLabel: "Geofence mobile setup QR code",
+      qrAriaLabel: "Yowfencer mobile setup QR code",
       catalogueTitle: "Configured native sensors",
       catalogueEmpty: "No parameter matches a native mobile sensor.",
       fictifsTitle: "Fictive sensors that will be created",
@@ -867,7 +533,7 @@ export const appEn: AppContent = {
         "The setup QR is for the end user via your app, not for the platform admin.",
       platformAdminNoticeAlertTitle: "Integrate in your end-user app",
       platformAdminNoticeDescription:
-        "After instantiation via POST /v1/instances, show the QR from the configurationMobile field in the API response so the end user can configure the Geofence mobile app.",
+        "After instantiation via POST /v1/instances, show the QR from the configurationMobile field in the API response so the end user can configure the Yowfencer mobile app.",
       platformAdminNoticePhaseHint:
         "This notice replaces the QR on the admin dashboard. Use configurationMobile from POST /v1/instances to show the QR in your end-user app.",
       platformAdminNoticeSupportHint:
@@ -881,75 +547,8 @@ export const appEn: AppContent = {
       plateformeAdmin: "Platform admin",
       superadmin: "Super administrator",
     },
-    summary: {
-      memberSince: (date) => `Member since ${date}`,
-      language: "Language",
-      timezone: "Timezone",
-      emailNotifications: "Email notifications",
-      notificationsOn: "Enabled",
-      notificationsOff: "Disabled",
-    },
-    editor: {
-      title: "Personal information",
-      description: "Update your display name and email address.",
-      firstName: "First name",
-      lastName: "Last name",
-      currentEmail: "Current email",
-      save: "Save changes",
-      changeEmailTitle: "Change email",
-      changeEmailDesc: "A confirmation email will be sent to the new address.",
-      newEmail: "New email",
-      newEmailPlaceholder: "new@example.com",
-      currentPassword: "Current password",
-      requestChange: "Request change",
-      updated: "Profile updated successfully.",
-      updateError: "Error while updating.",
-      emailPasswordRequired: "Email and password are required.",
-      emailConfirmationSent:
-        "A confirmation email was sent to your new address.",
-      emailChangeError: "Error while changing email.",
-    },
-    password: {
-      title: "Password",
-      description: "Change your password by entering your current one.",
-      current: "Current password",
-      new: "New password",
-      confirm: "Confirmation",
-      minHint: "At least 8 characters.",
-      submit: "Change password",
-      mismatch: "Passwords do not match.",
-      minLength: "Password must be at least 8 characters.",
-      success: "Password changed successfully.",
-      error: "Error while changing password.",
-    },
-    security: {
-      sessionsTitle: "Active sessions",
-      sessionsDesc: "Manage devices connected to your account.",
-      disconnectOthers: "Sign out other sessions",
-      loading: "Loading…",
-      sessionsDisconnected: "Other sessions have been signed out.",
-      loginHistory: "Login history",
-      loginHistoryDesc: "Recent sign-ins recorded on your account.",
-      loadingHistory: "Loading history…",
-      noSessions: "No sign-ins recorded.",
-      currentSession: "Current session",
-    },
-    notifications: {
-      title: "Notifications",
-      description: "Choose how you want to be notified.",
-      emailTitle: "Email alerts",
-      emailDesc: "Receive an email when an alert is triggered.",
-      dailyTitle: "Daily summary",
-      dailyDesc: "Receive a daily recap of activity.",
-    },
     deletion: {
-      dangerZone: "Danger zone",
-      dangerDesc:
-        "Deleting your account is irreversible. All your data will be permanently erased according to our retention policy.",
       deleteAccount: "Delete my account",
-      dialogTitle: "Delete account",
-      dialogDesc:
-        "This action is permanent. All your data will be deleted and cannot be recovered.",
       dialogStep1Title: "Delete your account?",
       dialogStep1Desc:
         "This action is irreversible. You will lose access to all monitored objects, parameters, measurement history, and alerts. Data will be deleted within 30 days.",
@@ -969,14 +568,11 @@ export const appEn: AppContent = {
     },
   },
   alerts: {
-    title: "My alerts",
     center: "Alert center",
     unread: (count) => `${count} unread`,
     markAllRead: "Mark all as read",
-    markRead: "Mark as read",
     resetFilters: "Reset filters",
     searchPlaceholder: "Search alerts…",
-    empty: "No recent alerts.",
     emptyFiltered: "No alerts found.",
     loading: "Loading alerts…",
     loadError: "Unable to load alerts.",
@@ -1013,9 +609,6 @@ export const appEn: AppContent = {
       value: "Value",
       device: "Device",
     },
-    selectMode: "Select",
-    cancelSelect: "Cancel",
-    deleteSelected: "Delete selected",
     pagination: (page, total) => `Page ${page} / ${total}`,
     card: {
       selectAria: "Select alert",
@@ -1046,7 +639,6 @@ export const appEn: AppContent = {
   subscription: {
     loading: "Loading subscription…",
     currentPlan: "Current plan",
-    status: "Status",
     usage: "Usage",
     currentPeriod: (start, end) => `Current period: ${start} → ${end}`,
     usageWidgets: {
@@ -1065,16 +657,9 @@ export const appEn: AppContent = {
     },
     unlimitedAlerts: "Unlimited alerts",
     maxAlertsPerDay: (n) => `${n} alerts / day`,
-    changePlan: "Change plan",
     limitExceeded: (used, max) =>
       `You have exceeded your plan limit (${used}/${max} objects). Some actions are blocked until you upgrade.`,
     limits: {
-      objects: "Objects",
-      parameters: "Parameters",
-      users: "Users",
-      history: "History",
-      alerts: "Alerts",
-      unlimited: "Unlimited",
       free: "Free",
       perMonth: "/month",
     },
@@ -1091,8 +676,6 @@ export const appEn: AppContent = {
       maxObjects: (n) => `${n} objects max`,
       unlimitedParams: "Unlimited parameters",
       maxParams: (n) => `${n} parameters / object`,
-      unlimitedUsers: "Unlimited users",
-      maxUsers: (n) => `${n} users max`,
       unlimitedHistory: "Unlimited history",
       historyDays: (n) => `${n}-day history`,
     },
@@ -1192,7 +775,6 @@ export const appEn: AppContent = {
       create: "Create",
       errors: {
         loadFailed: "Could not load scheduled reports.",
-        createFailed: "Could not create the scheduled report.",
       },
     },
   },
@@ -1205,7 +787,7 @@ export const appEn: AppContent = {
       finish: "Finish",
     },
     banner: {
-      title: "Discover Geofence",
+      title: "Discover Yowfencer",
       progress: (done, total) =>
         `${done} of ${total} steps completed — continue the tutorial to master the platform.`,
       resume: "Resume",
@@ -1257,7 +839,7 @@ export const appEn: AppContent = {
         "api-keys": {
           title: "API keys",
           description:
-            "Generate and manage API keys to integrate Geofence with your systems.",
+            "Generate and manage API keys to integrate Yowfencer with your systems.",
         },
         webhook: {
           title: "Webhook",
@@ -1284,7 +866,7 @@ export const appEn: AppContent = {
         dashboard: {
           title: "Dashboard",
           description:
-            "Global view of the Geofence ecosystem: platforms, individuals, and activity.",
+            "Global view of the Yowfencer ecosystem: platforms, individuals, and activity.",
         },
         plateformes: {
           title: "Platforms",
@@ -1331,7 +913,6 @@ export const appEn: AppContent = {
       measurementsToday: "Measurements today",
       alertsToday: "Alerts today",
       suspendedAccounts: "Suspended accounts",
-      activeUsers: "Active users",
       activeDevices: "Active devices",
       inactiveDevices: "Inactive devices",
       volume14d: "Measurement volume (last 14 days)",
@@ -1351,18 +932,15 @@ export const appEn: AppContent = {
       searchIndividuals: "Search an individual…",
       columns: {
         user: "User",
-        name: "Name",
         platform: "Platform",
-        email: "Email",
         users: "Users",
         plan: "Plan",
         status: "Status",
         objects: "Objects",
-        created: "Created",
         actions: "Actions",
       },
-      status: { active: "Active", suspended: "Suspended" },
-      actions: { suspend: "Suspend", reactivate: "Reactivate", view: "View" },
+      status: { active: "Active", suspended: "Suspended", inactive: "Disabled" },
+      actions: { suspend: "Suspend", reactivate: "Reactivate",},
       suspension: {
         suspendTitle: "Suspend account",
         reactivateTitle: "Reactivate account",
@@ -1371,7 +949,7 @@ export const appEn: AppContent = {
         reactivateDesc: (name) =>
           `Account "${name}" will be reactivated. The user will regain access to their space.`,
         reason: "Reason",
-        reasonPlaceholder: "Suspension reason (optional)",
+        reasonPlaceholder: "Suspension reason",
         cancel: "Cancel",
         confirmSuspend: "Suspend",
         confirmReactivate: "Reactivate",
@@ -1389,15 +967,12 @@ export const appEn: AppContent = {
           price: "Price",
           objects: "Objects",
           parameters: "Parameters",
-          users: "Users",
           retention: "Retention",
           status: "Status",
           actions: "Actions",
         },
         status: { active: "Active", inactive: "Inactive" },
-        edit: "Edit",
         delete: "Delete",
-        deleteConfirm: "Delete this plan? This action cannot be undone.",
         saveError: "Could not save plan. Please try again.",
         create: "Create plan",
         newPlan: "New plan",
@@ -1454,7 +1029,6 @@ export const appEn: AppContent = {
           objects: "Max objects",
           parameters: "Parameters / object",
           devices: "Max devices",
-          users: "Max users",
           retention: "Retention (days)",
           alerts: "Alerts / day",
           api: "API calls / min",
@@ -1467,7 +1041,6 @@ export const appEn: AppContent = {
         featurePlaceholder: "E.g. CSV/JSON export, Priority support…",
         noFeatures: "No features added.",
         addFeature: "Add",
-        removeFeature: "Remove",
         removeFeatureAria: (name) => `Remove "${name}"`,
         cancel: "Cancel",
         errors: {
@@ -1481,18 +1054,6 @@ export const appEn: AppContent = {
         create: "Create plan",
       },
     },
-    systemAlerts: {
-      title: "System alerts",
-      empty: "No system alerts.",
-      columns: {
-        type: "Type",
-        message: "Message",
-        status: "Status",
-        date: "Date",
-      },
-      status: { open: "Open", resolved: "Resolved" },
-    },
-    dashboard: { loading: "Loading…", systemAlerts: "System alerts" },
   },
   plateforme: {
     webhook: {
@@ -1515,6 +1076,7 @@ export const appEn: AppContent = {
       emailAlertHint: "Notify platform admin after retries are exhausted",
       save: "Save",
       sendTest: "Send test",
+      saved: "Configuration saved.",
       historyTitle: "Delivery history",
       columns: {
         date: "Date",
@@ -1550,7 +1112,6 @@ export const appEn: AppContent = {
       empty: "No templates. Create a model to standardize your objects.",
       create: "New template",
       parameters: (count) => `${count} parameter(s)`,
-      required: (count) => `${count} required`,
       requiredShort: "req.",
       edit: "Edit",
       delete: "Delete",
@@ -1578,7 +1139,6 @@ export const appEn: AppContent = {
         parameters: "Parameters",
         addParameter: "Add parameter",
         paramName: "Name",
-        paramType: "Type",
         types: {
           numeric: "Numeric",
           geospatial: "Geospatial",
@@ -1600,7 +1160,6 @@ export const appEn: AppContent = {
         allowedValuesPlaceholder: "ON, OFF, FAULT",
       },
     },
-    overview: { active: "Platform active", inactive: "Inactive" },
   },
   help: {
     "/dashboard": {

@@ -95,5 +95,3 @@ export function ObjectDeleteDialog({
     </Dialog>
   );
 }
-
-export default ObjectDeleteDialog;

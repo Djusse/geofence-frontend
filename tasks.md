@@ -1,8 +1,8 @@
-# Implementation Plan: Geofence Frontend
+# Implementation Plan: Yowfencer Frontend
 
 ## Overview
 
-The Geofence Frontend is a modern web application built with Next.js 14+ (App Router), TypeScript, Shadcn/ui, and Tailwind CSS. This implementation plan breaks down the feature design into discrete coding tasks that build incrementally, focusing on core functionality first, then testing, and finally integration and polish.
+The Yowfencer Frontend is a modern web application built with Next.js 14+ (App Router), TypeScript, Shadcn/ui, and Tailwind CSS. This implementation plan breaks down the feature design into discrete coding tasks that build incrementally, focusing on core functionality first, then testing, and finally integration and polish.
 
 ## Tasks
 
@@ -929,4 +929,4 @@ The Geofence Frontend is a modern web application built with Next.js 14+ (App Ro
 **Phase 3 (Advanced Admin)**: Tasks 28-30 + 32.5-32.6 (Offline/Performance)
 **Phase 4 (Polish)**: Remaining optional test tasks and optimizations
 
-This updated task list now comprehensively covers all requirements from the detailed frontend description, ensuring complete implementation of the Geofence Frontend application.
+This updated task list now comprehensively covers all requirements from the detailed frontend description, ensuring complete implementation of the Yowfencer Frontend application.

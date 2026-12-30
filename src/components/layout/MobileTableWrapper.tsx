@@ -12,5 +12,3 @@ export function MobileTableWrapper({
 }: MobileTableWrapperProps) {
   return <div className={cn("gf-table-scroll", className)}>{children}</div>;
 }
-
-export default MobileTableWrapper;

@@ -42,18 +42,6 @@ export function objetSurveilleVersMonitoredObject(
   };
 }
 
-export function monitoredObjectVersRequeteCreer(obj: {
-  nom: string;
-  description?: string;
-  type?: string;
-}): { nom: string; description?: string; type: string } {
-  return {
-    nom: obj.nom,
-    description: obj.description || undefined,
-    type: obj.type ?? "Particulier",
-  };
-}
-
 export function monitoredObjectVersRequeteModifier(obj: {
   name: string;
   description?: string;

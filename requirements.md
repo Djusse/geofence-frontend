@@ -2,15 +2,15 @@
 
 ## Introduction
 
-The Geofence Frontend is a web application that provides a user interface for the Geofence intelligent monitoring system. It allows users to monitor physical objects in real-time, configure alert rules, receive notifications, and manage their subscriptions. The application supports multiple user types including SuperAdmin, Plateforme Admin, and Individual users, with different feature sets and permissions for each.
+The Yowfencer Frontend is a web application that provides a user interface for the Yowfencer intelligent monitoring system. It allows users to monitor physical objects in real-time, configure alert rules, receive notifications, and manage their subscriptions. The application supports multiple user types including SuperAdmin, Plateforme Admin, and Individual users, with different feature sets and permissions for each.
 
 ## Glossary
 
 - **Geofence_System**: The backend intelligent monitoring API that tracks physical objects with sensors
 - **Geofence_Frontend**: The web application user interface for interacting with the Geofence_System
 - **SuperAdmin**: Platform owner with global access to all plateformes and users
-- **Plateforme_Admin**: Technical representative of an plateforme using Geofence
-- **Individual_User**: Direct consumer of Geofence services who can create objects freely without templates
+- **Plateforme_Admin**: Technical representative of an plateforme using Yowfencer
+- **Individual_User**: Direct consumer of Yowfencer services who can create objects freely without templates
 - **Object**: Physical entity being monitored (vehicle, machine, plant, etc.)
 - **Parameter**: Measurable attribute of an object (temperature, position, status)
 - **Device**: Physical sensor equipment that sends measurements to Geofence_System
@@ -171,7 +171,7 @@ The Geofence Frontend is a web application that provides a user interface for th
 
 ### Requirement 11: SuperAdmin Platform Management
 
-**User Story:** As a SuperAdmin, I want to manage the entire Geofence platform, so that I can maintain system health and support customers.
+**User Story:** As a SuperAdmin, I want to manage the entire Yowfencer platform, so that I can maintain system health and support customers.
 
 #### Acceptance Criteria
 
@@ -315,24 +315,24 @@ The Geofence Frontend is a web application that provides a user interface for th
 
 ### Requirement 21: Marketing Website and Landing Pages
 
-**User Story:** As a potential customer, I want to understand Geofence's value proposition and features through a professional marketing website, so that I can decide if it meets my needs and sign up for an account.
+**User Story:** As a potential customer, I want to understand Yowfencer's value proposition and features through a professional marketing website, so that I can decide if it meets my needs and sign up for an account.
 
 #### Acceptance Criteria
 
 1. WHEN a visitor accesses the homepage, THE Landing_Page SHALL display a hero section with clear value proposition and call-to-action buttons
-2. THE Marketing_Website SHALL include sections explaining how Geofence works with step-by-step illustrations
+2. THE Marketing_Website SHALL include sections explaining how Yowfencer works with step-by-step illustrations
 3. THE Features_Section SHALL present key capabilities using visual cards with icons and descriptions
 4. THE Parameter_Types_Section SHALL showcase the three parameter types (Numerical, Geospatial, String) with examples and functionality lists
 5. THE Use_Cases_Section SHALL demonstrate practical applications for different industries (Transport, Agriculture, Industry, Security)
 6. THE Pricing_Page SHALL display subscription plans for both Individuals and Plateformes with clear limits and pricing
 7. THE Documentation_API_Page SHALL provide comprehensive technical documentation with code examples in multiple languages
-8. THE FAQ_Section SHALL answer common questions about Geofence usage, pricing, and technical requirements
+8. THE FAQ_Section SHALL answer common questions about Yowfencer usage, pricing, and technical requirements
 9. THE Testimonials_Section SHALL showcase customer feedback with ratings and company logos
 10. THE Footer SHALL provide navigation links, contact information, and legal documents
 
 ### Requirement 22: SuperAdmin Dashboard and Platform Management
 
-**User Story:** As a SuperAdmin, I want to monitor and manage the entire Geofence platform, so that I can ensure system health, support customers, and analyze platform performance.
+**User Story:** As a SuperAdmin, I want to monitor and manage the entire Yowfencer platform, so that I can ensure system health, support customers, and analyze platform performance.
 
 #### Acceptance Criteria
 
@@ -351,7 +351,7 @@ The Geofence Frontend is a web application that provides a user interface for th
 
 ### Requirement 23: Plateforme Admin Interface
 
-**User Story:** As an Plateforme Admin, I want to configure and monitor my plateforme's Geofence integration, so that I can standardize monitoring for my users and ensure proper operation.
+**User Story:** As an Plateforme Admin, I want to configure and monitor my plateforme's Yowfencer integration, so that I can standardize monitoring for my users and ensure proper operation.
 
 #### Acceptance Criteria
 
@@ -395,7 +395,7 @@ The Geofence Frontend is a web application that provides a user interface for th
 
 ### Requirement 25: User Registration and Onboarding
 
-**User Story:** As a new user, I want to easily create an account and understand how to use Geofence, so that I can start monitoring my objects quickly.
+**User Story:** As a new user, I want to easily create an account and understand how to use Yowfencer, so that I can start monitoring my objects quickly.
 
 #### Acceptance Criteria
 
@@ -412,7 +412,7 @@ The Geofence Frontend is a web application that provides a user interface for th
 
 ### Requirement 26: Responsive Design and Mobile Experience
 
-**User Story:** As a user, I want to access Geofence from any device, so that I can monitor my objects anytime, anywhere.
+**User Story:** As a user, I want to access Yowfencer from any device, so that I can monitor my objects anytime, anywhere.
 
 #### Acceptance Criteria
 

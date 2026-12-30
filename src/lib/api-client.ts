@@ -10,6 +10,8 @@
  * Requirements: 1.6, 18.1, 18.4, 19.4
  */
 
+import { tr } from "@/i18n/tr";
+import { LOCALE_STORAGE_KEY } from "@/i18n";
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -51,7 +53,7 @@ export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 /** Thrown to abort a request in mock mode; services fall back to mock data. */
 export class MockModeError extends Error {
   constructor() {
-    super("Mode mock actif — données fictives utilisées (aucun appel réseau).");
+    super(tr("Mode mock actif — données fictives utilisées (aucun appel réseau)."));
     this.name = "MockModeError";
   }
 }
@@ -106,6 +108,9 @@ apiClient.interceptors.request.use(
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    // Langue choisie dans l'application, prioritaire sur celle du navigateur
+    const locale = typeof window === "undefined" ? null : localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (locale) config.headers.set("Accept-Language", locale);
     return config;
   },
   (error) => Promise.reject(error)
@@ -117,13 +122,14 @@ apiClient.interceptors.request.use(
 
 // Track whether a refresh is already in flight to avoid concurrent refreshes
 let isRefreshing = false;
-let refreshSubscribers: Array<(token: string) => void> = [];
+let refreshSubscribers: Array<(token: string | null) => void> = [];
 
-function subscribeTokenRefresh(callback: (token: string) => void) {
+function subscribeTokenRefresh(callback: (token: string | null) => void) {
   refreshSubscribers.push(callback);
 }
 
-function notifyRefreshSubscribers(newToken: string) {
+/** `null` : le rafraîchissement a échoué, les requêtes en attente sont rejetées. */
+function notifyRefreshSubscribers(newToken: string | null) {
   refreshSubscribers.forEach((cb) => cb(newToken));
   refreshSubscribers = [];
 }
@@ -134,10 +140,11 @@ apiClient.interceptors.response.use(
     const config = error.config as RetryConfig | undefined;
 
     // ---- Build a structured error object ----------------------------------
-    const apiError: ApiError = {
-      message: "Une erreur inattendue s'est produite.",
-      status: error.response?.status,
-    };
+    // Une vraie `Error` : les écrans affichent `err.message` après `instanceof Error`.
+    const apiError: ApiError = Object.assign(
+      new Error(tr("Une erreur inattendue s'est produite.")),
+      { status: error.response?.status },
+    );
 
     if (error.response?.data && typeof error.response.data === "object") {
       const data = error.response.data as Record<string, unknown>;
@@ -148,7 +155,7 @@ apiClient.interceptors.response.use(
       }
     } else if (error.request) {
       apiError.message =
-        "Aucune réponse reçue du serveur. Vérifiez votre connexion réseau.";
+        tr("Aucune réponse reçue du serveur. Vérifiez votre connexion réseau.");
     } else {
       apiError.message = error.message;
     }
@@ -184,11 +191,17 @@ apiClient.interceptors.response.use(
           const newToken = refreshResponse.data.token;
           setToken(newToken);
           notifyRefreshSubscribers(newToken);
-        } catch {
-          // Refresh failed — clear token and reject
+          // Cette requête n'est pas dans la file : elle est rejouée directement.
+          config._isRefreshRetry = true;
+          return apiClient(config);
+        } catch (refreshError) {
+          // La requête rejouée a pu échouer pour une autre raison : la session reste valide.
+          if (config._isRefreshRetry) return Promise.reject(refreshError);
           removeToken();
-          refreshSubscribers = [];
-          isRefreshing = false;
+          notifyRefreshSubscribers(null);
+          // Session fermée côté serveur. `/auth/me` est exclu : au démarrage, ProtectedRoute
+          // redirige lui-même, et les pages publiques doivent rester accessibles.
+          if (!config.url?.includes("/auth/me")) window.location.assign("/login");
           return Promise.reject(apiError);
         } finally {
           isRefreshing = false;
@@ -197,8 +210,8 @@ apiClient.interceptors.response.use(
 
       // Queue this request until the refresh completes
       return new Promise((resolve, reject) => {
-        subscribeTokenRefresh((newToken: string) => {
-          if (!config.headers) return reject(apiError);
+        subscribeTokenRefresh((newToken) => {
+          if (!newToken || !config.headers) return reject(apiError);
           config.headers.Authorization = `Bearer ${newToken}`;
           config._isRefreshRetry = true;
           resolve(apiClient(config));
@@ -213,6 +226,7 @@ apiClient.interceptors.response.use(
     const isRetryable =
       !!error.response &&
       error.response.status >= 500 &&
+      apiError.code !== "MAINTENANCE" &&
       error.response.status <= 599;
 
     if (config && isRetryable) {

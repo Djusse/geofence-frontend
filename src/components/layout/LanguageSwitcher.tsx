@@ -14,9 +14,11 @@ import { cn } from "@/lib/utils";
 
 interface LanguageSwitcherProps {
   variant?: "default" | "marketing";
+  /** Placé sur un fond bleu nuit. */
+  onDark?: boolean;
 }
 
-export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ variant = "default", onDark = false }: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useI18n();
   const isMarketing = variant === "marketing";
 
@@ -30,7 +32,8 @@ export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps)
             className={cn(
               "gap-2",
               isMarketing &&
-                "text-[#061939]/75 hover:text-[#f35704] hover:bg-[#f35704]/10 rounded-full"
+                "text-[#061939]/75 hover:text-[#f35704] hover:bg-[#f35704]/10 rounded-full",
+              isMarketing && onDark && "text-white/80 hover:bg-white/10 hover:text-white aria-expanded:bg-white/10 aria-expanded:text-white"
             )}
             aria-label={t.locale.language}
           >

@@ -1,505 +1,272 @@
 "use client";
 
 /**
- * Wizard de création et configuration d'un objet — Phase 1
- * Étapes : Objet → Paramètres → Dispositif
+ * ObjectSetupWizard — créer un objet en deux écrans :
+ *  1. son nom et l'appareil qui le suit (téléphone ou capteur) ;
+ *  2. ce qu'il faut surveiller. Avec un capteur, les mesures sont déjà là.
  */
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Box,
-  ChevronLeft,
-  Layers,
-  Loader2,
-  Plus,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Camera, ChevronLeft, Cpu, Loader2, Smartphone, X } from "lucide-react";
+import { tr } from "@/i18n/tr";
+import { MessageErreur } from "@/components/device-manager/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ParameterForm } from "./ParameterForm";
-import { ParameterBadge } from "./ParameterBadge";
-import { DeviceModePicker, INTERVAL_DEFAULT, type DeviceMode } from "@/components/devices/DeviceModePicker";
-import { HardwareDeviceForm } from "@/components/devices/HardwareDeviceForm";
-import {
-  ObjectSetupWizardProgress,
-  type EtapeSetup,
-} from "./ObjectSetupWizardProgress";
-import objectsService from "@/lib/objects-service";
-import { objetSurveilleVersMonitoredObject } from "@/lib/object-transformers";
+import { useObjectPhotos } from "@/hooks/useObjectPhotos";
 import { useObjects } from "@/hooks/useObjects";
 import { useSubscription } from "@/hooks/useSubscription";
-import { verifierLimiteParametresObjet } from "@/lib/subscription-limits";
-import { useObjectPhotos } from "@/hooks/useObjectPhotos";
-import { useAppContent } from "@/hooks/useAppContent";
-import { useI18n } from "@/contexts/I18nProvider";
-import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
+import { messageErreur } from "@/lib/device-manager-service";
+import { objetSurveilleVersMonitoredObject } from "@/lib/object-transformers";
+import objectsService from "@/lib/objects-service";
+import { cn } from "@/lib/utils";
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
-import type { Parametre } from "@/types/objects";
+import type { Parametre, TypeParametre } from "@/types/objects";
+import { MeasureList } from "./measure/MeasureList";
+import { MeasurePicker } from "./measure/MeasurePicker";
+import { ParameterForm } from "./ParameterForm";
 
-export function ObjectSetupWizard() {
-  const app = useAppContent();
-  const o = app.objects;
-  const w = o.wizard;
-  const { t } = useI18n();
+type Suivi = "telephone" | "capteur";
+
+export function ObjectSetupWizard({ onCreated }: {
+  /** L'objet est créé : la page ne doit plus remplacer l'assistant, même si le plan est désormais complet. */
+  onCreated: () => void;
+}) {
   const router = useRouter();
   const { addNewObject, updateExistingObject } = useObjects();
-  const { abonnement, recharger: rechargerAbonnement } = useSubscription();
-  const { getPhotos, uploadPhotos, deletePhoto, isLoading: photosLoading } =
-    useObjectPhotos();
+  const { uploadPhotos } = useObjectPhotos();
+  const { abonnement, recharger } = useSubscription();
 
-  const [etape, setEtape] = useState<EtapeSetup>(1);
   const [nom, setNom] = useState("");
-  const [description, setDescription] = useState("");
-  const [erreurNom, setErreurNom] = useState<string | null>(null);
-  const [erreurGlobale, setErreurGlobale] = useState<string | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
+  const [description, setDescription] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [suivi, setSuivi] = useState<Suivi>("telephone");
+  const [code, setCode] = useState("");
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [avis, setAvis] = useState<string | null>(null);
+
   const [objet, setObjet] = useState<MonitoredObject | null>(null);
-  const [paramFormOpen, setParamFormOpen] = useState(false);
-  const [isAddingParam, setIsAddingParam] = useState(false);
-  const [deletingParamId, setDeletingParamId] = useState<string | null>(null);
+  const [edition, setEdition] = useState<Parametre | null>(null);
+  const [choix, setChoix] = useState<{ type: TypeParametre; capteur: string | null } | null>(null);
+  const [formOuvert, setFormOuvert] = useState(false);
 
-  // Étape 3 — choix du mode de dispositif
-  const [deviceMode, setDeviceMode] = useState<DeviceMode | null>(null);
-  const [transmissionInterval, setTransmissionInterval] = useState(INTERVAL_DEFAULT);
+  const apercu = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => { if (apercu) URL.revokeObjectURL(apercu); }, [apercu]);
 
-  const parametres = objet?.parametres ?? [];
-  const limiteParams =
-    abonnement && objet
-      ? verifierLimiteParametresObjet(abonnement, parametres.length)
-      : null;
+  const mesures = objet?.parametres ?? [];
+  const maximum = abonnement?.limites.maxParametresParObjet ?? -1;
+  const complet = maximum !== -1 && mesures.length >= maximum;
 
-  function validerNom(): boolean {
-    const trimmed = nom.trim();
-    const msg =
-      trimmed.length === 0
-        ? app.validation.objectNameRequired
-        : trimmed.length > 100
-          ? app.validation.objectNameMax
-          : trimmed.length < 3
-            ? app.validation.objectNameMin(3)
-            : undefined;
-    setErreurNom(msg ?? null);
-    return !msg;
+  function enregistrerObjet(maj: MonitoredObject) {
+    setObjet(maj);
+    updateExistingObject(maj);
   }
 
-  async function creerObjetEtContinuer() {
-    if (!validerNom()) return;
-
-    setIsCreating(true);
-    setErreurGlobale(null);
+  async function creer(e: React.FormEvent) {
+    e.preventDefault();
+    const nomPropre = nom.trim();
+    if (nomPropre.length < 3) return setErreur(tr("Donnez un nom d'au moins 3 caractères."));
+    if (suivi === "capteur" && !code.trim()) return setErreur(tr("Saisissez le code inscrit sur le capteur."));
+    setEnCours(true);
+    setErreur(null);
     try {
-      const created = await objectsService.creerObjet({
-        nom: nom.trim(),
-        description: description.trim() || undefined,
+      const cree = objetSurveilleVersMonitoredObject(await objectsService.creerObjet({
+        nom: nomPropre,
+        description: description?.trim() || undefined,
         type: "Particulier",
-        // On passe l'intervalle dès la création — le backend l'applique au dispositif
-        // automatiquement créé. Le typeAppareil sera mis à jour à l'étape 3.
-        transmissionIntervalSeconds: transmissionInterval,
-      });
-      const monitored = objetSurveilleVersMonitoredObject(created);
-      addNewObject(monitored);
-      // Resync le compteur d'utilisation dans l'abonnement après création d'objet
-      rechargerAbonnement();
-      setObjet(monitored);
-      setEtape(2);
-    } catch (err: unknown) {
-      const apiErr = err as { response?: { status?: number; data?: { code?: string; message?: string } } };
-      const code = apiErr?.response?.data?.code;
-      const status = apiErr?.response?.status;
-      if (status === 409 && code === "OBJECT_LIMIT_EXCEEDED") {
-        const apiMsg = apiErr?.response?.data?.message ?? "";
-        const limitMatch = apiMsg.match(/Limit:\s*(\d+)/);
-        const limit = limitMatch ? limitMatch[1] : null;
-        setErreurGlobale(
-          limit
-            ? `Votre plan d'abonnement ne vous permet pas d'avoir plus de ${limit} objet(s). Veuillez mettre à niveau votre abonnement.`
-            : "Vous avez atteint la limite d'objets autorisés par votre plan d'abonnement."
-        );
-      } else {
-        setErreurGlobale(w.errors.createFailed);
-      }
+        typeAppareil: suivi === "capteur" ? "hardware_sensor" : "mobile_app",
+        cleActivation: suivi === "capteur" ? code.trim() : undefined,
+      }));
+      onCreated();
+      addNewObject(cree);
+      void recharger();
+      // L'objet existe : la suite ne doit plus jamais ramener à cet écran.
+      const [parametres] = await Promise.all([
+        suivi === "capteur"
+          ? objectsService.listerParametres(cree.id, true).catch(() => cree.parametres ?? [])
+          : [],
+        photo && uploadPhotos(cree.id, [photo])
+          .catch(() => setAvis(tr("La photo n'a pas pu être envoyée. Vous pourrez l'ajouter depuis la page de l'objet."))),
+      ]);
+      enregistrerObjet({ ...cree, parametres });
+    } catch (err) {
+      setErreur(messageErreur(err, tr("Impossible de créer l'objet. Vérifiez votre connexion et réessayez.")));
     } finally {
-      setIsCreating(false);
+      setEnCours(false);
     }
   }
 
-  async function handleAddParameter(payload: Partial<Parametre>) {
-    if (!objet) return;
-    setIsAddingParam(true);
-    setErreurGlobale(null);
-    try {
-      const created = await objectsService.creerParametre(
-        objet.id,
-        payload as Parameters<typeof objectsService.creerParametre>[1]
-      );
-      const updated: MonitoredObject = {
-        ...objet,
-        parametres: [...(objet.parametres ?? []), created],
-        updatedAt: new Date().toISOString(),
-      };
-      setObjet(updated);
-      updateExistingObject(updated);
-      setParamFormOpen(false);
-    } catch {
-      setErreurGlobale(w.errors.saveParamFailed);
-    } finally {
-      setIsAddingParam(false);
-    }
+  async function enregistrerMesure(payload: Partial<Parametre>) {
+    const p = payload as Parameters<typeof objectsService.creerParametre>[1];
+    const parametres = edition
+      ? await objectsService.modifierParametre(objet!.id, edition.id, p).then((maj) => mesures.map((m) => (m.id === maj.id ? maj : m)))
+      : [...mesures, await objectsService.creerParametre(objet!.id, p)];
+    enregistrerObjet({ ...objet!, parametres, updatedAt: new Date().toISOString() });
+    setFormOuvert(false);
   }
 
-  async function handleDeleteParameter(parametreId: string) {
-    if (!objet) return;
-    setDeletingParamId(parametreId);
-    setErreurGlobale(null);
-    try {
-      await objectsService.supprimerParametre(objet.id, parametreId);
-      const updated: MonitoredObject = {
-        ...objet,
-        parametres: (objet.parametres ?? []).filter((p) => p.id !== parametreId),
-        updatedAt: new Date().toISOString(),
-      };
-      setObjet(updated);
-      updateExistingObject(updated);
-    } catch {
-      setErreurGlobale(w.errors.deleteParamFailed);
-    } finally {
-      setDeletingParamId(null);
-    }
+  async function supprimerMesure(id: string) {
+    await objectsService.supprimerParametre(objet!.id, id);
+    enregistrerObjet({ ...objet!, parametres: mesures.filter((m) => m.id !== id), updatedAt: new Date().toISOString() });
   }
 
-  function handleAppareilUpdate(appareil: NonNullable<MonitoredObject["appareils"]>[0]) {
-    if (!objet) return;
-    const updated = { ...objet, appareils: [appareil], updatedAt: new Date().toISOString() };
-    setObjet(updated);
-    updateExistingObject(updated);
+  function regler(p: Parametre) {
+    setEdition(p);
+    setChoix(null);
+    setFormOuvert(true);
   }
 
-  async function terminerConfiguration() {
-    if (!objet || !deviceMode) return;
-    try {
-      await objectsService.modifierAppareil(objet.id, {
-        typeAppareil: deviceMode === "hardware" ? "hardware_sensor" : "mobile_app",
-        transmissionIntervalSeconds: deviceMode === "mobile" ? transmissionInterval : undefined,
-      });
-    } catch {
-      // Non bloquant — l'utilisateur peut corriger depuis l'onglet Appareil.
-      // On navigue quand même pour ne pas bloquer le flux de création.
-    }
-    router.push(`/objects/${objet.id}?tab=device&setup=done`);
-  }
-
-  return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/objects"
-          className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" />
-          {o.title}
-        </Link>
-      </div>
-
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{w.title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{w.subtitle}</p>
-      </div>
-
-      <ObjectSetupWizardProgress etapeCourante={etape} />
-
-      {erreurGlobale && (
-        <Alert variant="destructive">
-          <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{erreurGlobale}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="shrink-0"
-              onClick={() => {
-                setErreurGlobale(null);
-                if (etape === 1) void creerObjetEtContinuer();
-              }}
-            >
-              <RefreshCw className="size-3.5" aria-hidden />
-              {t.common.retry}
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Étape 1 — Objet */}
-      {etape === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Box className="size-5 text-primary" aria-hidden />
-              {w.step1.title}
-            </CardTitle>
-            <CardDescription>{w.step1.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="setup-nom">
-                {w.step1.nameLabel} <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="setup-nom"
-                placeholder={w.step1.namePlaceholder}
-                value={nom}
-                onChange={(e) => setNom(e.target.value)}
-                aria-invalid={!!erreurNom}
-                disabled={isCreating}
-                maxLength={100}
-              />
-              <div className="flex justify-between text-xs">
-                {erreurNom ? (
-                  <span className="text-destructive">{erreurNom}</span>
-                ) : (
-                  <span className="text-muted-foreground">{w.step1.nameHint}</span>
-                )}
-                <span className="text-muted-foreground">{nom.length}/100</span>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="setup-desc">{w.step1.descriptionLabel}</Label>
-              <Textarea
-                id="setup-desc"
-                placeholder={w.step1.descriptionPlaceholder}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                disabled={isCreating}
-                rows={3}
-                maxLength={500}
-              />
-              <p className="text-xs text-muted-foreground text-right">
-                {description.length}/500
-              </p>
-            </div>
-
-            <Button
-              type="button"
-              className="w-full sm:w-auto gap-1.5"
-              disabled={isCreating || nom.trim().length < 3}
-              onClick={() => void creerObjetEtContinuer()}
-            >
-              {isCreating ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  {w.step1.creating}
-                </>
-              ) : (
-                <>
-                  {w.step1.createButton}
-                  <ArrowRight className="size-4" aria-hidden />
-                </>
+  if (!objet) {
+    return (
+      <Cadre etape={1} titre={tr("Nouvel objet")}>
+        <form onSubmit={(e) => void creer(e)} noValidate className="space-y-7">
+          <div className="flex items-start gap-4">
+            <div className="relative shrink-0">
+              <label className="flex size-20 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-dashed text-muted-foreground transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-[#061939]/40">
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={enCours}
+                  aria-label={tr("Ajouter une photo")}
+                  onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+                {apercu
+                  ? <Image src={apercu} alt="" width={80} height={80} unoptimized className="size-full object-cover" />
+                  : <><Camera className="size-5" aria-hidden /><span className="text-xs">{tr("Photo")}</span></>}
+              </label>
+              {photo && (
+                <button type="button" onClick={() => setPhoto(null)} aria-label={tr("Retirer la photo")}
+                  className="absolute -right-2 -top-2 rounded-full border bg-white p-1 text-muted-foreground shadow-sm hover:text-destructive">
+                  <X className="size-3.5" aria-hidden />
+                </button>
               )}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Étape 2 — Paramètres */}
-      {etape === 2 && objet && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Layers className="size-5 text-primary" aria-hidden />
-              {w.step2.title}
-            </CardTitle>
-            <CardDescription>{w.step2.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ObjectPhotosUpload
-              objectId={objet.id}
-              photos={getPhotos(objet.id)}
-              isLoading={photosLoading}
-              onUpload={(files) => uploadPhotos(objet.id, files)}
-              onDelete={(photoId) => deletePhoto(objet.id, photoId)}
-            />
-
-            {parametres.length === 0 ? (
-              <div className="rounded-lg border border-dashed bg-muted/20 py-10 text-center">
-                <p className="text-sm text-muted-foreground">
-                  {w.step2.emptyParams}
-                </p>
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {parametres.map((param) => (
-                  <li
-                    key={param.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-sm">{param.nom}</p>
-                      {param.description && (
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {param.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <ParameterBadge
-                        type={param.type}
-                        capteurMobileId={param.capteurMobileId}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteParameter(param.id)}
-                        disabled={deletingParamId === param.id}
-                        className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded disabled:opacity-50"
-                        aria-label={w.step2.deleteParameter(param.nom)}
-                      >
-                        {deletingParamId === param.id ? (
-                          <Loader2 className="size-4 animate-spin" aria-hidden />
-                        ) : (
-                          <Trash2 className="size-4" aria-hidden />
-                        )}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <Button
-              type="button"
-              variant="outline"
-              className="gap-1.5"
-              disabled={!limiteParams?.autorise || isAddingParam}
-              title={limiteParams?.message}
-              onClick={() => setParamFormOpen(true)}
-            >
-              <Plus className="size-4" aria-hidden />
-              {w.step2.addParameter}
-            </Button>
-
-            {limiteParams && !limiteParams.autorise && (
-              <p className="text-xs text-destructive">{limiteParams.message}</p>
-            )}
-
-            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-between">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled
-                className="opacity-50"
-                title={w.step2.prevDisabled}
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                {w.step2.previousStep}
-              </Button>
-              <Button type="button" onClick={() => setEtape(3)} className="gap-1.5">
-                {w.step2.continueToDevice}
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
             </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Étape 3 — Dispositif */}
-      {etape === 3 && objet && (
-        <div className="space-y-4">
-          <ObjectPhotosUpload
-            objectId={objet.id}
-            photos={getPhotos(objet.id)}
-            isLoading={photosLoading}
-            onUpload={(files) => uploadPhotos(objet.id, files)}
-            onDelete={(photoId) => deletePhoto(objet.id, photoId)}
-          />
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{w.step3.title}</CardTitle>
-              <CardDescription>{w.step3.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Choix du mode + intervalle si mobile */}
-              <DeviceModePicker
-                value={deviceMode}
-                onChange={(mode) => {
-                  setDeviceMode(mode);
-                  setErreurGlobale(null);
-                }}
-                transmissionInterval={transmissionInterval}
-                onIntervalChange={setTransmissionInterval}
-              />
-
-              {/* Mode mobile : message de confirmation uniquement.
-                  Le QR code sera disponible dans l'onglet Appareil après
-                  redirection — les paramètres doivent être configurés d'abord
-                  pour que le QR les intègre correctement. */}
-              {deviceMode === "mobile" && (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-1.5">
-                  <p className="text-sm font-medium text-primary">Application mobile sélectionnée</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    L&apos;intervalle d&apos;envoi de <strong>{transmissionInterval} s</strong> sera appliqué au dispositif.
-                    Le QR code d&apos;appairage sera disponible dans l&apos;onglet <strong>Appareil</strong> de votre objet,
-                    une fois les paramètres configurés — il les intégrera automatiquement.
-                  </p>
-                </div>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Label htmlFor="objet-nom">{tr("Comment s'appelle-t-il ?")}</Label>
+              <Input id="objet-nom" className="h-11 text-base" maxLength={100} autoFocus autoComplete="off" value={nom} disabled={enCours}
+                placeholder={tr("Ex : Mon scooter")} onChange={(e) => { setNom(e.target.value); setErreur(null); }} />
+              {description === null && (
+                <button type="button" onClick={() => setDescription("")}
+                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                  {tr("Ajouter une description")}
+                </button>
               )}
-
-              {/* Mode hardware : formulaire de clé d'activation */}
-              {deviceMode === "hardware" && (
-                <HardwareDeviceForm
-                  objetId={objet.id}
-                  appareil={objet.appareils?.[0]}
-                  onSuccess={handleAppareilUpdate}
-                  onModifierAppareil={objectsService.modifierAppareil.bind(objectsService)}
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-            <Button type="button" variant="outline" onClick={() => setEtape(2)}>
-              <ArrowLeft className="size-4" aria-hidden />
-              {w.step3.backToParams}
-            </Button>
-            <Button
-              type="button"
-              onClick={terminerConfiguration}
-              className="gap-1.5"
-              disabled={deviceMode === null}
-              title={deviceMode === null ? "Choisissez d'abord un mode de dispositif" : undefined}
-            >
-              {w.step3.finish}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
+            </div>
           </div>
-        </div>
-      )}
 
-      {objet && (
-        <ParameterForm
-          open={paramFormOpen}
-          onOpenChange={setParamFormOpen}
-          objectId={objet.id}
-          onSubmit={handleAddParameter}
-          isLoading={isAddingParam}
-        />
-      )}
+          {description !== null && (
+            <div className="space-y-1.5">
+              <Label htmlFor="objet-description">{tr("Description")}</Label>
+              <Textarea id="objet-description" rows={2} maxLength={500} autoFocus value={description} disabled={enCours}
+                onChange={(e) => setDescription(e.target.value)} />
+            </div>
+          )}
+
+          <fieldset className="space-y-2" disabled={enCours}>
+            <legend className="mb-2 text-sm font-medium">{tr("Avec quoi le suivre ?")}</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CarteSuivi icone={Smartphone} titre={tr("Un téléphone")} texte={tr("Laissé avec l'objet, il envoie sa position, sa vitesse…")}
+                actif={suivi === "telephone"} onClick={() => { setSuivi("telephone"); setErreur(null); }} />
+              <CarteSuivi icone={Cpu} titre={tr("Un capteur")} texte={tr("Boîtier livré avec un code d'activation.")}
+                actif={suivi === "capteur"} onClick={() => { setSuivi("capteur"); setErreur(null); }} />
+            </div>
+            {suivi === "capteur" && (
+              <div className="space-y-1.5 pt-2">
+                <Label htmlFor="objet-code">{tr("Code inscrit sur le capteur")}</Label>
+                <Input id="objet-code" className="h-11 font-mono uppercase placeholder:normal-case" placeholder="YF-XXXX-XXXX-XXXX" value={code}
+                  autoComplete="off" spellCheck={false} onChange={(e) => { setCode(e.target.value); setErreur(null); }} />
+              </div>
+            )}
+          </fieldset>
+
+          {erreur && <MessageErreur>{erreur}</MessageErreur>}
+          <Button type="submit" size="lg" disabled={enCours} className="h-11 w-full text-base">
+            {enCours ? <Loader2 className="animate-spin" aria-hidden /> : null}
+            {enCours ? tr("Création…") : tr("Continuer")}
+            {!enCours && <ArrowRight aria-hidden />}
+          </Button>
+        </form>
+      </Cadre>
+    );
+  }
+
+  const capteur = suivi === "capteur";
+  return (
+    <Cadre etape={2} titre={capteur ? tr("{0} est suivi", objet.name) : tr("Que voulez-vous surveiller ?")}
+      sousTitre={capteur ? tr("Voici ce que mesure votre capteur. Réglez ce qui doit vous alerter.")
+        : tr("Choisissez une ou plusieurs mesures. Vous pourrez en changer plus tard.")}>
+      <div className="space-y-5">
+        {avis && <p className="rounded-lg bg-muted px-3 py-2 text-sm">{avis}</p>}
+        {mesures.length > 0 && (
+          <MeasureList mesures={mesures} onModifier={regler} onSupprimer={capteur ? undefined : supprimerMesure} telephone={!capteur} />
+        )}
+        {capteur && mesures.length === 0 && (
+          <p className="text-sm text-muted-foreground">{tr("Les mesures apparaîtront dès le premier envoi du capteur.")}</p>
+        )}
+        {!capteur && !complet && (
+          <MeasurePicker existants={mesures}
+            onChoisir={(type, id) => { setEdition(null); setChoix({ type, capteur: id }); setFormOuvert(true); }} />
+        )}
+        {!capteur && maximum !== -1 && mesures.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {tr("{0} sur {1} mesures comprises dans votre plan.", mesures.length, maximum)}{" "}
+            {complet && <Link href="/abonnement" className="font-medium text-[#061939] underline underline-offset-2">{tr("Voir les plans")}</Link>}
+          </p>
+        )}
+
+        <Button type="button" size="lg" className="h-11 w-full text-base" variant={capteur || mesures.length ? "default" : "outline"}
+          onClick={() => router.push(`/objects/${objet.id}?tab=${capteur ? "parameters" : "device"}&setup=done`)}>
+          {capteur ? tr("Terminer") : mesures.length ? tr("Connecter mon téléphone") : tr("Passer cette étape")}
+          <ArrowRight aria-hidden />
+        </Button>
+      </div>
+
+      <ParameterForm open={formOuvert} onOpenChange={setFormOuvert} objectId={objet.id} phone={!capteur}
+        initialData={edition ?? undefined} initialChoice={choix ?? undefined} onSubmit={enregistrerMesure} />
+    </Cadre>
+  );
+}
+
+function Cadre({ etape, titre, sousTitre, children }: {
+  etape: 1 | 2; titre: string; sousTitre?: string; children: React.ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-xl space-y-6 pb-8">
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <Link href="/objects" className="inline-flex items-center hover:text-foreground">
+          <ChevronLeft className="size-4" aria-hidden />{tr("Mes objets")}
+        </Link>
+        <span className="flex items-center gap-2">
+          {tr("Étape {0} sur 2", etape)}
+          <span className="flex gap-1" aria-hidden>
+            {[1, 2].map((n) => <span key={n} className={cn("h-1.5 w-6 rounded-full", n <= etape ? "bg-[#f35704]" : "bg-border")} />)}
+          </span>
+        </span>
+      </div>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-[#061939]">{titre}</h1>
+        {sousTitre && <p className="mt-1 text-sm text-muted-foreground">{sousTitre}</p>}
+      </div>
+      {children}
     </div>
   );
 }
 
-export default ObjectSetupWizard;
+function CarteSuivi({ icone: Icone, titre, texte, actif, onClick }: {
+  icone: typeof Cpu; titre: string; texte: string; actif: boolean; onClick: () => void;
+}) {
+  return (
+    <button type="button" aria-pressed={actif} onClick={onClick}
+      className={cn(
+        "flex items-start gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+        actif ? "border-[#061939] bg-[#061939]/[0.03] ring-1 ring-[#061939]" : "bg-white hover:border-[#061939]/40",
+      )}>
+      <Icone className={cn("mt-0.5 size-5 shrink-0", actif ? "text-[#f35704]" : "text-muted-foreground")} aria-hidden />
+      <span>
+        <span className="block text-sm font-semibold text-[#061939]">{titre}</span>
+        <span className="mt-0.5 block text-xs text-muted-foreground">{texte}</span>
+      </span>
+    </button>
+  );
+}

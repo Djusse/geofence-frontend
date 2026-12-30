@@ -1,8 +1,8 @@
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata = {
-  title: "Connexion — Geofence",
-  description: "Connectez-vous à votre espace de surveillance Geofence.",
+  title: "Connexion — Yowfencer",
+  description: "Connectez-vous à votre espace de surveillance Yowfencer.",
 };
 
 export default function LoginPage() {

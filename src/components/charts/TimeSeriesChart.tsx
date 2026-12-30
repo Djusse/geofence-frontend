@@ -13,6 +13,7 @@
  * Requirements: 5.1, 5.4, 5.8, 14.3
  */
 
+import { intlLocale, tr } from "@/i18n/tr";
 import {
   ResponsiveContainer,
   LineChart,
@@ -56,12 +57,12 @@ export interface TimeSeriesChartProps {
 
 function formatTimestamp(ts: string): string {
   const d = new Date(ts);
-  return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 function formatDate(ts: string): string {
   const d = new Date(ts);
-  return d.toLocaleString("fr-FR", {
+  return d.toLocaleString(intlLocale(), {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -95,7 +96,7 @@ function CustomTooltip({
     <div className="rounded-lg border bg-popover px-3 py-2 shadow-md text-sm">
       <p className="text-muted-foreground text-xs mb-1">{label ? formatDate(label) : ""}</p>
       <p className="font-semibold">
-        {val.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}
+        {val.toLocaleString(intlLocale(), { maximumFractionDigits: 2 })}
         {unite ? <span className="ml-1 text-muted-foreground font-normal">{unite}</span> : null}
       </p>
     </div>
@@ -119,7 +120,7 @@ export function TimeSeriesChart({
         className="flex items-center justify-center text-sm text-muted-foreground rounded-lg border border-dashed"
         style={{ height: hauteur }}
       >
-        Aucune mesure disponible
+        {tr("Aucune mesure disponible")}
       </div>
     );
   }
@@ -148,14 +149,14 @@ export function TimeSeriesChart({
           axisLine={false}
           className="text-muted-foreground"
           tickFormatter={(v: number) =>
-            v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })
+            v.toLocaleString(intlLocale(), { maximumFractionDigits: 1 })
           }
           unit={unite ? ` ${unite}` : undefined}
         />
         <Tooltip content={<CustomTooltip unite={unite} />} />
         <Legend
           formatter={(value: string) =>
-            value === "valeur" ? (unite ? `Valeur (${unite})` : "Valeur") : value
+            value === "valeur" ? (unite ? `${tr("Valeur")} (${unite})` : "Valeur") : value
           }
           iconType="circle"
           iconSize={8}

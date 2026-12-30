@@ -7,6 +7,7 @@ import { StatutAppareil, type Appareil } from "@/types/objects";
 import { cn } from "@/lib/utils";
 import { getDeviceProfile } from "@/lib/device-profiles";
 import { useAppContent } from "@/hooks/useAppContent";
+import { useNow } from "@/hooks/useNow";
 
 export interface DeviceStatusProps {
   appareil: Appareil;
@@ -14,10 +15,10 @@ export interface DeviceStatusProps {
   className?: string;
 }
 
-function estInactif(appareil: Appareil, seuilMinutes: number): boolean {
+function estInactif(appareil: Appareil, seuilMinutes: number, now: number): boolean {
   if (appareil.statut === StatutAppareil.INACTIF) return true;
   if (!appareil.derniereMesureAt) return true;
-  const diffMs = Date.now() - new Date(appareil.derniereMesureAt).getTime();
+  const diffMs = now - new Date(appareil.derniereMesureAt).getTime();
   return diffMs > seuilMinutes * 60_000;
 }
 
@@ -28,10 +29,11 @@ export function DeviceStatus({
 }: DeviceStatusProps) {
   const d = useAppContent().devices;
   const rel = d.relative;
+  const now = useNow();
 
   function formatRelative(iso?: string): string {
     if (!iso) return rel.never;
-    const diff = Date.now() - new Date(iso).getTime();
+    const diff = now - new Date(iso).getTime();
     const m = Math.floor(diff / 60000);
     if (m < 1) return rel.justNow;
     if (m < 60) return rel.minutesAgo(m);
@@ -40,7 +42,7 @@ export function DeviceStatus({
     return rel.daysAgo(Math.floor(h / 24));
   }
 
-  const inactif = estInactif(appareil, seuilInactiviteMinutes);
+  const inactif = estInactif(appareil, seuilInactiviteMinutes, now);
   const enLigne = !inactif && appareil.statut === StatutAppareil.ACTIF;
   // L9.4 — le profil est un libellé produit (« Application mobile »), pas la
   // valeur technique `typeAppareil` (`mobile_app`) qui n'a aucun sens pour
@@ -89,5 +91,3 @@ export function DeviceStatus({
     </Card>
   );
 }
-
-export default DeviceStatus;

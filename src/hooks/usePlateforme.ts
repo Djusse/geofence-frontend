@@ -21,40 +21,48 @@ export function usePlateforme() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const charger = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [org, tpl, wh, liv, keys, stats] = await Promise.all([
+  const lancer = useCallback(
+    () =>
+      Promise.all([
         plateformeService.obtenirPlateforme(),
         plateformeService.listerTemplates(),
         plateformeService.obtenirWebhook(),
         plateformeService.listerLivraisonsWebhook(),
         plateformeService.listerClesApi(),
         plateformeService.obtenirStatistiques(),
-      ]);
-      setPlateforme(org);
-      setTemplates(tpl);
-      setWebhook(wh);
-      setLivraisons(liv);
-      setClesApi(keys);
-      setStatistiques(stats);
-    } catch (err) {
-      setPlateforme(null);
-      setTemplates([]);
-      setWebhook(null);
-      setLivraisons([]);
-      setClesApi([]);
-      setStatistiques(null);
-      setError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+      ])
+        .then(([org, tpl, wh, liv, keys, stats]) => {
+          setPlateforme(org);
+          setTemplates(tpl);
+          setWebhook(wh);
+          setLivraisons(liv);
+          setClesApi(keys);
+          setStatistiques(stats);
+          setError(null);
+        })
+        .catch((err) => {
+          setPlateforme(null);
+          setTemplates([]);
+          setWebhook(null);
+          setLivraisons([]);
+          setClesApi([]);
+          setStatistiques(null);
+          setError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [],
+  );
 
+  const charger = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    await lancer();
+  }, [lancer]);
+
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, [charger]);
+    void lancer();
+  }, [lancer]);
 
   return {
     plateforme,

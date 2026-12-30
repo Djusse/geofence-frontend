@@ -27,6 +27,7 @@ import {
 import type { MonitoredObject } from "@/store/slices/objectsSlice";
 import type { ObjectPhoto } from "@/types/object-photo";
 import { ObjectPhotosUpload } from "./ObjectPhotosUpload";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useAppContent } from "@/hooks/useAppContent";
 import { useI18n } from "@/contexts/I18nProvider";
 import {
@@ -80,6 +81,7 @@ export function ObjectForm({
 }: ObjectFormProps) {
   const f = useAppContent().objects.form;
   const { t } = useI18n();
+  const { isParticulier } = usePermissions();
   const isEditing = !!object;
 
   const [form, setForm] = useState<FormData>({
@@ -134,7 +136,9 @@ export function ObjectForm({
     e.preventDefault();
     if (!validate()) return;
 
-    const type = showCustomType
+    const type = isParticulier && object
+      ? object.type
+      : showCustomType
       ? form.typePersonnalise.trim()
       : f.industryTypes[form.type];
 
@@ -191,8 +195,8 @@ export function ObjectForm({
             </div>
           </div>
 
-          {/* Type */}
-          <div className="space-y-1.5">
+          {/* Type — sans intérêt pour un particulier, sa valeur est conservée */}
+          {!isParticulier && <div className="space-y-1.5">
             <Label htmlFor="obj-type">{f.typeLabel}</Label>
             <select
               id="obj-type"
@@ -231,7 +235,7 @@ export function ObjectForm({
                 {errors.type}
               </p>
             )}
-          </div>
+          </div>}
 
           {/* Description */}
           <div className="space-y-1.5">
@@ -297,5 +301,3 @@ export function ObjectForm({
     </Dialog>
   );
 }
-
-export default ObjectForm;

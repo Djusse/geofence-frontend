@@ -8,6 +8,8 @@ import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import { BrowserCompatBanner } from "@/components/layout/BrowserCompatBanner";
 import { I18nProvider } from "@/contexts/I18nProvider";
+import { LocalizedTitle } from "@/components/layout/LocalizedTitle";
+import { LanguagePreferenceSync } from "@/components/layout/LanguagePreferenceSync";
 import { ConfirmProvider } from "@/contexts/ConfirmProvider";
 import { GlobalErrorBoundary } from "@/components/errors/GlobalErrorBoundary";
 import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
@@ -47,6 +49,8 @@ export default function Providers({ children }: ProvidersProps) {
           <ConfirmProvider>
             <TooltipProvider>
               <GlobalErrorBoundary>
+                <LocalizedTitle />
+                <LanguagePreferenceSync />
                 <ServiceWorkerRegistration />
                 <BrowserCompatBanner />
                 {children}

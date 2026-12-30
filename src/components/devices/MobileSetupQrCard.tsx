@@ -19,7 +19,7 @@
  * dans le QR lui-même.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   Download,
@@ -42,6 +42,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiKeyRegenerateDialog } from "./ApiKeyRegenerateDialog";
 import { useAppContent } from "@/hooks/useAppContent";
+import { intlLocale, tr } from "@/i18n/tr";
 import { USE_MOCKS } from "@/lib/api-client";
 import { normalizeTransmissionIntervalSeconds } from "@/lib/device-profiles";
 import {
@@ -78,13 +79,13 @@ function formatInterval(totalSeconds: number): string {
   return `${minutes} min ${seconds} s`;
 }
 
-/** Date lisible sans dépendre de la locale du navigateur. */
+/** Date lisible dans la langue de l'interface. */
 function formatExpiry(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) {
     return isoDate;
   }
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(intlLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -151,7 +152,12 @@ export interface MobileSetupQrCardProps {
   onRegenerateApiKey?: () => Promise<void>;
   /** État de la régénération, piloté par le parent qui porte l'appel réseau. */
   isRegeneratingApiKey?: boolean;
+  /** Particulier : seulement le QR code et les trois gestes à faire, sans détail technique. */
+  simple?: boolean;
 }
+
+const noSubscription = () => () => {};
+const readDevBaseUrl = () => getDevMeasurementBaseOverride() ?? "";
 
 export function MobileSetupQrCard({
   objetId,
@@ -162,25 +168,29 @@ export function MobileSetupQrCard({
   transmissionIntervalSeconds,
   onRegenerateApiKey,
   isRegeneratingApiKey = false,
+  simple = false,
 }: MobileSetupQrCardProps) {
   const m = useAppContent().devices.mobileQr;
   const k = useAppContent().devices.apiKey;
   const qrRef = useRef<SVGSVGElement>(null);
 
-  const [devBaseUrl, setDevBaseUrl] = useState("");
+  const storedDevBaseUrl = useSyncExternalStore(noSubscription, readDevBaseUrl, () => "");
+  const [devBaseUrlDraft, setDevBaseUrl] = useState<string | null>(null);
+  const devBaseUrl = devBaseUrlDraft ?? storedDevBaseUrl;
   const [devOverrideVersion, setDevOverrideVersion] = useState(0);
   const [qrParametres, setQrParametres] = useState(parametres);
-  const [tokenState, setTokenState] = useState<TokenState>({ status: "loading" });
   const [tokenRequestId, setTokenRequestId] = useState(0);
+  // Chaque réponse est liée à sa demande : tant que la clé courante n'a pas de
+  // réponse, l'état est « chargement ».
+  const tokenKey = `${objetId}:${tokenRequestId}`;
+  const [tokenResult, setTokenResult] = useState<{ key: string; state: TokenState } | null>(null);
+  const tokenState: TokenState =
+    tokenResult?.key === tokenKey ? tokenResult.state : { status: "loading" };
   const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
 
   const imposedInterval = normalizeTransmissionIntervalSeconds(
     transmissionIntervalSeconds,
   );
-
-  useEffect(() => {
-    setDevBaseUrl(getDevMeasurementBaseOverride() ?? "");
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -238,13 +248,12 @@ export function MobileSetupQrCard({
     }
 
     let cancelled = false;
-    setTokenState({ status: "loading" });
 
     void objectsService
       .genererJetonConfigMobile(objetId)
       .then((token) => {
         if (!cancelled) {
-          setTokenState({ status: "ready", token });
+          setTokenResult({ key: tokenKey, state: { status: "ready", token } });
         }
       })
       .catch((error: unknown) => {
@@ -252,13 +261,13 @@ export function MobileSetupQrCard({
           return;
         }
         const message = error instanceof Error ? error.message : String(error);
-        setTokenState({ status: "error", message });
+        setTokenResult({ key: tokenKey, state: { status: "error", message } });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [usesInlinePayload, objetId, tokenRequestId]);
+  }, [usesInlinePayload, objetId, tokenKey]);
 
   const showDevBaseUrlConfig =
     Boolean(getDevMeasurementBaseOverride()) || isDevOrLanMeasurementUrl(preview.lienEnvoi);
@@ -269,12 +278,12 @@ export function MobileSetupQrCard({
     return m.catalogLabels[capteurId] ?? capteurId;
   }
 
-  const applyDevBaseUrl = useCallback(() => {
+  const applyDevBaseUrl = () => {
     const normalized = devBaseUrl.trim();
     setDevMeasurementBaseOverride(normalized || null);
     setDevBaseUrl(normalized ? normalizeMeasurementBaseUrl(normalized) : "");
     setDevOverrideVersion((value) => value + 1);
-  }, [devBaseUrl]);
+  };
 
   const requestNewToken = useCallback(() => {
     setTokenRequestId((value) => value + 1);
@@ -286,14 +295,14 @@ export function MobileSetupQrCard({
    * payload inline embarque la clé, et le jeton court pointe vers un lien
    * d'envoi qui contient lui aussi la clé.
    */
-  const handleRegenerateApiKey = useCallback(async () => {
+  const handleRegenerateApiKey = async () => {
     if (!onRegenerateApiKey) {
       return;
     }
     await onRegenerateApiKey();
     setRegenerateDialogOpen(false);
     requestNewToken();
-  }, [onRegenerateApiKey, requestNewToken]);
+  };
 
   const downloadPng = useCallback(() => {
     const svg = qrRef.current;
@@ -311,7 +320,7 @@ export function MobileSetupQrCard({
       canvas.height = image.height;
       context?.drawImage(image, 0, 0);
       const link = document.createElement("a");
-      link.download = `geofence-mobile-${objetId.slice(0, 8)}.png`;
+      link.download = `yowfencer-mobile-${objetId.slice(0, 8)}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     };
@@ -443,6 +452,16 @@ export function MobileSetupQrCard({
       );
     }
 
+    if (simple) {
+      return (
+        <div className="flex flex-col items-center gap-1">
+          <QRCodeSVG ref={qrRef} value={tokenState.token.urlConfiguration} size={208} level="M" includeMargin aria-label={m.qrAriaLabel} />
+          <p className="text-xs text-muted-foreground">{m.tokenExpiresAt(formatExpiry(tokenState.token.expireLe))}</p>
+          <Button type="button" variant="link" size="sm" onClick={requestNewToken}>{m.tokenRegenerate}</Button>
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-3">
         <div className="flex flex-col items-center gap-3 rounded-lg border bg-white p-4">
@@ -473,6 +492,57 @@ export function MobileSetupQrCard({
           </Button>
         </div>
         <p className="text-[11px] text-muted-foreground">{m.tokenExpiresHint}</p>
+      </div>
+    );
+  }
+
+  const lanConfig = showDevBaseUrlConfig ? (
+          <Alert>
+            <AlertTriangle className="size-4" aria-hidden />
+            <AlertTitle className="text-xs font-medium">{m.localhostTitle}</AlertTitle>
+            <AlertDescription className="text-xs space-y-2">
+              <p>{m.localhostDescription}</p>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1 space-y-1">
+                  <Label htmlFor="dev-measurement-base" className="text-xs">
+                    {m.devBaseUrlLabel}
+                  </Label>
+                  <Input
+                    id="dev-measurement-base"
+                    value={devBaseUrl}
+                    onChange={(event) => setDevBaseUrl(event.target.value)}
+                    placeholder="http://192.168.1.42:8080/v1/mesures"
+                    className="h-8 text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-muted-foreground">{m.devBaseUrlHint}</p>
+                </div>
+                <Button type="button" size="sm" variant="secondary" onClick={applyDevBaseUrl}>
+                  {m.devBaseUrlApply}
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        ) : null;
+
+  if (simple) {
+    return (
+      <div className="space-y-4">
+        <div className="grid items-center gap-4 sm:grid-cols-[auto_1fr] sm:gap-8">
+          <div className="min-w-0 sm:min-w-52">{renderQrSection()}</div>
+          <ol className="space-y-3 text-sm">
+            {[
+              tr("Ouvrez l'application Yowfencer sur le téléphone à laisser avec l'objet."),
+              tr("Touchez « Scanner le QR code » et visez ce code."),
+              tr("Attendez la confirmation : cette page se met à jour toute seule."),
+            ].map((etape, i) => (
+              <li key={etape} className="flex gap-3">
+                <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-[#061939]">{i + 1}</span>
+                <span>{etape}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {lanConfig}
       </div>
     );
   }
@@ -568,33 +638,7 @@ export function MobileSetupQrCard({
           </AlertDescription>
         </Alert>
 
-        {showDevBaseUrlConfig ? (
-          <Alert>
-            <AlertTriangle className="size-4" aria-hidden />
-            <AlertTitle className="text-xs font-medium">{m.localhostTitle}</AlertTitle>
-            <AlertDescription className="text-xs space-y-2">
-              <p>{m.localhostDescription}</p>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                <div className="flex-1 space-y-1">
-                  <Label htmlFor="dev-measurement-base" className="text-xs">
-                    {m.devBaseUrlLabel}
-                  </Label>
-                  <Input
-                    id="dev-measurement-base"
-                    value={devBaseUrl}
-                    onChange={(event) => setDevBaseUrl(event.target.value)}
-                    placeholder="http://192.168.1.42:8080/v1/mesures"
-                    className="h-8 text-xs font-mono"
-                  />
-                  <p className="text-[10px] text-muted-foreground">{m.devBaseUrlHint}</p>
-                </div>
-                <Button type="button" size="sm" variant="secondary" onClick={applyDevBaseUrl}>
-                  {m.devBaseUrlApply}
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        ) : null}
+        {lanConfig}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] text-muted-foreground">{m.regenerateHint}</p>
@@ -630,5 +674,3 @@ export function MobileSetupQrCard({
     </Card>
   );
 }
-
-export default MobileSetupQrCard;

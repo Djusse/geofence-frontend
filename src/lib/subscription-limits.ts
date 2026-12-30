@@ -3,6 +3,7 @@
  * Requirements: 8.8, 16.6
  */
 
+import { tr } from "@/i18n/tr";
 import type { Abonnement } from "@/types/subscriptions";
 
 export type RessourceLimitee =
@@ -63,11 +64,11 @@ function obtenirUtilisation(
 }
 
 const LABELS: Record<RessourceLimitee, string> = {
-  objets: "objets surveillés",
-  parametres: "paramètres par objet",
-  appareils: "appareils",
-  alertes: "alertes par jour",
-  api: "appels API par minute",
+  get objets() { return tr("objets surveillés"); },
+  get parametres() { return tr("paramètres par objet"); },
+  get appareils() { return tr("appareils"); },
+  get alertes() { return tr("alertes par jour"); },
+  get api() { return tr("appels API par minute"); },
 };
 
 /**
@@ -97,7 +98,7 @@ export function verifierLimiteParametresObjet(
     maximum,
     message: autorise
       ? undefined
-      : `Vous avez atteint la limite de ${maximum} paramètres par objet de votre abonnement.`,
+      : tr("Vous avez atteint la limite de {0} paramètres par objet de votre abonnement.", maximum),
   };
 }
 
@@ -105,7 +106,7 @@ export function verifierLimiteParametresObjet(
  * Message spec pour la limite d'objets (création_objet_configuration.md §2.1).
  */
 export function messageLimiteObjets(maximum: number): string {
-  return `Vous avez atteint la limite de ${maximum} objets de votre abonnement. Passez à l'offre supérieure pour en créer davantage.`;
+  return tr("Vous avez atteint la limite de {0} objets de votre abonnement. Passez à l'offre supérieure pour en créer davantage.", maximum);
 }
 
 /**
@@ -133,7 +134,7 @@ export function verifierLimite(
       ? undefined
       : ressource === "objets"
         ? messageLimiteObjets(maximum)
-        : `Limite atteinte : ${utilise}/${maximum} ${LABELS[ressource]}. Mettez à niveau votre abonnement pour continuer.`,
+        : tr("Limite atteinte : {0}/{1} {2}. Mettez à niveau votre abonnement pour continuer.", utilise, maximum, LABELS[ressource]),
   };
 }
 

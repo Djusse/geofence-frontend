@@ -4,6 +4,7 @@
  * Requirements: 1.1, 1.2, 1.6, 18.1, 18.4
  */
 
+import { tr } from "@/i18n/tr";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import authService, { tokenStorage } from "@/lib/auth-service";
 import type {
@@ -174,7 +175,7 @@ const authSlice = createSlice({
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.estEnChargement = false;
-        state.erreur = action.payload?.message ?? "Échec de la connexion.";
+        state.erreur = action.payload?.message ?? tr("Échec de la connexion.");
       });
 
     // ---- registerThunk -----------------------------------------------------
@@ -189,7 +190,7 @@ const authSlice = createSlice({
       })
       .addCase(registerThunk.rejected, (state, action) => {
         state.estEnChargement = false;
-        state.erreur = action.payload?.message ?? "Échec de l'inscription.";
+        state.erreur = action.payload?.message ?? tr("Échec de l'inscription.");
       });
 
     // ---- logoutThunk -------------------------------------------------------
@@ -239,7 +240,7 @@ const authSlice = createSlice({
       })
       .addCase(getCurrentUserThunk.rejected, (state, action) => {
         state.estEnChargement = false;
-        state.erreur = action.payload?.message ?? "Impossible de récupérer l'utilisateur.";
+        state.erreur = action.payload?.message ?? tr("Impossible de récupérer l'utilisateur.");
       });
 
     // ---- initializeAuthThunk -----------------------------------------------
@@ -265,16 +266,8 @@ const authSlice = createSlice({
   },
 });
 
-export const {
-  definirIdentifiants,
-  reinitialiserAuth,
-  effacerErreur,
+export const {  effacerErreur,
   mettreAJourUtilisateur,
 } = authSlice.actions;
-
-// Keep backward-compatible aliases for any existing code that imports the old names
-export const setCredentials = definirIdentifiants;
-export const logout = reinitialiserAuth;
-export const setError = effacerErreur;
 
 export default authSlice.reducer;

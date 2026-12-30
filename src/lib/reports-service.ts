@@ -4,6 +4,7 @@
  * Requirements: 12.2–12.6, 19.2, 19.3
  */
 
+import { intlLocale, tr } from "@/i18n/tr";
 import apiClient, { USE_MOCKS } from "./api-client";
 import type {
   RapportGenere,
@@ -22,7 +23,7 @@ import { STATS_PLATEFORME_MOCK } from "./platform-service";
 let rapportsPlanifiesStore: RapportPlanifie[] = [
   {
     id: "sched-1",
-    titre: "Résumé hebdomadaire plateforme",
+    get titre() { return tr("Résumé hebdomadaire plateforme"); },
     portee: "plateforme",
     frequence: "hebdomadaire",
     format: "csv",
@@ -42,7 +43,7 @@ function genererSeriesMock(parametreIds?: string[]): SerieRapport[] {
     }));
     return {
       parametreId: id,
-      parametreNom: `Paramètre ${idx + 1}`,
+      parametreNom: tr("Paramètre {0}", idx + 1),
       unite: "°C",
       points,
     };
@@ -82,7 +83,7 @@ function buildRapportMock(requete: RequeteRapport): RapportGenere {
     id: `rapport-${Date.now()}`,
     titre:
       requete.titre ??
-      `Rapport ${requete.portee} — ${new Date(requete.plageDate.debut).toLocaleDateString("fr-FR")}`,
+      `Rapport ${requete.portee} — ${new Date(requete.plageDate.debut).toLocaleDateString(intlLocale())}`,
     portee: requete.portee,
     plageDate: requete.plageDate,
     genereLe: new Date().toISOString(),

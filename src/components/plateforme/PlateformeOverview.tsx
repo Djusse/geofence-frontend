@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { Building2, Mail } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,11 +24,9 @@ export function PlateformeOverview({ plateforme }: { plateforme: Plateforme }) {
           {plateforme.emailContact}
         </div>
         <Badge variant={plateforme.estActive ? "default" : "secondary"}>
-          {plateforme.estActive ? "Plateforme active" : "Inactive"}
+          {plateforme.estActive ? tr("Plateforme active") : tr("Plateforme inactive")}
         </Badge>
       </CardContent>
     </Card>
   );
 }
-
-export default PlateformeOverview;

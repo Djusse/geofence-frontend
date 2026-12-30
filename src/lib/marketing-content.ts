@@ -2,24 +2,9 @@
  * Contenu marketing non traduit (exemples de code) et icônes partagées.
  */
 
-import type { LucideIcon } from "lucide-react";
-import { Bell, Box, Gauge, MapPin, Shield, Webhook } from "lucide-react";
-
-export const FEATURE_ICONS: Record<string, LucideIcon> = {
-  monitoring: Gauge,
-  alerts: Bell,
-  geolocation: MapPin,
-  "multi-objects": Box,
-  api: Webhook,
-  security: Shield,
-};
 
 // URL de base /v1 — NEXT_PUBLIC_API_URL inclut déjà le suffixe /v1
 export const API_V1_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/v1").replace(/\/$/, "");
-export const API_HOST = API_V1_BASE.replace(/\/v1$/, "");
-/** @deprecated Préférez API_V1_BASE pour les exemples d'endpoints */
-export const API_BASE_URL = API_HOST;
-
 export const API_CODE_EXAMPLES = {
   // Authentification - Login
   login: {
@@ -84,7 +69,6 @@ HttpResponse<String> response = client.send(request,
       {
         "nom": "Niveau carburant",
         "type": "NUMERIC",
-        "unite": "%",
         "regles": [
           {
             "type": "SEUIL_SIMPLE",
@@ -131,7 +115,6 @@ HttpResponse<String> response = client.send(request,
       {
         nom: "Niveau carburant",
         type: "NUMERIC",
-        unite: "%",
         regles: [
           { type: "SEUIL_SIMPLE", direction: "min", valeur: 20.0 }
         ],
@@ -181,7 +164,6 @@ response = requests.post(
             {
                 "nom": "Niveau carburant",
                 "type": "NUMERIC",
-                "unite": "%",
                 "regles": [
                     {"type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0}
                 ],
@@ -228,7 +210,6 @@ print("Payload QR mobile :", data.get("configurationMobile"))`,
             {
               "nom": "Niveau carburant",
               "type": "NUMERIC",
-              "unite": "%",
               "regles": [
                 { "type": "SEUIL_SIMPLE", "direction": "min", "valeur": 20.0 }
               ]
@@ -269,7 +250,7 @@ echo "$RESP_BODY" | jq -c '.configurationMobile' > setup-payload.json
     javascript: `// npm install qrcode
 import QRCode from "qrcode";
 
-/** Affiche un QR scannable par l'app Geofence mobile. */
+/** Affiche un QR scannable par l'app Yowfencer mobile. */
 export async function renderSetupQrDataUrl(configurationMobile) {
   const payload = JSON.stringify(configurationMobile);
   return QRCode.toDataURL(payload, { width: 320, margin: 2 });
@@ -278,7 +259,7 @@ export async function renderSetupQrDataUrl(configurationMobile) {
 // Après POST /v1/instances :
 const { configurationMobile } = await instanciationResponse.json();
 const qrSrc = await renderSetupQrDataUrl(configurationMobile);
-// <img src={qrSrc} alt="Configurer l'app Geofence" />`,
+// <img src={qrSrc} alt="Configurer l'app Yowfencer" />`,
     python: `# pip install qrcode[pil]
 import json
 import qrcode
@@ -583,7 +564,7 @@ app.post("/webhook", express.raw({ type: "application/json" }), (req, res) => {
     console.log(\`Utilisateur plateforme: \${payload.identifiantUtilisateur}\`);
   }
 
-  res.status(200).send("OK"); // Renvoyez un 2xx rapidement, sinon Geofence retente
+  res.status(200).send("OK"); // Renvoyez un 2xx rapidement, sinon Yowfencer retente
 });`,
     python: `import hmac
 import hashlib
@@ -675,7 +656,6 @@ public class WebhookVerifier {
     "email": "marie.dupont@example.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": false,
     "acceptationCGU": true
   }'`,
     javascript: `const response = await fetch("${API_V1_BASE}/auth/register", {
@@ -687,7 +667,6 @@ public class WebhookVerifier {
     email: "marie.dupont@example.com",
     motDePasse: "MotDePasseSecurise123!",
     confirmationMotDePasse: "MotDePasseSecurise123!",
-    isPlateforme: false,
     acceptationCGU: true,
   }),
 });
@@ -702,7 +681,6 @@ response = requests.post(
         "email": "marie.dupont@example.com",
         "motDePasse": "MotDePasseSecurise123!",
         "confirmationMotDePasse": "MotDePasseSecurise123!",
-        "isPlateforme": False,
         "acceptationCGU": True,
     },
 )
@@ -717,7 +695,6 @@ print(response.status_code, response.json())`,
           "email": "marie.dupont@example.com",
           "motDePasse": "MotDePasseSecurise123!",
           "confirmationMotDePasse": "MotDePasseSecurise123!",
-          "isPlateforme": false,
           "acceptationCGU": true
         }
     """))
@@ -859,7 +836,7 @@ requests.post(
 
   // Parcours plateforme B2B — de l'inscription à la première mesure
   parcoursPlateforme: {
-    curl: `# 1. Inscription compte plateforme (isPlateforme: true)
+    curl: `# 1. Inscription compte plateforme (nomPlateforme renseigné)
 curl -X POST "${API_V1_BASE}/auth/register" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -868,7 +845,6 @@ curl -X POST "${API_V1_BASE}/auth/register" \\
     "email": "ops@votre-saas.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": true,
     "nomPlateforme": "MaFlotte SaaS",
     "secteurActivite": "Logistique",
     "prenomAdmin": "Marie",
@@ -949,7 +925,6 @@ await fetch(\`\${base}/auth/register\`, {
     email: "ops@votre-saas.com",
     motDePasse: "MotDePasseSecurise123!",
     confirmationMotDePasse: "MotDePasseSecurise123!",
-    isPlateforme: true,
     nomPlateforme: "MaFlotte SaaS",
     secteurActivite: "Logistique",
     prenomAdmin: "Marie",
@@ -1057,7 +1032,6 @@ requests.post(f"{base}/auth/register", json={
     "email": "ops@votre-saas.com",
     "motDePasse": "MotDePasseSecurise123!",
     "confirmationMotDePasse": "MotDePasseSecurise123!",
-    "isPlateforme": True,
     "nomPlateforme": "MaFlotte SaaS",
     "secteurActivite": "Logistique",
     "prenomAdmin": "Marie",
@@ -1138,7 +1112,7 @@ requests.patch(
         "nombreTentativesMax": 3,
     },
 ).raise_for_status()`,
-    java: `// 1. POST ${API_V1_BASE}/auth/register (isPlateforme=true)
+    java: `// 1. POST ${API_V1_BASE}/auth/register (avec nomPlateforme)
 //    → POST ${API_V1_BASE}/auth/verify-email { token }
 // 2. POST ${API_V1_BASE}/auth/login { email, motDePasse } → token
 // 3. POST ${API_V1_BASE}/plateforme/templates (Bearer JWT) → id

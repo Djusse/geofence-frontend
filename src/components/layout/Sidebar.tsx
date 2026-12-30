@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +11,7 @@ import {
   Box,
   Building2,
   CreditCard,
+  Cpu,
   FileBarChart,
   Globe,
   Key,
@@ -26,7 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { RoleUtilisateur } from "@/types/auth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { ParticulierSidebar } from "./ParticulierSidebar";
@@ -47,34 +49,35 @@ interface NavItem {
 // ---------------------------------------------------------------------------
 
 const NAV_PARTICULIER: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Mes Objets", href: "/objects", icon: Box },
-  { label: "Mes Alertes", href: "/alerts", icon: Bell },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Mon Abonnement", href: "/abonnement", icon: CreditCard },
-  { label: "Mon Profil", href: "/profil", icon: User },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Mes Objets"); }, href: "/objects", icon: Box },
+  { get label() { return tr("Mes Alertes"); }, href: "/alerts", icon: Bell },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Mon Abonnement"); }, href: "/abonnement", icon: CreditCard },
+  { get label() { return tr("Mon Profil"); }, href: "/profil", icon: User },
 ];
 
 const NAV_PLATEFORME_ADMIN: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Templates", href: "/templates", icon: Globe },
-  { label: "Clés API", href: "/cles-api", icon: Key },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Templates"); }, href: "/templates", icon: Globe },
+  { get label() { return tr("Clés API"); }, href: "/cles-api", icon: Key },
   { label: "Webhook", href: "/webhook", icon: Webhook },
-  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Abonnement", href: "/abonnement", icon: CreditCard },
-  { label: "Profil", href: "/profil", icon: User },
+  { get label() { return tr("Statistiques"); }, href: "/statistiques", icon: BarChart3 },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Abonnement"); }, href: "/abonnement", icon: CreditCard },
+  { get label() { return tr("Profil"); }, href: "/profil", icon: User },
 ];
 
 const NAV_SUPERADMIN: NavItem[] = [
-  { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Plateformes", href: "/plateformes", icon: Building2 },
-  { label: "Particuliers", href: "/particuliers", icon: Users },
-  { label: "Abonnements", href: "/abonnements", icon: CreditCard },
-  { label: "Chiffre d'affaires", href: "/chiffre-affaires", icon: Banknote },
-  { label: "Statistiques", href: "/statistiques", icon: BarChart3 },
-  { label: "Export & rapports", href: "/rapports", icon: FileBarChart },
-  { label: "Paramètres", href: "/parametres", icon: Settings },
+  { get label() { return tr("Tableau de bord"); }, href: "/dashboard", icon: LayoutDashboard },
+  { get label() { return tr("Plateformes"); }, href: "/plateformes", icon: Building2 },
+  { get label() { return tr("Particuliers"); }, href: "/particuliers", icon: Users },
+  { get label() { return tr("Capteurs"); }, href: "/capteurs", icon: Cpu },
+  { get label() { return tr("Abonnements"); }, href: "/abonnements", icon: CreditCard },
+  { get label() { return tr("Chiffre d'affaires"); }, href: "/chiffre-affaires", icon: Banknote },
+  { get label() { return tr("Statistiques"); }, href: "/statistiques", icon: BarChart3 },
+  { get label() { return tr("Export & rapports"); }, href: "/rapports", icon: FileBarChart },
+  { get label() { return tr("Paramètres"); }, href: "/parametres", icon: Settings },
 ];
 
 function navItemsForRole(role: RoleUtilisateur): NavItem[] {
@@ -154,9 +157,6 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
   const role = utilisateur?.role ?? RoleUtilisateur.PARTICULIER;
   const navItems = navItemsForRole(role);
 
-  const initials = utilisateur
-    ? `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase()
-    : "?";
 
   const fullName = utilisateur
     ? `${utilisateur.prenom} ${utilisateur.nom}`
@@ -168,14 +168,14 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       <div className="flex h-14 items-center gap-2 px-4">
         <GeofenceLogoIcon tint="night" className="size-[1.8rem]" />
         <span className="text-lg font-bold tracking-tight text-[#061939]">
-          Geofence
+          Yowfencer
         </span>
       </div>
 
       <Separator />
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-4" aria-label={tr("Navigation principale")}>
         <ul className="flex flex-col gap-1" role="list">
           {navItems.map((item) => (
             <li key={item.href}>
@@ -189,15 +189,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 
       {/* User info footer */}
       <div className="flex items-center gap-3 px-4 py-3">
-        <Avatar size="sm">
-          <AvatarFallback
-            className={cn(
-              isParticulier && "bg-[#f35704] text-white font-semibold"
-            )}
-          >
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar utilisateur={utilisateur} size="sm" classeInitiales={cn(isParticulier && "bg-[#f35704] text-white font-semibold")} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{fullName}</p>
           <p className="truncate text-xs text-muted-foreground">
@@ -218,8 +210,6 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
  * Requirements: 2.1, 13.1, 13.3
  */
 export function Sidebar() {
-  const dispatch = useAppDispatch();
-  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const { isParticulier, isOrgAdmin, isSuperAdmin } = useAuth();
 
   if (isParticulier) {
@@ -229,6 +219,13 @@ export function Sidebar() {
   if (isOrgAdmin || isSuperAdmin) {
     return <PlateformeSidebar />;
   }
+
+  return <DefaultSidebar />;
+}
+
+function DefaultSidebar() {
+  const dispatch = useAppDispatch();
+  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
 
   const closeSidebar = () => dispatch(setSidebarOpen(false));
   const asideClass = "border-r bg-background";
@@ -250,7 +247,7 @@ export function Sidebar() {
           "hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40",
           asideClass
         )}
-        aria-label="Barre latérale"
+        aria-label={tr("Barre latérale")}
       >
         <SidebarContent />
       </aside>
@@ -271,7 +268,7 @@ export function Sidebar() {
               "fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] flex flex-col shadow-xl lg:hidden animate-in slide-in-from-left duration-200",
               asideClass
             )}
-            aria-label="Barre latérale"
+            aria-label={tr("Barre latérale")}
             role="dialog"
             aria-modal="true"
           >
@@ -281,7 +278,7 @@ export function Sidebar() {
                 variant="ghost"
                 size="icon-sm"
                 onClick={closeSidebar}
-                aria-label="Fermer le menu"
+                aria-label={tr("Fermer le menu")}
               >
                 <X className="size-4" />
               </Button>
@@ -294,5 +291,3 @@ export function Sidebar() {
     </>
   );
 }
-
-export default Sidebar;

@@ -71,14 +71,11 @@ export interface Messages {
       emailInvalid: string;
       passwordRequired: string;
       passwordMinLength: string;
-      testAccountsTitle: string;
-      testAccountsDescription: string;
-      testLoginLoading: string;
-      testLoginAs: (label: string) => string;
-      testAccounts: Record<
-        "particulier" | "plateforme" | "superadmin",
-        { label: string; description: string }
-      >;
+      emailNotVerified: string;
+      resendVerification: string;
+      resendVerificationSending: string;
+      resendVerificationSuccess: string;
+      resendVerificationError: string;
     };
     resetPassword: {
       title: string;
@@ -247,7 +244,7 @@ export const fr: Messages = {
   },
   education: {
     helpCenter: "Centre d'aide",
-    helpCenterDesc: "Ressources pour prendre en main Geofence rapidement.",
+    helpCenterDesc: "Ressources pour prendre en main Yowfencer rapidement.",
     tutorialInProgress: "Tutoriel en cours — continuez depuis le tableau de bord.",
     objectsGuide: "Guide des objets",
     restartTour: "Relancer le tutoriel",
@@ -277,25 +274,11 @@ export const fr: Messages = {
       emailInvalid: "Veuillez saisir une adresse e-mail valide.",
       passwordRequired: "Le mot de passe est requis.",
       passwordMinLength: "Le mot de passe doit contenir au moins 6 caractères.",
-      testAccountsTitle: "Comptes de test (sans backend)",
-      testAccountsDescription:
-        "Utilisez ces identifiants pour explorer les interfaces particulier, plateforme et super admin.",
-      testLoginLoading: "Connexion…",
-      testLoginAs: (label) => `Se connecter en ${label.toLowerCase()}`,
-      testAccounts: {
-        particulier: {
-          label: "Particulier",
-          description: "Objets, alertes, abonnement et profil",
-        },
-        plateforme: {
-          label: "Plateforme",
-          description: "Templates, webhook, clés API et statistiques",
-        },
-        superadmin: {
-          label: "Super Admin",
-          description: "Gestion globale, plateformes, plans et statistiques",
-        },
-      },
+      emailNotVerified: "Votre adresse e-mail n'a pas encore été vérifiée.",
+      resendVerification: "Renvoyer l'e-mail de vérification",
+      resendVerificationSending: "Envoi en cours…",
+      resendVerificationSuccess: "E-mail de vérification renvoyé. Vérifiez votre boîte de réception.",
+      resendVerificationError: "Impossible d'envoyer l'e-mail. Réessayez dans quelques instants.",
     },
     resetPassword: {
       title: "Mot de passe oublié ?",

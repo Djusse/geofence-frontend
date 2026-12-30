@@ -22,40 +22,48 @@ export function usePlatform() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const charger = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [orgs, users, sys, stats, planList, inscriptions] = await Promise.all([
+  const lancer = useCallback(
+    () =>
+      Promise.all([
         platformService.listerPlateformes(),
         platformService.listerParticuliers(),
         platformService.listerAlertesSysteme(),
         platformService.obtenirStatistiquesPlateforme(),
         platformService.listerPlansAdmin(),
         platformService.listerInscriptionsRecentes(),
-      ]);
-      setPlateformes(orgs);
-      setParticuliers(users);
-      setAlertes(sys);
-      setStatistiques(stats);
-      setPlans(planList);
-      setInscriptionsRecentes(inscriptions);
-    } catch (err) {
-      setPlateformes([]);
-      setParticuliers([]);
-      setAlertes([]);
-      setStatistiques(null);
-      setPlans([]);
-      setInscriptionsRecentes([]);
-      setError(normalizeError(err).message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+      ])
+        .then(([orgs, users, sys, stats, planList, inscriptions]) => {
+          setPlateformes(orgs);
+          setParticuliers(users);
+          setAlertes(sys);
+          setStatistiques(stats);
+          setPlans(planList);
+          setInscriptionsRecentes(inscriptions);
+          setError(null);
+        })
+        .catch((err) => {
+          setPlateformes([]);
+          setParticuliers([]);
+          setAlertes([]);
+          setStatistiques(null);
+          setPlans([]);
+          setInscriptionsRecentes([]);
+          setError(normalizeError(err).message);
+        })
+        .finally(() => setIsLoading(false)),
+    [],
+  );
 
+  const charger = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    await lancer();
+  }, [lancer]);
+
+  // `isLoading` vaut déjà true au montage : pas de setState synchrone ici.
   useEffect(() => {
-    void charger();
-  }, [charger]);
+    void lancer();
+  }, [lancer]);
 
   return {
     plateformes,

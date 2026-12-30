@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/i18n/tr";
 import { useState } from "react";
 import { Globe, Pencil, Plus, Trash2, Copy, CheckCircle2, Webhook, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ParameterBadge } from "@/components/objects/ParameterBadge";
 import { useAppContent } from "@/hooks/useAppContent";
+import { ActionError } from "@/components/api/ActionError";
+import { useAction } from "@/hooks/useAction";
+import { copyText } from "@/lib/clipboard";
+import { useConfirm } from "@/contexts/ConfirmProvider";
 import { TemplateForm } from "./TemplateForm";
 import { TemplateMobileMappingPreview } from "./TemplateMobileMappingPreview";
 import plateformeService from "@/lib/plateforme-service";
@@ -24,9 +29,11 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
   const [editing, setEditing] = useState<ModeleObjet | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { error, run, clear } = useAction();
+  const { confirm } = useConfirm();
 
-  const handleCopyId = (id: string) => {
-    navigator.clipboard.writeText(id);
+  const handleCopyId = async (id: string) => {
+    if (!(await copyText(id))) return;
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -37,7 +44,7 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
     typesParametres: ModeleObjet["typesParametres"];
   }) {
     setIsLoading(true);
-    try {
+    await run(async () => {
       if (editing) {
         const updated = await plateformeService.modifierTemplate(editing.id, data);
         onTemplatesChange(templates.map((tpl) => (tpl.id === updated.id ? updated : tpl)));
@@ -47,17 +54,17 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
       }
       setFormOpen(false);
       setEditing(null);
-    } finally {
-      setIsLoading(false);
-    }
+    });
+    setIsLoading(false);
   }
 
   async function handleDelete(id: string) {
-    if (!confirm(t.deleteConfirm)) {
-      return;
-    }
-    await plateformeService.supprimerTemplate(id);
-    onTemplatesChange(templates.filter((tpl) => tpl.id !== id));
+    const ok = await confirm({ title: t.delete, description: t.deleteConfirm, confirmLabel: t.delete, variant: "destructive" });
+    if (!ok) return;
+    await run(async () => {
+      await plateformeService.supprimerTemplate(id);
+      onTemplatesChange(templates.filter((tpl) => tpl.id !== id));
+    });
   }
 
   return (
@@ -89,6 +96,8 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
           </a>
         </div>
       </div>
+
+      {!formOpen && <ActionError message={error} />}
 
       {templates.length === 0 ? (
         <Card className="py-12 text-center text-muted-foreground">
@@ -130,15 +139,15 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
               </CardHeader>
               <CardContent>
                 <div className="mb-4 flex items-center gap-2 bg-muted/30 p-2 rounded-md border border-border/50">
-                  <span className="text-xs font-mono text-muted-foreground truncate" title="UUID du template">
+                  <span className="text-xs font-mono text-muted-foreground truncate" title={tr("UUID du template")}>
                     ID: {tpl.id}
                   </span>
                   <Button 
                     variant="ghost" 
                     size="icon-sm" 
                     className="ml-auto shrink-0 h-6 w-6" 
-                    onClick={() => handleCopyId(tpl.id)}
-                    title="Copier l'ID"
+                    onClick={() => void handleCopyId(tpl.id)}
+                    title={tr("Copier l'ID")}
                   >
                     {copiedId === tpl.id ? (
                       <CheckCircle2 className="size-3 text-green-500" />
@@ -180,7 +189,9 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
 
       <TemplateForm
         open={formOpen}
+        error={error}
         onOpenChange={(o) => {
+          clear();
           setFormOpen(o);
           if (!o) setEditing(null);
         }}
@@ -191,5 +202,3 @@ export function TemplateManager({ templates, onTemplatesChange }: TemplateManage
     </div>
   );
 }
-
-export default TemplateManager;

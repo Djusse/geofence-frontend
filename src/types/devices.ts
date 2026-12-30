@@ -2,7 +2,7 @@
  * Device manager types.
  *
  * The platform distinguishes two kinds of devices:
- *  - `MOBILE_APP`      : the Geofence mobile application installed on a phone.
+ *  - `MOBILE_APP`      : the Yowfencer mobile application installed on a phone.
  *                        Pairing is done by scanning a QR code, and the
  *                        available sensors are the physical sensors embedded in
  *                        the smartphone (see `DEVICE_PROFILES`).

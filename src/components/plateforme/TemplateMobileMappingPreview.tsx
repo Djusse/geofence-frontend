@@ -95,5 +95,3 @@ export function TemplateMobileMappingPreview({
     </div>
   );
 }
-
-export default TemplateMobileMappingPreview;

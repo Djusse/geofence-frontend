@@ -4,7 +4,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
   title: "Documentation API",
   description:
-    "Documentation technique de l'API REST Geofence : authentification, envoi de mesures, webhooks et exemples de code.",
+    "Documentation technique de l'API REST Yowfencer : authentification, envoi de mesures, webhooks et exemples de code.",
   path: "/documentation-api",
 });
 

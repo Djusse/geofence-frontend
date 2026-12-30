@@ -97,10 +97,12 @@ export function PlateformeAccountTable({
                 <TableCell className="hidden sm:table-cell text-sm">{org.nombreObjets}</TableCell>
                 <TableCell>
                   {org.estSuspendue ? (
-                    <Badge variant="destructive">Suspendue</Badge>
+                    <Badge variant="destructive">{a.status.suspended}</Badge>
+                  ) : !org.estActive ? (
+                    <Badge variant="secondary">{a.status.inactive}</Badge>
                   ) : (
                     <Badge variant="outline" className="text-[#e04e03] border-[#f35704]/30">
-                      Active
+                      {a.status.active}
                     </Badge>
                   )}
                 </TableCell>
@@ -113,7 +115,7 @@ export function PlateformeAccountTable({
                       onClick={() => setDialog({ org, mode: "reactiver" })}
                     >
                       <CheckCircle className="size-3.5" aria-hidden />
-                      Réactiver
+                      {a.actions.reactivate}
                     </Button>
                   ) : (
                     <Button
@@ -123,7 +125,7 @@ export function PlateformeAccountTable({
                       onClick={() => setDialog({ org, mode: "suspendre" })}
                     >
                       <Ban className="size-3.5" aria-hidden />
-                      Suspendre
+                      {a.actions.suspend}
                     </Button>
                   )}
                 </TableCell>
@@ -144,5 +146,3 @@ export function PlateformeAccountTable({
     </div>
   );
 }
-
-export default PlateformeAccountTable;

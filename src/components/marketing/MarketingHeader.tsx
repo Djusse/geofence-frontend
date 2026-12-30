@@ -3,17 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GeofenceLogo } from "@/components/branding/GeofenceLogo";
-import { MARKETING_CTA } from "@/lib/marketing-theme";
+import { MARKETING_CTA, MARKETING_CTA_LG, MARKETING_CTA_OUTLINE_LG } from "@/lib/marketing-theme";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { useMarketingContent } from "@/hooks/useMarketingContent";
+
+/** Pages ouvertes par un bandeau bleu nuit, que l'en-tête prolonge. */
+const DARK_TOP = new Set(["/", "/fonctionnalites", "/tarifs", "/documentation-api"]);
 
 export function MarketingHeader() {
   const m = useMarketingContent();
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
 
@@ -25,19 +27,17 @@ export function MarketingHeader() {
   ];
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(y > 24);
-      setScrollProgress(max > 0 ? Math.min((y / max) * 100, 100) : 0);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -46,150 +46,102 @@ export function MarketingHeader() {
     };
   }, [mobileOpen]);
 
+  // Le menu mobile s'ouvre sur un panneau blanc : l'en-tête le suit.
+  const onDark = DARK_TOP.has(pathname) && !mobileOpen;
+  const glass = scrolled && !mobileOpen;
+
+  const linkClass = (href: string) =>
+    cn(
+      "relative rounded-md py-1 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF6B00]",
+      pathname === href &&
+        "after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-[#FF6B00]",
+      onDark
+        ? cn("hover:text-white", pathname === href ? "text-white" : "text-white/80")
+        : cn("hover:text-[#0F172A]", pathname === href ? "text-[#0F172A]" : "text-[#0F172A]/70")
+    );
+
   return (
-    <>
-      <div className="sticky top-4 z-50 w-full px-4 sm:px-6">
-        <header
-          className={cn(
-            "mx-auto w-full max-w-7xl transition-all duration-500",
-            scrolled && "scale-[0.98]"
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300",
+        glass && "backdrop-blur-md backdrop-saturate-150",
+        onDark
+          ? cn("text-white", glass ? "border-white/10 bg-[#0F172A]/90" : "border-transparent bg-[#0F172A]")
+          : cn(glass ? "bg-white/80" : "bg-white", scrolled || mobileOpen ? "border-[#0F172A]/10" : "border-transparent")
+      )}
+    >
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:h-[5.5rem] xl:grid xl:grid-cols-[1fr_auto_1fr]">
+        <GeofenceLogo
+          className="-ml-1.5 gap-2.5 xl:justify-self-start"
+          iconTint={onDark ? "orange" : "default"}
+          textClassName={cn(
+            "gf-display text-[1.6rem] font-bold lg:text-[1.85rem]",
+            onDark ? "text-white" : "text-[#0F172A]"
           )}
-        >
-          <div className="w-full relative flex h-14 items-center justify-between rounded-full border-[3px] border-white bg-white/95 backdrop-blur-xl shadow-[0_15px_40px_rgba(6,25,57,0.08)] overflow-hidden">
-            <div
-              aria-hidden
-              className="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-[#f35704] to-[#061939] transition-all duration-150"
-              style={{ width: `${scrollProgress}%` }}
-            />
+          iconClassName="size-12 group-hover:scale-100 lg:size-[3.75rem]"
+        />
 
-            <div className="hidden md:flex w-full h-full items-center justify-between">
-              <div className="flex flex-1 h-full bg-white items-center pl-5 pr-2">
-                <GeofenceLogo
-                  className="shrink-0 px-1 py-1"
-                  textClassName="text-[14px] font-extrabold text-[#061939]"
-                  iconTint="night"
-                  iconClassName="size-[35px]"
-                />
-                <div className="flex flex-1 items-center justify-center gap-2 lg:gap-6">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="group/item px-4 py-1.5 transition-all relative select-none text-[13px] font-semibold text-[#061939]/75 hover:text-[#f35704]"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+        <nav className="hidden items-center gap-7 lg:flex xl:gap-10" aria-label={m.header.navMenu}>
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
-              <svg
-                viewBox="0 0 40 100"
-                preserveAspectRatio="none"
-                className="h-full w-10 text-white shrink-0 fill-current -mr-[1px]"
-              >
-                <path d="M 0 0 C 25 0, 15 100, 40 100 H 0 Z" />
-              </svg>
-
-              <div className="flex h-full items-center gap-1 pr-4 pl-2 shrink-0">
-                <LanguageSwitcher variant="marketing" />
-                <Link href="/login" className={cn(MARKETING_CTA, "shrink-0 px-5 py-1.5 gap-1.5 group")}>
-                  {m.nav.login}
-                  <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="md:hidden flex w-full h-full items-center justify-between bg-white px-4 sm:px-6">
-              <GeofenceLogo
-                className="shrink-0"
-                textClassName="text-[12.5px] font-extrabold text-[#061939]"
-                iconTint="night"
-                iconClassName="size-[30px]"
-              />
-
-              <div className="flex items-center gap-1">
-                <LanguageSwitcher variant="marketing" />
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen((v) => !v)}
-                  aria-label={mobileOpen ? m.header.closeMenu : m.header.openMenu}
-                  className="relative flex size-9 items-center justify-center rounded-full border transition-all duration-200 bg-white border-[#d4d4d8] shadow-sm"
-                >
-                  <Menu
-                    className={cn(
-                      "size-4.5 text-[#061939]/70 absolute transition-all duration-300",
-                      mobileOpen ? "opacity-0 rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"
-                    )}
-                    aria-hidden
-                  />
-                  <X
-                    className={cn(
-                      "size-4.5 text-[#061939]/70 absolute transition-all duration-300",
-                      mobileOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-50"
-                    )}
-                    aria-hidden
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-      </div>
-
-      <div
-        aria-hidden
-        onClick={() => setMobileOpen(false)}
-        className={cn(
-          "fixed inset-0 z-40 bg-black/50 dark:bg-black/70 backdrop-blur-sm md:hidden transition-opacity duration-300",
-          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        )}
-      />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={m.header.navMenu}
-        className={cn(
-          "fixed top-[6.5rem] inset-x-3 z-50 md:hidden rounded-2xl border border-[#d4d4d8] bg-white/95 backdrop-blur-xl shadow-2xl transition-all duration-300 origin-top",
-          mobileOpen
-            ? "opacity-100 scale-y-100 translate-y-0"
-            : "opacity-0 scale-y-95 -translate-y-2 pointer-events-none"
-        )}
-      >
-        <div className="p-4 space-y-1">
-          {navLinks.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200",
-                  active
-                    ? "bg-white text-[#061939] shadow-sm"
-                    : "text-[#061939]/70 hover:text-[#f35704] hover:bg-white/80"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mx-4 h-px bg-[#f0f0f2]" />
-
-        <div className="p-4">
-          <Link
-            href="/login"
-            onClick={() => setMobileOpen(false)}
-            className="flex w-full items-center justify-center rounded-xl border border-[#d4d4d8] bg-white py-3 text-sm font-semibold text-[#061939] hover:bg-[#eaeaec]/30 hover:text-[#f35704] transition-all duration-200"
-          >
+        <div className="hidden items-center gap-4 lg:flex xl:gap-5 xl:justify-self-end">
+          <LanguageSwitcher variant="marketing" onDark={onDark} />
+          <Link href="/login" className={linkClass("/login")}>
             {m.nav.login}
           </Link>
+          <Link
+            href="/register"
+            className={cn(MARKETING_CTA, onDark && "bg-white text-[#0F172A] hover:bg-[#eaeaec]")}
+          >
+            {m.footer.register}
+          </Link>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label={mobileOpen ? m.header.closeMenu : m.header.openMenu}
+          aria-expanded={mobileOpen}
+          className="-mr-2 flex size-11 items-center justify-center rounded-full lg:hidden"
+        >
+          {mobileOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+        </button>
       </div>
-    </>
+
+      {mobileOpen && (
+        <nav
+          aria-label={m.header.navMenu}
+          className="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-[#0F172A]/12 bg-white px-5 pb-8 pt-2 sm:px-8 lg:hidden"
+        >
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileOpen(false)}
+              aria-current={pathname === link.href ? "page" : undefined}
+              className="gf-display block border-b border-[#0F172A]/12 py-5 text-2xl font-semibold aria-[current=page]:text-[#c24403]"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="mt-8 flex flex-col gap-3">
+            <Link href="/register" className={MARKETING_CTA_LG}>
+              {m.hero.ctaStart}
+            </Link>
+            <Link href="/login" className={MARKETING_CTA_OUTLINE_LG}>
+              {m.nav.login}
+            </Link>
+          </div>
+          <div className="mt-6">
+            <LanguageSwitcher variant="marketing" />
+          </div>
+        </nav>
+      )}
+    </header>
   );
 }
